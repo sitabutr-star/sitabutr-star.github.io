@@ -34,11 +34,14 @@ Deno.serve(async (req) => {
 
     switch (action) {
       case "apiGetInitialState": {
-        const [{ data: stuRows }, { data: teaRows }, { data: tplRows }] = await Promise.all([
-          sb.from("students").select("student_id, prefix, first_name, last_name, room, seat_no, card_number, national_id, english_name, extra_json").order("room").order("seat_no"),
-          sb.from("teachers").select("teacher_id, prefix, first_name, last_name, position, staff_type, card_id, national_id, english_name, extra_json").order("seq_no"),
+        const [{ data: stuRows, error: stuErr }, { data: teaRows, error: teaErr }, { data: tplRows, error: tplErr }] = await Promise.all([
+          sb.from("students").select("*").order("room").order("seat_no"),
+          sb.from("teachers").select("*").order("seq_no"),
           sb.from("id_card_templates").select("*"),
         ]);
+        if (stuErr) throw stuErr;
+        if (teaErr) throw teaErr;
+        if (tplErr) throw tplErr;
         const students = (stuRows || []).map((s) => {
           const fullName = `${s.prefix || ""}${s.first_name || ""} ${s.last_name || ""}`.trim();
           const ex = (s.extra_json || {}) as Record<string, unknown>;
