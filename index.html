@@ -1624,6 +1624,15 @@
         } else if (slug === "exam:admin") {
           url = "./apps/exam/index.html?mode=admin";
         }
+        frame.onload = function () {
+          try {
+            var curTheme = localStorage.getItem("sitabutr_theme_v1") || "light";
+            frame.contentWindow.postMessage({ type: "SITABUTR_THEME", theme: curTheme }, "*");
+            if (window.SitabutrI18n) {
+              frame.contentWindow.postMessage({ type: "SITABUTR_LANG", lang: window.SitabutrI18n.getLang() }, "*");
+            }
+          } catch (_e) {}
+        };
         frame.src = url;
         document.getElementById("portal-shell").classList.remove("drawer-open");
         try { history.replaceState({ sitabutrApp: slug }, "", "#" + encodeURIComponent(slug)); } catch (_e) {}

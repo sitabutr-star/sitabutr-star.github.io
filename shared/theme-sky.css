@@ -168,6 +168,11 @@ html[data-theme="dark"],
 html[data-theme="dark"] body,
 html[data-theme="dark"] body.sb-app,
 html[data-theme="dark"] .sb-main-wrapper {
+  --bs-body-bg: #0b1120;
+  --bs-body-color: #f8fafc;
+  --bs-card-bg: #1e293b;
+  --bs-white-rgb: 30, 41, 59;
+  --bs-light-rgb: 15, 23, 42;
   background: #0b1120 !important;
   background-color: #0b1120 !important;
   background-image: none !important;
@@ -176,7 +181,9 @@ html[data-theme="dark"] .sb-main-wrapper {
 
 html[data-theme="dark"] header,
 html[data-theme="dark"] .sb-navbar,
+html[data-theme="dark"] div.modern-card.bg-white,
 html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-light,
 html[data-theme="dark"] .modern-card,
 html[data-theme="dark"] .card,
 html[data-theme="dark"] .panel,
