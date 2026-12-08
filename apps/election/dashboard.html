@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบเลือกตั้งสภานักเรียน</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body id="app-body">
+
+  <div id="loading">
+    <div class="spinner-border text-primary" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+    <h4 class="mt-3 fw-bold text-dark" id="loading-text">กำลังประมวลผล...</h4>
+  </div>
+
+  
+  <!-- ==================== DASHBOARD VIEW ==================== -->
+  <div id="dashboard-view-root">
+    
+    <!-- STYLE A: Civic Broadcast Podium (Light Style) -->
+    <div id="dash-style-light" class="d-none">
+      <!-- Top Royal Navy Header -->
+      <div class="civic-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <span class="badge bg-warning text-dark px-3 py-1 fw-bold rounded-pill mb-1 shadow-sm">
+              <i class="fas fa-school me-1"></i> โรงเรียนสีตบุตรบำรุง • ฝ่ายกิจการนักเรียน
+            </span>
+            <h2 class="fw-bold text-white mb-0" style="font-size: 1.6rem;">
+              <i class="fas fa-chart-line text-warning me-2"></i>ผลการเลือกตั้งสภานักเรียน แบบเรียลไทม์
+            </h2>
+            <span class="text-white-50 small">
+              ประจำปีการศึกษา 2569 • ประมวลผลจากระบบลงคะแนนอัตโนมัติ
+            </span>
+          </div>
+          
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="badge bg-danger text-white px-3 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center gap-2" style="font-size: 0.92rem; white-space: nowrap;">
+              <span class="pulse-dot-red"></span>
+              <span id="light-clock-display">LIVE • --:--:-- น.</span>
+            </div>
+            <button class="btn btn-outline-light btn-sm px-3 py-2 fw-semibold rounded-pill" onclick="toggleDashboardTheme()" style="white-space: nowrap;">
+              <i class="fas fa-moon me-1"></i> โหมดมืด
+            </button>
+            <a href="./index.html" class="btn btn-light btn-sm px-3 py-2 fw-semibold text-dark rounded-pill shadow-sm" style="white-space: nowrap;">
+              <i class="fas fa-vote-yea me-1 text-primary"></i> หน้าลงคะแนน
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating 3-KPI Cards Row -->
+      <div class="kpi-row-light">
+        <div class="row g-3">
+          <!-- Card 1: Total Voters -->
+          <div class="col-md-4">
+            <div class="kpi-card-light">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary-subtle p-3 text-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                  <i class="fas fa-users fs-4"></i>
+                </div>
+                <div>
+                  <div class="text-muted small fw-semibold">ผู้มาใช้สิทธิ์เลือกตั้งแล้ว</div>
+                  <div class="fs-4 fw-bold text-dark tabular"><span id="light-kpi-total-votes">0</span> <span class="fs-6 fw-normal text-muted">คน</span></div>
+                </div>
+              </div>
+              <span class="badge bg-primary text-white rounded-pill px-2 py-1 small">
+                <i class="fas fa-check me-1"></i>ซิงค์ Logs
+              </span>
+            </div>
+          </div>
+
+          <!-- Card 2: Current Leader -->
+          <div class="col-md-4">
+            <div class="kpi-card-light" style="border: 2px solid #fcd34d; background: #fffdf5; gap: 8px;">
+              <div class="d-flex align-items-center gap-2" style="min-width: 0; flex: 1;">
+                <div class="rounded-circle bg-warning-subtle p-3 text-warning-emphasis d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
+                  <i class="fas fa-trophy fs-5 text-warning"></i>
+                </div>
+                <div style="min-width: 0; flex: 1; overflow: hidden;">
+                  <div class="text-muted small fw-semibold" style="font-size: 0.8rem;">ผู้นำอันดับ 1 ขณะนี้</div>
+                  <div class="fw-bold text-dark text-truncate" id="light-kpi-leader-name" style="font-size: 0.95rem;">รอเปิดหีบ / ยังไม่มีคะแนน</div>
+                </div>
+              </div>
+              <span class="badge bg-success text-white rounded-pill px-2 py-1 tabular fw-semibold flex-shrink-0" id="light-kpi-lead-margin" style="font-size: 0.78rem; white-space: nowrap;">
+                -
+              </span>
+            </div>
+          </div>
+
+          <!-- Card 3: Total Candidates -->
+          <div class="col-md-4">
+            <div class="kpi-card-light">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-success-subtle p-3 text-success d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                  <i class="fas fa-id-badge fs-4"></i>
+                </div>
+                <div>
+                  <div class="text-muted small fw-semibold">จำนวนผู้สมัคร / ไม่ประสงค์ลงคะแนน</div>
+                  <div class="fs-4 fw-bold text-dark tabular"><span id="light-kpi-total-candidates">0</span></div>
+                </div>
+              </div>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1 small fw-semibold">
+                <i class="fas fa-sync-alt fa-spin me-1" style="animation-duration: 4s;"></i>ซิงค์ 2.5s
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Stage: Podium & Vote Share -->
+      <div class="container-fluid px-4 px-md-5 mt-4 pb-5">
+        <!-- Top 3 Podium Cards -->
+        <div class="podium-container-light" id="light-podium-root">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Runners-up Row (Candidates ranked 4+) -->
+        <div id="light-runners-root">
+          <!-- Rendered dynamically if regularCandidates.length > 3 -->
+        </div>
+
+        <!-- Bottom Strip: Full Comparative Stacked Bar & Candidate Chips -->
+        <div class="bottom-strip-light">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <span class="fw-bold text-dark small">
+              <i class="fas fa-chart-pie text-primary me-2"></i>สัดส่วนคะแนนเสียงสะสมของผู้สมัครทั้งหมด (Vote Share Distribution)
+            </span>
+            <span class="text-muted small tabular">
+              <i class="fas fa-shield-alt text-success me-1"></i> ผลคะแนนรวม <span id="light-bar-total-votes">0</span> เสียง (100.0%)
+            </span>
+          </div>
+
+          <!-- Stacked Proportional Multi-color Bar -->
+          <div class="w-100 rounded-pill overflow-hidden d-flex" id="light-stacked-bar" style="height: 22px; background: #e2e8f0;">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Chips Row for all candidates -->
+          <div class="row g-2 pt-2" id="light-candidate-chips">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STYLE B: Auditorium Election Night Command (Dark Style) -->
+    <div id="dash-style-dark" class="d-none">
+      <!-- Broadcast Header -->
+      <div class="broadcast-header-dark">
+        <div class="d-flex align-items-center gap-3">
+          <div class="badge bg-danger text-white px-3 py-2 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-2" style="box-shadow: 0 0 15px rgba(220, 38, 38, 0.5);">
+            <span class="pulse-dot-red"></span>
+            <span>LIVE COUNTING</span>
+          </div>
+          <div>
+            <h3 class="fw-bold mb-0 text-white" style="font-size: 1.35rem; letter-spacing: 0.3px;">
+              รายงานผลคะแนนเลือกตั้งสภานักเรียน ประจำปีการศึกษา 2569
+            </h3>
+            <small class="text-white-50">โรงเรียนสีตบุตรบำรุง • ถ่ายทอดผลสดผ่านระบบเครือข่ายอัตโนมัติ</small>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="badge bg-dark text-light border border-secondary px-3 py-2 rounded-pill fw-semibold tabular" style="white-space: nowrap;">
+            <i class="fas fa-users text-info me-1"></i> ผู้มาใช้สิทธิ์: <strong class="text-white" id="dark-header-voters">0</strong> คน
+          </div>
+          <div class="badge bg-dark text-light border border-secondary px-3 py-2 rounded-pill fw-semibold tabular" style="white-space: nowrap;">
+            <i class="fas fa-clock text-warning me-1"></i> <span id="dark-clock-display">--:--:-- น.</span>
+          </div>
+          <button class="btn btn-outline-light btn-sm rounded-pill px-3 py-2 fw-semibold" onclick="toggleDashboardTheme()" style="white-space: nowrap;">
+            <i class="fas fa-sun text-warning me-1"></i> โหมดสว่าง
+          </button>
+          <a href="./index.html" class="btn btn-light btn-sm rounded-pill px-3 py-2 fw-semibold text-dark shadow-sm" style="white-space: nowrap;">
+            <i class="fas fa-vote-yea me-1 text-primary"></i> หน้าลงคะแนน
+          </a>
+        </div>
+      </div>
+
+      <!-- Main Stage Split 2 Columns -->
+      <div class="stage-container-dark">
+        <!-- Left: Leader Spotlight Card -->
+        <div class="leader-card-dark" id="dark-leader-spotlight">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Right: Leaderboard Cards & Bottom Proportional Bar -->
+        <div class="d-flex flex-column justify-content-between">
+          <div id="dark-leaderboard-list">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Bottom Proportional Bar -->
+          <div class="bottom-distribution-dark">
+            <div class="d-flex justify-content-between align-items-center mb-2 small">
+              <span class="text-white-50 fw-semibold"><i class="fas fa-chart-pie text-warning me-1"></i> สัดส่วนคะแนนเสียงทั้งหมด</span>
+              <span class="text-white tabular" id="dark-bar-total-votes">0 เสียง (100%)</span>
+            </div>
+            <div class="w-100 rounded-pill overflow-hidden d-flex" id="dark-stacked-bar" style="height: 18px; background: rgba(255,255,255,0.1);">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./dashboard-app.js"></script>
+
+</body>
+</html>

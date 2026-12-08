@@ -1,0 +1,444 @@
+    @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap');
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      background-color: #f0f2f5; 
+      font-family: 'Prompt', 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge.text-wrap {
+      white-space: normal !important;
+      line-height: 1.4;
+    }
+
+    .swal2-html-container {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #loading {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      z-index: 99999;
+      text-align: center;
+      padding-top: 20vh;
+      backdrop-filter: blur(5px);
+    }
+
+    /* --- Styles สำหรับหน้าแรกและหน้าลงคะแนน --- */
+    .top-app-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      position: relative;
+      z-index: 50;
+    }
+
+    .school-brand {
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: #1e3c72;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gear-admin-btn {
+      border: 2px solid #0d6efd;
+      background: #f0f7ff;
+      color: #0d6efd;
+      border-radius: 30px;
+      padding: 7px 18px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(13,110,253,0.18);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .gear-admin-btn:hover {
+      background: #0d6efd;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(13,110,253,0.25);
+    }
+
+    .card-candidate { 
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s; 
+      cursor: pointer; 
+      border-radius: 16px; 
+      overflow: hidden; 
+      border: 2px solid transparent; 
+      background: #ffffff;
+    }
+    .card-candidate:hover { 
+      transform: translateY(-6px); 
+      box-shadow: 0 14px 28px rgba(0,0,0,0.12) !important; 
+      border-color: #0d6efd; 
+    }
+    .candidate-img { 
+      height: 270px; 
+      object-fit: cover; 
+      background-color: #f1f5f9;
+      width: 100%;
+    }
+
+    /* --- Styles สำหรับหน้าจัดการผู้สมัคร (Admin Section) --- */
+    .admin-header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 1.8rem 0 3rem 0;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    .floating-summary-box {
+      background: white;
+      border-radius: 16px;
+      padding: 14px 26px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      margin-top: -36px;
+      position: relative;
+      z-index: 10;
+      border: 1px solid rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .table-header-guide {
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 22px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .admin-candidate-card {
+      background: white;
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+      border-left: 5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+    .admin-candidate-card:hover {
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    .admin-avatar-wrapper {
+      position: relative;
+      margin-right: 18px;
+      flex-shrink: 0;
+      width: 76px;
+      height: 76px;
+    }
+    .admin-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #e9ecef;
+      display: block;
+      background: #e2e8f0;
+    }
+    .admin-number-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      background: #dc3545;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1rem;
+      border: 2px solid white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .admin-candidate-info {
+      flex-grow: 1;
+      min-width: 200px;
+    }
+    .admin-candidate-name {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .admin-action-group {
+      display: flex;
+      gap: 8px;
+      min-width: 250px;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* --- Styles สำหรับ Modal เพิ่ม/แก้ไขผู้สมัคร --- */
+    .preview-card-wrapper {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    /* --- Styles สำหรับหน้า Dashboard สไตล์ A (Light) & สไตล์ B (Dark) --- */
+    body.dash-theme-dark {
+      background: radial-gradient(circle at 80% 20%, rgba(30, 58, 138, 0.4) 0%, transparent 50%),
+                  radial-gradient(circle at 20% 80%, rgba(217, 119, 6, 0.15) 0%, transparent 40%),
+                  linear-gradient(145deg, #070d1f 0%, #0f1c3f 55%, #162952 100%);
+      color: #f8fafc;
+    }
+
+    .pulse-dot-red {
+      width: 10px;
+      height: 10px;
+      background-color: #ef4444;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: pulseLive 1.5s infinite;
+    }
+    @keyframes pulseLive {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    /* Light Theme Dashboard */
+    .civic-header {
+      background: linear-gradient(135deg, #0b1f42 0%, #17376c 50%, #204b8d 100%);
+      color: white;
+      padding: 18px 40px 48px;
+      position: relative;
+    }
+    .kpi-row-light {
+      margin-top: -32px;
+      position: relative;
+      z-index: 10;
+      padding: 0 40px;
+    }
+    .kpi-card-light {
+      background: white;
+      border-radius: 16px;
+      padding: 14px 22px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(0,0,0,0.04);
+      min-height: 74px;
+    }
+
+    .podium-container-light {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr 1fr;
+      gap: 22px;
+      align-items: end;
+      margin-top: 18px;
+    }
+    .podium-card-light {
+      background: white;
+      border-radius: 20px;
+      padding: 22px 24px 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      border-top: 6px solid #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .podium-card-light.rank-1-center {
+      border-top: 7px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
+      box-shadow: 0 14px 34px rgba(245, 158, 11, 0.16);
+      padding: 26px 26px 24px;
+    }
+    .podium-avatar-light {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      background: #f1f5f9;
+    }
+    .rank-1-center .podium-avatar-light {
+      width: 120px;
+      height: 120px;
+      border-color: #fbbf24;
+      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.3);
+    }
+    .podium-num-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      background: #dc3545;
+      color: white;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      border: 3px solid white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .bottom-strip-light {
+      background: white;
+      border-radius: 18px;
+      padding: 16px 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.04);
+      margin-top: 20px;
+    }
+
+    /* Dark Theme Dashboard (Auditorium Election Night Command) */
+    .broadcast-header-dark {
+      padding: 16px 40px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(11, 20, 48, 0.65);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stage-container-dark {
+      padding: 24px 40px;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .leader-card-dark {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-top: 6px solid #fbbf24;
+      border-radius: 24px;
+      padding: 30px 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), 0 0 30px rgba(245, 158, 11, 0.15);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .leader-avatar-dark {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fbbf24;
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.45);
+      background: #1e293b;
+    }
+    .board-card-dark {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+      color: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .board-card-dark.rank-1-row {
+      background: rgba(30, 41, 59, 0.85);
+      border-left: 5px solid #fbbf24;
+      border-color: rgba(251, 191, 36, 0.4);
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.12);
+    }
+    .board-avatar-dark {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+      background: #1e293b;
+    }
+    .bottom-distribution-dark {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 16px 22px;
+      backdrop-filter: blur(12px);
+      color: #f8fafc;
+      margin-top: 14px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+      .podium-container-light {
+        grid-template-columns: 1fr !important;
+      }
+      .podium-card-light.rank-1-center {
+        order: -1 !important;
+      }
+      .stage-container-dark {
+        grid-template-columns: 1fr;
+      }
+      .leader-card-dark {
+        order: -1;
+      }
+      .civic-header, .kpi-row-light, .broadcast-header-dark, .stage-container-dark {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }

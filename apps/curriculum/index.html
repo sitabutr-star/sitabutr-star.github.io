@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบนำเข้าและจัดการโครงสร้างหลักสูตร</title>
+  <!-- Google Fonts: Inter & Sarabun for Premium Look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- ----------------------------------------------------
+       SIDEBAR NAVIGATION
+       ---------------------------------------------------- -->
+  <div class="sidebar">
+    <div class="brand">
+      <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="School Logo" class="school-logo">
+      <div class="brand-title">ระบบบริหารจัดการ<br>โครงสร้างหลักสูตร</div>
+      <div class="brand-subtitle">โรงเรียนสีตบุตรบำรุง</div>
+    </div>
+    
+    <ul class="nav-menu">
+      <li class="nav-item active" id="nav-dashboard">
+        <a href="#" onclick="switchPage('dashboard')">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>แผงควบคุม (Dashboard)</span>
+        </a>
+      </li>
+      <li class="nav-item" id="nav-import">
+        <a href="#" onclick="switchPage('import')">
+          <i class="fa-solid fa-file-import"></i>
+          <span>นำเข้า / แก้ไขหลักสูตร</span>
+        </a>
+      </li>
+      <li class="nav-item" id="nav-manage">
+        <a href="#" onclick="switchPage('manage')">
+          <i class="fa-solid fa-list-check"></i>
+          <span>จัดการหลักสูตรทั้งหมด</span>
+        </a>
+      </li>
+      <li class="nav-item" id="nav-assign">
+        <a href="#" onclick="switchPage('assign')">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span>กำหนดหลักสูตรนักเรียน</span>
+        </a>
+      </li>
+    </ul>
+    
+
+  </div>
+
+  <!-- ----------------------------------------------------
+       MAIN CONTENT CONTAINER
+       ---------------------------------------------------- -->
+  <div class="main-content">
+    
+    <!-- ====================================================
+         PAGE: ASSIGN CURRICULUM TO STUDENTS
+         ==================================================== -->
+    <div id="page-assign" class="page-section">
+      <!-- Page Header -->
+      <div class="dashboard-header" style="margin-bottom:24px">
+        <div class="welcome-text">
+          <h1><i class="fa-solid fa-user-graduate" style="color:var(--accent-color);margin-right:10px"></i>กำหนดหลักสูตรนักเรียน</h1>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-top:4px">กำหนดหลักสูตรที่ใช้ให้นักเรียนรายบุคคล — บันทึกครั้งเดียว แก้ไขได้เสมอ</p>
+        </div>
+      </div>
+
+      <!-- Filter Card -->
+      <div class="glass-card" style="padding:20px 24px;margin-bottom:20px">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px">
+              <i class="fa-solid fa-door-open" style="margin-right:5px;color:var(--primary-light)"></i>ห้องเรียน
+            </label>
+            <select id="ca-room-sel" onchange="caOnRoomChange(this.value)"
+              style="padding:10px 14px;border:1.5px solid rgba(59,130,246,.25);border-radius:10px;font-size:14px;background:rgba(255,255,255,.7);color:var(--text-dark);min-width:180px;font-family:inherit;box-shadow:var(--soft-shadow-inset);outline:none;cursor:pointer">
+              <option value="">-- เลือกห้องเรียน --</option>
+            </select>
+          </div>
+
+          <!-- Bulk assign -->
+          <div id="ca-bulk-box" style="display:none;margin-left:auto;align-items:flex-end;gap:10px">
+            <div>
+              <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px">
+                <i class="fa-solid fa-wand-magic-sparkles" style="margin-right:5px;color:#8b5cf6"></i>กำหนดทั้งห้อง
+              </label>
+              <select id="ca-bulk-curr"
+                style="padding:10px 14px;border:1.5px solid rgba(139,92,246,.3);border-radius:10px;font-size:14px;background:rgba(255,255,255,.7);color:var(--text-dark);min-width:240px;font-family:inherit;box-shadow:var(--soft-shadow-inset);outline:none">
+                <option value="">-- เลือกหลักสูตร --</option>
+              </select>
+            </div>
+            <button onclick="caBulk()"
+              style="padding:10px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;box-shadow:0 4px 12px rgba(99,102,241,.35);display:flex;align-items:center;gap:8px">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> กำหนดทั้งห้อง
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div id="ca-ok"  style="display:none;padding:12px 18px;border-radius:10px;background:#f0fdf4;border:1.5px solid #86efac;color:#166534;margin-bottom:14px;font-size:14px;font-weight:500"></div>
+      <div id="ca-err" style="display:none;padding:12px 18px;border-radius:10px;background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b;margin-bottom:14px;font-size:14px;font-weight:500"></div>
+
+      <!-- Table Card -->
+      <div class="glass-card" style="padding:0;overflow:hidden">
+        <div id="ca-empty" style="padding:60px 20px;text-align:center;color:var(--text-muted)">
+          <i class="fa-solid fa-user-graduate" style="font-size:48px;display:block;margin-bottom:14px;color:var(--primary-light);opacity:.4"></i>
+          <p style="font-size:15px;font-weight:500">เลือกห้องเรียนและกดโหลดรายชื่อ</p>
+          <p style="font-size:13px;margin-top:4px;opacity:.7">ระบบจะแสดงรายชื่อนักเรียนพร้อมสถานะหลักสูตร</p>
+        </div>
+        <div id="ca-table-wrap" style="display:none;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:14px">
+            <thead>
+              <tr style="background:linear-gradient(135deg,var(--primary-color),var(--primary-light))">
+                <th style="padding:13px 10px;color:#fff;font-weight:600;text-align:center;width:55px">เลขที่</th>
+                <th style="padding:13px 10px;color:#fff;font-weight:600;text-align:left;padding-left:18px">ชื่อ - สกุล</th>
+                <th style="padding:13px 10px;color:#fff;font-weight:600;text-align:center;min-width:270px">หลักสูตรที่ใช้</th>
+                <th style="padding:13px 10px;color:#fff;font-weight:600;text-align:center;width:100px;white-space:nowrap">สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="ca-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div style="display:flex;justify-content:flex-end;margin-top:18px">
+        <button id="ca-save-btn" onclick="caSave()"
+          style="display:none;padding:12px 28px;border:none;border-radius:10px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(16,185,129,.35);display:none;align-items:center;gap:9px">
+          <i class="fa-solid fa-floppy-disk"></i> บันทึกหลักสูตรทั้งหมด
+        </button>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         PAGE: DASHBOARD
+         ==================================================== -->
+    <div id="page-dashboard" class="page-section active">
+      <div class="dashboard-header">
+        <div class="welcome-text">
+          <h1>แผงข้อมูลระบบหลักสูตร</h1>
+        </div>
+      </div>
+      
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-curriculums">-</div>
+            <div class="stat-label">หลักสูตรในระบบทั้งหมด</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-latest-year">-</div>
+            <div class="stat-label">ปีการศึกษาล่าสุด</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-active-curriculums">Active</div>
+            <div class="stat-label">สถานะระบบเชื่อมต่อฐานข้อมูล</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Icon Action Grid -->
+      <div class="glass-card">
+        <div class="card-title">
+          <i class="fa-solid fa-grip"></i> ปุ่มดำเนินการด่วน (Quick Actions Grid)
+        </div>
+        <div class="icon-grid">
+          <a class="grid-btn" onclick="openNewCurriculumForm()">
+            <i class="fa-solid fa-folder-plus"></i>
+            <span>สร้างหลักสูตรใหม่</span>
+          </a>
+          <a class="grid-btn" onclick="switchPage('manage')">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>ค้นหาและพิมพ์รายงาน</span>
+          </a>
+        </div>
+      </div>
+      
+      <!-- Summary Chart/Breakdown Info -->
+      <div class="glass-card">
+        <div class="card-title">
+          <i class="fa-solid fa-chart-pie"></i> จำนวนหลักสูตรแยกตามระดับชั้นเรียน
+        </div>
+        <div id="grade-breakdown-container" style="display:flex; flex-direction:column; gap:12px;">
+          <!-- Loaded dynamically -->
+          <div style="color:var(--text-muted); text-align:center; padding: 20px;">กำลังประมวลผลข้อมูล...</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ====================================================
+         PAGE: IMPORT / EDITOR
+         ==================================================== -->
+    <div id="page-import" class="page-section">
+      <div class="glass-card">
+        <div class="card-title" id="editor-page-title">
+          <i class="fa-solid fa-file-signature"></i> สร้าง/แก้ไขโครงสร้างหลักสูตรรายวิชา
+        </div>
+        
+        <!-- Metadata Form -->
+        <div class="form-group-row">
+          <input type="hidden" id="editor-curriculum-id">
+          
+          <div class="form-group">
+            <label for="editor-grade-level">ระดับชั้นเรียน <span style="color:red;">*</span></label>
+            <select id="editor-grade-level" required>
+              <option value="">-- เลือกระดับชั้น --</option>
+              <option value="ประถมศึกษาปีที่ 1">ประถมศึกษาปีที่ 1</option>
+              <option value="ประถมศึกษาปีที่ 2">ประถมศึกษาปีที่ 2</option>
+              <option value="ประถมศึกษาปีที่ 3">ประถมศึกษาปีที่ 3</option>
+              <option value="ประถมศึกษาปีที่ 4">ประถมศึกษาปีที่ 4</option>
+              <option value="ประถมศึกษาปีที่ 5">ประถมศึกษาปีที่ 5</option>
+              <option value="ประถมศึกษาปีที่ 6">ประถมศึกษาปีที่ 6</option>
+              <option value="มัธยมศึกษาปีที่ 1">มัธยมศึกษาปีที่ 1</option>
+              <option value="มัธยมศึกษาปีที่ 2">มัธยมศึกษาปีที่ 2</option>
+              <option value="มัธยมศึกษาปีที่ 3">มัธยมศึกษาปีที่ 3</option>
+              <option value="มัธยมศึกษาปีที่ 4">มัธยมศึกษาปีที่ 4</option>
+              <option value="มัธยมศึกษาปีที่ 5">มัธยมศึกษาปีที่ 5</option>
+              <option value="มัธยมศึกษาปีที่ 6">มัธยมศึกษาปีที่ 6</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="editor-program-name">แผนการเรียน / ห้องเรียนพิเศษ <span style="color:red;">*</span></label>
+            <input type="text" id="editor-program-name" placeholder="เช่น แผนกห้องเรียนพิเศษ (CEC)" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="editor-school-year">ปีการศึกษา (พ.ศ.) <span style="color:red;">*</span></label>
+            <input type="number" id="editor-school-year" value="2569" min="2500" max="2700" required>
+          </div>
+        </div>
+        
+        <!-- Editor Toolbar -->
+        <div class="editor-toolbar">
+          <div class="toolbar-actions">
+            <button class="btn btn-secondary" onclick="addNewEditorRow()"><i class="fa-solid fa-plus"></i> เพิ่มแถวรายวิชา</button>
+            <button class="btn btn-secondary" onclick="clearEditorTable()"><i class="fa-solid fa-trash-can"></i> ล้างตาราง</button>
+          </div>
+          <div style="font-size:0.85rem; font-weight:600; color:var(--primary-color);">ตารางแก้ไขวิชา</div>
+        </div>
+        
+        <!-- Main Subject Grid Table -->
+        <div class="table-container">
+          <table class="editor-table" id="editor-table-id">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width: 50px;">ลบ</th>
+                <th rowspan="2" style="width: 140px;">กลุ่มสาระ (พื้นฐาน/เพิ่มเติม/กิจกรรม)</th>
+                <th colspan="4" style="background: rgba(30, 58, 138, 0.12);">ภาคเรียนที่ 1</th>
+                <th colspan="4" style="background: rgba(6, 182, 212, 0.12);">ภาคเรียนที่ 2</th>
+              </tr>
+              <tr>
+                <th>รหัสวิชา</th>
+                <th>ชื่อวิชา</th>
+                <th style="width: 60px;">คาบ/สัปดาห์</th>
+                <th style="width: 70px;">หน่วยกิต</th>
+                <th>รหัสวิชา</th>
+                <th>ชื่อวิชา</th>
+                <th style="width: 60px;">คาบ/สัปดาห์</th>
+                <th style="width: 70px;">หน่วยกิต</th>
+              </tr>
+            </thead>
+            <tbody id="editor-table-body">
+              <!-- Grid Rows will go here -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Totals Indicators by Category -->
+        <div class="table-container" style="margin-top: 20px; margin-bottom: 25px; border-color: rgba(30, 58, 138, 0.2);">
+          <table class="editor-table" style="text-align: center; font-size: 0.9rem;">
+            <thead>
+              <tr style="background: rgba(30, 58, 138, 0.05);">
+                <th rowspan="2">กลุ่มสาระ</th>
+                <th colspan="2">ภาคเรียนที่ 1</th>
+                <th colspan="2">ภาคเรียนที่ 2</th>
+              </tr>
+              <tr style="background: rgba(30, 58, 138, 0.05);">
+                <th>รวมคาบ/สัปดาห์</th>
+                <th>รวมหน่วยกิต</th>
+                <th>รวมคาบ/สัปดาห์</th>
+                <th>รวมหน่วยกิต</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight: 600; text-align: left; padding-left: 15px;">1. พื้นฐาน</td>
+                <td><span id="subtotal-p1-core" style="font-weight: 600;">0</span></td>
+                <td><span id="subtotal-cr1-core" style="font-weight: 600;">0.00</span></td>
+                <td><span id="subtotal-p2-core" style="font-weight: 600;">0</span></td>
+                <td><span id="subtotal-cr2-core" style="font-weight: 600;">0.00</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 600; text-align: left; padding-left: 15px;">2. เพิ่มเติม</td>
+                <td><span id="subtotal-p1-add" style="font-weight: 600;">0</span></td>
+                <td><span id="subtotal-cr1-add" style="font-weight: 600;">0.00</span></td>
+                <td><span id="subtotal-p2-add" style="font-weight: 600;">0</span></td>
+                <td><span id="subtotal-cr2-add" style="font-weight: 600;">0.00</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 600; text-align: left; padding-left: 15px;">3. กิจกรรมพัฒนาผู้เรียน</td>
+                <td><span id="subtotal-p1-act" style="font-weight: 600;">0</span></td>
+                <td><span style="color: var(--text-muted); font-weight: 600;">-</span></td>
+                <td><span id="subtotal-p2-act" style="font-weight: 600;">0</span></td>
+                <td><span style="color: var(--text-muted); font-weight: 600;">-</span></td>
+              </tr>
+              <tr style="background: rgba(30, 58, 138, 0.08); font-weight: bold;">
+                <td style="text-align: left; padding-left: 15px; color: var(--primary-color);">รวมทั้งสิ้น</td>
+                <td><span id="total-periods-s1" style="color: var(--primary-color);">0</span></td>
+                <td><span id="total-credits-s1" style="color: var(--primary-color);">0.00</span></td>
+                <td><span id="total-periods-s2" style="color: var(--primary-color);">0</span></td>
+                <td><span id="total-credits-s2" style="color: var(--primary-color);">0.00</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Save Actions -->
+        <div style="display:flex; justify-content:flex-end; gap:15px;">
+          <button class="btn btn-secondary" onclick="switchPage('manage')">ยกเลิก</button>
+          <button class="btn btn-primary" onclick="submitCurriculum()"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูลหลักสูตร</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ====================================================
+         PAGE: MANAGE CURRICULUMS (DATATABLE)
+         ==================================================== -->
+    <div id="page-manage" class="page-section">
+      <div class="glass-card">
+        <div class="card-title">
+          <i class="fa-solid fa-folder-open"></i> รายการโครงสร้างหลักสูตรโรงเรียน
+        </div>
+        
+        <!-- Search and Filter Bar -->
+        <div class="search-filter-bar">
+          <select id="filter-grade" onchange="loadCurriculums(1)">
+            <option value="">-- กรองระดับชั้นทั้งหมด --</option>
+            <option value="ประถมศึกษาปีที่ 1">ประถมศึกษาปีที่ 1</option>
+            <option value="ประถมศึกษาปีที่ 2">ประถมศึกษาปีที่ 2</option>
+            <option value="ประถมศึกษาปีที่ 3">ประถมศึกษาปีที่ 3</option>
+            <option value="ประถมศึกษาปีที่ 4">ประถมศึกษาปีที่ 4</option>
+            <option value="ประถมศึกษาปีที่ 5">ประถมศึกษาปีที่ 5</option>
+            <option value="ประถมศึกษาปีที่ 6">ประถมศึกษาปีที่ 6</option>
+            <option value="มัธยมศึกษาปีที่ 1">มัธยมศึกษาปีที่ 1</option>
+            <option value="มัธยมศึกษาปีที่ 2">มัธยมศึกษาปีที่ 2</option>
+            <option value="มัธยมศึกษาปีที่ 3">มัธยมศึกษาปีที่ 3</option>
+            <option value="มัธยมศึกษาปีที่ 4">มัธยมศึกษาปีที่ 4</option>
+            <option value="มัธยมศึกษาปีที่ 5">มัธยมศึกษาปีที่ 5</option>
+            <option value="มัธยมศึกษาปีที่ 6">มัธยมศึกษาปีที่ 6</option>
+          </select>
+          
+          <input type="number" id="filter-year" placeholder="ปีการศึกษา เช่น 2569" oninput="loadCurriculums(1)">
+          
+          <button class="btn btn-primary" onclick="loadCurriculums(1)"><i class="fa-solid fa-magnifying-glass"></i> ค้นหา</button>
+          <button class="btn btn-secondary" onclick="resetFilters()"><i class="fa-solid fa-arrows-rotate"></i> รีเซ็ต</button>
+        </div>
+        
+        <!-- Table container -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ระดับชั้นเรียน</th>
+                <th>แผนการเรียน / ห้องเรียน</th>
+                <th>ปีการศึกษา</th>
+                <th>สถานะ</th>
+                <th>แก้ไขล่าสุด</th>
+                <th style="width: 250px;">การจัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="manage-table-body">
+              <!-- Loaded dynamically via Apps Script -->
+              <tr>
+                <td colspan="6" style="text-align:center; padding: 30px; color:var(--text-muted);">
+                  กำลังประมวลผลข้อมูล...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Pagination controls -->
+        <div class="pagination">
+          <div class="page-info" id="pagination-info">แสดงข้อมูล 0 ถึง 0 จาก 0 รายการ</div>
+          <div class="page-controls">
+            <button class="btn btn-secondary btn-icon-only" id="btn-prev-page" onclick="prevPage()"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="btn btn-secondary btn-icon-only" id="btn-next-page" onclick="nextPage()"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ----------------------------------------------------
+       MODALS & OVERLAYS
+       ---------------------------------------------------- -->
+  
+  <!-- General Status / Progress Modal -->
+  <div class="modal-overlay" id="status-modal">
+    <div class="modal-box" style="max-width: 400px; text-align: center;">
+      <div class="loader-spinner" id="modal-spinner"></div>
+      <h3 style="color:var(--primary-color); margin-bottom:10px;" id="modal-status-title">กำลังดำเนินการ...</h3>
+      <p style="color:var(--text-muted); font-size:0.9rem;" id="modal-status-desc">กรุณารอระบบเชื่อมต่อสักครู่</p>
+      
+      <div class="progress-wrapper" id="modal-progress-wrapper" style="display:none;">
+        <div class="progress-bar-container">
+          <div class="progress-fill" id="modal-progress-fill"></div>
+        </div>
+        <div class="progress-text">
+          <span id="modal-progress-percent">0%</span>
+          <span id="modal-progress-count">0 / 0</span>
+        </div>
+      </div>
+      
+      <button class="btn btn-secondary" id="modal-btn-close" style="display:none; margin-top:20px;" onclick="hideStatusModal()">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-area"></div>
+
+  <!-- ----------------------------------------------------
+       CONTROLLER / BUSINESS LOGIC
+       ---------------------------------------------------- -->
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

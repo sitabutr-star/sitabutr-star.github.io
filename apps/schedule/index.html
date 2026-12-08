@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-">
+  <link rel="shortcut icon" type="image/png" href="https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Dynamic Page Media Size & Full-Bleed 6mm Margin for Print Layout Switching -->
+  <style id="dynamicPrintPageStyle">
+    @media print {
+      @page { size: A4 landscape !important; margin: 6mm !important; }
+    }
+  </style>
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="sita-toast-container"></div>
+
+  <!-- Premium Custom Confirm & Choice Dialog Modal -->
+  <div id="sitaConfirmModal" class="sita-dialog-overlay" onclick="closeCustomDialog(false)">
+    <div class="sita-dialog-box" id="sitaConfirmBox" onclick="event.stopPropagation()">
+      <div class="sita-dialog-icon-wrap type-danger" id="sitaConfirmIconWrap">
+        <i class="fa-solid fa-triangle-exclamation" id="sitaConfirmIcon"></i>
+      </div>
+      <h3 class="sita-dialog-title" id="sitaConfirmTitle">ยืนยันการทำรายการ</h3>
+      <div class="sita-dialog-msg" id="sitaConfirmMessage">คุณต้องการดำเนินการนี้ใช่หรือไม่?</div>
+      <div class="sita-dialog-subtext type-danger" id="sitaConfirmSubtext" style="display:none;"></div>
+      <div class="sita-dialog-actions" id="sitaConfirmActions">
+        <button type="button" class="sita-dialog-btn btn-cancel" id="sitaConfirmCancelBtn" onclick="closeCustomDialog(false)">ยกเลิก</button>
+        <button type="button" class="sita-dialog-btn btn-danger" id="sitaConfirmOkBtn" onclick="closeCustomDialog(true)">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sita-wall-app">
+  <div class="header-controls sita-wall-header">
+    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
+      <img id="mainSchoolLogo" src="https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-" alt="โลโก้โรงเรียนสีตบุตรบำรุง" referrerpolicy="no-referrer" loading="eager" style="width: 52px; height: 52px; border-radius: 50%; object-fit: contain; background: white; padding: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <h2 style="margin: 0; font-size: 1.35rem; color: #1e3a8a;">โรงเรียนสีตบุตรบำรุง</h2>
+        </div>
+        <div style="font-size: 0.875rem; color: #64748b; font-weight: 600; margin-top: 2px;">ระบบจัดตารางสอน</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-auto" onclick="generateTimetable()"><i class="fa-solid fa-wand-magic-sparkles"></i> 1. จัดตารางอัตโนมัติ</button>
+      <button class="btn-lock-all" onclick="applyAndNotifyLockedTasks()" title="นำวิชาที่ล็อควันและคาบไว้ในชีต data ใส่ลงในตารางทันที" style="display: none; background: #4338ca; color: white; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; align-items: center; gap: 6px;"><i class="fa-solid fa-lock"></i> ลงคาบล็อคทันที</button>
+      <button class="btn-save" onclick="saveToSheet()" style="display: none;"><i class="fa-solid fa-floppy-disk"></i> 2. บันทึกลงชีต</button>
+      <button class="btn-add-data" onclick="openAddDataModal()"><i class="fa-solid fa-circle-plus"></i> เพิ่มวิชา</button>
+      <button class="btn-template" onclick="downloadWorkloadTemplate()" title="ดาวน์โหลดไฟล์ Excel เทมเพลตโครงสร้างวิชา เพื่อนำไปกรอกข้อมูลภายนอก"><i class="fa-solid fa-file-excel"></i> เทมเพลต Excel</button>
+      <button class="btn-upload-template" onclick="openUploadTemplateModal()" title="อัพโหลดไฟล์เทมเพลต Excel / CSV หรือวางข้อมูลเพื่อนำเข้าโครงสร้างวิชาเข้าสู่ระบบ" style="background: #0f766e; color: white;"><i class="fa-solid fa-file-arrow-up"></i> อัพโหลด เทมเพลต</button>
+      <button class="btn-config-period" onclick="openConfigModal()"><i class="fa-solid fa-clock"></i> ตั้งค่าคาบเวลา</button>
+      <button class="btn-homeroom" onclick="openHomeroomModal()" title="กำหนดครูประจำชั้นแต่ละห้องเรียน" style="background: #15803d; color: white; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-chalkboard-user"></i> ครูประจำชั้น</button>
+      <button class="btn-sync-entities" onclick="syncSchoolEntities(true)" title="ซิงค์ข้อมูลบุคลากรครูและห้องเรียนล่าสุดจากฐานข้อมูลกลาง" style="display: none; background: #0284c7; color: white; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; align-items: center; gap: 6px;"><i class="fa-solid fa-arrows-rotate"></i> ซิงค์ฐานข้อมูล</button>
+      <button id="btnUndo" class="btn-undo" onclick="undoLastAction()" style="display: none;"><i class="fa-solid fa-rotate-left"></i> ย้อนกลับ</button>
+      <button id="btnAudit" class="btn-audit" onclick="inspectScheduleConflicts()" style="display: none;"><i class="fa-solid fa-magnifying-glass-chart"></i> ตรวจสอบตารางชน</button>
+      <button class="btn-pdf" onclick="exportToPDF(false)"><i class="fa-solid fa-print"></i> พิมพ์หน้าปัจจุบัน</button>
+      <button class="btn-pdf" style="background:#6b21a8;" onclick="exportToPDF(true)"><i class="fa-solid fa-print"></i> พิมพ์ทั้งหมด</button>
+      <button class="btn-clear" onclick="clearSchedule()"><i class="fa-solid fa-trash-can"></i> ล้างตาราง</button>
+      <button type="button" class="btn-login" onclick="openSplitScreenLogin()" title="เข้าสู่ระบบผู้ดูแล / เลือกบทบาท" style="display: none;"><i class="fa-solid fa-user-shield"></i> เข้าสู่ระบบ</button>
+      <span id="statusAction"></span>
+    </div>
+    
+    <div class="filter-section" style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div style="display: inline-flex; align-items: center; gap: 8px;">
+        <label for="educationLevel" style="font-weight: bold; font-size: 13px; margin: 0; color: #1e3a8a;"><i class="fa-solid fa-graduation-cap"></i> ระดับชั้น:</label>
+        <select id="educationLevel" onchange="onEducationLevelChange()" style="padding: 5px 10px; font-size: 13px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; background: white; color: #1e293b; cursor: pointer;">
+          <option value="all">ทุกระดับชั้น (All Levels)</option>
+          <option value="kindergarten">ระดับปฐมวัย / อนุบาล (Kindergarten)</option>
+          <option value="primary">ระดับประถมศึกษา (Primary)</option>
+          <option value="secondary">ระดับมัธยมศึกษา (Secondary)</option>
+          <option value="primary_secondary">ระดับประถมและมัธยมศึกษา (Primary & Secondary)</option>
+        </select>
+      </div>
+      <div style="display: inline-flex; align-items: center; gap: 8px;">
+        <label for="reportType" style="font-weight: bold; font-size: 13px; margin: 0;"><i class="fa-solid fa-sliders"></i> เลือกรูปแบบรายงาน:</label>
+        <select id="reportType" onchange="updateFilterOptions()">
+          <option value="room">ตารางเรียนรายห้อง</option>
+          <option value="teacher">ตารางสอนรายครู</option>
+        </select>
+      </div>
+      <div style="display: inline-flex; align-items: center; gap: 8px;">
+        <label for="reportFilter" style="font-weight: bold; font-size: 13px; margin: 0;">เลือกข้อมูลที่ต้องการดู:</label>
+        <div id="teacherSearchContainer" style="display: none; align-items: center; gap: 6px;">
+          <input type="text" id="teacherSearchInput" list="filterTeachersDatalist" placeholder="🔍 พิมพ์ชื่อครูค้นหา..." style="padding: 5px 10px; font-size: 13px; border-radius: 6px; border: 1px solid #38bdf8; background: #f0f9ff; color: #0369a1; width: 180px; max-width: 100%; font-weight: 600;" oninput="onTeacherSearchInput(this.value)" onchange="onTeacherSearchChange(this.value)">
+          <datalist id="filterTeachersDatalist"></datalist>
+        </div>
+        <select id="reportFilter" onchange="onReportFilterChange()">
+        </select>
+        <span id="teacherLevelBadge" style="display: none; padding: 4px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; align-items: center; gap: 4px;"></span>
+      </div>
+      <div id="homeroomTeacherControl" style="display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; padding: 4px 10px; border-radius: 6px; border: 1px solid #bbf7d0;">
+        <label for="homeroomTeacherInput" style="font-size: 13px; font-weight: 700; color: #166534; display: flex; align-items: center; gap: 4px; white-space: nowrap; margin: 0;">
+          <i class="fa-solid fa-chalkboard-user"></i> ครูประจำชั้น:
+        </label>
+        <input type="text" id="homeroomTeacherInput" list="teachersDatalist" placeholder="ระบุครูประจำชั้น..." style="padding: 4px 8px; font-size: 13px; font-weight: 600; border-radius: 4px; border: 1px solid #86efac; background: white; color: #14532d; width: 175px;" oninput="onHomeroomTeacherInput(this.value)" onchange="saveCurrentRoomHomeroomTeacher(this.value)">
+        <button type="button" class="btn-manage-homeroom" onclick="openHomeroomModal()" title="จัดการครูประจำชั้นทุกห้องเรียน" style="background: #16a34a; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 600;">
+          <i class="fa-solid fa-users"></i> ทุกห้อง
+        </button>
+      </div>
+      <div style="display: inline-flex; align-items: center; gap: 6px; background: #faf5ff; padding: 4px 10px; border-radius: 6px; border: 1px solid #d8b4fe;">
+        <label for="printLayoutFormat" style="font-size: 12.5px; font-weight: bold; color: #6b21a8; display: flex; align-items: center; gap: 4px; white-space: nowrap; margin: 0;">
+          <i class="fa-solid fa-print"></i> รูปแบบพิมพ์:
+        </label>
+        <select id="printLayoutFormat" onchange="onPrintLayoutFormatChange()" style="padding: 4px 8px; font-size: 12.5px; font-weight: 600; border-radius: 4px; border: 1px solid #c084fc; background: white; color: #581c87; cursor: pointer;">
+          <option value="landscape_single">รูปแบบที่ 1: A4 แนวนอน (1 ตาราง / แผ่น เต็มหน้ากระดาษ ขอบ 6mm)</option>
+          <option value="portrait_dual">รูปแบบที่ 2: A4 แนวตั้ง (2 ตาราง / แผ่น ขนาด A5, ขอบ 6mm)</option>
+        </select>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; gap: 4px;">
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: #eff6ff; padding: 4px 10px; border-radius: 6px; border: 1px solid #bfdbfe;">
+          <label for="academicSemester" style="font-weight: bold; font-size: 13px; color: #1e40af; margin: 0; display: flex; align-items: center; gap: 4px;">
+            <i class="fa-solid fa-calendar-days"></i> ภาคเรียนที่:
+          </label>
+          <select id="academicSemester" onchange="onAcademicTermChange()" style="padding: 4px 8px; font-size: 13px; font-weight: 600; border-radius: 4px; border: 1px solid #93c5fd; background: white; color: #1e3a8a; cursor: pointer;">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="ฤดูร้อน">ฤดูร้อน</option>
+          </select>
+          <label for="academicYear" style="font-weight: bold; font-size: 13px; color: #1e40af; margin: 0 0 0 6px; display: flex; align-items: center; gap: 4px;">
+            ปีการศึกษา:
+          </label>
+          <select id="academicYear" onchange="onAcademicYearChange()" style="padding: 4px 8px; font-size: 13px; font-weight: 600; border-radius: 4px; border: 1px solid #93c5fd; background: white; color: #1e3a8a; cursor: pointer;">
+            <option value="2571">2571</option>
+            <option value="2570">2570</option>
+            <option value="2569">2569</option>
+            <option value="2568">2568</option>
+            <option value="2567">2567</option>
+            <option value="2566">2566</option>
+          </select>
+        </div>
+        <div id="academicRetentionNote" style="font-size: 11.5px; color: #dc2626; font-weight: 600; display: flex; align-items: center; gap: 4px; line-height: 1.2;">
+          <i class="fa-solid fa-circle-exclamation" style="font-size: 11px; color: #dc2626;"></i>
+          <span>* หมายเหตุ: ระบบจัดเก็บข้อมูลตารางสอนย้อนหลัง 3 ปีการศึกษา หากเกินกว่า 3 ปีจะถูกลบออกโดยอัตโนมัติ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-box-header" onclick="toggleTipBox()" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; cursor: pointer; user-select: none;">
+        <span style="font-size: 14.5px; font-weight: bold; color: #0369a1; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-lightbulb" style="color: #0284c7; font-size: 16px;"></i> ขั้นตอนการจัดตารางสอนและวิธีจัดตารางอัจฉริยะ
+        </span>
+        <div class="tip-box-toggle-indicator" style="display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #0284c7; background: #ffffff; padding: 4px 10px; border-radius: 20px; border: 1px solid #bae6fd;">
+          <span>แตะดูคำแนะนำ 4 ขั้นตอน</span>
+          <i id="tipBoxToggleChevron" class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <div id="tipBoxContent">
+        <!-- Modern 4-Step Standard Workflow Banner -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-bottom: 12px;">
+          <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px 12px;">
+            <div style="font-weight: 700; color: #0284c7; font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;">
+              <i class="fa-solid fa-arrows-rotate"></i> ขั้นที่ 1: ซิงค์ฐานข้อมูล & เลือกระดับชั้น
+            </div>
+            <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
+              กด <b>"ซิงค์ฐานข้อมูล"</b> เพื่อดึงรายชื่อครูและห้องเรียนล่าสุดจาก Google Sheets และเลือก <b>"ระดับชั้น"</b> (อนุบาล, ประถม, มัธยม หรือ ทุกระดับชั้น) พร้อมตั้งค่า <b>"ภาคเรียนและปีการศึกษา"</b>
+            </div>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px 12px;">
+            <div style="font-weight: 700; color: #0284c7; font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;">
+              <i class="fa-solid fa-circle-plus"></i> ขั้นที่ 2: โครงสร้างวิชา & ครูประจำชั้น
+            </div>
+            <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
+              กด <b>"เพิ่มวิชา"</b> หรือกด <b>"เทมเพลต Excel"</b> / <b>"อัพโหลด เทมเพลต"</b> เพื่อนำเข้าข้อมูล และเมื่อดูตารางรายห้องสามารถระบุ <b>"ครูประจำชั้น"</b> (อนุบาลดึงชื่อภาษาอังกฤษแบบ Conventional จากฐานข้อมูลหลักอัตโนมัติ)
+            </div>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px 12px;">
+            <div style="font-weight: 700; color: #0284c7; font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> ขั้นที่ 3: จัดตารางสอนอัจฉริยะ
+            </div>
+            <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
+              กด <b>"1. จัดตารางอัตโนมัติ"</b> อัลกอริทึมจะกระจายคาบไม่ให้ชน หรือลากวางปรับแต่งเองได้ รองรับครู 1 คนสอนทุกระดับชั้น (1 ครูต่อ 1 ตารางสอน) ป้องกันคาบชนข้ามสายชั้นตามเวลาจริง
+            </div>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px 12px;">
+            <div style="font-weight: 700; color: #0284c7; font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;">
+              <i class="fa-solid fa-print"></i> ขั้นที่ 4: ตรวจสอบ & พิมพ์เอกสาร
+            </div>
+            <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
+              กด <b>"ตรวจสอบตารางชน"</b> &rarr; กด <b>"2. บันทึกลงชีต"</b> (ระบบจัดเก็บแยกเทอมและลบย้อนหลังเกิน 3 ปีอัตโนมัติ) และเลือก <b>"รูปแบบพิมพ์"</b> เพื่อพิมพ์ A4 แนวนอน หรือ A4 แนวตั้งประหยัดกระดาษ
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size: 12.5px; font-weight: bold; color: #0284c7; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-shapes"></i> รูปแบบการใช้งานจริง 4 รูปแบบหลัก:
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-bottom: 12px;">
+          <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 8px 10px; font-size: 11.5px; line-height: 1.5; color: #334155;">
+            <b>1. แยกเรียนหลายวิชาในห้องเดียว (Split Class):</b><br>
+            เช่น คาบชุมนุม/วิชาเลือก ในหน้าต่างเพิ่มวิชากด <b>"+ เพิ่มวิชา"</b> ระบบจะผูกกลุ่มและจัดลงคาบเดียวกันให้อัตโนมัติ
+          </div>
+          <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 8px 10px; font-size: 11.5px; line-height: 1.5; color: #334155;">
+            <b>2. ครูสอนรวมหลายห้อง (Combined Class):</b><br>
+            เช่น กิจกรรมสายชั้น/ลูกเสือ กด <b>"+ เพิ่มห้องเรียน"</b> ระบบจะผูกกลุ่มให้ทุกห้องเรียนพร้อมกันในคาบเดียว ภาระงานครูนับ 1 คาบจริง
+          </div>
+          <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 8px 10px; font-size: 11.5px; line-height: 1.5; color: #334155;">
+            <b>3. ครูคู่สอนในห้องเดียว (Co-Teaching):</b><br>
+            เช่น วิชาปฏิบัติ/กิจกรรม/ภาษาต่างประเทศ กด <b>"+ เพิ่มครูผู้สอน"</b> ระบบจะดึงครูทุกคนลงสอนห้องนี้พร้อมกันในคาบเดียว
+          </div>
+          <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 8px 10px; font-size: 11.5px; line-height: 1.5; color: #334155;">
+            <b>4. 1 วิชา สอนห้องเดียวกัน แต่สอนหลายวันและกำหนดคาบตายตัว (Multi-Day Fixed Slot):</b><br>
+            กด <b>"+ เพิ่มวันสอน"</b> ระบุวันและคาบ (เช่น คาบติดกัน <code>1-2</code> หรือไม่ติดกัน <code>1, 4</code>) คาบที่เหลือระบบจะกระจายวันอื่นให้อัตโนมัติ
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border-radius: 6px; padding: 10px 14px; border: 1px solid #bae6fd; font-size: 11.5px; color: #334155; line-height: 1.6;">
+          <div style="font-weight: bold; color: #b45309; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; font-size: 12px;">
+            <i class="fa-solid fa-triangle-exclamation"></i> <b>หมายเหตุและข้อสำคัญสำหรับการใช้งานจริง:</b>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <div>• <b>ตารางครูผู้สอน (ทุกระดับชั้น):</b> ครูที่สอนข้ามสายชั้น (อนุบาล ประถม มัธยม) ตารางสอนจะรวมทุกวิชาไว้ในแผ่นเดียว คาบอนุบาลจะแสดงเวลาจริงกำกับ และสั่งพิมพ์ A4 จบในแผ่นเดียว</div>
+            <div>• <b>การระบุครูประจำชั้น:</b> สามารถพิมพ์ระบุชื่อครูประจำชั้นที่หัวตารางเรียนรายห้องได้ทันที โดยระดับอนุบาลจะแสดงชื่อภาษาอังกฤษสากลให้อัตโนมัติ</div>
+            <div>• <b>วิชาที่จัดเป็นกลุ่มเดียวกัน:</b> วิชาที่ใช้รหัสกลุ่ม (Group ID) เดียวกัน ควรตั้ง <u>จำนวนคาบ</u> และ <u>คาบติดกัน</u> ให้เท่ากัน</div>
+            <div>• <b>การระบุคาบและสอนหลายวัน (Multi-Day & Discrete Fixed Slots):</b> คาบติดกันใช้ขีด เช่น <code>1-2</code> | คาบแยกใช้จุลภาค เช่น <code>1, 4</code> หรือกด <b>"+ เพิ่มวันสอน"</b> เพื่อกำหนดวันและคาบตามต้องการ</div>
+            <div>• <b>การนำเข้าข้อมูลผ่านไฟล์ Excel:</b> กดปุ่ม <b>"เทมเพลต Excel"</b> ด้านบนเพื่อดาวน์โหลดแบบฟอร์ม กรอกข้อมูลภาระงานแล้วนำเข้าสู่ระบบได้ทันที</div>
+            <div>• <b>ตัวเลือกการพิมพ์เอกสาร (Print Layout Formats):</b>
+              <b>รูปแบบที่ 1 (A4 แนวนอน):</b> 1 ตารางต่อแผ่น | 
+              <b>รูปแบบที่ 2 (A4 แนวตั้ง):</b> 2 ตารางต่อแผ่น (ขนาด A5)
+            </div>
+            <div>• <b>การปรับแต่งบนตาราง:</b> คลิกไอคอน <i class="fa-solid fa-lock"></i> เพื่อล็อคคาบ, ลากวางเพื่อสลับคาบ, หรือกด <i class="fa-solid fa-xmark"></i> เพื่อลบวิชาออกจากคาบ</div>
+            <div>• <b>การจัดเก็บข้อมูลย้อนหลัง:</b> ระบบจัดเก็บข้อมูลตารางสอนย้อนหลัง 3 ปีการศึกษา (ข้อมูลที่เกิน 3 ปีจะถูกล้างอัตโนมัติ)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="main-layout sita-wall-main">
+    <div class="sidebar sita-wall-sidebar">
+      <h3><i class="fa-solid fa-list-check"></i> วิชาที่ต้องจัดสอน (ลากวางได้)</h3>
+      <div id="sidebarProgressContainer" class="sidebar-progress-container">
+        <div class="sidebar-progress-text">
+          <span id="progressSummaryLabel">ความคืบหน้า</span>
+          <span id="progressPercentLabel">0%</span>
+        </div>
+        <div class="sidebar-progress-track">
+          <div id="sidebarProgressBar" class="sidebar-progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <!-- 🌟 แถบตัวกรองระดับชั้นสำหรับวิชาที่ต้องจัดสอน (Level Filter Tabs) -->
+      <div class="sidebar-level-tabs sita-wall-level-tabs" id="sidebarLevelTabs">
+        <button type="button" id="sidebarLevelAll" class="sidebar-level-btn active" onclick="setSidebarLevelFilter('all')">
+          <i class="fa-solid fa-layer-group"></i> ทั้งหมด
+        </button>
+        <button type="button" id="sidebarLevelKg" class="sidebar-level-btn" onclick="setSidebarLevelFilter('kindergarten')">
+          <i class="fa-solid fa-shapes"></i> ปฐมวัย
+        </button>
+        <button type="button" id="sidebarLevelPrimary" class="sidebar-level-btn" onclick="setSidebarLevelFilter('primary')">
+          <i class="fa-solid fa-school"></i> ประถม
+        </button>
+        <button type="button" id="sidebarLevelSecondary" class="sidebar-level-btn" onclick="setSidebarLevelFilter('secondary')">
+          <i class="fa-solid fa-graduation-cap"></i> มัธยม
+        </button>
+      </div>
+      <div class="filter-tabs">
+        <button type="button" id="tabAll" class="filter-tab-btn active" onclick="setWorkloadFilter('all')">ทั้งหมด</button>
+        <button type="button" id="tabIncomplete" class="filter-tab-btn" onclick="setWorkloadFilter('incomplete')">ยังไม่ครบ</button>
+        <button type="button" id="tabComplete" class="filter-tab-btn" onclick="setWorkloadFilter('complete')">จัดครบแล้ว</button>
+      </div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="sidebarSearchInput" class="search-input" placeholder="พิมพ์ ค้นหาชื่อวิชา / ครู / ห้อง / รหัส..." oninput="renderWorkloadList()">
+      </div>
+      <div class="workload-scroll-area" id="workloadList">กำลังโหลดข้อมูลจาก Google Sheets...</div>
+    </div>
+    
+    <div class="table-container sita-wall-table" id="timetableDisplay">
+      <div style="text-align: center; padding: 4px; color: #64748b; font-size: 14px;">กรุณากดปุ่ม "จัดตารางอัตโนมัติ" เพื่อเริ่มต้นระบบ</div>
+    </div>
+  </div>
+  </div> <!-- ปิด sita-wall-app (CSS Scoping Wall) -->
+
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-box" style="width: 580px; max-width: 95%; max-height: 92vh; display: flex; flex-direction: column;">
+      <h3 style="flex-shrink: 0; margin-bottom: 12px;"><i class="fa-solid fa-pen-to-square" style="color: #0284c7;"></i> แก้ไขข้อมูลวิชาและจัดกลุ่ม</h3>
+      <div id="modalSubjectName" style="display:none;"></div>
+      
+      <input type="hidden" id="modalTaskId">
+      <input type="hidden" id="modalSheetRow">
+      <input type="hidden" id="modalOldGroupId">
+
+      <div style="flex-grow: 1; overflow-y: auto; padding-right: 4px;">
+        <!-- 📚 ส่วนระบุรายวิชา (Dynamic Multi-Subject) -->
+        <div class="smart-section-card">
+          <div class="smart-section-header">
+            <label class="smart-section-title">
+              <i class="fa-solid fa-book-bookmark" style="color: #059669;"></i> รายวิชา: <span style="color:#ef4444;">*</span>
+              <small style="color: #64748b; font-weight: normal;">(รหัสวิชา และชื่อวิชา กด + เพื่อเพิ่มหลายวิชาได้)</small>
+            </label>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 3px 8px; background: #dcfce7; color: #166534; border: 1px solid #86efac; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="addEditSubjectRow()">
+              <i class="fa-solid fa-plus"></i> เพิ่มวิชา
+            </button>
+          </div>
+          <div id="editSubjectsContainer" style="display: flex; flex-direction: column; gap: 6px;">
+            <!-- แถวรายวิชาจะถูกสร้างแบบไดนามิกที่นี่ -->
+          </div>
+
+          <!-- ตัวเลือกรูปแบบกรณีระบุมากกว่า 1 วิชา -->
+          <div id="editMultiSubjectModeSection" style="display: none; background: #ffffff; border: 1px dashed #86efac; border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 12px;">
+            <div style="font-weight: 700; color: #166534; margin-bottom: 5px;">รูปแบบการจัดตารางเมื่อมีหลายวิชา:</div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e293b; font-weight: normal;">
+                <input type="radio" name="editMultiSubjectMode" value="split-subjects" checked onchange="updateEditGroupHelperBadge()">
+                <b>1 คาบ แยกเรียนหลายวิชาในห้องเดียวกัน (Split Class)</b> เช่น กิจกรรมชุมนุม, วิชาเลือกเสรี
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e293b; font-weight: normal;">
+                <input type="radio" name="editMultiSubjectMode" value="batch-subjects" onchange="updateEditGroupHelperBadge()">
+                <b>บันทึกหลายวิชาพร้อมกันคนละคาบ (Batch Add)</b>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 👥 ส่วนระบุครูผู้สอน (Dynamic Multi-Teacher) -->
+        <div class="smart-section-card">
+          <div class="smart-section-header">
+            <label class="smart-section-title">
+              <i class="fa-solid fa-chalkboard-user" style="color: #0284c7;"></i> ครูผู้สอน: <span style="color:#ef4444;">*</span>
+              <small style="color: #64748b; font-weight: normal;">(ระบุได้มากกว่า 1 ท่านสำหรับครูคู่สอน Co-teaching)</small>
+            </label>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 3px 8px; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="addEditTeacherRow()">
+              <i class="fa-solid fa-user-plus"></i> เพิ่มครูผู้สอน
+            </button>
+          </div>
+          <div id="editTeachersContainer" style="display: flex; flex-direction: column; gap: 4px;">
+            <!-- แถวครูผู้สอนจะถูกแสดงที่นี่ -->
+          </div>
+        </div>
+
+        <!-- 🏫 ส่วนระบุห้องเรียน (Dynamic Multi-Room) -->
+        <div class="smart-section-card">
+          <div class="smart-section-header">
+            <label class="smart-section-title">
+              <i class="fa-solid fa-school" style="color: #16a34a;"></i> ห้องเรียน / ชั้นเรียน: <span style="color:#ef4444;">*</span>
+              <small style="color: #64748b; font-weight: normal;">(ระบุได้มากกว่า 1 ห้องสำหรับเรียนรวมหรือแยกห้อง)</small>
+            </label>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 3px 8px; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="addEditRoomRow()">
+              <i class="fa-solid fa-plus"></i> เพิ่มห้องเรียน
+            </button>
+          </div>
+          <div id="editRoomsContainer" style="display: flex; flex-direction: column; gap: 4px;">
+            <!-- แถวห้องเรียนจะถูกแสดงที่นี่ -->
+          </div>
+
+          <!-- ตัวเลือกรูปแบบกรณีเลือกมากกว่า 1 ห้อง -->
+          <div id="editMultiRoomModeSection" style="display: none; background: #ffffff; border: 1px dashed #86efac; border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 12px;">
+            <div style="font-weight: 700; color: #166534; margin-bottom: 5px;">รูปแบบการสอนข้ามห้อง:</div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e293b; font-weight: normal;">
+                <input type="radio" name="editMultiRoomMode" value="multi-room-separate" checked onchange="updateEditGroupHelperBadge()">
+                <b>แยกสอนคนละเวลา/คนละคาบ (Separate Classes)</b> สร้างวิชาแยกห้องให้อัตโนมัติ ไม่ชนกัน
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e293b; font-weight: normal;">
+                <input type="radio" name="editMultiRoomMode" value="combined-rooms" onchange="updateEditGroupHelperBadge()">
+                <b>เรียนรวมกันในคาบเดียวกัน (Combined Class)</b> เช่น ลูกเสือ, ชุมนุม, กิจกรรมสายชั้น
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- จำนวนคาบและคาบติดกัน -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>จำนวนคาบ/สัปดาห์: <span style="color:#ef4444;">*</span></label>
+            <input type="number" id="modalPeriods" min="1" max="20" onchange="updateEditGroupHelperBadge()">
+          </div>
+          <div class="form-group">
+            <label>คาบที่ต้องการให้ติดกัน:</label>
+            <select id="modalConsecutive">
+              <option value="1">1 คาบ (ไม่ติดกัน)</option>
+              <option value="2">2 คาบติดกัน</option>
+              <option value="3">3 คาบติดกัน</option>
+              <option value="4">4 คาบติดกัน</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ✨ ป้ายแนะนำ Group ID อัตโนมัติ (Dynamic Group Helper Badge for Edit) -->
+        <div id="editGroupHelperBadge" class="group-helper-badge mode-single">
+          <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 16px; margin-top: 2px;"></i>
+          <div>
+            <div style="font-weight: 700;" id="editGroupHelperTitle">วิชาเดี่ยวปกติ</div>
+            <div id="editGroupHelperText" style="font-size: 11.5px; opacity: 0.9;">บันทึก 1 วิชาสำหรับห้องนี้ โดยระบบจะจัดลงตารางตามปกติ</div>
+          </div>
+        </div>
+
+        <!-- ⚠️ กล่องแจ้งเตือนการชนแบบเรียลไทม์ (Live Conflict Warning Box for Edit) -->
+        <div id="editLiveConflictWarningBox" class="conflict-warning-box">
+          <div style="font-weight: 700; display: flex; align-items: center; gap: 5px; margin-bottom: 4px;">
+            <i class="fa-solid fa-triangle-exclamation"></i> ตรวจพบคาบชนกับตารางปัจจุบัน:
+          </div>
+          <div id="editLiveConflictDetails" style="font-size: 11.5px; line-height: 1.5;"></div>
+        </div>
+
+        <!-- ส่วนกำหนดวันและคาบล็อคตายตัว (Multi-Day Fixed Slot Engine) -->
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <label style="font-weight: 700; color: #166534; font-size: 13px; margin: 0;">
+              <i class="fa-solid fa-calendar-check" style="color: #15803d;"></i> กำหนดวันและคาบล็อคตายตัว (Multi-Day & Single-Day)
+            </label>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 3px 8px; background: #dcfce7; color: #166534; border: 1px solid #86efac; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="addFixedSlotRow()">
+              <i class="fa-solid fa-plus"></i> เพิ่มวันสอน
+            </button>
+          </div>
+          
+          <div id="modalFixedSlotsContainer" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- แถววันและคาบจะถูกแสดงและจัดการแบบไดนามิกที่นี่ -->
+          </div>
+        </div>
+
+        <!-- กล่องแสดงข้อมูลกลุ่มเดิม (Group Workload Engine) -->
+        <div id="modalGroupMembersBanner" style="display:none; background: #faf5ff; border: 1px solid #d8b4fe; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+            <span style="font-weight: bold; color: #6b21a8; font-size: 13px;">
+              <i class="fa-solid fa-users-rectangle"></i> ข้อมูลกลุ่มวิชาเดิม (<span id="modalGroupMemberCount">0</span> ท่าน)
+            </span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span id="modalGroupBadge" style="background: #e9d5ff; color: #581c87; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: bold;"></span>
+              <button type="button" class="btn-secondary" style="font-size: 11px; padding: 2px 8px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="unlinkCurrentGroup()" title="ลบ Group ID เพื่อแยกสอนแต่ละห้องอย่างอิสระ"><i class="fa-solid fa-unlink"></i> ปลดกลุ่ม (แยกสอนคนละคาบ)</button>
+            </div>
+          </div>
+          <div id="modalGroupMembersList" style="font-size: 12px; color: #4c1d95; line-height: 1.6; max-height: 120px; overflow-y: auto;"></div>
+          <label style="display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #6b21a8; font-weight: 600; cursor: pointer; border-top: 1px dashed #e9d5ff; padding-top: 6px;">
+            <input type="checkbox" id="modalSyncGroupConditions" checked> ซิงค์จำนวนคาบ, คาบติดกัน และเงื่อนไขวัน/คาบล็อค ให้ครูทุกคนในกลุ่มพร้อมกัน
+          </label>
+        </div>
+
+        <!-- Inputs ดั้งเดิมสำหรับความเข้ากันได้ 100% (e2e_deep_guard.js & legacy DOM) -->
+        <div style="display: none;">
+          <input type="text" id="modalSubjectCode" oninput="onModalSubjectCodeInput(this.value)">
+          <input type="text" id="modalSubject" oninput="onModalSubjectNameInput(this.value)">
+          <input type="text" id="modalTeacher">
+          <input type="text" id="modalRoom">
+          <input type="text" id="modalGroupId">
+          <select id="modalFixedDay">
+            <option value="">-- ไม่ระบุ (ให้อัลกอริทึมจัด) --</option>
+            <option value="จันทร์">จันทร์</option>
+            <option value="อังคาร">อังคาร</option>
+            <option value="พุธ">พุธ</option>
+            <option value="พฤหัสบดี">พฤหัสบดี</option>
+            <option value="ศุกร์">ศุกร์</option>
+          </select>
+          <select id="modalFixedPeriod">
+            <option value="">-- ไม่ระบุ (ให้อัลกอริทึมจัด) --</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="modal-actions" style="flex-shrink: 0; margin-top: 10px;">
+        <button type="button" class="btn-modal-delete" id="btnModalDelete" onclick="deleteWorkloadFromModal()"><i class="fa-solid fa-trash-can"></i> ลบวิชานี้</button>
+        <button type="button" class="btn-modal-cancel" onclick="closeSettingsModal()">ยกเลิก</button>
+        <button type="button" class="btn-modal-save" onclick="saveSettingsModal()"><i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไข</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1: เพิ่มวิชาลงชีต data (Smart Multi-Teacher & Multi-Room Grouping Engine) -->
+  <div class="modal-overlay" id="addDataModal">
+    <div class="modal-box" style="width: 580px; max-width: 95%; max-height: 92vh; display: flex; flex-direction: column;">
+      <h3 style="flex-shrink: 0; margin-bottom: 12px;"><i class="fa-solid fa-circle-plus" style="color: #059669;"></i> เพิ่มรายวิชาและจัดกลุ่มอัจฉริยะ</h3>
+      
+      <div style="flex-grow: 1; overflow-y: auto; padding-right: 4px;">
+        <!-- 📚 ส่วนระบุรายวิชา (Dynamic Multi-Subject & Two-way Autocomplete) -->
+        <div class="smart-section-card">
+          <div class="smart-section-header">
+            <label class="smart-section-title">
+              <i class="fa-solid fa-book-bookmark" style="color: #059669;"></i> รายวิชา: <span style="color:#ef4444;">*</span>
+              <small style="color: #64748b; font-weight: normal;">(รหัสวิชา และชื่อวิชา กด + เพื่อเพิ่มหลายวิชาได้)</small>
+            </label>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 3px 8px; background: #dcfce7; color: #166534; border: 1px solid #86efac; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="addNewSubjectRow()">
+              <i class="fa-solid fa-plus"></i> เพิ่มวิชา
+            </button>
+          </div>
+          <div id="newSubjectsContainer" style="display: flex; flex-direction: column; gap: 6px;">
+            <!-- แถวรายวิชาจะถูกสร้างแบบไดนามิกที่นี่ -->
+          </div>
+
+          <!-- ตัวเลือกรูปแบบกรณีระบุมากกว่า 1 วิชา -->
+          <div id="multiSubjectModeSection" style="display: none; background: #ffffff; border: 1px dashed #86efac; border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 12px;">
+            <div style="font-weight: 700; color: #166534; margin-bottom: 5px;">รูปแบบการจัดตารางเมื่อมีหลายวิชา:</div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e293b; font-weight: normal;">
+                <input type="radio" name="newMultiSubjectMode" value="split-subjects" checked onchange="updateGroupHelperBadge()">
+                <b>1 คาบ แยกเรียนหลายวิชาในห้องเดียวกัน (Split Class)</b> เช่น กิจกรรมชุมนุม, วิชาเลือกเสรี (จัดลงคาบเดียวกัน ผูก Group ID อัตโนมัติ)
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e293b; font-weight: normal;">
+                <input type="radio" name="newMultiSubjectMode" value="batch-subjects" onchange="updateGroupHelperBadge()">
+                <b>บันทึกหลายวิชาพร้อมกันคนละคาบ (Batch Add)</b> เพิ่มวิชาปกติของห้องนี้ลงชีต data ทีเดียว ไม่ผูก Group ID
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 👥 ส่วนระบุครูผู้สอน (Dynamic Multi-Teacher) -->
+        <div class="smart-section-card">
+          <div class="smart-section-header">
+            <label class="smart-section-title">
+              <i class="fa-solid fa-chalkboard-user" style="color: #0284c7;"></i> ครูผู้สอน: <span style="color:#ef4444;">*</span>
+              <small style="color: #64748b; font-weight: normal;">(ระบุได้มากกว่า 1 ท่านสำหรับครูคู่สอน)</small>
+            </label>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 3px 8px; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="addNewTeacherRow()">
+              <i class="fa-solid fa-user-plus"></i> เพิ่มครูผู้สอน
+            </button>
+          </div>
+          <div id="newTeachersContainer" style="display: flex; flex-direction: column; gap: 4px;">
+            <!-- แถวครูผู้สอนจะถูกแสดงที่นี่ -->
+          </div>
+        </div>
+
+        <!-- 🏫 ส่วนระบุห้องเรียน (Dynamic Multi-Room) -->
+        <div class="smart-section-card">
+          <div class="smart-section-header">
+            <label class="smart-section-title">
+              <i class="fa-solid fa-school" style="color: #16a34a;"></i> ห้องเรียน / ชั้นเรียน: <span style="color:#ef4444;">*</span>
+              <small style="color: #64748b; font-weight: normal;">(ระบุได้มากกว่า 1 ห้องสำหรับเรียนรวมหรือแยกห้อง)</small>
+            </label>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 3px 8px; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="addNewRoomRow()">
+              <i class="fa-solid fa-plus"></i> เพิ่มห้องเรียน
+            </button>
+          </div>
+          <div id="newRoomsContainer" style="display: flex; flex-direction: column; gap: 4px;">
+            <!-- แถวห้องเรียนจะถูกแสดงที่นี่ -->
+          </div>
+
+          <!-- ตัวเลือกรูปแบบกรณีเลือกมากกว่า 1 ห้อง -->
+          <div id="multiRoomModeSection" style="display: none; background: #ffffff; border: 1px dashed #86efac; border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 12px;">
+            <div style="font-weight: 700; color: #166534; margin-bottom: 5px;">รูปแบบการสอนข้ามห้อง:</div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e293b; font-weight: normal;">
+                <input type="radio" name="newMultiRoomMode" value="multi-room-separate" checked onchange="updateGroupHelperBadge()">
+                <b>แยกสอนคนละเวลา/คนละคาบ (Separate Classes)</b> สร้างวิชาแยกห้องให้อัตโนมัติ ไม่ชนกัน
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e293b; font-weight: normal;">
+                <input type="radio" name="newMultiRoomMode" value="combined-rooms" onchange="updateGroupHelperBadge()">
+                <b>เรียนรวมกันในคาบเดียวกัน (Combined Class)</b> เช่น ลูกเสือ, ชุมนุม, กิจกรรมสายชั้น
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- จำนวนคาบและคาบติดกัน -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>จำนวนคาบ/สัปดาห์: <span style="color:#ef4444;">*</span></label>
+            <input type="number" id="newDataPeriods" min="1" max="20" value="2" onchange="updateGroupHelperBadge()">
+          </div>
+          <div class="form-group">
+            <label>คาบที่ต้องการให้ติดกัน:</label>
+            <select id="newDataConsecutive">
+              <option value="1">1 คาบ (ไม่ติดกัน)</option>
+              <option value="2">2 คาบติดกัน</option>
+              <option value="3">3 คาบติดกัน</option>
+              <option value="4">4 คาบติดกัน</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ✨ ป้ายแนะนำ Group ID อัตโนมัติ (Dynamic Group Helper Badge) -->
+        <div id="groupHelperBadge" class="group-helper-badge mode-single">
+          <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 16px; margin-top: 2px;"></i>
+          <div>
+            <div style="font-weight: 700;" id="groupHelperTitle">วิชาเดี่ยวปกติ</div>
+            <div id="groupHelperText" style="font-size: 11.5px; opacity: 0.9;">บันทึก 1 วิชาสำหรับห้องนี้ โดยระบบจะจัดลงตารางตามปกติ</div>
+          </div>
+        </div>
+
+        <!-- ⚠️ กล่องแจ้งเตือนการชนแบบเรียลไทม์ (Live Conflict Warning Box) -->
+        <div id="liveConflictWarningBox" class="conflict-warning-box">
+          <div style="font-weight: 700; display: flex; align-items: center; gap: 5px; margin-bottom: 4px;">
+            <i class="fa-solid fa-triangle-exclamation"></i> ตรวจพบคาบชนกับตารางปัจจุบัน:
+          </div>
+          <div id="liveConflictDetails" style="font-size: 11.5px; line-height: 1.5;"></div>
+        </div>
+
+        <!-- ส่วนกำหนดวันและคาบล็อคตายตัว (Multi-Day Fixed Slot Engine) -->
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <label style="font-weight: 700; color: #166534; font-size: 13px; margin: 0;">
+              <i class="fa-solid fa-calendar-check" style="color: #15803d;"></i> กำหนดวันและคาบล็อคตายตัว (Multi-Day & Single-Day)
+            </label>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 3px 8px; background: #dcfce7; color: #166534; border: 1px solid #86efac; cursor: pointer; border-radius: 4px; font-weight: 600;" onclick="addNewFixedSlotRow()">
+              <i class="fa-solid fa-plus"></i> เพิ่มวันสอน
+            </button>
+          </div>
+          
+          <div id="newFixedSlotsContainer" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- แถววันและคาบจะถูกแสดงและจัดการแบบไดนามิกที่นี่ -->
+          </div>
+        </div>
+
+        <!-- Inputs ดั้งเดิมสำหรับความเข้ากันได้ 100% (e2e_deep_guard.js & legacy DOM) -->
+        <div style="display: none;">
+          <input type="text" id="newDataSubjectCode" oninput="onNewSubjectCodeInput(this.value)">
+          <input type="text" id="newDataSubjectName" oninput="onNewSubjectNameInput(this.value)">
+          <input type="text" id="newDataTeacher">
+          <input type="text" id="newDataRoom">
+          <input type="text" id="newDataGroupId">
+          <select id="newDataFixedDay">
+            <option value="">-- ไม่ระบุ (ให้อัลกอริทึมจัด) --</option>
+            <option value="จันทร์">จันทร์</option>
+            <option value="อังคาร">อังคาร</option>
+            <option value="พุธ">พุธ</option>
+            <option value="พฤหัสบดี">พฤหัสบดี</option>
+            <option value="ศุกร์">ศุกร์</option>
+          </select>
+          <input type="text" id="newDataFixedPeriod" value="">
+        </div>
+      </div>
+
+      <div class="modal-actions" style="flex-shrink: 0; margin-top: 12px;">
+        <button type="button" class="btn-modal-cancel" onclick="closeAddDataModal()">ยกเลิก</button>
+        <button type="button" class="btn-modal-save" style="background:#059669;" onclick="saveNewDataEntry()"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: อัพโหลดเทมเพลตโครงสร้างวิชาเข้าระบบ (Excel / CSV / Pasted Text) -->
+  <div class="modal-overlay" id="uploadTemplateModal" onclick="closeUploadTemplateModal()">
+    <div class="modal-box" onclick="event.stopPropagation()" style="width: 780px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px; flex-shrink: 0;">
+        <h3 style="margin: 0; color: #0f766e; display: flex; align-items: center; gap: 8px; font-size: 17px;">
+          <i class="fa-solid fa-file-arrow-up"></i> อัพโหลด เทมเพลตโครงสร้างวิชาเข้าระบบ
+        </h3>
+        <button type="button" onclick="closeUploadTemplateModal()" style="background: none; border: none; font-size: 22px; color: #94a3b8; cursor: pointer; padding: 0 4px; line-height: 1;">&times;</button>
+      </div>
+
+      <!-- แท็บเลือกโหมด: อัพโหลดไฟล์ / คัดลอกมาวาง -->
+      <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-shrink: 0;">
+        <button type="button" id="tabUploadFile" class="upload-tab-btn active" onclick="switchUploadTab('file')" style="background: #0f766e; color: white; padding: 7px 14px; border-radius: 6px; font-size: 13px;">
+          <i class="fa-solid fa-file-excel"></i> อัพโหลดไฟล์ (.xls, .xlsx, .csv)
+        </button>
+        <button type="button" id="tabUploadPaste" class="upload-tab-btn" onclick="switchUploadTab('paste')" style="background: #f1f5f9; color: #475569; padding: 7px 14px; border-radius: 6px; font-size: 13px;">
+          <i class="fa-solid fa-paste"></i> วางข้อมูลตาราง (Copy & Paste จาก Excel)
+        </button>
+      </div>
+
+      <div style="flex-grow: 1; overflow-y: auto; padding-right: 4px;">
+        <!-- โหมดที่ 1: เลือกไฟล์ -->
+        <div id="uploadFileSection" style="margin-bottom: 12px;">
+          <div id="dropZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleFileDrop(event)" onclick="triggerFileInput()" style="border: 2px dashed #0f766e; background: #f0fdfa; border-radius: 8px; padding: 24px 16px; text-align: center; cursor: pointer; transition: all 0.2s;">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 36px; color: #0f766e; margin-bottom: 8px; display: block;"></i>
+            <div style="font-weight: bold; font-size: 14.5px; color: #134e4a;">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</div>
+            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">รองรับไฟล์เทมเพลต .xls, .xlsx, .csv (คงสภาพเลขศูนย์นำหน้า 100%)</div>
+            <input type="file" id="fileInput" accept=".xls,.xlsx,.csv,.xml,.tsv,.txt" style="display: none;" onchange="handleFileSelect(event)">
+          </div>
+          <div id="fileInfoBox" style="display: none; margin-top: 8px; padding: 8px 12px; background: #e0f2fe; border-radius: 6px; font-size: 12px; color: #0369a1; align-items: center; justify-content: space-between;">
+            <span id="fileNameLabel"><i class="fa-solid fa-file-lines"></i> <b>ไฟล์:</b> -</span>
+            <span id="fileSizeLabel"></span>
+          </div>
+        </div>
+
+        <!-- โหมดที่ 2: วางข้อความ -->
+        <div id="uploadPasteSection" style="display: none; margin-bottom: 12px;">
+          <textarea id="pasteTextArea" rows="6" placeholder="คัดลอกเซลล์จากโปรแกรม Excel หรือ Google Sheets แล้ววางที่นี่ได้ทันที (ระบบจะตรวจสอบหัวตารางและแยกคอลัมน์อัตโนมัติ)..." style="width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 12px; resize: vertical;" oninput="handlePastedTextChange()"></textarea>
+        </div>
+
+        <!-- ตัวเลือกรูปแบบการนำเข้า -->
+        <div style="display: flex; gap: 16px; align-items: center; background: #f8fafc; padding: 10px 14px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 12px; flex-wrap: wrap;">
+          <label style="font-size: 13px; font-weight: bold; color: #334155; margin: 0;">รูปแบบการนำเข้า:</label>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; margin: 0;">
+            <input type="radio" id="importModeAppend" name="importMode" value="append" checked> <b>เพิ่มต่อท้ายข้อมูลเดิม (Append)</b>
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; color: #dc2626; margin: 0;">
+            <input type="radio" id="importModeOverwrite" name="importMode" value="overwrite"> <b>ล้างและแทนที่ข้อมูลเดิมทั้งหมด (Overwrite)</b>
+          </label>
+        </div>
+
+        <!-- ตารางแสดงตัวอย่างข้อมูล (Preview Table) -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px;">
+          <div id="previewSummary" style="padding: 7px 12px; background: #f1f5f9; font-size: 12px; font-weight: bold; color: #475569; border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center;">
+            <span><i class="fa-solid fa-table-list"></i> ตารางตัวอย่างข้อมูลที่พร้อมนำเข้า</span>
+            <span id="parsedRowCountBadge" style="color: #0f766e; background: #ccfbf1; padding: 2px 8px; border-radius: 10px; font-size: 11px;">0 รายการ</span>
+          </div>
+          <div style="max-height: 220px; overflow-y: auto;">
+            <table class="modal-table" id="previewTable" style="margin: 0; font-size: 11.5px; width: 100%;">
+              <thead>
+                <tr>
+                  <th style="width: 35px; text-align: center;">ที่</th>
+                  <th>รหัสวิชา</th>
+                  <th>ชื่อวิชา</th>
+                  <th>ชั้น/ห้อง</th>
+                  <th>ครูผู้สอน</th>
+                  <th style="text-align: center;">คาบ</th>
+                  <th style="text-align: center;">คาบติดกัน</th>
+                  <th>รหัสกลุ่ม</th>
+                  <th>วันที่ล็อค</th>
+                  <th>คาบที่ล็อค</th>
+                </tr>
+              </thead>
+              <tbody id="previewTableBody">
+                <tr><td colspan="10" style="text-align: center; color: #94a3b8; padding: 24px;">ยังไม่มีข้อมูล กรุณาเลือกไฟล์หรือวางข้อมูลตาราง</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ปุ่มควบคุม Modal -->
+      <div class="modal-actions" style="flex-shrink: 0; margin-top: 10px;">
+        <button type="button" class="btn-modal-cancel" onclick="closeUploadTemplateModal()">ยกเลิก</button>
+        <button type="button" id="btnConfirmImport" class="btn-modal-save" onclick="executeTemplateImport()" style="background: #0f766e; opacity: 0.6;" disabled>
+          <i class="fa-solid fa-file-import"></i> ยืนยันนำเข้าข้อมูลเข้าระบบ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: ตั้งค่าคาบเวลา timetable_config -->
+  <div class="modal-overlay" id="configModal">
+    <div class="modal-box" style="width: 620px; max-width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+      <h3 style="flex-shrink: 0;"><i class="fa-solid fa-clock" style="color: #0284c7;"></i> ตั้งค่าคาบเวลา</h3>
+      
+      <div style="flex-grow: 1; overflow-y: auto; margin-bottom: 12px; padding-right: 4px;">
+        <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+          <button type="button" id="tabConfigPrimary" onclick="switchConfigLevelTab('primary')" style="padding: 6px 12px; font-size: 12px; font-weight: bold; border-radius: 4px; border: 1px solid #0284c7; background: #0284c7; color: white; cursor: pointer;">ประถมและมัธยม</button>
+          <button type="button" id="tabConfigKindergarten" onclick="switchConfigLevelTab('kindergarten')" style="padding: 6px 12px; font-size: 12px; font-weight: bold; border-radius: 4px; border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; cursor: pointer;">อนุบาล (Kindergarten)</button>
+        </div>
+        <div id="configPeriodsContainer" style="border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; margin-bottom: 16px;">
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px;">
+          <div style="font-weight: bold; font-size: 13px; color: #0f172a; margin-bottom: 10px;">
+            <i class="fa-solid fa-circle-plus" style="color: #0284c7;"></i> เพิ่มคาบเวลาใหม่:
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ชื่อคาบ: <small style="display:inline; color:#64748b;">(เช่น คาบ 1, พักกลางวัน)</small></label>
+              <input type="text" id="newPeriodName" placeholder="เช่น คาบ 1">
+            </div>
+            <div class="form-group">
+              <label>กิจกรรมประจำคาบ: <small style="display:inline; color:#64748b;">(ถ้ามี)</small></label>
+              <input type="text" id="newPeriodActivity" placeholder="เช่น พักรับประทานอาหารกลางวัน">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>เวลาเริ่มต้น: <span style="color:#ef4444;">*</span></label>
+              <input type="text" id="newPeriodStartTime" placeholder="เช่น 08:30">
+            </div>
+            <div class="form-group">
+              <label>เวลาสิ้นสุด: <span style="color:#ef4444;">*</span></label>
+              <input type="text" id="newPeriodEndTime" placeholder="เช่น 09:20">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="flex-shrink: 0; margin-top: 10px;">
+        <button class="btn-modal-cancel" onclick="closeConfigModal()">ปิด</button>
+        <button class="btn-modal-save" style="background:#0284c7;" onclick="saveNewPeriodConfig()"><i class="fa-solid fa-plus"></i> บันทึกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: กำหนดครูประจำชั้นแต่ละห้องเรียน (Homeroom Teachers Modal) -->
+  <div class="modal-overlay sita-wall-modal" id="homeroomModal" onclick="closeHomeroomModal()" style="display: none; align-items: center; justify-content: center; z-index: 10045;">
+    <div class="modal-box" onclick="event.stopPropagation()" style="width: 760px; max-width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 12px;">
+        <h3 style="margin: 0; color: #166534; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-chalkboard-user"></i> กำหนดครูประจำชั้นแต่ละห้องเรียน (Homeroom Teachers)
+        </h3>
+        <button type="button" class="btn-close-modal" onclick="closeHomeroomModal()" style="background: none; border: none; font-size: 22px; color: #94a3b8; cursor: pointer; line-height: 1;">&times;</button>
+      </div>
+      <div style="font-size: 12.5px; color: #475569; margin-bottom: 12px; background: #f8fafc; padding: 8px 12px; border-radius: 6px; border: 1px solid #e2e8f0; line-height: 1.5;">
+        <i class="fa-solid fa-circle-info" style="color: #0284c7;"></i> ครูประจำชั้นจะแสดงในหัวเรื่องตารางด้านหน้าภาคเรียน โดยระดับปฐมวัย/อนุบาลจะดึงชื่อภาษาอังกฤษแบบสากล (Conventional) จาก<b>ฐานข้อมูลบุคลากรหลัก (1142Gff8c6lrFLn7UkvVjyzrj3huVS30GilbizDDdCdY)</b> โดยตรง ส่วนประถมและมัธยมแสดงเป็นภาษาไทย
+      </div>
+      <div id="homeroomModalBody" style="overflow-y: auto; flex-grow: 1; margin: 4px 0 12px 0; max-height: 55vh; border: 1px solid #e2e8f0; border-radius: 6px;">
+      </div>
+      <div class="modal-actions" style="flex-shrink: 0; margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-modal-cancel" onclick="closeHomeroomModal()">ปิด</button>
+        <button type="button" class="btn-modal-save" style="background: #16a34a;" onclick="saveAllHomeroomTeachers()"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูลทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: ตรวจสอบความขัดแย้งของตารางสอน (Conflict Inspector) -->
+  <div class="modal-overlay" id="auditModal">
+    <div class="modal-box" style="width: 600px; max-width: 95%; max-height: 85vh; display: flex; flex-direction: column;">
+      <h3 style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+        <span><i class="fa-solid fa-magnifying-glass-chart" style="color: #0284c7;"></i> ตรวจสอบความขัดแย้งตารางสอน</span>
+        <span id="auditBadgeSummary" style="font-size: 12px; padding: 3px 10px; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: bold;">0 ข้อขัดแย้ง</span>
+      </h3>
+      <div id="auditModalBody" style="overflow-y: auto; flex-grow: 1; margin: 10px 0; font-size: 12.5px; line-height: 1.6; max-height: 55vh;">
+      </div>
+      <div class="modal-actions" style="flex-shrink: 0; margin-top: 10px;">
+        <button class="btn-modal-cancel" onclick="closeAuditModal()">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: รายละเอียดภาระงานสอนรายครู (Teacher Workload Breakdown Modal) -->
+  <div class="modal-overlay" id="teacherWorkloadModal" style="display: none; align-items: center; justify-content: center; z-index: 10040;">
+    <div class="modal-box" style="width: 600px; max-width: 95%; max-height: 85vh; display: flex; flex-direction: column;">
+      <h3 style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+        <span><i class="fa-solid fa-chalkboard-user" style="color: #0284c7;"></i> รายละเอียดภาระงานสอนรายครู</span>
+        <span id="teacherWorkloadModalBadge" style="font-size: 12px; padding: 3px 10px; border-radius: 12px; background: #e0f2fe; color: #0369a1; font-weight: bold;">0 คาบ/สัปดาห์</span>
+      </h3>
+      <div style="font-size: 14px; font-weight: bold; color: #1e293b; margin-bottom: 4px;" id="teacherWorkloadModalName">ครูผู้สอน</div>
+      <div id="teacherWorkloadModalBody" style="overflow-y: auto; flex-grow: 1; margin: 10px 0; font-size: 12.5px; line-height: 1.6; max-height: 55vh;">
+      </div>
+      <div class="modal-actions" style="flex-shrink: 0; margin-top: 10px;">
+        <button class="btn-modal-cancel" onclick="closeTeacherWorkloadModal()">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: หน้าต่างเข้าสู่ระบบแบบ Split-Screen Login Page Architecture -->
+  <div class="modal-overlay sita-wall-modal" id="splitScreenLoginModal" style="display: none; align-items: center; justify-content: center; z-index: 10050;">
+    <div class="sita-login-split-container sita-wall-login">
+      <!-- ด้านซ้าย: Branding & Visual Panel -->
+      <div class="sita-login-brand-side">
+        <img class="sita-login-logo" src="https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-" alt="โลโก้โรงเรียนสีตบุตรบำรุง" referrerpolicy="no-referrer">
+        <h2 class="sita-login-brand-title">โรงเรียนสีตบุตรบำรุง</h2>
+        <div class="sita-login-brand-subtitle">SitabutrBamrung School</div>
+        <div class="sita-login-brand-badge"><i class="fa-solid fa-shield-halved"></i> Enterprise Web App Architecture</div>
+        <p class="sita-login-brand-desc">ระบบจัดตารางสอนและบริหารจัดการเวลาเรียนอัจฉริยะ<br>สถาปัตยกรรมความปลอดภัยระดับสูงและรองรับข้อมูลขนาดใหญ่</p>
+      </div>
+
+      <!-- ด้านขวา: Authentication Form Panel -->
+      <div class="sita-login-form-side">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 style="margin: 0; color: #1e3a8a; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-right-to-bracket" style="color: #0284c7;"></i> เข้าสู่ระบบจัดการ
+          </h3>
+          <button type="button" onclick="closeSplitScreenLogin()" style="background: none; border: none; font-size: 18px; color: #94a3b8; cursor: pointer; padding: 4px;" title="ปิดหน้าต่าง">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="splitScreenLoginForm" onsubmit="event.preventDefault(); submitSplitScreenLogin();" style="display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <label for="loginRoleSelect" style="display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px;">
+              <i class="fa-solid fa-user-gear" style="color: #0284c7;"></i> เลือกบทบาทผู้ใช้งาน:
+            </label>
+            <select id="loginRoleSelect" class="swal-custom-input" style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; font-weight: 500;">
+              <option value="admin">ผู้ดูแลระบบวิชาการ (Academic Administrator)</option>
+              <option value="teacher">ครูผู้สอน / หัวหน้ากลุ่มสาระ (Teacher / Department Head)</option>
+              <option value="viewer">ผู้ตรวจดูข้อมูลทั่วไป (General Viewer / Student)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="loginSecretKey" style="display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px;">
+              <i class="fa-solid fa-key" style="color: #0284c7;"></i> รหัสยืนยันตัวตน / รหัสผ่าน:
+            </label>
+            <input type="password" id="loginSecretKey" placeholder="กรอกรหัสผ่านเพื่อเข้าใช้งาน" autocomplete="current-password" class="swal-custom-input" style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px;">
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #64748b; margin: 0;">
+              <input type="checkbox" id="loginRememberMe" checked> จดจำการเข้าสู่ระบบ
+            </label>
+            <span style="color: #0284c7; cursor: pointer;" onclick="showToast('ระบบความปลอดภัย', 'หากลืมรหัสผ่าน กรุณาติดต่อฝ่ายวิชาการ โรงเรียนสีตบุตรบำรุง', 'info', 4000)">ลืมรหัสผ่าน?</span>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 6px;">
+            <button type="button" class="btn-modal-cancel" style="flex: 1; padding: 9px;" onclick="closeSplitScreenLogin()">ยกเลิก</button>
+            <button type="submit" class="btn-modal-save" style="flex: 2; padding: 9px; background: #0284c7; font-weight: 700;">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i> ยืนยันเข้าสู่ระบบ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datalists for Auto-Complete & External Entities -->
+  <datalist id="coursesDatalist"></datalist>
+  <datalist id="subjectNamesDatalist"></datalist>
+  <datalist id="teachersDatalist"></datalist>
+  <datalist id="roomsDatalist"></datalist>
+
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
