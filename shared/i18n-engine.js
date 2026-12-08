@@ -132,6 +132,11 @@
       en: "Common Illness Statistics Pie Chart (Primary Symptom Analysis)",
       zh: "常见症状统计饼图（基于首诊主要症状分析）"
     },
+    "ระบบห้องพยาบาล": { en: "Infirmary System", zh: "校医室系统" },
+    "ไปที่บันทึกการรักษา (ดูประวัติทั้งหมด)": {
+      en: "Go to Visits (View All History)",
+      zh: "前往就诊记录（查看全部历史）"
+    },
     "ยอดบันทึกทั้งหมด": { en: "Total Records", zh: "总记录数" },
     "พิมพ์ชื่อเพื่อกรอง...": { en: "Type name to filter...", zh: "输入姓名筛选..." },
     "พิมพ์รหัส (เช่น 00123) หรือชื่อ": { en: "Enter student ID or name", zh: "输入学号或姓名" },

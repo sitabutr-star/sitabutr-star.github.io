@@ -165,11 +165,19 @@ table thead th {
 
 /* ================= DARK MODE ([data-theme="dark"], WCAG >= 4.5:1) ================= */
 html[data-theme="dark"],
-html[data-theme="dark"] body {
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.sb-app,
+html[data-theme="dark"] .sb-main-wrapper {
+  background: #0b1120 !important;
   background-color: #0b1120 !important;
+  background-image: none !important;
   color: #f8fafc !important;
 }
 
+html[data-theme="dark"] header,
+html[data-theme="dark"] .sb-navbar,
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .modern-card,
 html[data-theme="dark"] .card,
 html[data-theme="dark"] .panel,
 html[data-theme="dark"] .panel-card,
@@ -193,6 +201,7 @@ html[data-theme="dark"] .modal-panel,
 html[data-theme="dark"] .sb-modal-box {
   background: #1e293b !important;
   background-color: #1e293b !important;
+  background-image: none !important;
   color: #f8fafc !important;
   border-color: #334155 !important;
 }
