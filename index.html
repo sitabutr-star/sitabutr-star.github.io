@@ -839,7 +839,7 @@
       <!-- ================= 1. ฝ่ายบริหารงานวิชาการ (Academic) ================= -->
 
       <!-- ปุ่มที่ 1: ระบบสอบ Online -->
-      <a href="./exam/" target="_blank" rel="noopener noreferrer" class="app-card" data-category="academic" data-keywords="สอบ ออนไลน์ ข้อสอบ ประเมินผล examination online test exam วิชาการ">
+      <a href="javascript:void(0)" data-app="exam" data-title="ระบบสอบ Online" class="app-card" data-category="academic" data-keywords="สอบ ออนไลน์ ข้อสอบ ประเมินผล examination online test exam วิชาการ">
         <div class="squircle-icon grad-blue" id="icon-exam">
           <img src="https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@master/Emojis/Objects/Laptop.png" alt="ระบบสอบ Online">
         </div>
@@ -911,7 +911,7 @@
       </a>
 
       <!-- ปุ่มที่ 7: ใบรายชื่อนักเรียน -->
-      <a href="https://twotopcake-star.github.io/Student-Name-List/" target="_blank" rel="noopener noreferrer" class="app-card" data-category="academic" data-keywords="ใบรายชื่อ รายชื่อ ข้อมูลนักเรียน name list student class วิชาการ">
+      <a href="javascript:void(0)" data-app="roster" data-title="ใบรายชื่อนักเรียน" class="app-card" data-category="academic" data-keywords="ใบรายชื่อ รายชื่อ ข้อมูลนักเรียน name list student class วิชาการ">
         <div class="squircle-icon grad-cyan" id="icon-attendance">
           <img src="https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@master/Emojis/Objects/Card%20Index.png" alt="ใบรายชื่อนักเรียน">
         </div>
@@ -1372,7 +1372,58 @@
       }
     }
   </script>
+  <!-- Single-URL Unified App Stage -->
+  <div id="app-stage" style="display:none; position:fixed; inset:0; z-index:9999; background:#f8fafc; flex-direction:column;">
+    <header style="height:44px; min-height:44px; background:#0f172a; color:#ffffff; display:flex; align-items:center; justify-content:space-between; padding:0 14px; font-family:'Prompt',sans-serif; box-shadow:0 2px 8px rgba(15,23,42,0.18);">
+      <button type="button" id="btn-back-portal" onclick="closePortalApp()" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.22); border-radius:8px; padding:5px 12px; font-size:0.85rem; font-weight:500; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+        <i class="fas fa-arrow-left"></i> กลับหน้าหลัก
+      </button>
+      <div id="app-stage-title" style="font-size:0.95rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:60%;">โรงเรียนสีตบุตรบำรุง</div>
+      <div style="width:92px;"></div>
+    </header>
+    <iframe id="app-viewport" title="Sitabutr App" style="width:100%; height:calc(100% - 44px); border:0; background:#ffffff;" allow="fullscreen *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *"></iframe>
+  </div>
+
   <script>
+    function openPortalApp(slug, title) {
+      var stage = document.getElementById('app-stage');
+      var frame = document.getElementById('app-viewport');
+      var lbl = document.getElementById('app-stage-title');
+      if (!stage || !frame) return;
+      lbl.textContent = title || 'โรงเรียนสีตบุตรบำรุง';
+      frame.src = './apps/' + encodeURIComponent(slug) + '/index.html';
+      stage.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      try {
+        history.pushState({ sitabutrApp: slug }, '', './');
+      } catch (e) {}
+    }
+
+    function closePortalApp(fromPop) {
+      var stage = document.getElementById('app-stage');
+      var frame = document.getElementById('app-viewport');
+      if (!stage || stage.style.display === 'none') return;
+      stage.style.display = 'none';
+      if (frame) frame.src = 'about:blank';
+      document.body.style.overflow = '';
+      if (!fromPop && history.state && history.state.sitabutrApp) {
+        try { history.back(); } catch (e) {}
+      }
+    }
+
+    window.addEventListener('popstate', function (e) {
+      if (!e.state || !e.state.sitabutrApp) {
+        closePortalApp(true);
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      var card = e.target && e.target.closest ? e.target.closest('a.app-card[data-app]') : null;
+      if (!card) return;
+      e.preventDefault();
+      openPortalApp(card.getAttribute('data-app'), card.getAttribute('data-title') || '');
+    });
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
         navigator.serviceWorker.register('./sw.js').catch(function() {});

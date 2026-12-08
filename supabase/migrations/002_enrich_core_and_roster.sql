@@ -1,0 +1,41 @@
+-- Enrich Central Core Tables (students, teachers) & Roster Settings
+-- Project: sitabutr-school (gpnbwowqvbwevxcooqte)
+
+ALTER TABLE public.students
+  ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'กำลังศึกษา',
+  ADD COLUMN IF NOT EXISTS national_id TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS fingerprint_id TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS enrolled_date TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS gender TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS nickname TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS balance NUMERIC(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS card_number TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS score_status TEXT NOT NULL DEFAULT 'ครบ',
+  ADD COLUMN IF NOT EXISTS retain_year TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS health_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS parent_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS extra_json JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+CREATE INDEX IF NOT EXISTS idx_students_status ON public.students (status);
+
+ALTER TABLE public.teachers
+  ADD COLUMN IF NOT EXISTS staff_type TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS position TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS card_id TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS gender TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS english_name TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS balance NUMERIC(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS national_id TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS extra_json JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+CREATE TABLE IF NOT EXISTS public.roster_room_settings (
+  room TEXT PRIMARY KEY,
+  teacher_name TEXT NOT NULL DEFAULT '',
+  academic_year TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.roster_room_settings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.roster_room_settings FROM anon, authenticated;

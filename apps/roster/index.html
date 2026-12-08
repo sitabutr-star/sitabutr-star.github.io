@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบรายชื่อนักเรียน</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app-container">
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="main-header" style="display: flex; align-items: center; gap: 16px; margin-bottom: 8px;">
+      <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="School Logo" style="width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.08));">
+      <div>
+        <h2 style="font-size: 22px; font-weight: 700; color: var(--navy-900); margin: 0; padding-bottom: 2px;">ระบบจัดการรายชื่อนักเรียน</h2>
+        <p style="font-size: 13.5px; color: var(--slate-600); margin: 0; font-weight: 500;">โรงเรียนสีตบุตรบำรุง</p>
+      </div>
+    </header>
+
+    <!-- Stats Row -->
+    <div class="stats-grid">
+      <div class="stats-card">
+        <div class="stats-icon-wrap bg-blue-light">
+          <i class="fa-solid fa-graduation-cap stats-icon"></i>
+        </div>
+        <div class="stats-info">
+          <h3 id="totalStudentsCount">-</h3>
+          <p id="totalStudentsLabel">นักเรียนในห้องปัจจุบัน</p>
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-icon-wrap bg-amber-light">
+          <i class="fa-solid fa-calendar nav-icon" style="font-size: 20px;"></i>
+        </div>
+        <div class="stats-info">
+          <h3 id="currentYearDisplay">-</h3>
+          <p>ปีการศึกษาปัจจุบัน</p>
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-icon-wrap bg-green-light">
+          <i class="fa-solid fa-circle-check stats-icon"></i>
+        </div>
+        <div class="stats-info">
+          <h3>Active</h3>
+          <p>สถานะฐานข้อมูล</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="card filter-card">
+      <div class="card-header">
+        <i class="fa-solid fa-sliders header-icon"></i>
+        <h3>ตัวเลือกห้องเรียนและปีการศึกษา</h3>
+      </div>
+      <div class="filter-grid">
+        <div class="filter-item">
+          <label for="yearSelect">ปีการศึกษา</label>
+          <div class="select-wrapper">
+            <select id="yearSelect"></select>
+          </div>
+        </div>
+        <div class="filter-item">
+          <label for="roomSelect">ระดับชั้น / ห้องเรียน</label>
+          <div class="select-wrapper">
+            <select id="roomSelect" onchange="filterData()">
+              <option value="">นักเรียนทั้งหมด</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-item" id="teacher-container" style="display:none;">
+          <label for="teacherSelect">ครูที่ปรึกษา</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user-tie input-icon"></i>
+            <input type="text" id="teacherSelect" list="teacherDatalist" placeholder="-- พิมพ์เพื่อค้นหา --" autocomplete="off">
+            <datalist id="teacherDatalist">
+              <option value="ว่าง">
+            </datalist>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-save" onclick="saveSettings()">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>บันทึกตั้งค่า</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="card quick-actions-card">
+      <div class="card-header">
+        <i class="fa-solid fa-bolt header-icon"></i>
+        <h3>ปุ่มดำเนินการด่วน (Quick Actions Grid)</h3>
+      </div>
+      <div class="actions-grid">
+        <!-- บันทึกข้อมูลนักเรียน -->
+        <button class="action-btn-item" onclick="saveData()">
+          <div class="action-icon bg-blue-glow"><i class="fa-solid fa-floppy-disk"></i></div>
+          <span class="action-title">บันทึกข้อมูลนักเรียน</span>
+          <span class="action-desc">บันทึกการเปลี่ยนแปลงชื่อและเลขที่ลงชีต</span>
+        </button>
+
+        <!-- คำแนะนำเลื่อนชั้น (ย้ายมาจากเมนูด้านซ้าย) -->
+        <button class="action-btn-item" onclick="openGuideModal()">
+          <div class="action-icon bg-purple-glow"><i class="fa-solid fa-circle-question"></i></div>
+          <span class="action-title">คำแนะนำเลื่อนชั้น</span>
+          <span class="action-desc">คู่มือและขั้นตอนการเลื่อนชั้นนักเรียน</span>
+        </button>
+
+        <!-- พิมพ์รายงานห้องเรียน -->
+        <a id="printLink" href="./print.html?page=print" target="_blank" class="action-btn-item" style="text-decoration:none;">
+          <div class="action-icon bg-indigo-glow"><i class="fa-solid fa-print"></i></div>
+          <span class="action-title">พิมพ์รายงานห้องเรียน</span>
+          <span class="action-desc">พิมพ์ใบรายชื่อนักเรียนสำหรับลงคะแนน</span>
+        </a>
+
+        <!-- เลื่อนชั้นยกห้อง -->
+        <button class="action-btn-item" id="btnPromoteAll" onclick="openPromoteAllModal()" style="display:none;">
+          <div class="action-icon bg-gold-glow"><i class="fa-solid fa-arrow-up-right-dots"></i></div>
+          <span class="action-title">เลื่อนชั้นยกห้อง</span>
+          <span class="action-desc">ย้ายนักเรียนทุกคนในห้องนี้ไปห้องอื่น</span>
+        </button>
+
+        <!-- ส่งออก Excel -->
+        <button class="action-btn-item" onclick="exportToExcel()">
+          <div class="action-icon bg-green-glow"><i class="fa-solid fa-file-excel"></i></div>
+          <span class="action-title">ส่งออก Excel</span>
+          <span class="action-desc">ดาวน์โหลดรายชื่อเป็นไฟล์ Excel (.xls)</span>
+        </button>
+
+        <!-- รีเฟรชข้อมูล -->
+        <button class="action-btn-item" onclick="filterData()">
+          <div class="action-icon bg-cyan-glow"><i class="fa-solid fa-rotate"></i></div>
+          <span class="action-title">รีเฟรชข้อมูล</span>
+          <span class="action-desc">โหลดข้อมูลรายชื่อนักเรียนล่าสุดใหม่</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Roster Table Card -->
+    <div class="card roster-card">
+      <div class="card-header flex-header">
+        <div class="header-left">
+          <i class="fa-solid fa-users header-icon"></i>
+          <h3 id="tableTitle">รายชื่อนักเรียน</h3>
+        </div>
+        
+        <!-- Selection Bar inside header -->
+        <div class="sel-bar" id="selBar" style="display:none;">
+          <span id="selInfo">เลือกนักเรียนที่ต้องการเลื่อนชั้น</span>
+          <label class="select-all-label" style="margin-left: 12px; margin-right: 12px;">
+            <input type="checkbox" id="chkAll" onchange="toggleAll(this.checked)">
+            <span>เลือกทั้งหมด</span>
+          </label>
+          <button class="btn btn-promote" id="btnPromote" disabled onclick="openPromoteModal()">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>เลื่อนชั้นที่เลือก (<span id="selCount">0</span> คน)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-outer">
+        <div id="table-container">
+          <div class="loading">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <span>กำลังเตรียมระบบ...</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-footer-actions">
+        <button class="btn btn-save" onclick="saveData()">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>บันทึกข้อมูลนักเรียน</span>
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── Promote Modal ── -->
+<div class="overlay" id="promoteModal">
+  <div class="modal">
+    <h3><i class="fa-solid fa-arrow-up-right-dots" style="color: var(--gold); margin-right: 8px;"></i>เลื่อนชั้นนักเรียน</h3>
+    <p class="modal-sub" id="promSub"></p>
+    
+    <div class="warn-banner">
+      <strong>💡 ข้อควรระวัง:</strong><br>
+      • ให้เลื่อนชั้น <b>"จากชั้นสูงสุดก่อน"</b> เสมอ ป้องกันเด็กไปรวมกัน<br>
+      • หากต้องย้ายสลับลำดับ ให้ตั้งชื่อ <b>"พักคอย ม.2/1"</b> ไปก่อน<br>
+      • ระบุชื่อห้องแค่ <b>"ม.2/1"</b> (ไม่ต้องพิมพ์ปีการศึกษาต่อท้าย)
+    </div>
+
+    <div class="form-row">
+      <label>รายชื่อที่จะเลื่อนชั้น</label>
+      <div class="student-preview" id="promList"></div>
+      <div class="preview-count" id="promCount"></div>
+    </div>
+    <div class="form-row">
+      <label>ระบุห้องปลายทาง</label>
+      <input type="text" id="promDst" placeholder="เช่น ม.2/1">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal('promoteModal')">ยกเลิก</button>
+      <button class="btn btn-confirm" onclick="doPromote()">✔ ยืนยันเลื่อนชั้น</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Guide Modal ── -->
+<div class="overlay" id="guideModal">
+  <div class="modal" style="width: 550px;">
+    <h3 style="border-bottom: 2px solid var(--slate-200); padding-bottom: 10px; margin-bottom: 16px;">
+      <i class="fa-solid fa-triangle-exclamation" style="color: var(--blue-600); margin-right: 8px;"></i>คำแนะนำในการเลื่อนชั้น
+    </h3>
+    <div style="font-size: 14px; color: var(--slate-700); line-height: 1.6; max-height: 60vh; overflow-y: auto; padding-right: 8px;">
+      <p style="margin-top:0;"><b>1. ✅ เลื่อนชั้นจาก "ชั้นสูงสุด ไล่ลงล่าง" เสมอ</b><br>
+      กรุณาเลื่อนชั้นรุ่นพี่ที่อยู่ชั้นสูงสุดก่อน เพื่อให้ห้องว่าง แล้วจึงเลื่อนรุ่นน้องขึ้นมาแทนที่<br>
+      <span style="color: var(--slate-400); font-size:13px;">(ตัวอย่าง: ย้าย ม.6 จบการศึกษา ➔ ย้าย ม.5 ไป ม.6 ➔ ย้าย ม.4 ไป ม.5 ➔ ไล่ลงมาจนถึงน้องเล็กสุด)</span></p>
+
+      <p style="margin-top: 12px;"><b>2. ❌ ห้ามเลื่อนชั้นจากล่างขึ้นบนเด็ดขาด</b><br>
+      หากย้ายน้อง ม.1 ไป ม.2 ทั้งที่เด็ก ม.2 เดิมยังไม่ได้ย้ายออก รายชื่อเด็กทั้ง 2 ห้องจะเข้าไปปะปนกัน</p>
+
+      <p style="margin-top: 12px;"><b>3. 💡 การใช้ห้องพักคอย (กรณีจำเป็น)</b><br>
+      หากหลีกเลี่ยงไม่ได้และต้องย้ายห้องน้องขึ้นมาก่อน ให้ตั้งชื่อห้องปลายทางเป็นชื่อชั่วคราว เช่น <b>"พักคอย ม.2/1"</b> และเมื่อห้องจริงว่างแล้ว ค่อยย้ายจากห้องพักคอยเข้าไปยังห้องจริงอีกครั้ง</p>
+
+      <p style="margin-top: 12px;"><b>4. 📝 การระบุชื่อห้องปลายทาง</b><br>
+      สามารถพิมพ์ชื่อห้องได้เลย เช่น <b>"ม.2/1"</b> (ไม่ต้องพิมพ์ปีการศึกษาต่อท้าย เพราะแนะนำให้คัดลอก Sheet เป็นรายปีแทนเพื่อเก็บประวัติ)</p>
+
+      <p style="margin-top: 12px;"><b>5. 🎓 การเลื่อนชั้นจบการศึกษา</b><br>
+      กรณีเลื่อนชั้นเด็กโตที่จบการศึกษาแล้ว ให้พิมพ์ห้องปลายทางว่า <b>"จบการศึกษา"</b> ระบบจะนำชื่อออกจากใบรายชื่อ และเปลี่ยนสถานะในฐานข้อมูลเป็น "จบการศึกษา" โดยไม่มีการลบข้อมูลออก</p>
+    </div>
+    <div class="modal-actions" style="margin-top: 20px;">
+      <button class="btn btn-save" onclick="closeModal('guideModal')" style="width: 100%;">รับทราบและเข้าใจแล้ว</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+    <script src="../../shared/sb-client.js"></script>
+    <script src="./api.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
