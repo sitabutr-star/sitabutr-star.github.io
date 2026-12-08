@@ -1,0 +1,25 @@
+{
+  "name": "Sitabutr Bamrung School | Central Portal",
+  "short_name": "Sitabutr",
+  "description": "ศูนย์รวมระบบงานดิจิทัล โรงเรียนสีตบุตรบำรุง",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "https://i.postimg.cc/PqLhF2Mt/tra-rr.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://i.postimg.cc/PqLhF2Mt/tra-rr.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
