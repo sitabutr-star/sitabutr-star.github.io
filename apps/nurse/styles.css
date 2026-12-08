@@ -391,6 +391,12 @@
       color: #0369a1;
     }
 
+    .sb-app .sb-action-btn:not(.active):focus,
+    .sb-app .sb-action-btn:not(.active):focus-visible {
+      background: #ffffff;
+      color: var(--sb-text-main, #0f172a);
+    }
+
     .sb-app .sb-action-btn.active {
       background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
       border-color: #0284c7;
