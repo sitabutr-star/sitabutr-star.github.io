@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>ระบบบริหารจัดการกระเป๋าเงินนักเรียน - โรงเรียนสีตบุตรบำรุง</title>
+
+    <!-- Google Font Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons, SweetAlert2, QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+      <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+
+    <!-- Scoped Root Container (CSS Wall) -->
+    <div id="school-app-root">
+
+      <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+      <header class="ui-top-header">
+        <div class="ui-top-brand" onclick="switchTab('dashboard')" title="กลับหน้าหลัก / เมนูดำเนินการด่วน">
+          <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="School Emblem" class="ui-top-logo" />
+          <div>
+            <h1 class="ui-top-title">ระบบบริหารจัดการกระเป๋าเงินนักเรียน</h1>
+            <p class="ui-top-subtitle">โรงเรียนสีตบุตรบำรุง</p>
+          </div>
+        </div>
+
+        <div class="ui-top-actions">
+          <button type="button" class="ui-btn-home active" id="topHomeBtn" onclick="switchTab('dashboard')" title="เมนูดำเนินการด่วน">
+            <i data-lucide="layout-grid" style="width: 18px; height: 18px;"></i>
+            <span>เมนูดำเนินการด่วน</span>
+          </button>
+          <div class="ui-rfid-status-badge">
+            <span class="ui-rfid-pulse"></span>
+            <span id="rfidStatusText">เครื่องอ่าน 13.56 MHz พร้อมใช้งาน</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <main class="ui-main">
+
+        <!-- ==================== TAB 1: DASHBOARD (QUICK SERVICES) ==================== -->
+        <div class="ui-tab-content active" id="tab-dashboard">
+          <div style="margin-bottom: 1.75rem; text-align: left;">
+            <h3 style="font-size: 1.45rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-lucide="sparkles" style="width: 22px; height: 22px; color: #2563eb;"></i>
+              <span>เมนูดำเนินการด่วน (Quick Services)</span>
+            </h3>
+            <p style="font-size: 0.95rem; color: #64748b;">เลือกบริการที่ต้องการทำรายการ แตะบัตร Mifare 1K หรือสร้าง QR Code รับชำระเงิน</p>
+          </div>
+
+          <div class="ui-icon-grid">
+            <!-- 1. ตรวจเช็คยอด / แตะบัตร -->
+            <button type="button" class="ui-grid-card" onclick="switchTab('check')">
+              <div class="ui-grid-logo-wrap">
+                <svg width="76" height="76" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="cardGrad" x1="6" y1="12" x2="66" y2="60" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#2563EB"/>
+                      <stop offset="0.5" stop-color="#1D4ED8"/>
+                      <stop offset="1" stop-color="#0F172A"/>
+                    </linearGradient>
+                    <linearGradient id="chipGrad" x1="0" y1="0" x2="18" y2="14" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FDE047"/>
+                      <stop offset="1" stop-color="#D97706"/>
+                    </linearGradient>
+                    <filter id="shadow1" x="2" y="10" width="68" height="54" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                      <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#1E3A8A" flood-opacity="0.35"/>
+                    </filter>
+                  </defs>
+                  <circle cx="36" cy="36" r="32" fill="#EFF6FF"/>
+                  <rect x="10" y="16" width="52" height="38" rx="8" fill="url(#cardGrad)" filter="url(#shadow1)"/>
+                  <path d="M10 24C20 18 45 16 62 26V16H10V24Z" fill="white" fill-opacity="0.15"/>
+                  <rect x="16" y="27" width="14" height="11" rx="2.5" fill="url(#chipGrad)"/>
+                  <path d="M16 32.5H30M23 27V38" stroke="#92400E" stroke-width="0.8" stroke-opacity="0.5"/>
+                  <path d="M46 25C48 27.5 48 31.5 46 34M50 22C53 26 53 33 50 37M54 19C58 24.5 58 34.5 54 40" stroke="white" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+                  <circle cx="48" cy="46" r="10" fill="#10B981" stroke="white" stroke-width="2"/>
+                  <path d="M45 46L47 48L51 44" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="ui-grid-title">ตรวจเช็คยอด / บัตร</div>
+              <div class="ui-grid-desc">แตะบัตรเพื่อดูยอดเงินคงเหลือและประวัติการใช้จ่าย</div>
+            </button>
+
+            <!-- 2. เติมเงินสด -->
+            <button type="button" class="ui-grid-card" onclick="switchTab('topup')">
+              <div class="ui-grid-logo-wrap">
+                <svg width="76" height="76" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="noteGrad1" x1="8" y1="18" x2="60" y2="48" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#10B981"/>
+                      <stop offset="1" stop-color="#047857"/>
+                    </linearGradient>
+                    <linearGradient id="noteGrad2" x1="12" y1="24" x2="64" y2="54" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#34D399"/>
+                      <stop offset="1" stop-color="#059669"/>
+                    </linearGradient>
+                    <filter id="shadow2" x="4" y="16" width="64" height="50" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                      <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#065F46" flood-opacity="0.3"/>
+                    </filter>
+                  </defs>
+                  <circle cx="36" cy="36" r="32" fill="#ECFDF5"/>
+                  <g transform="rotate(-8 34 32)" filter="url(#shadow2)">
+                    <rect x="12" y="20" width="46" height="28" rx="6" fill="url(#noteGrad1)"/>
+                    <rect x="14" y="22" width="42" height="24" rx="4" stroke="white" stroke-width="0.8" stroke-opacity="0.3"/>
+                    <circle cx="35" cy="34" r="6" fill="white" fill-opacity="0.2"/>
+                  </g>
+                  <g transform="rotate(4 36 36)" filter="url(#shadow2)">
+                    <rect x="12" y="22" width="48" height="28" rx="6" fill="url(#noteGrad2)"/>
+                    <rect x="14" y="24" width="44" height="24" rx="4" stroke="white" stroke-width="0.8" stroke-opacity="0.4"/>
+                    <circle cx="36" cy="36" r="7" fill="white" fill-opacity="0.25"/>
+                    <text x="36" y="41" font-family="'Sarabun', sans-serif" font-size="14" font-weight="900" fill="white" text-anchor="middle">฿</text>
+                  </g>
+                  <circle cx="50" cy="46" r="10" fill="#F59E0B" stroke="white" stroke-width="2"/>
+                  <path d="M50 41V51M45 46H55" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="ui-grid-title">เติมเงินสด (Cash)</div>
+              <div class="ui-grid-desc">เติมเงินสดเข้าบัตรนักเรียนหน้าเคาน์เตอร์แคชเชียร์</div>
+            </button>
+
+            <!-- 3. โอนเงินระหว่างบัตร -->
+            <button type="button" class="ui-grid-card" onclick="switchTab('transfer')">
+              <div class="ui-grid-logo-wrap">
+                <svg width="76" height="76" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="cardA" x1="8" y1="12" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#3B82F6"/>
+                      <stop offset="1" stop-color="#1D4ED8"/>
+                    </linearGradient>
+                    <linearGradient id="cardB" x1="24" y1="24" x2="64" y2="56" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#A855F7"/>
+                      <stop offset="1" stop-color="#6D28D9"/>
+                    </linearGradient>
+                    <filter id="shadow3" x="4" y="10" width="64" height="54" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                      <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#4C1D95" flood-opacity="0.3"/>
+                    </filter>
+                  </defs>
+                  <circle cx="36" cy="36" r="32" fill="#F5F3FF"/>
+                  <g filter="url(#shadow3)">
+                    <rect x="10" y="15" width="38" height="25" rx="5" fill="url(#cardA)"/>
+                    <rect x="13" y="19" width="8" height="6" rx="1.5" fill="#FDE047" fill-opacity="0.85"/>
+                    <path d="M10 27H48" stroke="white" stroke-width="2" stroke-opacity="0.2"/>
+                  </g>
+                  <g filter="url(#shadow3)">
+                    <rect x="24" y="28" width="38" height="25" rx="5" fill="url(#cardB)"/>
+                    <rect x="27" y="32" width="8" height="6" rx="1.5" fill="#FDE047" fill-opacity="0.85"/>
+                    <path d="M24 40H62" stroke="white" stroke-width="2" stroke-opacity="0.2"/>
+                  </g>
+                  <circle cx="36" cy="36" r="11" fill="#10B981" stroke="white" stroke-width="2.5"/>
+                  <path d="M32 34H38M38 34L35.5 31.5M38 34L35.5 36.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M40 38H34M34 38L36.5 40.5M34 38L36.5 35.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="ui-grid-title">โอนเงินระหว่างบัตร</div>
+              <div class="ui-grid-desc">โอนย้ายยอดเงินระหว่างบัตรนักเรียนต้นทาง-ปลายทาง</div>
+            </button>
+
+            <!-- 4. เติมเงิน PromptPay QR -->
+            <button type="button" class="ui-grid-card" onclick="switchTab('topup-qr')">
+              <div class="ui-grid-logo-wrap">
+                <svg width="76" height="76" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="phoneGrad" x1="16" y1="10" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#0284C7"/>
+                      <stop offset="1" stop-color="#0369A1"/>
+                    </linearGradient>
+                    <filter id="shadow4" x="12" y="8" width="48" height="58" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                      <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#0284C7" flood-opacity="0.3"/>
+                    </filter>
+                  </defs>
+                  <circle cx="36" cy="36" r="32" fill="#F0F9FF"/>
+                  <rect x="18" y="12" width="36" height="48" rx="8" fill="url(#phoneGrad)" filter="url(#shadow4)"/>
+                  <rect x="21" y="16" width="30" height="38" rx="4" fill="white"/>
+                  <rect x="24" y="19" width="9" height="9" rx="1.5" fill="#0284C7"/>
+                  <rect x="26" y="21" width="5" height="5" fill="white"/>
+                  <rect x="27.5" y="22.5" width="2" height="2" fill="#0284C7"/>
+                  <rect x="39" y="19" width="9" height="9" rx="1.5" fill="#0284C7"/>
+                  <rect x="41" y="21" width="5" height="5" fill="white"/>
+                  <rect x="42.5" y="22.5" width="2" height="2" fill="#0284C7"/>
+                  <rect x="24" y="34" width="9" height="9" rx="1.5" fill="#0284C7"/>
+                  <rect x="26" y="36" width="5" height="5" fill="white"/>
+                  <rect x="27.5" y="37.5" width="2" height="2" fill="#0284C7"/>
+                  <rect x="35" y="20" width="2" height="2" fill="#0284C7"/>
+                  <rect x="35" y="24" width="2" height="4" fill="#0284C7"/>
+                  <rect x="35" y="35" width="4" height="2" fill="#0284C7"/>
+                  <rect x="41" y="35" width="2" height="4" fill="#0284C7"/>
+                  <rect x="44" y="40" width="3" height="3" fill="#0284C7"/>
+                  <circle cx="50" cy="46" r="9" fill="#002D62" stroke="white" stroke-width="2"/>
+                  <path d="M46 46L49 43L52 46M49 44V49" stroke="#00A8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="ui-grid-title">เติมเงิน PromptPay QR</div>
+              <div class="ui-grid-desc">สร้าง Dynamic QR Code สแกนจ่ายผ่านแอปธนาคาร</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: CHECK BALANCE ==================== -->
+        <div class="ui-tab-content" id="tab-check">
+          <div class="ui-subpage-header">
+            <button type="button" class="ui-btn-back" onclick="switchTab('dashboard')">
+              <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+              <span>กลับเมนูดำเนินการด่วน</span>
+            </button>
+            <h2 class="ui-subpage-title">ตรวจเช็คยอด / บัตรนักเรียน</h2>
+          </div>
+
+          <section class="ui-scanner-box">
+            <!-- Modern 3D NFC Smart Card Scanner Graphic -->
+            <div class="ui-scanner-graphic-wrap" style="display: flex; justify-content: center; margin-bottom: 1rem;">
+              <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="scanPulse" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.3"/>
+                    <stop offset="70%" stop-color="#60A5FA" stop-opacity="0.1"/>
+                    <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="scannerBody" x1="20" y1="30" x2="80" y2="85" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#1E293B"/>
+                    <stop offset="1" stop-color="#0F172A"/>
+                  </linearGradient>
+                  <linearGradient id="scannerPlate" x1="25" y1="35" x2="75" y2="75" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#2563EB"/>
+                    <stop offset="1" stop-color="#1D4ED8"/>
+                  </linearGradient>
+                  <linearGradient id="cardTap" x1="30" y1="15" x2="85" y2="60" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#60A5FA"/>
+                    <stop offset="0.5" stop-color="#3B82F6"/>
+                    <stop offset="1" stop-color="#1E40AF"/>
+                  </linearGradient>
+                  <linearGradient id="goldChip2" x1="0" y1="0" x2="16" y2="12" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FDE047"/>
+                    <stop offset="1" stop-color="#D97706"/>
+                  </linearGradient>
+                  <filter id="shadowPad" x="10" y="25" width="80" height="65" filterUnits="userSpaceOnUse">
+                    <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.25"/>
+                  </filter>
+                  <filter id="shadowCard" x="20" y="10" width="70" height="55" filterUnits="userSpaceOnUse">
+                    <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1E3A8A" flood-opacity="0.35"/>
+                  </filter>
+                </defs>
+                <circle cx="50" cy="50" r="46" fill="url(#scanPulse)"/>
+                <circle cx="50" cy="50" r="38" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+                <circle cx="50" cy="50" r="30" stroke="#60A5FA" stroke-width="1.5" stroke-opacity="0.4"/>
+                
+                <rect x="18" y="42" width="64" height="42" rx="14" fill="url(#scannerBody)" filter="url(#shadowPad)"/>
+                <rect x="23" y="47" width="54" height="32" rx="10" fill="url(#scannerPlate)"/>
+                <rect x="23" y="47" width="54" height="32" rx="10" stroke="#93C5FD" stroke-width="1.5" stroke-opacity="0.4"/>
+                
+                <path d="M44 60C45.5 61.5 45.5 64.5 44 66M48 57C51 60 51 66 48 69M52 54C56 58.5 56 67.5 52 72" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" stroke-opacity="0.7"/>
+
+                <g transform="rotate(-12 48 32)" filter="url(#shadowCard)">
+                  <rect x="24" y="16" width="52" height="34" rx="7" fill="url(#cardTap)"/>
+                  <path d="M24 23C34 18 58 17 76 25V16H24V23Z" fill="white" fill-opacity="0.2"/>
+                  <rect x="30" y="27" width="12" height="9" rx="2" fill="url(#goldChip2)"/>
+                  <path d="M30 31.5H42M36 27V36" stroke="#92400E" stroke-width="0.7" stroke-opacity="0.5"/>
+                  <path d="M58 24C60 26 60 29 58 31M62 22C65 25 65 30 62 33M66 20C70 24 70 31 66 35" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.9"/>
+                </g>
+
+                <circle cx="50" cy="50" r="3" fill="#10B981"/>
+                <circle cx="50" cy="50" r="6" stroke="#10B981" stroke-width="1.5" stroke-opacity="0.5"/>
+              </svg>
+            </div>
+            <h3 class="ui-scanner-title" style="font-size: 1.5rem; color: #0f172a; margin-bottom: 0.5rem; font-weight: 700;">แตะบัตรเพื่อตรวจเช็คยอดเงิน</h3>
+            <p class="ui-scanner-subtitle" style="color: #64748b; font-size: 0.95rem;">เครื่องอ่านพร้อมรับข้อมูล (13.56 MHz) กรุณานำบัตรนักเรียนแตะที่เครื่องอ่าน</p>
+          </section>
+
+          <!-- Profile Card Holder (Hidden initially) -->
+          <div id="profileCardHolder" style="display: none;">
+            <div class="ui-profile-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; position: relative; z-index: 2;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <!-- EMV Chip Simulation -->
+                  <div style="width: 44px; height: 32px; background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); border-radius: 6px; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 2px 6px rgba(0,0,0,0.25); position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(0,0,0,0.25);"></div>
+                    <div style="position: absolute; top: 0; bottom: 0; left: 35%; width: 1px; background: rgba(0,0,0,0.25);"></div>
+                    <div style="position: absolute; top: 0; bottom: 0; right: 35%; width: 1px; background: rgba(0,0,0,0.25);"></div>
+                  </div>
+                  <i data-lucide="wifi" style="width: 20px; height: 20px; color: rgba(255,255,255,0.7); transform: rotate(90deg);"></i>
+                </div>
+                <div class="ui-profile-badge" id="profileRoleBadge">นักเรียน</div>
+              </div>
+
+              <div class="ui-profile-header" style="margin-bottom: 1.5rem;">
+                <div>
+                  <h3 id="profileHolderName" style="font-size: 1.55rem; font-weight: 800; margin-bottom: 0.25rem; letter-spacing: -0.3px;">-</h3>
+                  <div style="font-size: 0.88rem; color: #bfdbfe; font-family: monospace; letter-spacing: 0.5px;">รหัสประจำตัว: <span id="profileStudentId" style="font-weight: 700;">-</span> | UID: <span id="profileCardUID" style="font-weight: 700;">-</span></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="ui-profile-balance-label">ยอดเงินคงเหลือปัจจุบัน</div>
+                <div class="ui-profile-balance-val" id="profileBalance">฿0.00</div>
+              </div>
+
+              <div class="ui-profile-footer">
+                <span style="font-weight: 600;">โรงเรียนสีตบุตรบำรุง</span>
+                <span style="opacity: 0.85; font-size: 0.8rem;">Mifare Classic 1K • 13.56 MHz</span>
+              </div>
+            </div>
+
+            <!-- 3-Second Auto Reset Indicator -->
+            <div id="checkAutoResetIndicator" style="margin: 0.75rem auto 1.25rem; max-width: 400px; text-align: center;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; margin-bottom: 4px;">
+                <span><i data-lucide="refresh-cw" style="width: 13px; height: 13px; display: inline-block; vertical-align: -2px;"></i> พร้อมสแกนบัตรถัดไป</span>
+                <span id="checkCountdownText">3.0s</span>
+              </div>
+              <div style="height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden;">
+                <div id="checkTimerProgressBar" style="width: 100%; height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6); border-radius: 99px; transition: width 3s linear;"></div>
+              </div>
+            </div>
+
+            <section class="ui-panel-card">
+              <div class="ui-panel-header">
+                <div class="ui-panel-title-group">
+                  <i data-lucide="history" style="width: 18px; height: 18px; color: var(--ui-primary);"></i>
+                  <span id="profileHistoryTitle">ประวัติธุรกรรมของบัตรนี้</span>
+                </div>
+              </div>
+              <div class="ui-table-wrapper">
+                <table class="ui-table">
+                  <thead>
+                    <tr>
+                      <th>วันที่</th>
+                      <th>ประเภท</th>
+                      <th>จำนวนเงิน</th>
+                      <th>หมายเหตุ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="profileHistoryBody">
+                    <tr><td colspan="4" class="ui-empty-state">ไม่มีรายการ</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: CASH TOP-UP ==================== -->
+        <div class="ui-tab-content" id="tab-topup">
+          <div class="ui-subpage-header">
+            <button type="button" class="ui-btn-back" onclick="switchTab('dashboard')">
+              <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+              <span>กลับเมนูดำเนินการด่วน</span>
+            </button>
+            <h2 class="ui-subpage-title">ระบบเติมเงินสด (Cash Top-Up)</h2>
+          </div>
+          
+          <!-- STATE 1: Staff Login Gate -->
+          <div id="topupLoginState">
+            <div class="ui-panel-card" style="max-width: 490px; margin: 2rem auto; text-align: center; padding: 2.5rem 1.75rem; border: 1.5px solid #e2e8f0; border-radius: 20px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);">
+              
+              <!-- Modern 3D Security Shield & Key Artwork -->
+              <div class="ui-scanner-graphic-wrap" style="display: flex; justify-content: center; margin-bottom: 1.25rem;">
+                <svg width="90" height="90" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="loginGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.35"/>
+                      <stop offset="70%" stop-color="#60A5FA" stop-opacity="0.1"/>
+                      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="shieldGrad" x1="25" y1="18" x2="75" y2="82" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#1E40AF"/>
+                      <stop offset="1" stop-color="#1E3A8A"/>
+                    </linearGradient>
+                    <linearGradient id="shieldFront" x1="30" y1="24" x2="70" y2="76" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#3B82F6"/>
+                      <stop offset="1" stop-color="#2563EB"/>
+                    </linearGradient>
+                    <filter id="shadowShield" x="15" y="14" width="70" height="74" filterUnits="userSpaceOnUse">
+                      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1E3A8A" flood-opacity="0.3"/>
+                    </filter>
+                  </defs>
+                  <!-- Background aura -->
+                  <circle cx="50" cy="50" r="46" fill="url(#loginGlow)"/>
+                  <circle cx="50" cy="50" r="38" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+
+                  <!-- 3D Security Shield -->
+                  <path d="M50 18L75 28V48C75 64 64 78 50 83C36 78 25 64 25 48V28L50 18Z" fill="url(#shieldGrad)" filter="url(#shadowShield)"/>
+                  <path d="M50 22L71 30.5V47C71 61 61.5 73.5 50 78C38.5 73.5 29 61 29 47V30.5L50 22Z" fill="url(#shieldFront)"/>
+
+                  <!-- Keyhole & Lock Emblem -->
+                  <circle cx="50" cy="45" r="7" fill="white" fill-opacity="0.95"/>
+                  <path d="M47 48L45 61H55L53 48H47Z" fill="white" fill-opacity="0.95"/>
+
+                  <!-- Sparkles -->
+                  <circle cx="72" cy="24" r="3.5" fill="#FBBF24"/>
+                  <path d="M72 19V29M67 24H77" stroke="#FDE68A" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="28" cy="62" r="2.5" fill="#6EE7B7"/>
+                </svg>
+              </div>
+
+              <h3 style="font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-bottom: 0.35rem;">เข้าสู่ระบบเจ้าหน้าที่การเงิน</h3>
+              <p style="color: #64748b; font-size: 0.86rem; margin-bottom: 1.5rem; white-space: nowrap;">กรุณาลงชื่อเข้าใช้เพื่อเปิดระบบเติมเงินสดและบันทึกประวัติผู้ปฏิบัติงาน</p>
+
+              <form onsubmit="event.preventDefault(); executeStaffLogin();" style="text-align: left;" autocomplete="off">
+                <div style="margin-bottom: 1rem;">
+                  <label style="display: block; font-size: 0.88rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">ชื่อผู้ใช้งาน (Username)</label>
+                  <div style="position: relative;">
+                    <i data-lucide="user" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: #94a3b8;"></i>
+                    <input type="text" id="cashierUsernameInput" class="ui-input" style="padding-left: 2.75rem;" placeholder="กรอกชื่อผู้ใช้งาน" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                  </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                  <label style="display: block; font-size: 0.88rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">รหัสผ่าน (Password)</label>
+                  <div style="position: relative;">
+                    <i data-lucide="lock" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: #94a3b8;"></i>
+                    <input type="password" id="cashierPasswordInput" class="ui-input" style="padding-left: 2.75rem;" placeholder="กรอกรหัสผ่าน" required autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false">
+                  </div>
+                </div>
+
+                <button type="submit" id="cashierLoginBtn" class="ui-btn ui-btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1rem; font-weight: 700; border-radius: 12px; display: flex; justify-content: center; align-items: center; gap: 0.5rem;">
+                  <i data-lucide="log-in" style="width: 18px; height: 18px;"></i> เข้าสู่ระบบเคาน์เตอร์
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- STATE 2: Staff Active Cashier Workspace -->
+          <div id="topupActiveState" style="display: none;">
+            <!-- Cashier Identity Bar -->
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 14px; padding: 0.75rem 1.25rem; margin-bottom: 1.25rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem; color: #065f46; font-size: 0.92rem;">
+                <!-- Modern Verified Cashier Avatar -->
+                <div style="position: relative; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-width: 42px; border-radius: 12px; background: linear-gradient(135deg, #059669 0%, #10b981 100%); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); border: 1.5px solid #6ee7b7;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z" fill="#FFFFFF"/>
+                    <path d="M5.5 20.5C5.5 16.91 8.41 14 12 14C13.34 14 14.58 14.41 15.6 15.11C14.6 16.14 14 17.55 14 19.1C14 19.59 14.06 20.06 14.18 20.5H5.5Z" fill="#FFFFFF" fill-opacity="0.95"/>
+                    <circle cx="18" cy="18" r="4.5" fill="#38BDF8"/>
+                    <path d="M16 18L17.5 19.5L20.5 16.5" stroke="#064E3B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <!-- Live Online Beacon -->
+                  <span style="position: absolute; bottom: -2px; right: -2px; width: 10px; height: 10px; background: #22c55e; border: 2px solid #ffffff; border-radius: 50%; box-shadow: 0 0 6px #22c55e;"></span>
+                </div>
+                <div>
+                  <div style="font-weight: 700; color: #064e3b; font-size: 0.96rem;" id="cashierDisplayName">เจ้าหน้าที่การเงิน</div>
+                  <div style="font-size: 0.78rem; color: #047857;" id="cashierDisplayRole">เข้าสู่ระบบสำเร็จ</div>
+                </div>
+              </div>
+              <button type="button" class="ui-btn" 
+                style="padding: 0.5rem 1.1rem; font-size: 0.84rem; background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border: 1.5px solid #fda4af; color: #e11d48; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.45rem; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.08); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;" 
+                onmouseover="this.style.background='linear-gradient(135deg, #e11d48 0%, #be123c 100%)'; this.style.color='#ffffff'; this.style.borderColor='#be123c'; this.style.boxShadow='0 4px 14px rgba(225, 29, 72, 0.35)'; this.style.transform='translateY(-1px)';" 
+                onmouseout="this.style.background='linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%)'; this.style.color='#e11d48'; this.style.borderColor='#fda4af'; this.style.boxShadow='0 2px 6px rgba(225, 29, 72, 0.08)'; this.style.transform='translateY(0)';"
+                onclick="executeStaffLogout()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>ออกจากระบบ</span>
+              </button>
+            </div>
+
+            <!-- Step 1: Scanner State -->
+            <div id="topupInitialState">
+              <div class="ui-panel-card" style="text-align: center; padding: 3rem 2rem;">
+                <!-- Modern 3D Cash Deposit & Card Tap Graphic -->
+                <div class="ui-scanner-graphic-wrap" style="display: flex; justify-content: center; margin-bottom: 1.25rem;">
+                  <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <radialGradient id="cashPulse" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#10B981" stop-opacity="0.3"/>
+                        <stop offset="70%" stop-color="#34D399" stop-opacity="0.1"/>
+                        <stop offset="100%" stop-color="#A7F3D0" stop-opacity="0"/>
+                      </radialGradient>
+                      <linearGradient id="posBody" x1="20" y1="35" x2="80" y2="85" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#064E3B"/>
+                        <stop offset="1" stop-color="#022C22"/>
+                      </linearGradient>
+                      <linearGradient id="posScreen" x1="25" y1="42" x2="75" y2="78" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#059669"/>
+                        <stop offset="1" stop-color="#047857"/>
+                      </linearGradient>
+                      <linearGradient id="cashNoteA" x1="15" y1="18" x2="65" y2="48" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#34D399"/>
+                        <stop offset="1" stop-color="#059669"/>
+                      </linearGradient>
+                      <linearGradient id="cashNoteB" x1="25" y1="12" x2="75" y2="42" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#6EE7B7"/>
+                        <stop offset="1" stop-color="#10B981"/>
+                      </linearGradient>
+                      <filter id="shadowPOS" x="12" y="30" width="76" height="60" filterUnits="userSpaceOnUse">
+                        <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#064E3B" flood-opacity="0.3"/>
+                      </filter>
+                      <filter id="shadowCash" x="18" y="10" width="70" height="50" filterUnits="userSpaceOnUse">
+                        <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#065F46" flood-opacity="0.3"/>
+                      </filter>
+                    </defs>
+                    <circle cx="50" cy="50" r="46" fill="url(#cashPulse)"/>
+                    <circle cx="50" cy="50" r="38" stroke="#86EFAC" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+                    <circle cx="50" cy="50" r="30" stroke="#34D399" stroke-width="1.5" stroke-opacity="0.4"/>
+
+                    <rect x="20" y="44" width="60" height="40" rx="14" fill="url(#posBody)" filter="url(#shadowPOS)"/>
+                    <rect x="25" y="49" width="50" height="30" rx="10" fill="url(#posScreen)"/>
+                    <rect x="25" y="49" width="50" height="30" rx="10" stroke="#86EFAC" stroke-width="1.5" stroke-opacity="0.4"/>
+                    
+                    <path d="M45 61C46 62.5 46 65.5 45 67M48 58C50.5 61 50.5 67 48 70M51 55C54.5 59.5 54.5 68.5 51 73" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round" stroke-opacity="0.8"/>
+
+                    <g transform="rotate(-15 42 26)" filter="url(#shadowCash)">
+                      <rect x="20" y="14" width="46" height="26" rx="5" fill="url(#cashNoteA)"/>
+                      <rect x="22" y="16" width="42" height="22" rx="3.5" stroke="white" stroke-width="0.8" stroke-opacity="0.4"/>
+                      <circle cx="43" cy="27" r="5" fill="white" fill-opacity="0.2"/>
+                    </g>
+
+                    <g transform="rotate(8 52 28)" filter="url(#shadowCash)">
+                      <rect x="28" y="16" width="48" height="28" rx="6" fill="url(#cashNoteB)"/>
+                      <rect x="30" y="18" width="44" height="24" rx="4" stroke="white" stroke-width="0.8" stroke-opacity="0.5"/>
+                      <circle cx="52" cy="30" r="7" fill="white" fill-opacity="0.25"/>
+                      <text x="52" y="34.5" font-family="'Sarabun', sans-serif" font-size="13" font-weight="900" fill="white" text-anchor="middle">฿</text>
+                    </g>
+
+                    <circle cx="68" cy="46" r="10" fill="#F59E0B" stroke="white" stroke-width="2"/>
+                    <path d="M68 41V51M63 46H73" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <h3 style="font-size: 1.5rem; color: #0f172a; margin-bottom: 0.5rem; font-weight: 700;">แตะบัตรเพื่อเติมเงินสด</h3>
+                <p style="color: #64748b; font-size: 0.95rem;">เครื่องอ่านพร้อมรับข้อมูล (13.56 MHz) กรุณานำบัตรนักเรียนแตะที่เครื่องอ่าน</p>
+              </div>
+            </div>
+
+            <!-- Step 2: Top-Up Form -->
+            <div id="topupFormState" style="display: none;">
+              <!-- Profile Info Card -->
+              <div class="ui-panel-card" style="margin-bottom: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                  <div>
+                    <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.25rem;">ข้อมูลบัตร / นักเรียน</div>
+                    <div id="topupStudentName" style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">ชื่อ-นามสกุล</div>
+                    <div id="topupClassroom" style="font-size: 0.9rem; color: #64748b; margin-top: 0.25rem;">ห้องเรียน</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.25rem;">ยอดเงินคงเหลือเดิม</div>
+                    <div id="topupCurrentBalance" style="font-size: 1.75rem; font-weight: 700; color: #2563eb;">฿0.00</div>
+                  </div>
+                </div>
+              </div>
+
+                <!-- Money Pad -->
+                <div class="ui-panel-card">
+                  <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 0.6rem;">ระบุจำนวนเงินที่ต้องการเติม (บาท) หรือพิมพ์ตัวเลขได้เอง</label>
+                    <div style="position: relative;">
+                      <span style="position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); font-size: 1.75rem; color: #10b981; font-weight: 800;">฿</span>
+                      <input type="number" id="topupAmountInput" class="ui-input" style="font-size: 2.25rem; font-weight: 800; padding: 1rem 1.25rem 1rem 3.5rem; text-align: right; letter-spacing: -1px; height: auto; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); color: #0f172a;" placeholder="0" min="1" step="1" onfocus="if(this.value==='0')this.value=''" onblur="if(this.value==='')this.value='0'" onkeydown="if(event.key==='Enter') executeCashTopUp()">
+                    </div>
+                  </div>
+
+                <!-- Banknote Themed Quick Money Buttons -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-bottom: 1.75rem;">
+                  <button type="button" class="ui-btn" style="background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; font-size: 1.2rem; font-weight: 800; border-radius: 12px; box-shadow: 0 2px 6px rgba(22, 101, 52, 0.08);" onclick="setCashAmount(20)">+ ฿20</button>
+                  <button type="button" class="ui-btn" style="background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; font-size: 1.2rem; font-weight: 800; border-radius: 12px; box-shadow: 0 2px 6px rgba(30, 64, 175, 0.08);" onclick="setCashAmount(50)">+ ฿50</button>
+                  <button type="button" class="ui-btn" style="background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; font-size: 1.2rem; font-weight: 800; border-radius: 12px; box-shadow: 0 2px 6px rgba(153, 27, 27, 0.08);" onclick="setCashAmount(100)">+ ฿100</button>
+                  <button type="button" class="ui-btn" style="background: #faf5ff; border: 1.5px solid #d8b4fe; color: #6b21a8; font-size: 1.2rem; font-weight: 800; border-radius: 12px; box-shadow: 0 2px 6px rgba(107, 33, 168, 0.08);" onclick="setCashAmount(500)">+ ฿500</button>
+                  <button type="button" class="ui-btn" style="background: #fffbeb; border: 1.5px solid #fde68a; color: #92400e; font-size: 1.2rem; font-weight: 800; border-radius: 12px; box-shadow: 0 2px 6px rgba(146, 64, 14, 0.08);" onclick="setCashAmount(1000)">+ ฿1000</button>
+                  <button type="button" class="ui-btn" style="background: #fee2e2; border: 1.5px solid #f87171; color: #dc2626; font-size: 1.2rem; font-weight: 800; border-radius: 12px; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.08);" onclick="setCashAmount(0)">ล้าง (C)</button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+                  <button type="button" class="ui-btn ui-btn-outline" onclick="resetCashTopUpForm()">ยกเลิก</button>
+                  <button type="button" class="ui-btn ui-btn-success" style="font-size: 1.05rem;" onclick="executeCashTopUp()">
+                    <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i>
+                    <span>ยืนยันการเติมเงิน</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: TRANSFER FUNDS ==================== -->
+        <div class="ui-tab-content" id="tab-transfer">
+          <div class="ui-subpage-header">
+            <button type="button" class="ui-btn-back" onclick="switchTab('dashboard')">
+              <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+              <span>กลับเมนูดำเนินการด่วน</span>
+            </button>
+            <h2 class="ui-subpage-title">โอนเงินระหว่างบัตรนักเรียน</h2>
+          </div>
+
+          <section class="ui-panel-card">
+            <div class="ui-panel-header">
+              <div class="ui-panel-title-group">
+                <i data-lucide="arrow-left-right" style="width: 20px; height: 20px; color: var(--ui-primary);"></i>
+                <span id="transferStepGuide">ขั้นตอนที่ 1: แตะ "บัตรต้นทาง (ผู้โอน)" ที่เครื่องอ่าน</span>
+              </div>
+              <button class="ui-btn" style="background:#e2e8f0; color:#334155; padding:0.4rem 0.8rem; min-height:auto; display: inline-flex; align-items: center; gap: 0.3rem;" onclick="resetTransferForm()">
+                <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i>
+                <span>รีเซ็ต</span>
+              </button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem;">
+              <div style="border: 2px dashed #93c5fd; background: #f8faff; border-radius: 12px; padding: 1.25rem; text-align: center;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.85rem; color: #1e40af; font-weight: 700; margin-bottom: 0.5rem;">
+                  <i data-lucide="user-minus" style="width: 16px; height: 16px;"></i>
+                  <span>1. บัตรผู้โอน (Source)</span>
+                </div>
+                <div id="transferSourceBox" style="font-size: 1rem; color: #94a3b8;">แตะบัตรต้นทาง หรือกรอกรหัส</div>
+              </div>
+
+              <div style="border: 2px dashed #86efac; background: #f0fdf4; border-radius: 12px; padding: 1.25rem; text-align: center;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.85rem; color: #166534; font-weight: 700; margin-bottom: 0.5rem;">
+                  <i data-lucide="user-plus" style="width: 16px; height: 16px;"></i>
+                  <span>2. บัตรผู้รับโอน (Target)</span>
+                </div>
+                <div id="transferTargetBox" style="font-size: 1rem; color: #94a3b8;">แตะบัตรปลายทาง หรือกรอกรหัส</div>
+              </div>
+            </div>
+
+            <div class="ui-form-group">
+              <label class="ui-form-label">จำนวนเงินที่ต้องการโอน (บาท)</label>
+              <input type="number" id="transferAmountInput" class="ui-input" placeholder="0.00" min="1" step="any" style="font-size: 1.25rem; font-weight: 700;" />
+            </div>
+
+            <button class="ui-btn ui-btn-primary" style="width: 100%; font-size: 1.05rem;" onclick="executeTransfer()">
+              <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+              <span>ยืนยันการโอนเงิน</span>
+            </button>
+          </section>
+        </div>
+
+        <!-- ==================== TAB 4: PROMPTPAY DYNAMIC QR ==================== -->
+        <div class="ui-tab-content" id="tab-topup-qr">
+          <div class="ui-subpage-header">
+            <button type="button" class="ui-btn-back" onclick="switchTab('dashboard')">
+              <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+              <span>กลับเมนูดำเนินการด่วน</span>
+            </button>
+            <h2 class="ui-subpage-title">เติมเงิน PromptPay Dynamic QR</h2>
+          </div>
+
+          <section class="ui-panel-card">
+            <div class="ui-panel-header">
+              <div class="ui-panel-title-group">
+                <i data-lucide="qr-code" style="width: 20px; height: 20px; color: var(--ui-primary);"></i>
+                <span>สร้าง Dynamic PromptPay QR Code (ฝัง Ref-1 / Ref-2 และยอดเงิน)</span>
+              </div>
+            </div>
+
+            <div class="ui-form-group">
+              <label class="ui-form-label">รหัสบัตร Mifare หรือรหัสนักเรียน</label>
+              <input type="text" id="qrTopUpCardInput" class="ui-input ui-rfid-input-field" placeholder="แตะบัตรหรือกรอกรหัส" onchange="loadAccountForQRTopUp(this.value)" />
+              <div id="qrStudentInfo" style="margin-top: 0.5rem; font-size: 0.9rem; color: #1e3a8a;"></div>
+            </div>
+
+            <div class="ui-form-group">
+              <label class="ui-form-label">ระบุจำนวนเงินที่ต้องการเติม (บาท)</label>
+              <input type="number" id="qrAmountInput" class="ui-input" placeholder="0.00" min="1" style="font-size: 1.25rem; font-weight: 700;" />
+            </div>
+
+            <button class="ui-btn ui-btn-primary" style="width: 100%;" onclick="generateDynamicQR()">
+              <i data-lucide="sparkles" style="width: 18px; height: 18px;"></i>
+              <span>สร้าง QR Code ฝังข้อมูล</span>
+            </button>
+
+            <!-- Generated QR Result Container -->
+            <div id="qrModalContainer" style="display: none; margin-top: 2rem;">
+              <div class="ui-qr-container">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c5/PromptPay-logo.png" alt="PromptPay" class="ui-promptpay-logo" />
+                <h4 id="qrStudentDisplayName" style="font-size: 1.1rem; font-weight: 700; color: #0f2b5c; margin-bottom: 0.25rem;">-</h4>
+                <div id="qrAmountDisplay" style="font-size: 2rem; font-weight: 700; color: #1e3a8a; margin-bottom: 0.75rem;">฿0.00</div>
+                <div id="qrCodeCanvas"></div>
+                
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem; width:100%; margin-top:0.75rem; text-align:left; font-size:0.82rem;">
+                  <div><strong>Biller ID:</strong> 1309940018259830818</div>
+                  <div><strong>Ref 1 (รหัสนักเรียน):</strong> <span id="qrRef1" style="color:#1e3a8a; font-weight:700;">-</span></div>
+                  <div><strong>Ref 2 (รหัสคำขอ):</strong> <span id="qrRef2" style="color:#d97706; font-weight:700;">-</span></div>
+                </div>
+
+                <!-- Action: Save QR & Launch Mobile Banking Apps -->
+                <div style="margin-top: 1rem; width: 100%;">
+                  <button class="ui-btn" style="width: 100%; background: #1e40af; color: #ffffff; font-weight: 600; padding: 0.65rem 1rem; font-size: 0.92rem; border-radius: 8px; margin-bottom: 0.75rem; box-shadow: 0 2px 4px rgba(30,64,175,0.2);" onclick="saveQRImage()">
+                    <i data-lucide="download" style="width: 18px; height: 18px;"></i>
+                    <span>📥 บันทึกรูป QR Code ลงเครื่อง</span>
+                  </button>
+
+                  <div style="font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 0.4rem; text-align: left; display: flex; align-items: center; gap: 0.35rem;">
+                    <i data-lucide="smartphone" style="width: 15px; height: 15px; color: #0284c7;"></i>
+                    <span>เลือกแอปธนาคารเพื่อสแกนจ่ายทันที:</span>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 0.75rem;">
+                    <button class="ui-btn" style="background:#138f2d; color:#fff; padding:0.4rem 0.2rem; font-size:0.75rem; border-radius:6px; flex-direction:column; gap:0.15rem; min-height:48px;" onclick="openBankApp('kplus://', 'K PLUS')">
+                      <strong>K PLUS</strong>
+                      <span style="font-size:0.65rem; opacity:0.9;">กสิกรไทย</span>
+                    </button>
+                    <button class="ui-btn" style="background:#4e2a84; color:#fff; padding:0.4rem 0.2rem; font-size:0.75rem; border-radius:6px; flex-direction:column; gap:0.15rem; min-height:48px;" onclick="openBankApp('scbeasy://', 'SCB EASY')">
+                      <strong>SCB</strong>
+                      <span style="font-size:0.65rem; opacity:0.9;">ไทยพาณิชย์</span>
+                    </button>
+                    <button class="ui-btn" style="background:#00a3e0; color:#fff; padding:0.4rem 0.2rem; font-size:0.75rem; border-radius:6px; flex-direction:column; gap:0.15rem; min-height:48px;" onclick="openBankApp('ktbnext://', 'Krungthai NEXT')">
+                      <strong>Krungthai</strong>
+                      <span style="font-size:0.65rem; opacity:0.9;">กรุงไทย</span>
+                    </button>
+                    <button class="ui-btn" style="background:#1e3a8a; color:#fff; padding:0.4rem 0.2rem; font-size:0.75rem; border-radius:6px; flex-direction:column; gap:0.15rem; min-height:48px;" onclick="openBankApp('bblbanking://', 'Bangkok Bank')">
+                      <strong>BBL</strong>
+                      <span style="font-size:0.65rem; opacity:0.9;">กรุงเทพ</span>
+                    </button>
+                    <button class="ui-btn" style="background:#002d62; color:#fff; padding:0.4rem 0.2rem; font-size:0.75rem; border-radius:6px; flex-direction:column; gap:0.15rem; min-height:48px;" onclick="openBankApp('ttbtouch://', 'ttb touch')">
+                      <strong>ttb touch</strong>
+                      <span style="font-size:0.65rem; opacity:0.9;">ทหารไทย</span>
+                    </button>
+                    <button class="ui-btn" style="background:#8c6239; color:#fff; padding:0.4rem 0.2rem; font-size:0.75rem; border-radius:6px; flex-direction:column; gap:0.15rem; min-height:48px;" onclick="openBankApp('krungsri-kma://', 'KMA')">
+                      <strong>KMA</strong>
+                      <span style="font-size:0.65rem; opacity:0.9;">กรุงศรี</span>
+                    </button>
+                    <button class="ui-btn" style="background:#e11d48; color:#fff; padding:0.4rem 0.2rem; font-size:0.75rem; border-radius:6px; flex-direction:column; gap:0.15rem; min-height:48px;" onclick="openBankApp('mymo://', 'MyMo')">
+                      <strong>MyMo</strong>
+                      <span style="font-size:0.65rem; opacity:0.9;">ออมสิน</span>
+                    </button>
+                    <button class="ui-btn" style="background:#475569; color:#fff; padding:0.4rem 0.2rem; font-size:0.75rem; border-radius:6px; flex-direction:column; gap:0.15rem; min-height:48px;" onclick="openBankApp('baac://', 'BAAC')">
+                      <strong>ธ.ก.ส.</strong>
+                      <span style="font-size:0.65rem; opacity:0.9;">A-Mobile</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="qrPollingStatus" style="margin-top: 0.75rem; font-size: 0.85rem; color: #64748b; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                  <span class="ui-rfid-pulse"></span>
+                  <span>กำลังรอการชำระเงินผ่านแอปธนาคาร...</span>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; width: 100%; margin-top: 1.5rem;">
+                  <button class="ui-btn ui-btn-primary" style="flex: 1; background: #2563eb; color: #fff; padding: 0.65rem 1rem; font-size: 0.95rem; font-weight: 600;" onclick="closeQRModal()">
+                    <i data-lucide="check" style="width: 18px; height: 18px;"></i> เสร็จสิ้น / ปิดหน้าต่าง
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </main>
+
+    </div>
+
+    <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+  </body>
+</html>

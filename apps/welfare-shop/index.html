@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- CSS Isolation Barrier Scope -->
+  <div class="app-scope">
+
+    <!-- ================= MOBILE TOP BAR (แสดงเฉพาะ < 768px) ================= -->
+    <div class="mobile-top-bar" id="mobile-top-bar">
+      <button type="button" class="mobile-hamburger-btn" onclick="toggleSidebar()" aria-label="เปิดเมนู">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="โลโก้โรงเรียน" class="mobile-top-bar-logo">
+      <span class="mobile-top-bar-title" id="mobile-nav-title">ระบบร้านค้าสวัสดิการ</span>
+    </div>
+
+    <!-- ================= OVERLAY BACKDROP (Mobile Drawer) ================= -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <div class="layout-wrapper">
+      
+      <!-- ================= SIDEBAR MENU (FORMAL ENTERPRISE) ================= -->
+      <aside class="sidebar" id="sidebar-drawer">
+        <!-- Close button (แสดงเฉพาะ Mobile) -->
+        <div class="sidebar-close-btn">
+          <button type="button" onclick="closeSidebar()" aria-label="ปิดเมนู">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="sidebar-header">
+          <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียนสีตบุตรบำรุง" class="school-logo">
+          <div>
+            <h2 class="sys-title">ระบบร้านค้าสวัสดิการ<br>& ศูนย์อาหารโรงเรียน</h2>
+            <p class="school-name">โรงเรียนสีตบุตรบำรุง</p>
+          </div>
+        </div>
+
+        <ul class="menu-list">
+          <li>
+            <a class="menu-item active" data-tab="dashboard" onclick="switchNav('dashboard')">
+              <div class="menu-icon-box">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <linearGradient id="m-dash" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#38bdf8"/>
+                      <stop offset="100%" stop-color="#2563eb"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="3" y="3" width="7.5" height="7.5" rx="2.5" fill="url(#m-dash)"/>
+                  <rect x="13.5" y="3" width="7.5" height="7.5" rx="2.5" fill="url(#m-dash)" fill-opacity="0.75"/>
+                  <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.5" fill="url(#m-dash)"/>
+                  <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.5" fill="url(#m-dash)" fill-opacity="0.75"/>
+                </svg>
+              </div>
+              <span>แผงควบคุมหลัก</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-item" data-tab="pos" onclick="switchNav('pos')">
+              <div class="menu-icon-box">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <linearGradient id="m-pos" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#34d399"/>
+                      <stop offset="100%" stop-color="#059669"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="2" y="4" width="20" height="16" rx="3.5" fill="url(#m-pos)"/>
+                  <rect x="5" y="7" width="14" height="4" rx="1.5" fill="#ffffff" fill-opacity="0.9"/>
+                  <circle cx="7" cy="15.5" r="1.5" fill="#ffffff"/>
+                  <circle cx="12" cy="15.5" r="1.5" fill="#ffffff"/>
+                  <circle cx="17" cy="15.5" r="1.5" fill="#ffffff"/>
+                </svg>
+              </div>
+              <span>จุดขาย POS / แตะบัตร</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-item" data-tab="shops" onclick="switchNav('shops')">
+              <div class="menu-icon-box">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <linearGradient id="m-shop" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#fbbf24"/>
+                      <stop offset="100%" stop-color="#d97706"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M3 9l2-5h14l2 5v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" fill="url(#m-shop)"/>
+                  <path d="M3 9h18v3a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0V9z" fill="#ffffff" fill-opacity="0.45"/>
+                  <rect x="8" y="14" width="8" height="8" rx="1.5" fill="#ffffff" fill-opacity="0.9"/>
+                </svg>
+              </div>
+              <span>จัดการร้านค้าในระบบ</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-item" data-tab="import-qr" onclick="openImportQrModal()">
+              <div class="menu-icon-box">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <linearGradient id="m-qr-base" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#38bdf8"/>
+                      <stop offset="100%" stop-color="#0284c7"/>
+                    </linearGradient>
+                    <linearGradient id="m-qr-accent" x1="14" y1="14" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#34d399"/>
+                      <stop offset="100%" stop-color="#059669"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" stroke="url(#m-qr-base)" stroke-width="1.8" stroke-linecap="round"/>
+                  <rect width="4.5" height="4.5" x="6" y="6" rx="1.2" fill="url(#m-qr-base)"/>
+                  <rect width="4.5" height="4.5" x="13.5" y="6" rx="1.2" fill="url(#m-qr-base)"/>
+                  <rect width="4.5" height="4.5" x="6" y="13.5" rx="1.2" fill="url(#m-qr-base)"/>
+                  <rect width="4.5" height="4.5" x="13.5" y="13.5" rx="1.2" fill="url(#m-qr-accent)"/>
+                </svg>
+              </div>
+              <span>นำเข้า QR Code ร้านค้า</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-item" data-tab="reports" onclick="switchNav('reports')">
+              <div class="menu-icon-box">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <linearGradient id="m-rep" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#a78bfa"/>
+                      <stop offset="100%" stop-color="#7c3aed"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="4" y="3" width="16" height="18" rx="3" fill="url(#m-rep)"/>
+                  <path d="M8 17v-4m4 4v-7m4 7v-2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span>รายงานยอดขาย & สต็อก</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- ================= MAIN CONTENT VIEW ================= -->
+      <main class="main-content">
+
+        <!-- ================= VIEW 1: DASHBOARD ================= -->
+        <section id="view-dashboard" class="view-section">
+          <div class="page-header-row" style="margin-bottom: 26px;">
+            <div>
+              <h1 class="page-header-title">แผงควบคุมหลัก โรงเรียนสีตบุตรบำรุง</h1>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin: 4px 0 0 0;">
+                เลือกเมนูดำเนินการด่วนเพื่อเริ่มต้นการทำงานในระบบ
+              </p>
+            </div>
+          </div>
+
+          <!-- Dimensional Quick Actions Grid -->
+          <div class="section-card" style="padding: 36px 32px;">
+            <h2 class="section-title" style="font-size: 1.1rem; margin-bottom: 26px; color: var(--primary-950);">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+              </svg>
+              การดำเนินการด่วน (Quick Administrative Actions)
+            </h2>
+            <div class="quick-actions-grid">
+              
+              <!-- Action 1: POS Point -->
+              <div class="action-btn" onclick="switchNav('pos')">
+                <div class="action-icon-wrapper">
+                  <svg class="visual-art-svg" viewBox="0 0 64 64" fill="none">
+                    <defs>
+                      <linearGradient id="qa-pos-grad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#1d4ed8"/>
+                      </linearGradient>
+                      <linearGradient id="qa-card-grad" x1="16" y1="8" x2="48" y2="36" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#fbbf24"/>
+                        <stop offset="100%" stop-color="#d97706"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- POS Base Body -->
+                    <rect x="8" y="16" width="48" height="42" rx="10" fill="url(#qa-pos-grad)"/>
+                    <rect x="14" y="22" width="36" height="18" rx="5" fill="#ffffff" fill-opacity="0.95"/>
+                    <rect x="18" y="26" width="14" height="3" rx="1.5" fill="#0284c7"/>
+                    <rect x="18" y="32" width="22" height="4" rx="2" fill="#0f2557"/>
+                    <!-- Numpad Dots -->
+                    <circle cx="20" cy="48" r="2.5" fill="#ffffff" fill-opacity="0.9"/>
+                    <circle cx="32" cy="48" r="2.5" fill="#ffffff" fill-opacity="0.9"/>
+                    <circle cx="44" cy="48" r="2.5" fill="#ffffff" fill-opacity="0.9"/>
+                    <!-- Floating Mifare Smart Card with NFC Signal -->
+                    <rect x="22" y="6" width="34" height="22" rx="4" fill="url(#qa-card-grad)" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.25))"/>
+                    <rect x="26" y="10" width="8" height="6" rx="1.5" fill="#fef3c7"/>
+                    <path d="M44 11a4 4 0 0 1 4 4m-4-7a7 7 0 0 1 7 7" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="action-label">เปิดจุดคิดเงิน POS / แตะบัตร</div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-align: center; z-index: 1;">คิดเงินผ่านระบบแตะบัตร Mifare 1K</span>
+              </div>
+
+              <!-- Action 2: Manage Shops -->
+              <div class="action-btn" onclick="switchNav('shops')">
+                <div class="action-icon-wrapper">
+                  <svg class="visual-art-svg" viewBox="0 0 64 64" fill="none">
+                    <defs>
+                      <linearGradient id="qa-shop-wall" x1="10" y1="20" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#fdba74"/>
+                        <stop offset="100%" stop-color="#ea580c"/>
+                      </linearGradient>
+                      <linearGradient id="qa-awning" x1="6" y1="8" x2="58" y2="26" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#60a5fa"/>
+                        <stop offset="100%" stop-color="#1e40af"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Shop Building -->
+                    <rect x="10" y="24" width="44" height="34" rx="6" fill="url(#qa-shop-wall)"/>
+                    <rect x="16" y="32" width="14" height="18" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+                    <rect x="36" y="32" width="12" height="26" rx="3" fill="#7c2d12"/>
+                    <!-- 3D Striped Store Awning -->
+                    <path d="M6 14l6-6h40l6 6v8a5 5 0 01-10 0 5 5 0 01-10 0 5 5 0 01-10 0 5 5 0 01-10 0 5 5 0 01-6-2V14z" fill="url(#qa-awning)" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.18))"/>
+                    <!-- Stripes -->
+                    <path d="M16 8l-2 14M26 8l-2 14M36 8l-2 14M46 8l-2 14" stroke="#ffffff" stroke-width="2.5" stroke-opacity="0.65"/>
+                  </svg>
+                </div>
+                <div class="action-label">จัดการร้านค้าในระบบ</div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-align: center; z-index: 1;">เพิ่ม/แก้ไข/เลือกร้านค้าประจำจุด</span>
+              </div>
+
+              <!-- Action 4: Reports & Analytics -->
+              <div class="action-btn" onclick="switchNav('reports')">
+                <div class="action-icon-wrapper">
+                  <svg class="visual-art-svg" viewBox="0 0 64 64" fill="none">
+                    <defs>
+                      <linearGradient id="qa-rep-board" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#c084fc"/>
+                        <stop offset="100%" stop-color="#6d28d9"/>
+                      </linearGradient>
+                      <linearGradient id="qa-bar1" x1="18" y1="36" x2="26" y2="48" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#0284c7"/>
+                      </linearGradient>
+                      <linearGradient id="qa-bar2" x1="28" y1="26" x2="36" y2="48" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#34d399"/>
+                        <stop offset="100%" stop-color="#059669"/>
+                      </linearGradient>
+                      <linearGradient id="qa-bar3" x1="38" y1="18" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f43f5e"/>
+                        <stop offset="100%" stop-color="#be123c"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Clipboard / Monitor Board -->
+                    <rect x="8" y="10" width="48" height="48" rx="8" fill="url(#qa-rep-board)"/>
+                    <rect x="12" y="16" width="40" height="38" rx="5" fill="#ffffff" fill-opacity="0.95"/>
+                    <!-- Rising Analytics Bars -->
+                    <rect x="16" y="34" width="7" height="14" rx="2" fill="url(#qa-bar1)"/>
+                    <rect x="26" y="26" width="7" height="22" rx="2" fill="url(#qa-bar2)"/>
+                    <rect x="36" y="18" width="7" height="30" rx="2" fill="url(#qa-bar3)"/>
+                    <!-- Upward Trend Line -->
+                    <path d="M16 32l10-8 10 3 9-11" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="45" cy="16" r="3" fill="#f59e0b"/>
+                  </svg>
+                </div>
+                <div class="action-label">รายงานยอดขายและสต็อก</div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-align: center; z-index: 1;">ตรวจสอบยอดขายและสินค้าคงเหลือ</span>
+              </div>
+
+              <!-- Action 5: Import QR Code -->
+              <div class="action-btn" onclick="openImportQrModal()">
+                <div class="action-icon-wrapper">
+                  <svg class="visual-art-svg" viewBox="0 0 64 64" fill="none">
+                    <defs>
+                      <linearGradient id="qa-qr-card" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="100%" stop-color="#e0f2fe"/>
+                      </linearGradient>
+                      <linearGradient id="qa-qr-frame" x1="12" y1="8" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#0284c7"/>
+                      </linearGradient>
+                      <linearGradient id="qa-qr-beam" x1="14" y1="30" x2="50" y2="30" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+                        <stop offset="50%" stop-color="#06b6d4" stop-opacity="0.95"/>
+                        <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                      </linearGradient>
+                      <linearGradient id="qa-badge-grad" x1="38" y1="38" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#34d399"/>
+                        <stop offset="100%" stop-color="#059669"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Card Base with Soft Shadow -->
+                    <rect x="10" y="8" width="44" height="48" rx="12" fill="url(#qa-qr-card)" stroke="#bae6fd" stroke-width="1.5" filter="drop-shadow(0 6px 12px rgba(2,132,199,0.18))"/>
+                    <!-- QR Frame -->
+                    <rect x="16" y="14" width="32" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+                    <!-- Corner Brackets -->
+                    <path d="M19 21v-3a1 1 0 0 1 1-1h3M41 17h3a1 1 0 0 1 1 1v3M45 39v3a1 1 0 0 1-1 1h-3M23 43h-3a1 1 0 0 1-1-1v-3" stroke="url(#qa-qr-frame)" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- QR Blocks -->
+                    <rect x="20" y="18" width="6.5" height="6.5" rx="1.5" fill="#0284c7"/>
+                    <rect x="37.5" y="18" width="6.5" height="6.5" rx="1.5" fill="#0284c7"/>
+                    <rect x="20" y="35.5" width="6.5" height="6.5" rx="1.5" fill="#0284c7"/>
+                    <circle cx="32" cy="21.25" r="1.5" fill="#0284c7"/>
+                    <rect x="30.5" y="27" width="3" height="3" rx="0.8" fill="#0369a1"/>
+                    <rect x="37.5" y="35.5" width="3" height="3" rx="0.8" fill="#0284c7"/>
+                    <rect x="41" y="39" width="3" height="3" rx="0.8" fill="#0369a1"/>
+                    <!-- Glowing Scan Laser Beam -->
+                    <line x1="17" y1="30" x2="47" y2="30" stroke="url(#qa-qr-beam)" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="32" cy="30" r="1.5" fill="#38bdf8"/>
+                    <!-- Floating Upload Badge -->
+                    <circle cx="48" cy="48" r="11" fill="url(#qa-badge-grad)" filter="drop-shadow(0 4px 6px rgba(5,150,105,0.35))"/>
+                    <path d="M48 53v-10m-3.5 3.5L48 43l3.5 3.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="action-label">นำเข้า QR Code ร้านค้า</div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-align: center; z-index: 1;">อัปโหลดรูป QR รับเงิน (พร้อมเพย์/ธนาคาร)</span>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: POS CHECKOUT (4-STEP WORKFLOW) ================= -->
+        <section id="view-pos" class="view-section" style="display: none;">
+          
+          <!-- STEP 1: เลือกร้านค้าที่ต้องการเปิดจุดขาย POS (แสดงเมื่อยังไม่ได้เลือกร้านค้า) -->
+          <div id="pos-step1-shop-selection">
+            <div class="page-header-row">
+              <div>
+                <h1 class="page-header-title">เมนูเลือกร้านค้าประจำจุดคิดเงิน POS</h1>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin: 4px 0 0 0;">
+                  คลิกแตะที่ไอคอนร้านค้าเพื่อเปิดหน้าจอคิดเงินและระบบสแกนบัตร
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="openAddShopModal()">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  เพิ่มร้านค้าใหม่
+                </button>
+              </div>
+            </div>
+
+            <!-- Shop Selection Icon Grid -->
+            <div class="shop-icon-grid" id="pos-shop-cards-grid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- ACTIVE SHOP CONTAINER (แสดงเมื่อเลือกร้านค้าแล้ว -> ปรากฏตัวสแกนบัตร) -->
+          <div id="pos-active-shop-view" style="display: none;">
+            
+            <!-- Header Bar of Active Shop -->
+            <div class="page-header-row" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); padding: 16px 24px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-sm); margin-bottom: 22px;">
+              <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                <span style="font-weight: 700; font-size: 1.1rem; color: var(--primary-900); display: flex; align-items: center; gap: 8px;">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M4 21V9l8-5 8 5v12"></path>
+                  </svg>
+                  <span id="pos-active-shop-name">ร้านค้า</span>
+                </span>
+                <span id="pos-shop-badge" class="tag-shop-type general">
+                  <!-- Populated by JS -->
+                </span>
+                <button class="btn btn-subtle" style="padding: 6px 12px; font-size: 0.8rem;" onclick="backToShopSelection()">
+                  <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                  </svg>
+                  เปลี่ยนร้านค้า
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: ตัวสแกนบัตร (Display When Waiting for Card Scan) -->
+            <div id="pos-step2-view" class="pos-step2-wrapper">
+              <div class="pos-step2-card">
+                <div class="pos-step2-icon" style="width: 100px; height: 100px; padding: 12px;">
+                  <svg class="visual-art-svg" viewBox="0 0 80 80" fill="none">
+                    <defs>
+                      <linearGradient id="rfid-card-grad" x1="8" y1="12" x2="72" y2="68" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="50%" stop-color="#2563eb"/>
+                        <stop offset="100%" stop-color="#0f2557"/>
+                      </linearGradient>
+                      <linearGradient id="rfid-chip-grad" x1="18" y1="28" x2="30" y2="40" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#fde047"/>
+                        <stop offset="100%" stop-color="#ca8a04"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- 3D Contactless Mifare Smart Card -->
+                    <rect x="8" y="16" width="64" height="46" rx="8" fill="url(#rfid-card-grad)" filter="drop-shadow(0 6px 12px rgba(15,37,87,0.3))"/>
+                    <!-- Gloss highlight -->
+                    <path d="M8 24c20-8 40-8 64 0v-2a6 6 0 00-6-6H14a6 6 0 00-6 6v2z" fill="#ffffff" fill-opacity="0.25"/>
+                    <!-- EMV Gold Microchip -->
+                    <rect x="18" y="28" width="14" height="11" rx="2.5" fill="url(#rfid-chip-grad)"/>
+                    <line x1="25" y1="28" x2="25" y2="39" stroke="#854d0e" stroke-width="1"/>
+                    <line x1="18" y1="33.5" x2="32" y2="33.5" stroke="#854d0e" stroke-width="1"/>
+                    <!-- Contactless Radiating Waves -->
+                    <path d="M48 27a6 6 0 010 8.5m5-12a10 10 0 010 15.5m5-19a15 15 0 010 22.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Cardholder decorative line -->
+                    <rect x="18" y="49" width="28" height="4" rx="2" fill="#ffffff" fill-opacity="0.8"/>
+                    <circle cx="56" cy="51" r="4" fill="#38bdf8" fill-opacity="0.9"/>
+                    <circle cx="62" cy="51" r="4" fill="#fbbf24" fill-opacity="0.9"/>
+                  </svg>
+                </div>
+                <h2 style="font-size: 1.35rem; font-weight: 700; color: var(--primary-900); margin: 0 0 8px 0;">
+                  2. แตะบัตร Mifare 1K เพื่อเริ่มต้นคิดเงิน
+                </h2>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0 0 22px 0;">
+                  แตะบัตรนักเรียน หรือ บัตรครู ที่เครื่องอ่าน USB RFID Reader
+                </p>
+                
+                <div style="max-width: 400px; margin: 0 auto;">
+                  <input type="text" id="mifare-card-input" class="card-input-field" placeholder="สแกนหรือกรอก Card UID / รหัส..." autocomplete="off" autofocus>
+                  <div style="margin-top: 12px;">
+                    <button class="btn btn-subtle" style="width: 100%; font-size: 0.88rem; padding: 11px; border-color: #3b82f6; color: #1d4ed8; background: #eff6ff; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="openQrPaymentFromStep2()">
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                        <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 17h.01M21 14h.01"/>
+                      </svg>
+                      <span>ลูกค้าสแกนจ่าย QR Code (กรณีไม่มีบัตร / ลูกค้าทั่วไป)</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3: แสดงผลการคิดเงินตามแบบที่ตั้งค่าไว้ (Display When Card Identified) -->
+            <div id="pos-step3-view" style="display: none;">
+              
+              <!-- Cardholder Info Banner (แสดงยอดเงินในบัตร / แสดงสถานะโหมด QR) -->
+              <div class="cardholder-top-banner" id="pos-cardholder-banner">
+                <div class="cardholder-info-left">
+                  <div class="cardholder-avatar" id="pos-card-avatar" style="width: 52px; height: 52px; padding: 4px;">
+                    <!-- User Icon for Card mode -->
+                    <svg class="visual-art-svg" id="pos-avatar-card-icon" viewBox="0 0 48 48" fill="none">
+                      <defs>
+                        <linearGradient id="user-av-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#60a5fa"/>
+                          <stop offset="100%" stop-color="#1d4ed8"/>
+                        </linearGradient>
+                      </defs>
+                      <circle cx="24" cy="24" r="22" fill="url(#user-av-grad)"/>
+                      <circle cx="24" cy="18" r="7" fill="#ffffff"/>
+                      <path d="M12 37c0-6 5.5-10 12-10s12 4 12 10" fill="#ffffff"/>
+                    </svg>
+                    <!-- Modern QR Icon for QR mode -->
+                    <svg class="visual-art-svg" id="pos-avatar-qr-icon" style="display: none;" viewBox="0 0 48 48" fill="none">
+                      <defs>
+                        <linearGradient id="qr-av-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#34d399"/>
+                          <stop offset="100%" stop-color="#059669"/>
+                        </linearGradient>
+                      </defs>
+                      <circle cx="24" cy="24" r="22" fill="url(#qr-av-grad)"/>
+                      <path d="M14 18v-3a1 1 0 0 1 1-1h3M30 14h3a1 1 0 0 1 1 1v3M34 30v3a1 1 0 0 1-1 1h-3M18 34h-3a1 1 0 0 1-1-1v-3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                      <rect x="16" y="16" width="5" height="5" rx="1" fill="#ffffff"/>
+                      <rect x="27" y="16" width="5" height="5" rx="1" fill="#ffffff"/>
+                      <rect x="16" y="27" width="5" height="5" rx="1" fill="#ffffff"/>
+                      <rect x="27" y="27" width="5" height="5" rx="1" fill="#ffffff"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div id="pos-card-name" class="cardholder-name">-</div>
+                    <div id="pos-card-sub" class="cardholder-sub">-</div>
+                  </div>
+                </div>
+
+                <div class="cardholder-balance-box" id="pos-cardholder-balance-box">
+                  <div style="text-align: right;" id="pos-balance-text-container">
+                    <div class="cardholder-balance-label" id="pos-card-balance-label">ยอดเงินคงเหลือในบัตร:</div>
+                    <div id="pos-card-balance" class="cardholder-balance-value">฿0.00</div>
+                  </div>
+                  <button class="btn btn-subtle btn-change-card" id="pos-btn-change-payer" onclick="cancelCurrentCardAndResetToStep2()">
+                    เปลี่ยนการชำระเงิน
+                  </button>
+                </div>
+              </div>
+
+              <!-- แบบที่ 1: โหมดตัวเลข (Numpad) พร้อมปุ่มคิดเงินในตัว -->
+              <div id="pos-numpad-mode" style="display: none;">
+                <div class="numpad-container-card">
+                  <div class="numpad-header-label">
+                    3. ระบุจำนวนเงินที่ต้องการหักจากบัตร:
+                  </div>
+                  <div class="numpad-wrapper">
+                    <div class="numpad-display" id="numpad-screen-value">฿0.00</div>
+
+                    <!-- Quick Chips (+10, +20, +30, +40, +50) -->
+                    <div class="quick-chips-row">
+                      <button type="button" class="quick-chip-btn" onclick="numpadAddQuick(10)">+10</button>
+                      <button type="button" class="quick-chip-btn" onclick="numpadAddQuick(20)">+20</button>
+                      <button type="button" class="quick-chip-btn" onclick="numpadAddQuick(30)">+30</button>
+                      <button type="button" class="quick-chip-btn" onclick="numpadAddQuick(40)">+40</button>
+                      <button type="button" class="quick-chip-btn" onclick="numpadAddQuick(50)">+50</button>
+                    </div>
+
+                    <!-- Numpad 12-Keys Grid -->
+                    <div class="numpad-grid">
+                      <button type="button" class="num-key" onclick="numpadPress(1)">1</button>
+                      <button type="button" class="num-key" onclick="numpadPress(2)">2</button>
+                      <button type="button" class="num-key" onclick="numpadPress(3)">3</button>
+                      <button type="button" class="num-key" onclick="numpadPress(4)">4</button>
+                      <button type="button" class="num-key" onclick="numpadPress(5)">5</button>
+                      <button type="button" class="num-key" onclick="numpadPress(6)">6</button>
+                      <button type="button" class="num-key" onclick="numpadPress(7)">7</button>
+                      <button type="button" class="num-key" onclick="numpadPress(8)">8</button>
+                      <button type="button" class="num-key" onclick="numpadPress(9)">9</button>
+                      <button type="button" class="num-key action-clear" onclick="numpadClear()">C</button>
+                      <button type="button" class="num-key" onclick="numpadPress(0)">0</button>
+                      <button type="button" class="num-key action-back" onclick="numpadBackspace()">
+                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                          <line x1="18" y1="9" x2="12" y2="15"></line>
+                          <line x1="12" y1="9" x2="18" y2="15"></line>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <!-- Big Confirm Payment Button inside Numpad Card -->
+                    <button class="btn-pay numpad-pay-btn" id="pos-numpad-pay-btn" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 20px; border-radius: var(--radius-sm); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;" onclick="executePaymentWithCard()">
+                      <div id="pos-numpad-pay-icon" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0;"></div>
+                      <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.25;">
+                        <span id="pos-numpad-pay-label" style="font-size: 1.12rem; font-weight: 700; color: #ffffff;">ยืนยันหักเงินจากบัตร (฿0.00)</span>
+                        <span id="pos-numpad-pay-sub" style="font-size: 0.76rem; font-weight: 500; color: rgba(255,255,255,0.85);">แตะบัตรสำเร็จ • กดเพื่อตัดเงิน</span>
+                      </div>
+                    </button>
+
+                    <!-- Secondary QR Code Fallback Payment Button -->
+                    <button class="btn btn-qr-pay" id="pos-numpad-secondary-qr-btn" style="width: 100%; margin-top: 10px; font-size: 0.92rem; padding: 10px 18px; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: var(--radius-xs); cursor: pointer;" onclick="openPosQrPaymentModal()">
+                      <svg class="visual-art-svg" style="width: 24px; height: 24px; flex-shrink: 0;" viewBox="0 0 48 48" fill="none">
+                        <defs>
+                          <linearGradient id="sec-qr-ph1" x1="10" y1="4" x2="38" y2="44" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#34d399"/>
+                            <stop offset="100%" stop-color="#059669"/>
+                          </linearGradient>
+                        </defs>
+                        <rect x="12" y="6" width="24" height="36" rx="5" fill="url(#sec-qr-ph1)"/>
+                        <rect x="15" y="10" width="18" height="26" rx="2" fill="#ffffff"/>
+                        <rect x="17" y="12" width="4" height="4" rx="0.8" fill="#047857"/>
+                        <rect x="25" y="12" width="4" height="4" rx="0.8" fill="#047857"/>
+                        <rect x="17" y="20" width="4" height="4" rx="0.8" fill="#047857"/>
+                        <rect x="25" y="20" width="4" height="4" rx="0.8" fill="#10b981"/>
+                        <line x1="15" y1="18" x2="33" y2="18" stroke="#10b981" stroke-width="2"/>
+                      </svg>
+                      <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.2;">
+                        <span style="font-weight: 700; font-size: 0.9rem; color: #065f46;">สแกน QR Code รับเงิน</span>
+                        <span style="font-size: 0.72rem; color: #047857; opacity: 0.85;">ทางเลือกสำรอง (PromptPay / โอนเงิน)</span>
+                      </div>
+                    </button>
+
+                    <div class="pos-auto-reset-hint">
+                      *คิดเงินเสร็จ ระบบจะวนกลับมารอสแกนบัตรคนถัดไปอัตโนมัติ
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- แบบที่ 2: โหมดเลือกเมนูสินค้า (Product Grid + Live Cart) -->
+              <div id="pos-grid-mode" style="display: none;">
+                <div class="pos-container">
+                  
+                  <!-- Left Area: Product Grid -->
+                  <div class="section-card" style="margin-bottom: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                      <span style="font-size: 0.92rem; font-weight: 600; color: var(--text-secondary);">3. แตะเลือกรายการสินค้าเพื่อคิดเงิน (ตัดสต็อกอัตโนมัติ):</span>
+                      <button class="btn btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="openAddProductForCurrentShop()">
+                        + เพิ่มสินค้า
+                      </button>
+                    </div>
+                    <div class="pos-product-grid" id="pos-product-grid-container">
+                      <!-- Rendered by JS -->
+                    </div>
+                  </div>
+
+                  <!-- Right Panel: Cart & Pay Button -->
+                  <div class="pos-right-panel">
+                    <div style="font-weight: 700; font-size: 1rem; color: var(--primary-950); margin-bottom: 10px;">
+                      สรุปรายการชำระเงิน
+                    </div>
+                    
+                    <div class="cart-items-box" id="cart-items-container">
+                      <p style="text-align: center; color: var(--text-muted); margin: 30px 0; font-size: 0.88rem;">ไม่มีรายการสินค้าในตะกร้า</p>
+                    </div>
+
+                    <button class="btn-pay" id="pos-grid-pay-btn" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 20px; border-radius: var(--radius-sm); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;" onclick="executePaymentWithCard()">
+                      <div id="pos-grid-pay-icon" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0;"></div>
+                      <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.25;">
+                        <span id="pos-grid-pay-label" style="font-size: 1.12rem; font-weight: 700; color: #ffffff;">ยืนยันหักเงินจากบัตร (฿0.00)</span>
+                        <span id="pos-grid-pay-sub" style="font-size: 0.76rem; font-weight: 500; color: rgba(255,255,255,0.85);">แตะบัตรสำเร็จ • กดเพื่อตัดเงิน</span>
+                      </div>
+                    </button>
+
+                    <!-- Secondary QR Code Fallback Payment Button in Cart Panel -->
+                    <button class="btn btn-qr-pay" id="pos-grid-secondary-qr-btn" style="width: 100%; margin-top: 10px; font-size: 0.92rem; padding: 10px 18px; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: var(--radius-xs); cursor: pointer;" onclick="openPosQrPaymentModal()">
+                      <svg class="visual-art-svg" style="width: 24px; height: 24px; flex-shrink: 0;" viewBox="0 0 48 48" fill="none">
+                        <defs>
+                          <linearGradient id="sec-qr-ph2" x1="10" y1="4" x2="38" y2="44" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#34d399"/>
+                            <stop offset="100%" stop-color="#059669"/>
+                          </linearGradient>
+                        </defs>
+                        <rect x="12" y="6" width="24" height="36" rx="5" fill="url(#sec-qr-ph2)"/>
+                        <rect x="15" y="10" width="18" height="26" rx="2" fill="#ffffff"/>
+                        <rect x="17" y="12" width="4" height="4" rx="0.8" fill="#047857"/>
+                        <rect x="25" y="12" width="4" height="4" rx="0.8" fill="#047857"/>
+                        <rect x="17" y="20" width="4" height="4" rx="0.8" fill="#047857"/>
+                        <rect x="25" y="20" width="4" height="4" rx="0.8" fill="#10b981"/>
+                        <line x1="15" y1="18" x2="33" y2="18" stroke="#10b981" stroke-width="2"/>
+                      </svg>
+                      <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.2;">
+                        <span style="font-weight: 700; font-size: 0.9rem; color: #065f46;">สแกน QR Code รับเงิน</span>
+                        <span style="font-size: 0.72rem; color: #047857; opacity: 0.85;">ทางเลือกสำรอง (PromptPay / โอนเงิน)</span>
+                      </div>
+                    </button>
+
+                    <div class="pos-auto-reset-hint">
+                      *คิดเงินเสร็จ ระบบจะวนกลับมารอสแกนบัตรคนถัดไปอัตโนมัติ
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ================= VIEW 3: SHOPS MANAGEMENT ================= -->
+        <section id="view-shops" class="view-section" style="display: none;">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-header-title">จัดการร้านค้าในระบบ</h1>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary" onclick="openAddShopModal()">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                เพิ่มร้านค้าใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>รหัสร้านค้า</th>
+                    <th>ชื่อร้านค้า</th>
+                    <th>ประเภทหมวดหมู่</th>
+                    <th>รูปแบบการคิดเงิน & สต็อก</th>
+                    <th>ผู้รับผิดชอบ</th>
+                    <th style="text-align: center;">การปฏิบัติงาน</th>
+                  </tr>
+                </thead>
+                <tbody id="shops-table-body">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: REPORTS ================= -->
+        <section id="view-reports" class="view-section" style="display: none;">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-header-title">สรุปรายงานยอดขาย & สต็อกรายร้าน</h1>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <select id="reports-shop-filter" class="card-input-field" style="width: auto; margin-top: 0; padding: 8px 14px; font-size: 0.86rem; text-align: left;" onchange="onReportsShopFilterChanged()">
+                <option value="ALL">🏢 แสดงร้านค้าทั้งหมด</option>
+              </select>
+              <button class="btn btn-primary" onclick="loadAndRenderReports()">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                รีเฟรชรายงาน
+              </button>
+            </div>
+          </div>
+
+          <div id="reports-container">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ================= MODAL: INSUFFICIENT BALANCE POPUP ================= -->
+    <div id="modal-insufficient-balance" class="modal-backdrop" style="display: none;">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 class="modal-title" style="color: var(--status-danger-text);">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#ef4444"/>
+              <path d="M12 7v6m0 4v.01" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            ยอดเงินในบัตรไม่เพียงพอ
+          </h3>
+          <button class="modal-close-btn" onclick="closeModal('modal-insufficient-balance')">✕</button>
+        </div>
+        
+        <div class="insufficient-box">
+          <div class="insufficient-icon-wrapper" style="width: 68px; height: 68px; padding: 6px;">
+            <svg class="visual-art-svg" viewBox="0 0 56 56" fill="none">
+              <defs>
+                <linearGradient id="ins-grad" x1="4" y1="4" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f87171"/>
+                  <stop offset="100%" stop-color="#dc2626"/>
+                </linearGradient>
+              </defs>
+              <circle cx="28" cy="28" r="24" fill="url(#ins-grad)" filter="drop-shadow(0 4px 8px rgba(220,38,38,0.3))"/>
+              <path d="M28 14v16m0 8v.01" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="insufficient-text">ไม่สามารถทำรายการได้</div>
+          <div id="insufficient-details">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-subtle" style="flex: 1;" onclick="closeModal('modal-insufficient-balance')">
+            ยกเลิก
+          </button>
+          <button class="btn btn-primary" style="flex: 1;" onclick="openQuickTopUpFromDeficit()">
+            เติมเงินเข้าบัตรทันที
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: TOP-UP CARD ================= -->
+    <div id="modal-topup-card" class="modal-backdrop" style="display: none;">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="5" width="20" height="14" rx="3" fill="#10b981"/>
+              <path d="M12 9v6m-3-3h6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            เติมเงินเข้าบัตร Mifare 1K
+          </h3>
+          <button class="modal-close-btn" onclick="closeModal('modal-topup-card')">✕</button>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px;">
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600;">รหัสบัตร / รหัสนักเรียน / รหัสพนักงาน:</label>
+            <input type="text" id="topup-card-id" class="card-input-field" placeholder="เช่น 31492 หรือ สแกนบัตร">
+          </div>
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600;">จำนวนเงินที่ต้องการเติม (บาท):</label>
+            <input type="number" id="topup-amount" class="card-input-field" placeholder="เช่น 50, 100, 200" value="50">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-subtle" style="flex: 1;" onclick="closeModal('modal-topup-card')">ยกเลิก</button>
+          <button class="btn btn-primary" style="flex: 1;" onclick="submitTopUpCard()">ยืนยันเติมเงิน</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: ADD / EDIT SHOP (WITH 2 SHOP TYPES) ================= -->
+    <div id="modal-add-shop" class="modal-backdrop" style="display: none;">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-shop-title">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M3 9l2-5h14l2 5v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" fill="#f59e0b"/>
+              <path d="M3 9h18v3a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0V9z" fill="#ffffff" fill-opacity="0.45"/>
+            </svg>
+            เพิ่มร้านค้าใหม่ในระบบ
+          </h3>
+          <button class="modal-close-btn" onclick="closeModal('modal-add-shop')">✕</button>
+        </div>
+        
+        <input type="hidden" id="shop-input-id" value="">
+
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px;">
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600;">ชื่อร้านค้า:</label>
+            <input type="text" id="shop-input-name" class="card-input-field" placeholder="เช่น ร้านข้าวแกงป้าพร, ร้านน้ำสวัสดิการ">
+          </div>
+          
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600;">หมวดหมู่:</label>
+            <input type="text" id="shop-input-category" class="card-input-field" placeholder="เช่น อาหารจานด่วน, เครื่องดื่ม, เครื่องเขียน">
+          </div>
+
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600;">ผู้ดูแล / ผู้รับผิดชอบ:</label>
+            <input type="text" id="shop-input-owner" class="card-input-field" placeholder="ชื่อผู้รับผิดชอบร้าน">
+          </div>
+
+          <!-- รูปภาพ QR Code รับเงิน (Shop QR Code สำหรับ PromptPay/ธนาคาร) -->
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 6px;">
+              รูปภาพ QR Code สำหรับรับเงิน (PromptPay / ธนาคาร):
+            </label>
+            <div style="display: flex; gap: 14px; align-items: center;">
+              <div id="shop-qr-preview-container" class="prod-img-preview-box">
+                <span id="shop-qr-empty-text" style="font-size: 0.72rem; color: var(--text-muted); text-align: center; padding: 6px;">ไม่มีรูป QR</span>
+                <img id="shop-qr-preview-tag" src="" alt="QR Code" style="display: none;">
+              </div>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                <input type="file" id="shop-qr-file-input" accept="image/*" style="display: none;" onchange="handleShopQrFileSelected(this)">
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="btn btn-subtle" style="padding: 6px 12px; font-size: 0.78rem;" onclick="document.getElementById('shop-qr-file-input').click()">
+                    <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                      <circle cx="9" cy="9" r="2"/>
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                    </svg>
+                    เลือกรูป QR จากเครื่อง
+                  </button>
+                  <button type="button" class="btn btn-subtle" id="btn-clear-shop-qr" style="padding: 6px 10px; font-size: 0.78rem; display: none;" onclick="clearShopQrImage()">
+                    ลบรูป
+                  </button>
+                </div>
+                <input type="text" id="shop-input-qr-url" class="card-input-field" style="font-size: 0.8rem; padding: 6px 10px;" placeholder="หรือวางลิงก์รูปภาพ QR (URL)" oninput="handleShopQrUrlInput(this.value)">
+                <input type="hidden" id="shop-input-qr-data" value="">
+              </div>
+            </div>
+          </div>
+
+          <!-- เลือกรูปแบบประเภทร้านค้า (แบบที่ 1 vs แบบที่ 2) -->
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 700; color: var(--primary-900);">เลือกรูปแบบประเภทร้านค้า:</label>
+            <div class="shop-type-cards-grid">
+              
+              <!-- แบบที่ 1: ร้านค้าทั่วไป -->
+              <div class="shop-type-card selected" id="card-type-general" onclick="selectShopTypeInModal(false)">
+                <div class="shop-type-header">
+                  <span class="shop-type-title">แบบที่ 1: ร้านค้าทั่วไป</span>
+                  <span class="tag-shop-type general">คิดเงินตามยอด</span>
+                </div>
+                <div class="shop-type-desc">
+                  คิดเงินแบบปกติ ใช้ตัวเลขระบุยอดเงิน และหักเงินจากบัตรโดยตรง (ไม่คุมสต็อกสินค้า เช่น ร้านข้าว, ก๋วยเตี๋ยว)
+                </div>
+              </div>
+
+              <!-- แบบที่ 2: ร้านค้า + สต็อกสินค้า -->
+              <div class="shop-type-card" id="card-type-stock" onclick="selectShopTypeInModal(true)">
+                <div class="shop-type-header">
+                  <span class="shop-type-title">แบบที่ 2: ร้านค้า + สต็อก</span>
+                  <span class="tag-shop-type stock">หักสต็อกอัตโนมัติ</span>
+                </div>
+                <div class="shop-type-desc">
+                  คิดเงินแบบกดเลือกเมนูสินค้า หักเงินจากบัตร และหักลบจำนวนสินค้าในสต็อกอัตโนมัติ (เช่น ร้านน้ำ, สหกรณ์)
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 10px;">
+          <button class="btn-modal-close-action" style="flex: 1; justify-content: center;" onclick="closeModal('modal-add-shop')">
+            <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            ยกเลิก
+          </button>
+          <button class="btn btn-primary" id="btn-submit-shop" style="flex: 1.5; justify-content: center; padding: 10px 20px; font-size: 0.92rem;" onclick="submitSaveShop()">
+            <svg class="svg-icon" style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            บันทึกข้อมูลร้านค้า
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: MANAGE SHOP STOCK & PRODUCTS (แบบที่ 2) ================= -->
+    <div id="modal-manage-shop-stock" class="modal-backdrop" style="display: none;">
+      <div class="modal-box" style="max-width: 820px; width: 95%;">
+        <div class="modal-header" style="border-bottom: 1.5px solid var(--border-subtle); padding-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 50px; height: 50px; border-radius: 16px; background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 60%, #bae6fd 100%); border: 1.5px solid #7dd3fc; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(2,132,199,0.22); flex-shrink: 0;">
+              <!-- 3D Warehouse Box Artwork -->
+              <svg style="width: 36px; height: 36px;" viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="art-box-top" x1="8" y1="6" x2="40" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#bae6fd"/>
+                    <stop offset="100%" stop-color="#7dd3fc"/>
+                  </linearGradient>
+                  <linearGradient id="art-box-left" x1="8" y1="15" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#0284c7"/>
+                    <stop offset="100%" stop-color="#0369a1"/>
+                  </linearGradient>
+                  <linearGradient id="art-box-right" x1="24" y1="15" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#0369a1"/>
+                    <stop offset="100%" stop-color="#075985"/>
+                  </linearGradient>
+                  <filter id="art-box-shd" x="0" y="0" width="48" height="48" filterUnits="userSpaceOnUse">
+                    <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0369a1" flood-opacity="0.3"/>
+                  </filter>
+                </defs>
+                <g filter="url(#art-box-shd)">
+                  <path d="M24 6L40 15L24 24L8 15L24 6Z" fill="url(#art-box-top)"/>
+                  <path d="M8 15L24 24V42L8 33V15Z" fill="url(#art-box-left)"/>
+                  <path d="M40 15L24 24V42L40 33V15Z" fill="url(#art-box-right)"/>
+                  <path d="M24 6L40 15L24 24L8 15Z" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M24 24V42M8 15L24 24L40 15" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M16 19.5L32 10.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-opacity="0.8"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title" id="modal-stock-title" style="margin: 0; font-size: 1.25rem; color: var(--primary-950); font-weight: 800;">
+                จัดการสินค้า & สต็อกสินค้า
+              </h3>
+              <span id="modal-stock-shop-name" style="font-size: 0.86rem; color: var(--text-muted); font-weight: 500;">ร้านค้า: -</span>
+            </div>
+          </div>
+          <button class="modal-close-btn" onclick="closeModal('modal-manage-shop-stock')">✕</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 0 14px 0; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border: 1px solid #7dd3fc; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <!-- 3D Mini Inventory Icon -->
+              <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.5L20.5 7.4V16.6L12 21.5L3.5 16.6V7.4L12 2.5Z" fill="#0284c7"/>
+                <path d="M12 2.5L20.5 7.4L12 12L3.5 7.4L12 2.5Z" fill="#38bdf8"/>
+                <path d="M12 12V21.5L3.5 16.6V7.4L12 12Z" fill="#0369a1"/>
+                <path d="M12 12V21.5L20.5 16.6V7.4L12 12Z" fill="#075985"/>
+                <path d="M12 2.5L20.5 7.4M12 12L3.5 7.4M12 12V21.5M12 12L20.5 7.4" stroke="#ffffff" stroke-width="1.2"/>
+              </svg>
+            </div>
+            <span style="font-size: 0.92rem; font-weight: 800; color: var(--primary-950);">
+              รายการสินค้าในร้าน (<span id="stock-items-count">0</span> รายการ)
+            </span>
+          </div>
+
+          <!-- Modern 3D Add Product Button with 3D Glossy Artwork (Single Line Icon + Text) -->
+          <button type="button" class="btn-stock-add-modern" onclick="openAddProductForCurrentShop()" title="เพิ่มสินค้าใหม่เข้าสู่สต็อกร้านนี้" style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #1d4ed8 100%); color: #ffffff; border: 1.5px solid #60a5fa; border-radius: 22px; padding: 8px 18px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,0.4), inset 0 1px 1px rgba(255,255,255,0.5); transition: all 0.2s ease; outline: none; white-space: nowrap;">
+            <div style="width: 22px; height: 22px; border-radius: 7px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);">
+              <svg style="width: 13px; height: 13px;" viewBox="0 0 24 24" fill="none">
+                <path d="M12 4v16m-8-8h16" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span style="font-size: 0.88rem; font-weight: 800; color: #ffffff; white-space: nowrap;">เพิ่มสินค้าใหม่</span>
+          </button>
+        </div>
+
+        <!-- Note & Calculation Formula Banner (All Vector Images, Zero Broken Emoji) -->
+        <div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1.2px solid #e2e8f0; border-left: 5px solid #0284c7; border-radius: 16px; padding: 12px 18px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+          <div style="width: 26px; height: 26px; border-radius: 8px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
+            <svg class="svg-icon" style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <div style="font-size: 0.82rem; line-height: 1.5; color: #334155; width: 100%;">
+            <b style="color: #0f172a; font-weight: 800; font-size: 0.86rem; display: block; margin-bottom: 4px;">
+              💡 เกณฑ์การแจ้งเตือนระดับสินค้าคงเหลือในสต็อก:
+            </b>
+            ระบบประเมินจากยอดสินค้าคงเหลือจริงในคลังเพื่อความแม่นยำและไม่แจ้งเตือนเกินจริง:
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 12px; margin-top: 6px; background: #ffffff; padding: 8px 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <svg style="width: 16px; height: 16px; flex-shrink: 0;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#ef4444"/><path d="M8 8l8 8m0-8L8 16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/></svg>
+                <span><b style="color: #dc2626;">หมดสต็อก:</b> 0 ชิ้น</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <svg style="width: 16px; height: 16px; flex-shrink: 0;" viewBox="0 0 24 24" fill="none"><path d="M12 3l10 18H2L12 3z" fill="#dc2626"/><line x1="12" y1="9" x2="12" y2="13" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#ffffff"/></svg>
+                <span><b style="color: #dc2626;">วิกฤต:</b> 1 - 5 ชิ้น</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <svg style="width: 16px; height: 16px; flex-shrink: 0;" viewBox="0 0 24 24" fill="none"><path d="M12 3l10 18H2L12 3z" fill="#f59e0b"/><line x1="12" y1="9" x2="12" y2="13" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#ffffff"/></svg>
+                <span><b style="color: #d97706;">ใกล้หมด:</b> 6 - 10 ชิ้น</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <svg style="width: 16px; height: 16px; flex-shrink: 0;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#10b981"/><path d="M7 12.5l3.5 3.5 7-7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><b style="color: #16a34a;">สต็อกปกติ:</b> มากกว่า 10 ชิ้น</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock Filter Toolbar with Color-Coded Priority 3D Tabs & 3D Glass Artwork Search Bar (Rounded Rectangle) -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap;">
+          <div class="stock-filter-tabs">
+            <button type="button" class="stock-filter-btn tab-all-priority active" id="tab-stock-all" onclick="setStockFilter('ALL')" title="ดูรายการสินค้าทั้งหมดในร้านนี้" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important; line-height: 1 !important;">
+              <div style="width: 20px; height: 20px; border-radius: 6px; background: rgba(255,255,255,0.25); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg style="width: 13px; height: 13px;" viewBox="0 0 24 24" fill="none">
+                  <rect width="8" height="8" x="3" y="3" rx="2" fill="currentColor"/>
+                  <rect width="8" height="8" x="13" y="3" rx="2" fill="currentColor" fill-opacity="0.6"/>
+                  <rect width="8" height="8" x="13" y="13" rx="2" fill="currentColor"/>
+                  <rect width="8" height="8" x="3" y="13" rx="2" fill="currentColor" fill-opacity="0.6"/>
+                </svg>
+              </div>
+              <span style="white-space: nowrap !important; display: inline-block;">ทั้งหมด (<span id="stock-tab-count-all">0</span>)</span>
+            </button>
+            <button type="button" class="stock-filter-btn tab-warn-priority" id="tab-stock-low" onclick="setStockFilter('LOW')" title="สินค้าที่สต็อกเหลือ ≤ 20% ของยอดนำเข้า" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important; line-height: 1 !important;">
+              <div style="width: 20px; height: 20px; border-radius: 6px; background: #fef3c7; border: 1px solid #fde68a; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg style="width: 13px; height: 13px;" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3l10 18H2L12 3z" fill="#f59e0b"/>
+                  <line x1="12" y1="9" x2="12" y2="13" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="12" cy="17" r="1.2" fill="#ffffff"/>
+                </svg>
+              </div>
+              <span style="white-space: nowrap !important; display: inline-block;">ใกล้หมด (<span id="stock-tab-count-low">0</span>)</span>
+            </button>
+            <button type="button" class="stock-filter-btn tab-danger-priority" id="tab-stock-out" onclick="setStockFilter('OUT')" title="สินค้าที่สต็อกหมด 0 ชิ้น ต้องเติมทันที" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important; line-height: 1 !important;">
+              <div style="width: 20px; height: 20px; border-radius: 6px; background: #fee2e2; border: 1px solid #fecaca; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg style="width: 13px; height: 13px;" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" fill="#ef4444"/>
+                  <path d="M8 8l8 8m0-8L8 16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span style="white-space: nowrap !important; display: inline-block;">หมดสต็อก (<span id="stock-tab-count-out">0</span>)</span>
+            </button>
+          </div>
+
+          <!-- 3D Glass Artwork Search Bar (Rounded Capsule) -->
+          <div style="position: relative; max-width: 260px; width: 100%; display: flex; align-items: center;">
+            <div style="position: absolute; left: 8px; z-index: 2; pointer-events: none; display: flex; align-items: center; justify-content: center;">
+              <div style="width: 26px; height: 26px; border-radius: 13px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border: 1px solid #7dd3fc; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(2,132,199,0.18);">
+                <svg style="width: 15px; height: 15px;" viewBox="0 0 24 24" fill="none">
+                  <circle cx="10" cy="10" r="6" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/>
+                  <path d="M7 8a3 3 0 0 1 3-3" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M14.5 14.5l5.5 5.5" stroke="#0369a1" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+            <input type="text" id="stock-search-input" class="card-input-field" style="font-size: 0.84rem; font-weight: 600; padding: 8px 12px 8px 42px; margin: 0; width: 100%; border-radius: 24px; border: 1.5px solid #cbd5e1; background: #ffffff; box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);" placeholder="ค้นหาสินค้า / SKU..." oninput="handleStockSearchInput(this.value)">
+          </div>
+        </div>
+
+        <div class="table-responsive" style="max-height: 380px; overflow-y: auto; margin-bottom: 20px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>รหัส SKU</th>
+                <th>ชื่อสินค้า</th>
+                <th>ราคาขาย</th>
+                <th>ราคาทุน</th>
+                <th style="text-align: center;">คงเหลือในสต็อก</th>
+                <th style="text-align: center;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="manage-stock-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button class="btn-modal-close-action" onclick="closeModal('modal-manage-shop-stock')">
+            <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: COMPREHENSIVE LOW STOCK SUMMARY REPORT ================= -->
+    <div id="modal-low-stock-summary" class="modal-backdrop" style="display: none;">
+      <div class="modal-box" style="max-width: 960px; width: 96%;">
+        <div class="modal-header" style="border-bottom: 1.5px solid var(--border-subtle); padding-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #ffffff 0%, #fef3c7 60%, #fed7aa 100%); border: 1.5px solid #fde68a; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(217,119,6,0.18);">
+              <svg class="visual-art-svg" style="width: 32px; height: 32px;" viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="mod-head-box" x1="6" y1="8" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fbbf24"/>
+                    <stop offset="100%" stop-color="#d97706"/>
+                  </linearGradient>
+                  <linearGradient id="mod-head-glow" x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                  </linearGradient>
+                </defs>
+                <path d="M24 6l16 9-16 9-16-9 16-9z" fill="#fef08a"/>
+                <path d="M8 15l16 9v18l-16-9V15z" fill="url(#mod-head-box)"/>
+                <path d="M40 15l-16 9v18l16-9V15z" fill="#b45309"/>
+                <circle cx="24" cy="28" r="7" fill="url(#mod-head-glow)"/>
+                <path d="M20 28l3 3 6-6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title" style="margin: 0; font-size: 1.2rem; color: var(--primary-950); font-weight: 800;">
+                สรุปรายงานสินค้าใกล้หมดสต็อก & เตรียมจัดซื้อ
+              </h3>
+              <span style="font-size: 0.82rem; color: var(--text-muted);">
+                วิเคราะห์สินค้าที่ต้องเติมสต็อกแยกตามร้านค้าแบบที่ 2 (คำนวณตามสัดส่วนการนำเข้า)
+              </span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button class="btn-pdf-modern" onclick="printLowStockSummary()" title="พิมพ์ใบสรุปรายการสินค้าขนาด A4">
+              <svg class="pdf-3d-graphic" style="width: 24px; height: 24px; filter: drop-shadow(0 2px 4px rgba(225, 29, 72, 0.35)); flex-shrink: 0;" viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="mod-pdf-doc" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#ffe4e6"/>
+                  </linearGradient>
+                  <linearGradient id="mod-pdf-badge" x1="8" y1="22" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f43f5e"/>
+                    <stop offset="100%" stop-color="#9f1239"/>
+                  </linearGradient>
+                </defs>
+                <path d="M10 4C7.79 4 6 5.79 6 8V40C6 42.21 7.79 44 10 44H38C40.21 44 42 42.21 42 40V16L30 4H10Z" fill="url(#mod-pdf-doc)" stroke="#fda4af" stroke-width="1.2"/>
+                <path d="M30 4L42 16H32C30.9 16 30 15.1 30 14V4Z" fill="#f1f5f9"/>
+                <line x1="12" y1="12" x2="24" y2="12" stroke="#fda4af" stroke-width="2" stroke-linecap="round"/>
+                <rect x="8" y="22" width="32" height="18" rx="4" fill="url(#mod-pdf-badge)"/>
+                <text x="24" y="34.5" text-anchor="middle" fill="#ffffff" font-family="'Prompt', sans-serif" font-weight="900" font-size="11.5" letter-spacing="0.8">PDF</text>
+              </svg>
+              <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.2;">
+                <span style="font-size: 0.84rem; font-weight: 700; color: #9f1239;">พิมพ์ใบรายการ</span>
+                <span style="font-size: 0.7rem; font-weight: 600; color: #e11d48; opacity: 0.85;">A4 • ส่งต่อฝ่ายจัดซื้อ</span>
+              </div>
+            </button>
+            <button class="modal-close-btn" onclick="closeModal('modal-low-stock-summary')">✕</button>
+          </div>
+        </div>
+
+        <!-- Metric KPI Cards inside Modal with 3D Artwork -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 18px 0;">
+          <!-- KPI 1: Out of Stock -->
+          <div style="background: linear-gradient(135deg, #ffffff 0%, #fff5f5 50%, #fee2e2 100%); border: 1.5px solid #fecaca; border-radius: var(--radius-sm); padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: #ffffff; border: 1px solid #fecaca; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(239,68,68,0.15);">
+              <svg class="visual-art-svg" style="width: 24px; height: 24px;" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="13" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+                <path d="M11 11l10 10m0-10L11 21" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <span style="font-size: 0.74rem; font-weight: 700; color: #991b1b; display: block;">🚨 หมดสต็อก (0 ชิ้น)</span>
+              <div id="sum-kpi-out" style="font-size: 1.35rem; font-weight: 800; color: #dc2626; margin-top: 1px;">0 รายการ</div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Critical <= 10% -->
+          <div style="background: linear-gradient(135deg, #ffffff 0%, #fffbeb 50%, #fef3c7 100%); border: 1.5px solid #fde68a; border-radius: var(--radius-sm); padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: #ffffff; border: 1px solid #fde68a; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(245,158,11,0.15);">
+              <svg class="visual-art-svg" style="width: 24px; height: 24px;" viewBox="0 0 32 32" fill="none">
+                <path d="M16 4l12 22H4L16 4z" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+                <line x1="16" y1="12" x2="16" y2="18" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="16" cy="22" r="1.2" fill="#d97706"/>
+              </svg>
+            </div>
+            <div>
+              <span style="font-size: 0.74rem; font-weight: 700; color: #92400e; display: block;">⚠️ วิกฤต (≤ 10% นำเข้า)</span>
+              <div id="sum-kpi-critical" style="font-size: 1.35rem; font-weight: 800; color: #d97706; margin-top: 1px;">0 รายการ</div>
+            </div>
+          </div>
+
+          <!-- KPI 3: Warning 11-20% -->
+          <div style="background: linear-gradient(135deg, #ffffff 0%, #eff6ff 50%, #dbeafe 100%); border: 1.5px solid #bfdbfe; border-radius: var(--radius-sm); padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: #ffffff; border: 1px solid #bfdbfe; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(37,99,235,0.15);">
+              <svg class="visual-art-svg" style="width: 24px; height: 24px;" viewBox="0 0 32 32" fill="none">
+                <rect x="6" y="6" width="20" height="20" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+                <circle cx="16" cy="16" r="4" fill="#3b82f6"/>
+              </svg>
+            </div>
+            <div>
+              <span style="font-size: 0.74rem; font-weight: 700; color: #1e40af; display: block;">🟡 เฝ้าระวัง (11-20% นำเข้า)</span>
+              <div id="sum-kpi-warning" style="font-size: 1.35rem; font-weight: 800; color: #2563eb; margin-top: 1px;">0 รายการ</div>
+            </div>
+          </div>
+
+          <!-- KPI 4: Affected Shops -->
+          <div style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 50%, #dcfce7 100%); border: 1.5px solid #bbf7d0; border-radius: var(--radius-sm); padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: #ffffff; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(16,185,129,0.15);">
+              <svg class="visual-art-svg" style="width: 24px; height: 24px;" viewBox="0 0 32 32" fill="none">
+                <path d="M4 12l12-8 12 8v14a2 2 0 01-2 2H6a2 2 0 01-2-2V12z" fill="#dcfce7" stroke="#10b981" stroke-width="1.5"/>
+                <rect x="12" y="18" width="8" height="10" rx="1" fill="#10b981"/>
+              </svg>
+            </div>
+            <div>
+              <span style="font-size: 0.74rem; font-weight: 700; color: #166534; display: block;">🏪 ร้านค้าที่ต้องเติม</span>
+              <div id="sum-kpi-shops" style="font-size: 1.35rem; font-weight: 800; color: #16a34a; margin-top: 1px;">0 ร้าน</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note & Calculation Formula Banner (หมายเหตุและวิธีการคำนวณการแจ้งเตือนสต็อก) -->
+        <div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1.2px solid #e2e8f0; border-left: 5px solid #0284c7; border-radius: var(--radius-sm); padding: 12px 18px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 12px; box-shadow: var(--shadow-xs);">
+          <div style="width: 28px; height: 28px; border-radius: 8px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">
+            <svg class="svg-icon" style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); width: 100%;">
+            <b style="color: var(--primary-950); font-weight: 700; font-size: 0.85rem; display: block; margin-bottom: 3px;">
+              💡 หมายเหตุ: เกณฑ์การแจ้งเตือนระดับสินค้าคงเหลือในสต็อก
+            </b>
+            ระบบประเมินจากยอดสินค้าคงเหลือจริงในคลังเพื่อความแม่นยำและไม่แจ้งเตือนเกินจริง:
+            <div style="margin-top: 5px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 16px; background: #ffffff; padding: 8px 12px; border-radius: var(--radius-xs); border: 1px solid #e2e8f0;">
+              <div><span style="color: #dc2626; font-weight: 700;">🚨 หมดสต็อก:</span> 0 ชิ้น</div>
+              <div><span style="color: #dc2626; font-weight: 700;">⚠️ วิกฤต:</span> 1 - 5 ชิ้น</div>
+              <div><span style="color: #d97706; font-weight: 700;">🟡 ใกล้หมด:</span> 6 - 10 ชิ้น</div>
+              <div><span style="color: #16a34a; font-weight: 700;">✅ ปกติ:</span> มากกว่า 10 ชิ้น</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar with 3D Vector Artworks -->
+        <div class="stock-filter-toolbar" style="margin-bottom: 12px;">
+          <div class="stock-filter-tabs">
+            <button type="button" class="stock-filter-btn tab-all-priority active" id="tab-sum-all" onclick="setSummaryFilter('ALL')" title="ดูรายการสินค้าทั้งหมด">
+              <div style="width: 20px; height: 20px; border-radius: 6px; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg style="width: 13px; height: 13px;" viewBox="0 0 24 24" fill="none">
+                  <rect width="8" height="8" x="3" y="3" rx="2" fill="currentColor"/>
+                  <rect width="8" height="8" x="13" y="3" rx="2" fill="currentColor" fill-opacity="0.6"/>
+                  <rect width="8" height="8" x="13" y="13" rx="2" fill="currentColor"/>
+                  <rect width="8" height="8" x="3" y="13" rx="2" fill="currentColor" fill-opacity="0.6"/>
+                </svg>
+              </div>
+              <span>ทั้งหมด (<span id="sum-tab-count-all">0</span>)</span>
+            </button>
+            <button type="button" class="stock-filter-btn tab-danger-priority" id="tab-sum-out" onclick="setSummaryFilter('OUT')" title="สินค้าที่หมดสต็อก 0 ชิ้น">
+              <div style="width: 20px; height: 20px; border-radius: 6px; background: #fee2e2; border: 1px solid #fecaca; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg style="width: 13px; height: 13px;" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" fill="#ef4444"/>
+                  <path d="M8 8l8 8m0-8L8 16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span>หมดสต็อก (<span id="sum-tab-count-out">0</span>)</span>
+            </button>
+            <button type="button" class="stock-filter-btn tab-warn-priority" id="tab-sum-critical" onclick="setSummaryFilter('CRITICAL')" title="สินค้าวิกฤต ≤ 10% ของยอดนำเข้า">
+              <div style="width: 20px; height: 20px; border-radius: 6px; background: #fef3c7; border: 1px solid #fde68a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg style="width: 13px; height: 13px;" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3l10 18H2L12 3z" fill="#f59e0b"/>
+                  <line x1="12" y1="9" x2="12" y2="13" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="12" cy="17" r="1.2" fill="#ffffff"/>
+                </svg>
+              </div>
+              <span>วิกฤต &le; 10% (<span id="sum-tab-count-critical">0</span>)</span>
+            </button>
+            <button type="button" class="stock-filter-btn tab-all-priority" id="tab-sum-warning" onclick="setSummaryFilter('WARNING')" title="สินค้าใกล้หมด 11-20% ของยอดนำเข้า">
+              <div style="width: 20px; height: 20px; border-radius: 6px; background: #e0f2fe; border: 1px solid #bae6fd; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg style="width: 13px; height: 13px;" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" fill="#3b82f6"/>
+                  <circle cx="12" cy="12" r="4" fill="#ffffff"/>
+                </svg>
+              </div>
+              <span>ใกล้หมด 11-20% (<span id="sum-tab-count-warning">0</span>)</span>
+            </button>
+          </div>
+
+          <!-- 3D Glass Artwork Search Bar (Rounded Capsule) -->
+          <div style="position: relative; max-width: 270px; width: 100%; display: flex; align-items: center;">
+            <div style="position: absolute; left: 8px; z-index: 2; pointer-events: none; display: flex; align-items: center; justify-content: center;">
+              <div style="width: 26px; height: 26px; border-radius: 13px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border: 1px solid #7dd3fc; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(2,132,199,0.18);">
+                <svg style="width: 15px; height: 15px;" viewBox="0 0 24 24" fill="none">
+                  <circle cx="10" cy="10" r="6" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/>
+                  <path d="M7 8a3 3 0 0 1 3-3" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M14.5 14.5l5.5 5.5" stroke="#0369a1" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+            <input type="text" id="summary-search-input" class="card-input-field" style="font-size: 0.84rem; font-weight: 600; padding: 8px 12px 8px 42px; margin: 0; width: 100%; border-radius: 24px; border: 1.5px solid #cbd5e1; background: #ffffff; box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);" placeholder="ค้นหาสินค้า / ร้านค้า / SKU..." oninput="handleSummarySearchInput(this.value)">
+          </div>
+        </div>
+
+        <!-- Low Stock Summary Table -->
+        <div class="report-table-scroll-container" style="max-height: 380px; margin-bottom: 18px;" id="printable-low-stock-area">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 150px;">ร้านค้า</th>
+                <th style="width: 110px;">รหัส SKU</th>
+                <th>ชื่อสินค้า</th>
+                <th style="width: 100px;">หมวดหมู่</th>
+                <th style="text-align: right; width: 85px;">ราคาขาย</th>
+                <th style="text-align: right; width: 85px;">ราคาทุน</th>
+                <th style="text-align: center; width: 110px;">คงเหลือ</th>
+                <th style="text-align: center; width: 110px;">ความเร่งด่วน</th>
+                <th style="text-align: center; width: 100px;">ดำเนินการ</th>
+              </tr>
+            </thead>
+            <tbody id="low-stock-summary-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">
+            *คลิกปุ่ม "เติมสต็อก" ที่แถวรายการเพื่อเปิดหน้าจัดการสต็อกของร้านค้านั้นโดยตรง
+          </span>
+          <button class="btn-modal-close-action" onclick="closeModal('modal-low-stock-summary')">
+            <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: ADD / EDIT PRODUCT ================= -->
+    <div id="modal-add-product" class="modal-backdrop" style="display: none;">
+      <div class="modal-box">
+        <div class="modal-header" style="border-bottom: 1.5px solid var(--border-subtle); padding-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #ffffff 0%, #f3e8ff 60%, #e9d5ff 100%); border: 1.5px solid #d8b4fe; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(147, 51, 234, 0.18);">
+              <svg class="visual-art-svg" style="width: 28px; height: 28px;" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" fill="#9333ea"/>
+                <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke="#ffffff" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title" id="modal-prod-title" style="margin: 0; font-size: 1.2rem; color: var(--primary-950); font-weight: 800;">
+                เพิ่มสินค้าใหม่ในสต็อก
+              </h3>
+              <div id="prod-modal-shop-display" style="font-size: 0.84rem; color: var(--primary-700); font-weight: 600; margin-top: 1px;">ร้านค้า: -</div>
+            </div>
+          </div>
+          <button class="modal-close-btn" onclick="closeModal('modal-add-product')">✕</button>
+        </div>
+        
+        <input type="hidden" id="prod-input-sku" value="">
+        <input type="hidden" id="prod-input-shop-id" value="">
+
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px;">
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600;">ชื่อสินค้า:</label>
+            <input type="text" id="prod-input-name" class="card-input-field" placeholder="เช่น ชานมไข่มุก, สมุดวาดเขียน">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label style="font-size: 0.88rem; font-weight: 600;">ราคาขาย (บาท):</label>
+              <input type="number" id="prod-input-price" class="card-input-field" placeholder="25">
+            </div>
+            <div>
+              <label style="font-size: 0.88rem; font-weight: 600;">ราคาทุน (บาท):</label>
+              <input type="number" id="prod-input-cost" class="card-input-field" placeholder="15">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label style="font-size: 0.88rem; font-weight: 600;">จำนวนสต็อกคงเหลือ:</label>
+              <input type="number" id="prod-input-stock" class="card-input-field" placeholder="100">
+            </div>
+            <div>
+              <label style="font-size: 0.88rem; font-weight: 600;">หน่วยนับ:</label>
+              <input type="text" id="prod-input-unit" class="card-input-field" placeholder="แก้ว / ชิ้น / เล่ม" value="ชิ้น">
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600;">หมวดหมู่:</label>
+            <input type="text" id="prod-input-category" class="card-input-field" placeholder="เช่น เครื่องดื่ม, เครื่องเขียน">
+          </div>
+
+          <!-- รูปภาพสินค้า (Product Image) -->
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 6px;">รูปภาพสินค้า:</label>
+            <div style="display: flex; gap: 14px; align-items: center;">
+              <div id="prod-img-preview-container" class="prod-img-preview-box">
+                <span id="prod-img-empty-text" style="font-size: 0.72rem; color: var(--text-muted); text-align: center; padding: 6px;">ไม่มีรูปภาพ</span>
+                <img id="prod-img-preview-tag" src="" alt="" style="display: none;">
+              </div>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                <input type="file" id="prod-file-input" accept="image/*" style="display: none;" onchange="handleProductImageFileSelected(this)">
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="btn btn-subtle" style="padding: 6px 12px; font-size: 0.78rem;" onclick="document.getElementById('prod-file-input').click()">
+                    <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                      <circle cx="9" cy="9" r="2"/>
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                    </svg>
+                    เลือกรูปจากเครื่อง
+                  </button>
+                  <button type="button" class="btn btn-subtle" id="btn-clear-prod-img" style="padding: 6px 10px; font-size: 0.78rem; display: none;" onclick="clearProductImage()">
+                    ลบรูป
+                  </button>
+                </div>
+                <input type="text" id="prod-input-image-url" class="card-input-field" style="font-size: 0.8rem; padding: 6px 10px;" placeholder="หรือวางลิงก์รูปภาพ (URL)" oninput="handleProductImageUrlInput(this.value)">
+                <input type="hidden" id="prod-input-image-data" value="">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 10px;">
+          <button class="btn-modal-close-action" style="flex: 1; justify-content: center;" onclick="closeModal('modal-add-product')">
+            <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            ยกเลิก
+          </button>
+          <button class="btn btn-primary" id="btn-submit-prod" style="flex: 1.5; justify-content: center; padding: 10px 20px; font-size: 0.92rem;" onclick="submitSaveProduct()">
+            <svg class="svg-icon" style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            บันทึกข้อมูลสินค้า
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: POS QR CODE PAYMENT (ทางเลือกสำรอง) ================= -->
+    <!-- ================= MODAL: POS QR CODE PAYMENT (ทางเลือกสำรอง) ================= -->
+    <div id="modal-pos-qr-payment" class="modal-backdrop" style="display: none;">
+      <div class="modal-box" style="max-width: 440px; text-align: center;">
+        <div class="modal-header" style="justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-xs);">
+              <svg class="svg-icon" style="width: 22px; height: 22px;" viewBox="0 0 24 24" fill="none">
+                <defs>
+                  <linearGradient id="pos-qr-pop-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#0284c7"/>
+                    <stop offset="100%" stop-color="#0369a1"/>
+                  </linearGradient>
+                </defs>
+                <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" stroke="url(#pos-qr-pop-grad)" stroke-width="1.8" stroke-linecap="round"/>
+                <rect width="4.5" height="4.5" x="6" y="6" rx="1.2" fill="url(#pos-qr-pop-grad)"/>
+                <rect width="4.5" height="4.5" x="13.5" y="6" rx="1.2" fill="url(#pos-qr-pop-grad)"/>
+                <rect width="4.5" height="4.5" x="6" y="13.5" rx="1.2" fill="url(#pos-qr-pop-grad)"/>
+                <rect width="4.5" height="4.5" x="13.5" y="13.5" rx="1.2" fill="#10b981"/>
+              </svg>
+            </div>
+            <div style="text-align: left;">
+              <h3 class="modal-title" style="margin: 0; font-size: 1.12rem; color: var(--primary-900);">สแกนจ่ายผ่าน QR Code</h3>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">ระบบ PromptPay & QR Payment</span>
+            </div>
+          </div>
+          <button class="modal-close-btn" onclick="closeModal('modal-pos-qr-payment')">✕</button>
+        </div>
+
+        <div style="background: #f8fafc; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); padding: 18px 14px; margin-bottom: 18px;">
+          <div id="pos-qr-shop-name" style="font-size: 0.95rem; font-weight: 700; color: var(--primary-950); margin-bottom: 4px;">
+            ร้านค้า: -
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+            ให้ลูกค้าเปิดแอปธนาคารแล้วสแกน QR Code ด้านล่างนี้เพื่อชำระเงิน
+          </div>
+
+          <!-- Display Total Amount -->
+          <div style="background: linear-gradient(135deg, var(--primary-50) 0%, #e0e7ff 100%); border: 1px solid var(--primary-200); border-radius: var(--radius-xs); padding: 10px; margin-bottom: 14px;">
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">ยอดเงินที่ต้องชำระ:</span>
+            <span id="pos-qr-amount-display" style="font-size: 1.8rem; font-weight: 800; color: var(--primary-700); font-family: 'Prompt', sans-serif;">
+              ฿0.00
+            </span>
+          </div>
+
+          <!-- QR Image Container -->
+          <div id="pos-qr-image-wrapper" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 220px; background: #ffffff; border: 1.5px dashed var(--border-subtle); border-radius: 8px; padding: 14px; margin: 0 auto; max-width: 250px;">
+            <img id="pos-qr-image-tag" src="" alt="QR Code รับเงิน" style="max-width: 100%; max-height: 220px; object-fit: contain; display: none;">
+            <div id="pos-qr-no-image" style="display: none; padding: 16px 10px; color: var(--text-muted); font-size: 0.85rem; text-align: center;">
+              <svg class="visual-art-svg" style="width: 70px; height: 70px; margin-bottom: 8px;" viewBox="0 0 64 64" fill="none">
+                <defs>
+                  <linearGradient id="pos-qr-empty" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                  </linearGradient>
+                </defs>
+                <rect x="12" y="12" width="40" height="40" rx="8" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+                <rect x="18" y="18" width="8" height="8" rx="2" fill="url(#pos-qr-empty)"/>
+                <rect x="38" y="18" width="8" height="8" rx="2" fill="url(#pos-qr-empty)"/>
+                <rect x="18" y="38" width="8" height="8" rx="2" fill="url(#pos-qr-empty)"/>
+                <circle cx="32" cy="32" r="3" fill="#94a3b8"/>
+              </svg>
+              <div style="font-weight: 700; color: var(--primary-900); margin-bottom: 4px;">ยังไม่ได้ตั้งค่ารูป QR Code ของร้านนี้</div>
+              <button class="btn btn-primary" style="margin-top: 8px; font-size: 0.82rem; padding: 7px 14px;" onclick="document.getElementById('pos-quick-qr-file-input').click()">
+                📷 เลือกรูป QR Code ตอนนี้
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick file upload right from POS -->
+          <input type="file" id="pos-quick-qr-file-input" accept="image/*" style="display: none;" onchange="handleQuickQrUploadFromPos(this)">
+
+          <div style="display: flex; justify-content: center; margin-top: 10px;">
+            <button class="btn btn-subtle" style="font-size: 0.76rem; padding: 4px 10px;" onclick="document.getElementById('pos-quick-qr-file-input').click()">
+              📷 เปลี่ยน/เลือกรูป QR Code ร้านนี้
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button class="btn btn-primary" id="btn-confirm-qr-payment" style="padding: 14px; font-size: 1.05rem; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-weight: 700;" onclick="confirmQrPayment()">
+            ✅ ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)
+          </button>
+          <button class="btn btn-subtle" onclick="closeModal('modal-pos-qr-payment')">
+            ยกเลิก
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: IMPORT / MANAGE QR CODE (เมนูนำเข้า QR CODE) ================= -->
+    <div id="modal-import-qr" class="modal-backdrop" style="display: none;">
+      <div class="modal-box" style="max-width: 520px; width: 95%;">
+        <div class="modal-header" style="justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-xs);">
+              <svg class="svg-icon" style="width: 24px; height: 24px;" viewBox="0 0 24 24" fill="none">
+                <defs>
+                  <linearGradient id="modal-qr-hdr" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#0284c7"/>
+                    <stop offset="100%" stop-color="#0369a1"/>
+                  </linearGradient>
+                </defs>
+                <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" stroke="url(#modal-qr-hdr)" stroke-width="1.8" stroke-linecap="round"/>
+                <rect x="6" y="6" width="4" height="4" rx="1" fill="url(#modal-qr-hdr)"/>
+                <rect x="14" y="6" width="4" height="4" rx="1" fill="url(#modal-qr-hdr)"/>
+                <rect x="6" y="14" width="4" height="4" rx="1" fill="url(#modal-qr-hdr)"/>
+                <rect x="14" y="14" width="4" height="4" rx="1" fill="#10b981"/>
+              </svg>
+            </div>
+            <div style="text-align: left;">
+              <h3 class="modal-title" style="margin: 0; font-size: 1.15rem; color: var(--primary-900);">นำเข้า / จัดการรูปภาพ QR Code รับเงิน</h3>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">ระบบ PromptPay & QR Code ชำระเงิน</span>
+            </div>
+          </div>
+          <button class="modal-close-btn" onclick="closeModal('modal-import-qr')">✕</button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 22px;">
+          <div>
+            <label style="font-size: 0.88rem; font-weight: 600; color: var(--primary-900);">
+              1. เลือกร้านค้าที่ต้องการตั้งค่า QR Code:
+            </label>
+            <select id="import-qr-shop-select" class="card-input-field" style="margin-top: 6px; padding: 10px 14px; text-align: left;" onchange="onImportQrShopChanged()">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <!-- Current QR Status & Preview Box -->
+          <div style="background: #f8fafc; border: 1.5px dashed var(--border-subtle); border-radius: var(--radius-sm); padding: 18px; text-align: center;">
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px;">
+              2. รูปภาพ QR Code ปัจจุบันของร้านนี้:
+            </div>
+            
+            <div id="import-qr-preview-wrapper" style="min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #ffffff; border-radius: 10px; padding: 14px; margin: 0 auto; max-width: 250px; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-sm);">
+              <img id="import-qr-preview-img" src="" alt="QR Code" style="max-width: 100%; max-height: 210px; object-fit: contain; display: none; border-radius: 6px;">
+              
+              <!-- 3D Smartphone & QR Scanner Graphic Placeholder -->
+              <div id="import-qr-no-img" style="font-size: 0.85rem; color: var(--text-muted); padding: 16px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <svg class="visual-art-svg" style="width: 88px; height: 88px; margin-bottom: 10px;" viewBox="0 0 80 80" fill="none">
+                  <defs>
+                    <linearGradient id="phone-body" x1="16" y1="4" x2="64" y2="76" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#1e293b"/>
+                      <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                    <linearGradient id="phone-screen" x1="22" y1="12" x2="58" y2="68" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#f0f9ff"/>
+                      <stop offset="100%" stop-color="#e0f2fe"/>
+                    </linearGradient>
+                    <linearGradient id="qr-grad" x1="26" y1="18" x2="54" y2="46" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#0284c7"/>
+                      <stop offset="100%" stop-color="#0369a1"/>
+                    </linearGradient>
+                    <linearGradient id="scan-laser" x1="24" y1="31" x2="56" y2="31" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+                      <stop offset="50%" stop-color="#06b6d4" stop-opacity="0.95"/>
+                      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="floating-coin" x1="52" y1="14" x2="72" y2="34" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#fbbf24"/>
+                      <stop offset="100%" stop-color="#d97706"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Smartphone Chassis -->
+                  <rect x="20" y="6" width="40" height="68" rx="10" fill="url(#phone-body)" filter="drop-shadow(0 8px 16px rgba(15,23,42,0.25))"/>
+                  <rect x="23" y="10" width="34" height="60" rx="7" fill="url(#phone-screen)"/>
+                  <!-- Speaker & Camera notch -->
+                  <rect x="34" y="8" width="12" height="2" rx="1" fill="#475569"/>
+                  <!-- QR Code on Screen -->
+                  <rect x="27" y="18" width="26" height="26" rx="4" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+                  <!-- Scan Brackets -->
+                  <path d="M29 23v-2a1 1 0 0 1 1-1h2M48 20h2a1 1 0 0 1 1 1v2M51 39v2a1 1 0 0 1-1 1h-2M32 42h-2a1 1 0 0 1-1-1v-2" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round"/>
+                  <!-- QR Blocks -->
+                  <rect x="30" y="21" width="5" height="5" rx="1" fill="url(#qr-grad)"/>
+                  <rect x="45" y="21" width="5" height="5" rx="1" fill="url(#qr-grad)"/>
+                  <rect x="30" y="36" width="5" height="5" rx="1" fill="url(#qr-grad)"/>
+                  <circle cx="40" cy="23.5" r="1" fill="#0284c7"/>
+                  <rect x="38.5" y="29" width="3" height="3" rx="0.5" fill="#0284c7"/>
+                  <rect x="45" y="36" width="3" height="3" rx="0.5" fill="#10b981"/>
+                  <rect x="48" y="39" width="2" height="2" rx="0.4" fill="#0284c7"/>
+                  <!-- Laser Line -->
+                  <line x1="26" y1="31" x2="54" y2="31" stroke="url(#scan-laser)" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- Pay Confirmation Button on Screen -->
+                  <rect x="27" y="49" width="26" height="7" rx="3.5" fill="#0284c7"/>
+                  <rect x="33" y="52" width="14" height="1.8" rx="0.9" fill="#ffffff" fill-opacity="0.9"/>
+                  <!-- Home Bar -->
+                  <rect x="34" y="66.5" width="12" height="1.8" rx="0.9" fill="#94a3b8"/>
+                  <!-- Floating Sparkle / Coin Element -->
+                  <circle cx="60" cy="22" r="8" fill="url(#floating-coin)" filter="drop-shadow(0 4px 6px rgba(217,119,6,0.3))"/>
+                  <path d="M58 19v6m-2-5h3.5a1.5 1.5 0 0 1 0 3H56" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+                  <!-- Green PromptPay Verification Check -->
+                  <circle cx="20" cy="54" r="7" fill="#10b981" filter="drop-shadow(0 3px 5px rgba(16,185,129,0.35))"/>
+                  <path d="M17 54l2 2 4-4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div style="font-weight: 700; color: var(--primary-900); font-size: 0.92rem; margin-bottom: 2px;">
+                  ยังไม่มีรูปภาพ QR Code
+                </div>
+                <span style="font-size: 0.78rem; color: var(--text-muted); max-width: 220px; line-height: 1.4;">
+                  คลิกปุ่มด้านล่างเพื่อเลือกรูป QR รับเงินจากมือถือหรือคอมพิวเตอร์
+                </span>
+              </div>
+            </div>
+
+            <!-- Action Buttons for QR -->
+            <div style="display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap;">
+              <input type="file" id="import-qr-file-picker" accept="image/*" style="display: none;" onchange="handleImportQrFileSelected(this)">
+              <button type="button" class="btn btn-primary" style="font-size: 0.86rem; padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow-sm); border-radius: var(--radius-xs);" onclick="document.getElementById('import-qr-file-picker').click()">
+                <svg class="svg-icon" style="width: 17px; height: 17px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                📁 เลือกรูป QR Code จากเครื่อง (Choose File)
+              </button>
+              <button type="button" class="btn btn-subtle" id="btn-delete-import-qr" style="font-size: 0.84rem; padding: 9px 12px; color: var(--status-danger-text); display: none;" onclick="deleteShopQrFromImportModal()">
+                ลบรูป QR
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional URL Input & Base64 storage -->
+          <div>
+            <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">หรือวางลิงก์รูปภาพ QR Code (URL):</label>
+            <input type="text" id="import-qr-url-text" class="card-input-field" style="font-size: 0.85rem; padding: 8px 12px; margin-top: 4px; text-align: left;" placeholder="https://..." oninput="handleImportQrUrlTyped(this.value)">
+            <input type="hidden" id="import-qr-data-holder" value="">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-subtle" style="flex: 1;" onclick="closeModal('modal-import-qr')">ยกเลิก</button>
+          <button class="btn btn-primary" id="btn-save-import-qr" style="flex: 1;" onclick="submitSaveImportQr()">💾 บันทึกรูป QR Code</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: PDF VIEWER & PRINT SALES REPORT ================= -->
+    <div id="modal-report-pdf-viewer" class="modal-backdrop" style="display: none;">
+      <div class="modal-box modal-pdf-viewer-box" style="max-width: 920px; width: 96%; max-height: 94vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: var(--radius-sm); box-shadow: 0 20px 40px rgba(0,0,0,0.35);">
+        
+        <!-- PDF Viewer Toolbar -->
+        <div class="pdf-viewer-toolbar" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #0f172a; color: #ffffff; border-top-left-radius: var(--radius-sm); border-top-right-radius: var(--radius-sm);">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <svg class="pdf-3d-graphic" style="width: 32px; height: 32px; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.4)); flex-shrink: 0;" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="tb-pdf-doc" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="60%" stop-color="#fff1f2"/>
+                  <stop offset="100%" stop-color="#ffe4e6"/>
+                </linearGradient>
+                <linearGradient id="tb-pdf-badge" x1="8" y1="22" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f43f5e"/>
+                  <stop offset="50%" stop-color="#e11d48"/>
+                  <stop offset="100%" stop-color="#9f1239"/>
+                </linearGradient>
+                <linearGradient id="tb-pdf-fold" x1="28" y1="4" x2="40" y2="16" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#cbd5e1"/>
+                  <stop offset="100%" stop-color="#94a3b8"/>
+                </linearGradient>
+              </defs>
+              <path d="M10 4C7.79 4 6 5.79 6 8V40C6 42.21 7.79 44 10 44H38C40.21 44 42 42.21 42 40V16L30 4H10Z" fill="url(#tb-pdf-doc)" stroke="#fda4af" stroke-width="1.2"/>
+              <path d="M30 4V14C30 15.1 30.9 16 32 16H42L30 4Z" fill="url(#tb-pdf-fold)" opacity="0.85"/>
+              <path d="M30 4L42 16H32C30.9 16 30 15.1 30 14V4Z" fill="#f1f5f9"/>
+              <line x1="12" y1="12" x2="24" y2="12" stroke="#fda4af" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="17" x2="22" y2="17" stroke="#fecdd3" stroke-width="1.8" stroke-linecap="round"/>
+              <rect x="8" y="22" width="32" height="18" rx="4" fill="url(#tb-pdf-badge)"/>
+              <text x="24" y="34.5" text-anchor="middle" fill="#ffffff" font-family="'Prompt', sans-serif" font-weight="900" font-size="11.5" letter-spacing="0.8">PDF</text>
+            </svg>
+            <div>
+              <div style="font-weight: 700; font-size: 0.95rem; color: #ffffff;" id="pdf-viewer-title">พรีวิวเอกสารรายงานยอดขาย (PDF Viewer)</div>
+              <div style="font-size: 0.75rem; color: #94a3b8;">ระบบรายงานทางการ • โรงเรียนสีตบุตรบำรุง</div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button class="btn-pdf-modern" style="padding: 6px 14px;" onclick="printReportPdfViewer()" title="สั่งพิมพ์เอกสารรายงาน A4">
+              <svg class="pdf-3d-graphic" style="width: 24px; height: 24px; filter: drop-shadow(0 2px 4px rgba(225, 29, 72, 0.35)); flex-shrink: 0;" viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="btn-pdf-doc" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="60%" stop-color="#fff1f2"/>
+                    <stop offset="100%" stop-color="#ffe4e6"/>
+                  </linearGradient>
+                  <linearGradient id="btn-pdf-badge" x1="8" y1="22" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f43f5e"/>
+                    <stop offset="50%" stop-color="#e11d48"/>
+                    <stop offset="100%" stop-color="#9f1239"/>
+                  </linearGradient>
+                  <linearGradient id="btn-pdf-fold" x1="28" y1="4" x2="40" y2="16" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </linearGradient>
+                </defs>
+                <path d="M10 4C7.79 4 6 5.79 6 8V40C6 42.21 7.79 44 10 44H38C40.21 44 42 42.21 42 40V16L30 4H10Z" fill="url(#btn-pdf-doc)" stroke="#fda4af" stroke-width="1.2"/>
+                <path d="M30 4V14C30 15.1 30.9 16 32 16H42L30 4Z" fill="url(#btn-pdf-fold)" opacity="0.85"/>
+                <path d="M30 4L42 16H32C30.9 16 30 15.1 30 14V4Z" fill="#f1f5f9"/>
+                <line x1="12" y1="12" x2="24" y2="12" stroke="#fda4af" stroke-width="2" stroke-linecap="round"/>
+                <line x1="12" y1="17" x2="22" y2="17" stroke="#fecdd3" stroke-width="1.8" stroke-linecap="round"/>
+                <rect x="8" y="22" width="32" height="18" rx="4" fill="url(#btn-pdf-badge)"/>
+                <text x="24" y="34.5" text-anchor="middle" fill="#ffffff" font-family="'Prompt', sans-serif" font-weight="900" font-size="11.5" letter-spacing="0.8">PDF</text>
+              </svg>
+              <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.2;">
+                <span style="font-size: 0.84rem; font-weight: 700; color: #9f1239;">สั่งพิมพ์รายงาน (Print)</span>
+                <span style="font-size: 0.70rem; font-weight: 600; color: #e11d48; opacity: 0.85;">A4 • ส่งออก PDF / พิมพ์</span>
+              </div>
+            </button>
+            <button class="btn btn-subtle" style="padding: 9px 14px; font-size: 0.85rem; background: #334155; color: #f8fafc; border-color: #475569;" onclick="closeModal('modal-report-pdf-viewer')">
+              ✕ ปิด
+            </button>
+          </div>
+        </div>
+
+        <!-- PDF Sheet Scroll Container -->
+        <div class="pdf-viewer-sheet-scroll" style="flex: 1; overflow-y: auto; background: #64748b; padding: 24px 16px; display: flex; justify-content: center;">
+          <div id="pdf-viewer-printable-content" class="pdf-sheet-a4" style="background: #ffffff; width: 100%; max-width: 800px; min-height: 1000px; padding: 1cm; border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); color: #0f172a; font-family: 'Prompt', sans-serif;">
+            <!-- Populated Dynamically by JS -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= FLOATING TOAST NOTIFICATIONS ================= -->
+    <div id="toast-container" class="toast-container"></div>
+
+  </div>
+
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

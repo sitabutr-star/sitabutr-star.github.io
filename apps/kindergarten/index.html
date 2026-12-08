@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบสมุดบันทึกพัฒนาการนักเรียนปฐมวัย - โรงเรียนสีตบุตรบำรุง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 Free CDN for Modern Web Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="shortcut icon" href="https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-">
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="sita-wall-toast-container"></div>
+
+  <div class="sita-wall-wrapper">
+
+    <!-- Header & Official School Branding -->
+    <header class="sita-wall-header">
+      <img id="sita-wall-school-logo" class="sita-wall-logo" src="https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-" alt="โลโก้โรงเรียนสีตบุตรบำรุง">
+      <div class="sita-wall-header-text">
+        <h1 id="sita-wall-school-title">
+          โรงเรียนสีตบุตรบำรุง
+        </h1>
+        <p>สมุดบันทึกพัฒนาการนักเรียนปฐมวัย</p>
+        <span class="sita-wall-header-badge">
+          <i class="fa-solid fa-book-open"></i> แบบบันทึกพัฒนาการตามความสามารถของผู้เรียน โรงเรียนสีตบุตรบำรุง (4 ด้าน 33 รายการ)
+        </span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="sita-wall-tabs">
+      <button type="button" id="sita-wall-tab-btn-k1" class="sita-wall-tab-btn active">
+        <i class="fa-solid fa-shapes"></i> แบบบันทึกพัฒนาการ อนุบาล 1
+      </button>
+      <button type="button" id="sita-wall-tab-btn-k2" class="sita-wall-tab-btn">
+        <i class="fa-solid fa-cubes"></i> แบบบันทึกพัฒนาการ อนุบาล 2
+      </button>
+      <button type="button" id="sita-wall-tab-btn-k3" class="sita-wall-tab-btn">
+        <i class="fa-solid fa-star"></i> แบบบันทึกพัฒนาการ อนุบาล 3
+      </button>
+      <button type="button" id="sita-wall-tab-btn-history" class="sita-wall-tab-btn">
+        <i class="fa-solid fa-clock-rotate-left"></i> ประวัติการประเมิน
+      </button>
+    </nav>
+
+    <!-- TAB 1: แบบบันทึกพัฒนาการ (รองรับ อนุบาล 1, 2, 3) -->
+    <section id="sita-wall-panel-form" class="sita-wall-tab-panel active">
+      <div class="sita-wall-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <h3 id="sita-wall-form-level-title" class="sita-wall-card-title" style="margin-bottom: 0;">
+            <i class="fa-solid fa-id-card-clip"></i> แบบบันทึกพัฒนาการนักเรียนปฐมวัย - ชั้นอนุบาล 1 (อายุ 3 ปี / เล่ม อบ.2/1)
+          </h3>
+          <div id="sita-wall-autosave-indicator" class="sita-wall-autosave-badge" style="display: none;">
+            <i class="fa-solid fa-cloud"></i> <span id="sita-wall-autosave-text">ระบบบันทึกร่างอัตโนมัติพร้อม</span>
+          </div>
+        </div>
+
+        <!-- Student Search & Selection -->
+        <div class="sita-wall-grid-4">
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-input-student-id">
+              <i class="fa-solid fa-barcode"></i> รหัสนักเรียน (คงศูนย์นำหน้า)
+            </label>
+            <input type="text" id="sita-wall-input-student-id" class="sita-wall-input" placeholder="เช่น 00123" autocomplete="off">
+          </div>
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-input-student-name">
+              <i class="fa-solid fa-user"></i> ชื่อ - นามสกุล
+            </label>
+            <input type="text" id="sita-wall-input-student-name" class="sita-wall-input" placeholder="ระบุชื่อ-นามสกุล">
+          </div>
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-input-classroom">
+              <i class="fa-solid fa-chalkboard-user"></i> ระดับชั้น / ห้อง
+            </label>
+            <input type="text" id="sita-wall-input-classroom" class="sita-wall-input" placeholder="เช่น อ.1/1">
+          </div>
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-select-gender">
+              <i class="fa-solid fa-venus-mars"></i> เพศ
+            </label>
+            <select id="sita-wall-select-gender" class="sita-wall-select">
+              <option value="ชาย">ชาย</option>
+              <option value="หญิง">หญิง</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sita-wall-grid-3">
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-input-date">
+              <i class="fa-solid fa-calendar-days"></i> วันที่ประเมิน (แบบไทย พ.ศ.)
+            </label>
+            <div style="position: relative; display: flex; align-items: center;">
+              <input type="text" id="sita-wall-input-date" class="sita-wall-input" placeholder="21/09/2569" style="padding-right: 38px;">
+              <i class="fa-solid fa-arrows-rotate" id="sita-wall-btn-refresh-date" style="position: absolute; right: 12px; color: var(--sita-primary); cursor: pointer; font-size: 15px;" title="อัปเดตเป็นวันและเวลาปัจจุบัน"></i>
+            </div>
+          </div>
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-select-term">
+              <i class="fa-solid fa-timeline"></i> ภาคเรียน / ปีการศึกษา
+            </label>
+            <select id="sita-wall-select-term" class="sita-wall-select">
+              <option value="1/2569">ภาคเรียนที่ 1 / 2569</option>
+              <option value="2/2569">ภาคเรียนที่ 2 / 2569</option>
+              <option value="1/2570">ภาคเรียนที่ 1 / 2570</option>
+            </select>
+          </div>
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-select-round">
+              <i class="fa-solid fa-rotate"></i> ครั้งที่ประเมิน (เทอมละ 3 ครั้ง)
+            </label>
+            <select id="sita-wall-select-round" class="sita-wall-select">
+              <option value="ครั้งที่ 1" selected>ครั้งที่ 1 (ต้นภาคเรียน)</option>
+              <option value="ครั้งที่ 2">ครั้งที่ 2 (กลางภาคเรียน)</option>
+              <option value="ครั้งที่ 3">ครั้งที่ 3 (ปลายภาคเรียน)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Growth Matching: Department of Health Standard -->
+        <div class="sita-wall-growth-box">
+          <div id="sita-wall-growth-title" class="sita-wall-growth-title">
+            <i class="fa-solid fa-heart-pulse"></i> เกณฑ์มาตรฐานการเจริญเติบโต กรมอนามัย กระทรวงสาธารณสุข (อายุ 3 ปี)
+          </div>
+          <div class="sita-wall-grid-2" style="margin-bottom: 14px;">
+            <div class="sita-wall-form-group" style="margin-bottom: 0;">
+              <label class="sita-wall-label" for="sita-wall-input-weight">
+                <i class="fa-solid fa-weight-scale"></i> น้ำหนัก (กิโลกรัม)
+              </label>
+              <input type="number" id="sita-wall-input-weight" class="sita-wall-input" step="0.1" placeholder="เช่น 14.5">
+            </div>
+            <div class="sita-wall-form-group" style="margin-bottom: 0;">
+              <label class="sita-wall-label" for="sita-wall-input-height">
+                <i class="fa-solid fa-ruler-vertical"></i> ส่วนสูง (เซนติเมตร)
+              </label>
+              <input type="number" id="sita-wall-input-height" class="sita-wall-input" step="0.1" placeholder="เช่น 96.0">
+            </div>
+          </div>
+          <div class="sita-wall-growth-badges">
+            <div class="sita-wall-growth-badge-item">
+              <i class="fa-solid fa-utensils"></i> ภาวะโภชนาการ (น้ำหนักตามเกณฑ์ส่วนสูง): <strong id="sita-wall-badge-nutrition">รอระบุข้อมูล</strong>
+            </div>
+            <div class="sita-wall-growth-badge-item">
+              <i class="fa-solid fa-arrows-up-down"></i> ความสูงตามเกณฑ์อายุ: <strong id="sita-wall-badge-height">รอระบุข้อมูล</strong>
+            </div>
+            <div class="sita-wall-growth-badge-item">
+              <i class="fa-solid fa-scale-balanced"></i> น้ำหนักตามเกณฑ์อายุ: <strong id="sita-wall-badge-weight">รอระบุข้อมูล</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Helper -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+          <h4 style="color: var(--sita-primary); font-size: 16px; font-weight: 700;">
+            <i class="fa-solid fa-list-check"></i> รายการประเมินความสามารถของผู้เรียน (4 ด้าน 33 รายการประเมิน)
+          </h4>
+          <button type="button" id="sita-wall-btn-set-all-3" class="sita-wall-btn sita-wall-btn-accent sita-wall-btn-sm">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> เลือกคะแนน 3 (ดี) ทุกข้อ
+          </button>
+        </div>
+
+        <!-- 4 Developmental Domains Accordion/Sections -->
+        <div id="sita-wall-curriculum-container">
+          <!-- Rendered via JavaScript -->
+        </div>
+
+        <div class="sita-wall-form-group" style="margin-top: 20px;">
+          <label class="sita-wall-label" for="sita-wall-textarea-remarks">
+            <i class="fa-solid fa-comment-dots"></i> ข้อสังเกตและข้อเสนอแนะเพิ่มเติมจากครูผู้ประเมิน
+          </label>
+          <textarea id="sita-wall-textarea-remarks" class="sita-wall-textarea" rows="2" placeholder="ระบุพฤติกรรมเด่น หรือสิ่งที่ควรได้รับการส่งเสริมเพิ่มเติม..."></textarea>
+        </div>
+
+
+
+      </div>
+    </section>
+
+    <!-- TAB 2: ประวัติการประเมิน -->
+    <section id="sita-wall-panel-history" class="sita-wall-tab-panel">
+      <div class="sita-wall-card">
+        <h3 class="sita-wall-card-title">
+          <i class="fa-solid fa-clock-rotate-left"></i> ประวัติการบันทึกพัฒนาการนักเรียนปฐมวัย
+        </h3>
+
+        <div class="sita-wall-grid-4" style="margin-bottom: 16px;">
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-filter-history-student">
+              <i class="fa-solid fa-magnifying-glass"></i> ค้นหารหัส หรือ ชื่อนักเรียน
+            </label>
+            <input type="text" id="sita-wall-filter-history-student" class="sita-wall-input" placeholder="พิมพ์รหัส (เช่น 00123) หรือชื่อ">
+          </div>
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-filter-history-year">
+              <i class="fa-solid fa-calendar-check"></i> ปีการศึกษา (1 ชีต ต่อ 1 ปี)
+            </label>
+            <select id="sita-wall-filter-history-year" class="sita-wall-select">
+              <option value="">ทุกปีการศึกษา (สืบค้นย้อนหลังได้ทุกปี)</option>
+            </select>
+          </div>
+          <div class="sita-wall-form-group">
+            <label class="sita-wall-label" for="sita-wall-filter-history-classroom">
+              <i class="fa-solid fa-chalkboard-user"></i> ระดับชั้น / ห้องเรียน
+            </label>
+            <select id="sita-wall-filter-history-classroom" class="sita-wall-select">
+              <option value="">ทุกห้องเรียน (ปฐมวัย)</option>
+            </select>
+          </div>
+          <div class="sita-wall-form-group" style="display: flex; gap: 8px; align-items: flex-end;">
+            <button type="button" id="sita-wall-btn-filter-history" class="sita-wall-btn sita-wall-btn-search" style="flex: 1;" title="ค้นหาประวัติ">
+              <i class="fa-solid fa-filter"></i> ค้นหา
+            </button>
+            <button type="button" id="sita-wall-btn-print-classroom" class="sita-wall-btn sita-wall-btn-primary" style="flex: 1.3; white-space: nowrap;" title="พิมพ์รายงาน A4 ทั้งห้องเรียน">
+              <i class="fa-solid fa-print"></i> พิมพ์รายห้อง (A4)
+            </button>
+          </div>
+        </div>
+
+        <div class="sita-wall-table-responsive">
+          <table class="sita-wall-table">
+            <thead>
+              <tr>
+                <th>รหัสบันทึก</th>
+                <th>รหัสนักเรียน</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ชั้น</th>
+                <th>เพศ</th>
+                <th>วันที่</th>
+                <th>เทอม</th>
+                <th>น้ำหนัก/ส่วนสูง</th>
+                <th>ภาวะโภชนาการ</th>
+                <th>คะแนนรวม</th>
+                <th>ผลสรุป</th>
+                <th>รายงาน / จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="sita-wall-history-tbody">
+              <tr>
+                <td colspan="12" style="text-align: center; color: var(--sita-text-muted);">
+                  <i class="fa-solid fa-arrow-pointer"></i> กดปุ่ม "ค้นหาประวัติ" หรือสลับแท็บเพื่อโหลดข้อมูล
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sita-wall-pagination">
+          <span id="sita-wall-history-page-info">หน้า 1 / 1</span>
+          <div>
+            <button type="button" id="sita-wall-btn-prev-history" class="sita-wall-btn sita-wall-btn-secondary sita-wall-btn-sm">
+              <i class="fa-solid fa-angle-left"></i> ก่อนหน้า
+            </button>
+            <button type="button" id="sita-wall-btn-next-history" class="sita-wall-btn sita-wall-btn-secondary sita-wall-btn-sm">
+              ถัดไป <i class="fa-solid fa-angle-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+  </div>
+
+  <!-- Modal PDF Viewer (A4 Report) -->
+  <div id="sita-wall-modal-pdf" class="sita-wall-modal-backdrop" style="display: none;">
+    <div class="sita-wall-modal-container">
+      <div class="sita-wall-modal-header sita-wall-no-print">
+        <div class="sita-wall-modal-title">
+          <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> สมุดรายงานประจำตัวเด็ก โรงเรียนสีตบุตรบำรุง
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <div style="display: inline-flex; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1;">
+            <button type="button" id="sita-wall-btn-mode-booklet" class="sita-wall-btn sita-wall-btn-sm" style="font-size: 12px; padding: 5px 11px; background: #1e3a8a; color: #fff;">
+              <i class="fa-solid fa-book"></i> สมุดรายงาน (3 หน้า)
+            </button>
+            <button type="button" id="sita-wall-btn-mode-summary" class="sita-wall-btn sita-wall-btn-sm" style="font-size: 12px; padding: 5px 11px; background: #f1f5f9; color: #334155;">
+              <i class="fa-solid fa-file-lines"></i> ใบสรุป (1 หน้า A4)
+            </button>
+          </div>
+          <button type="button" id="sita-wall-btn-print-pdf" class="sita-wall-btn sita-wall-btn-primary sita-wall-btn-sm">
+            <i class="fa-solid fa-print"></i> พิมพ์ / บันทึกเป็น PDF
+          </button>
+          <button type="button" id="sita-wall-btn-close-pdf" class="sita-wall-btn sita-wall-btn-secondary sita-wall-btn-sm">
+            <i class="fa-solid fa-xmark"></i> ปิด
+          </button>
+        </div>
+      </div>
+      <div class="sita-wall-modal-body">
+        <!-- Printable Paper A4 -->
+        <div id="sita-wall-pdf-paper" class="sita-wall-pdf-paper">
+          <div style="text-align: center; padding: 40px 0; color: var(--sita-text-muted);">
+            <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+            <p style="margin-top: 10px;">กำลังเตรียมข้อมูลรายงาน A4...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1101 @@
+/* ==========================================================================
+   CSS SCOPING ROOT & ADVANCED DESIGN SYSTEM
+   ========================================================================== */
+#school-app-root {
+  /* Color Palette */
+  --ui-bg-app: #f1f5f9;
+  --ui-bg-mesh: radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+                 radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.06) 0px, transparent 50%),
+                 radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.04) 0px, transparent 60%);
+  --ui-bg-sidebar: rgba(255, 255, 255, 0.94);
+  --ui-surface: #ffffff;
+  --ui-surface-glass: rgba(255, 255, 255, 0.88);
+  
+  --ui-navy-950: #0a1128;
+  --ui-navy-900: #0f172a;
+  --ui-navy-800: #1e293b;
+  --ui-navy-700: #334155;
+  --ui-navy-600: #475569;
+  
+  --ui-primary: #1d4ed8;
+  --ui-primary-gradient: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%);
+  --ui-primary-hover: #1e40af;
+  --ui-primary-light: #eff6ff;
+  --ui-primary-glow: rgba(37, 99, 235, 0.25);
+  
+  --ui-cyan-accent: #0284c7;
+  --ui-emerald: #059669;
+  --ui-emerald-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  --ui-amber: #d97706;
+  --ui-rose: #e11d48;
+  
+  --ui-text-main: #0f172a;
+  --ui-text-sub: #64748b;
+  --ui-text-muted: #94a3b8;
+  --ui-border: #e2e8f0;
+  --ui-border-light: rgba(226, 232, 240, 0.8);
+  
+  /* Layered 3D Elevation Shadows */
+  --ui-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ui-shadow-sm: 0 2px 4px -1px rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --ui-shadow-md: 0 6px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --ui-shadow-lg: 0 14px 32px -4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --ui-shadow-glow: 0 0 25px rgba(37, 99, 235, 0.2);
+  --ui-shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
+  
+  --ui-radius-xl: 20px;
+  --ui-radius-lg: 16px;
+  --ui-radius-md: 12px;
+  --ui-radius-sm: 8px;
+  --ui-radius-full: 9999px;
+  
+  --ui-font: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  font-family: var(--ui-font);
+  background-color: var(--ui-bg-app);
+  background-image: var(--ui-bg-mesh);
+  background-attachment: fixed;
+  color: var(--ui-text-main);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#school-app-root * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+}
+
+/* ==========================================================================
+   TOP HEADER (GLASSMORPHIC & ELEVATED)
+   ========================================================================== */
+#school-app-root .ui-top-header {
+  width: 100%;
+  background: var(--ui-surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--ui-border);
+  padding: 1rem 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+#school-app-root .ui-top-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.2s ease;
+}
+
+#school-app-root .ui-top-brand:hover {
+  opacity: 0.9;
+}
+
+#school-app-root .ui-top-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(29, 78, 216, 0.2));
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#school-app-root .ui-top-brand:hover .ui-top-logo {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+#school-app-root .ui-top-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ui-navy-900);
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+}
+
+#school-app-root .ui-top-subtitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ui-primary);
+  margin-top: 0.15rem;
+}
+
+#school-app-root .ui-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+#school-app-root .ui-btn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-primary-light);
+  color: var(--ui-primary);
+  border: 1.5px solid rgba(191, 219, 254, 0.8);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+  box-shadow: var(--ui-shadow-xs);
+}
+
+#school-app-root .ui-btn-home:hover {
+  background: var(--ui-primary-gradient);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px var(--ui-primary-glow);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   SUBPAGE HEADER & BACK NAVIGATION
+   ========================================================================== */
+#school-app-root .ui-subpage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+#school-app-root .ui-subpage-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ui-navy-900);
+  letter-spacing: -0.3px;
+}
+
+#school-app-root .ui-btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--ui-radius-md);
+  background: #ffffff;
+  color: var(--ui-navy-800);
+  border: 1.5px solid var(--ui-border);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--ui-shadow-xs);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+
+#school-app-root .ui-btn-back:hover {
+  background: var(--ui-primary-light);
+  color: var(--ui-primary);
+  border-color: #bfdbfe;
+  transform: translateX(-3px);
+  box-shadow: var(--ui-shadow-sm);
+}
+
+/* ==========================================================================
+   MAIN CONTENT AREA
+   ========================================================================== */
+#school-app-root .ui-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  padding: 2.25rem 2rem;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+#school-app-root .ui-page-header {
+  display: none; /* Replaced by Top Header */
+}
+
+#school-app-root .ui-page-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--ui-navy-900);
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+#school-app-root .ui-rfid-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem;
+  border-radius: var(--ui-radius-full);
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  color: #065f46;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.15);
+}
+
+#school-app-root .ui-rfid-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: rfidPulse 2s infinite;
+}
+
+@keyframes rfidPulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* ==========================================================================
+   STAT CARDS (3D DEPTH & GRADIENT ICONS)
+   ========================================================================== */
+#school-app-root .ui-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+#school-app-root .ui-stat-card {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-xl);
+  border: 1px solid var(--ui-border-light);
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: var(--ui-shadow-card);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+#school-app-root .ui-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+  opacity: 0.8;
+}
+
+#school-app-root .ui-stat-card:nth-child(2)::before {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+#school-app-root .ui-stat-card:nth-child(3)::before {
+  background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+}
+
+#school-app-root .ui-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ui-shadow-lg);
+  border-color: #cbd5e1;
+}
+
+#school-app-root .ui-stat-icon-wrapper {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  color: var(--ui-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(191, 219, 254, 0.6);
+}
+
+#school-app-root .ui-stat-card:nth-child(2) .ui-stat-icon-wrapper {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  color: var(--ui-emerald);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.12);
+  border-color: rgba(167, 243, 208, 0.6);
+}
+
+#school-app-root .ui-stat-card:nth-child(3) .ui-stat-icon-wrapper {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+  color: #7c3aed;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.12);
+  border-color: rgba(221, 214, 254, 0.6);
+}
+
+#school-app-root .ui-stat-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--ui-navy-900);
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+
+#school-app-root .ui-stat-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ui-text-sub);
+  margin-top: 0.25rem;
+}
+
+/* ==========================================================================
+   PANEL CARDS & QUICK ACTION GRID
+   ========================================================================== */
+#school-app-root .ui-panel-card {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-xl);
+  border: 1px solid var(--ui-border-light);
+  padding: 1.75rem 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--ui-shadow-card);
+}
+
+#school-app-root .ui-card-accent-top {
+  position: relative;
+  overflow: hidden;
+}
+
+#school-app-root .ui-card-accent-top::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+#school-app-root .ui-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ui-navy-900);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+#school-app-root .ui-panel-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* ==========================================================================
+   MODERN ICON GRID (DASHBOARD APP LAUNCHER) - NO COLORED BARS
+   ========================================================================== */
+#school-app-root .ui-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin: 1.5rem 0 2rem;
+}
+
+#school-app-root .ui-grid-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border-light);
+  border-radius: var(--ui-radius-xl);
+  padding: 2.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+  width: 100%;
+  font-family: inherit;
+  outline: none;
+  position: relative;
+}
+
+#school-app-root .ui-grid-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.12), 0 8px 16px -4px rgba(15, 23, 42, 0.06);
+  border-color: #cbd5e1;
+}
+
+#school-app-root .ui-grid-card:active {
+  transform: translateY(-2px) scale(0.98);
+}
+
+#school-app-root .ui-grid-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#school-app-root .ui-grid-card:hover .ui-grid-logo-wrap {
+  transform: scale(1.15) translateY(-2px);
+}
+
+#school-app-root .ui-grid-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--ui-navy-900);
+  line-height: 1.3;
+}
+
+#school-app-root .ui-grid-desc {
+  font-size: 0.85rem;
+  color: var(--ui-text-sub);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   CARD READER & SCANNER WIDGET (RADAR / 3D GLOW)
+   ========================================================================== */
+#school-app-root .ui-scanner-box {
+  border: 2px dashed #93c5fd;
+  background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%);
+  border-radius: var(--ui-radius-xl);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  margin-bottom: 2rem;
+  position: relative;
+  box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.08);
+}
+
+#school-app-root .ui-scanner-graphic-wrap svg {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.08));
+}
+
+#school-app-root .ui-scanner-box:hover .ui-scanner-graphic-wrap svg,
+#school-app-root .ui-panel-card:hover .ui-scanner-graphic-wrap svg {
+  transform: translateY(-4px) scale(1.05);
+}
+
+#school-app-root .ui-rfid-wave-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  color: var(--ui-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  animation: pulseScan 2.5s infinite ease-in-out;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.2);
+}
+
+@keyframes pulseScan {
+  0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+  70% { box-shadow: 0 0 0 20px rgba(37, 99, 235, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+
+#school-app-root .ui-scanner-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ui-navy-900);
+  margin-bottom: 0.35rem;
+}
+
+#school-app-root .ui-scanner-subtitle {
+  font-size: 0.9rem;
+  color: var(--ui-text-sub);
+  margin-bottom: 1.5rem;
+}
+
+#school-app-root .ui-rfid-input-field {
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  border: 2px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  background: #ffffff;
+  transition: all 0.25s ease;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+#school-app-root .ui-rfid-input-field:focus {
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 4px var(--ui-primary-glow), inset 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+/* ==========================================================================
+   STUDENT PROFILE & SMART WALLET CARD (LUXURY EMV SMART CARD)
+   ========================================================================== */
+#school-app-root .ui-profile-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+  color: #ffffff;
+  border-radius: var(--ui-radius-xl);
+  padding: 2rem 2.25rem;
+  box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+#school-app-root .ui-profile-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+#school-app-root .ui-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+#school-app-root .ui-profile-badge {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.4rem 1rem;
+  border-radius: var(--ui-radius-full);
+  font-size: 0.8rem;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+#school-app-root .ui-profile-balance-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #93c5fd;
+  margin-bottom: 0.35rem;
+  letter-spacing: 0.3px;
+}
+
+#school-app-root .ui-profile-balance-val {
+  font-size: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+#school-app-root .ui-profile-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 1.25rem;
+  margin-top: 1.5rem;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.85);
+  position: relative;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   FORMS, BUTTONS & CASH MONEY PAD
+   ========================================================================== */
+#school-app-root .ui-form-group {
+  margin-bottom: 1.5rem;
+}
+
+#school-app-root .ui-form-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ui-navy-800);
+  margin-bottom: 0.6rem;
+}
+
+#school-app-root .ui-input {
+  width: 100%;
+  padding: 0.85rem 1.15rem;
+  border: 1.5px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.2s ease;
+  background: #ffffff;
+  color: var(--ui-navy-900);
+}
+
+#school-app-root .ui-input:focus {
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 3.5px var(--ui-primary-glow);
+}
+
+#school-app-root .ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.75rem;
+  border-radius: var(--ui-radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 48px;
+  outline: none;
+  box-shadow: var(--ui-shadow-sm);
+}
+
+#school-app-root .ui-btn:active {
+  transform: translateY(1px);
+}
+
+#school-app-root .ui-btn-primary {
+  background: var(--ui-primary-gradient);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+}
+
+#school-app-root .ui-btn-primary:hover {
+  background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+}
+
+#school-app-root .ui-btn-success {
+  background: var(--ui-emerald-gradient);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+}
+
+#school-app-root .ui-btn-success:hover {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+}
+
+#school-app-root .ui-btn-outline {
+  background: #ffffff;
+  border: 1.5px solid var(--ui-border);
+  color: var(--ui-navy-700);
+}
+
+#school-app-root .ui-btn-outline:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: var(--ui-navy-900);
+}
+
+/* ==========================================================================
+   PROMPTPAY QR DISPLAY MODAL CONTAINER
+   ========================================================================== */
+#school-app-root .ui-qr-container {
+  background: #ffffff;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-xl);
+  padding: 2.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 440px;
+  margin: 0 auto;
+  box-shadow: var(--ui-shadow-lg);
+  position: relative;
+}
+
+#school-app-root .ui-promptpay-logo {
+  height: 42px;
+  margin-bottom: 1.5rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+}
+
+#school-app-root #qrCodeCanvas {
+  background: #ffffff;
+  padding: 1.25rem;
+  border-radius: var(--ui-radius-lg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--ui-border);
+}
+
+/* ==========================================================================
+   TABLES & BADGES
+   ========================================================================== */
+#school-app-root .ui-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--ui-radius-md);
+  border: 1px solid var(--ui-border);
+}
+
+#school-app-root .ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+#school-app-root .ui-table th {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  color: var(--ui-navy-700);
+  font-weight: 700;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--ui-border);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+#school-app-root .ui-table td {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-text-main);
+  transition: background-color 0.15s ease;
+}
+
+#school-app-root .ui-table tr:last-child td {
+  border-bottom: none;
+}
+
+#school-app-root .ui-table tr:hover td {
+  background-color: #f8fafc;
+}
+
+#school-app-root .ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--ui-radius-full);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+#school-app-root .ui-badge-success {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+#school-app-root .ui-badge-primary {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+#school-app-root .ui-badge-warning {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+#school-app-root .ui-empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--ui-text-muted);
+  font-size: 0.95rem;
+}
+
+#school-app-root .ui-tab-content {
+  display: none;
+  animation: fadeInTab 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#school-app-root .ui-tab-content.active {
+  display: block;
+}
+
+@keyframes fadeInTab {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (DESKTOP / TABLET / MOBILE)
+   ========================================================================== */
+
+/* Tablet (768px — 1023px) */
+@media screen and (max-width: 1023px) {
+  #school-app-root .ui-top-header {
+    padding: 0.85rem 1.5rem;
+  }
+
+  #school-app-root .ui-top-title {
+    font-size: 1.15rem;
+  }
+
+  #school-app-root .ui-main {
+    padding: 1.75rem 1.5rem;
+  }
+
+  #school-app-root .ui-icon-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  #school-app-root .ui-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* Mobile (≤ 767px) */
+@media screen and (max-width: 767px) {
+  #school-app-root .ui-top-header {
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  #school-app-root .ui-top-logo {
+    width: 42px;
+    height: 42px;
+  }
+
+  #school-app-root .ui-top-title {
+    font-size: 1.05rem;
+    letter-spacing: 0;
+  }
+
+  #school-app-root .ui-top-subtitle {
+    font-size: 0.75rem;
+  }
+
+  #school-app-root .ui-top-actions {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 0.35rem;
+    border-top: 1px solid rgba(226, 232, 240, 0.6);
+  }
+
+  #school-app-root .ui-btn-home {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  #school-app-root .ui-rfid-status-badge {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  #school-app-root .ui-main {
+    padding: 1.25rem 0.9rem;
+  }
+
+  #school-app-root .ui-subpage-header {
+    margin-bottom: 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  #school-app-root .ui-subpage-title {
+    font-size: 1.15rem;
+  }
+
+  #school-app-root .ui-btn-back {
+    width: 100%;
+    justify-content: center;
+    padding: 0.65rem 1rem;
+  }
+
+  /* Quick action icon grid: 2 columns */
+  #school-app-root .ui-icon-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+    margin: 0.85rem 0 1.25rem;
+  }
+
+  #school-app-root .ui-grid-card {
+    padding: 1.5rem 1rem;
+  }
+
+  #school-app-root .ui-grid-title {
+    font-size: 1.05rem;
+  }
+
+  #school-app-root .ui-grid-desc {
+    font-size: 0.8rem;
+  }
+
+  #school-app-root .ui-grid-card:hover {
+    transform: none;
+  }
+
+  /* Stats cards: 2 columns */
+  #school-app-root .ui-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  #school-app-root .ui-stat-card {
+    padding: 1.1rem 1rem;
+    gap: 0.75rem;
+  }
+
+  #school-app-root .ui-stat-icon-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  #school-app-root .ui-stat-value {
+    font-size: 1.25rem;
+  }
+
+  #school-app-root .ui-stat-label {
+    font-size: 0.78rem;
+  }
+
+  /* Panel cards */
+  #school-app-root .ui-panel-card {
+    padding: 1.25rem 1rem;
+    border-radius: var(--ui-radius-lg);
+    margin-bottom: 1.25rem;
+  }
+
+  /* Profile / Wallet card */
+  #school-app-root .ui-profile-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  #school-app-root .ui-profile-balance-val {
+    font-size: 1.9rem;
+    letter-spacing: -0.5px;
+  }
+
+  #school-app-root .ui-profile-footer {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  /* Buttons: full width on mobile */
+  #school-app-root .ui-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Login card: full width */
+  #school-app-root #topupLoginState .ui-panel-card {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  /* Login subtitle wrap on mobile */
+  #school-app-root #topupLoginState p[style*="white-space: nowrap"],
+  #school-app-root #topupLoginState p[style*="white-space:nowrap"] {
+    white-space: normal !important;
+  }
+
+  /* Cashier identity bar */
+  #school-app-root #topupActiveState > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  /* Tables: always horizontal scroll */
+  #school-app-root .ui-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #school-app-root .ui-table {
+    min-width: 500px;
+  }
+
+  #school-app-root .ui-table th,
+  #school-app-root .ui-table td {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  /* QR container */
+  #school-app-root .ui-qr-container {
+    max-width: 100%;
+    padding: 1.5rem 1rem;
+  }
+
+  /* Scanner box compact */
+  #school-app-root .ui-scanner-box {
+    padding: 1.75rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  #school-app-root .ui-rfid-input-field {
+    max-width: 100%;
+  }
+
+  /* Topup cashier identity bar logout button */
+  #school-app-root #topupActiveState button[onclick="executeStaffLogout()"] {
+    width: auto;
+    align-self: flex-end;
+  }
+}
+
+/* Mobile Small (≤ 480px) */
+@media screen and (max-width: 480px) {
+  #school-app-root .ui-main {
+    padding: 0.9rem 0.75rem;
+  }
+
+  #school-app-root .ui-icon-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  #school-app-root .ui-grid-card {
+    padding: 1.25rem 0.75rem;
+  }
+
+  #school-app-root .ui-grid-title {
+    font-size: 0.95rem;
+  }
+
+  #school-app-root .ui-grid-desc {
+    font-size: 0.75rem;
+  }
+
+  #school-app-root .ui-profile-balance-val {
+    font-size: 1.65rem;
+  }
+
+  #school-app-root .ui-panel-card {
+    padding: 1rem 0.9rem;
+  }
+}
