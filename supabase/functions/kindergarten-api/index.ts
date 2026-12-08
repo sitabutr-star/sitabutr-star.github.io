@@ -113,23 +113,45 @@ Deno.serve(async (req) => {
           .select("*")
           .order("created_at", { ascending: false });
         if (error) throw error;
-        let list = (data || []).map((r) => ({
-          ...(r.assessment_json || {}),
-          recordId: r.id,
-          studentId: r.student_id,
-          studentName: r.student_name,
-          classroom: r.room,
-          academicYear: r.academic_year,
-          termYear: r.term,
-        }));
-        if (stuId) list = list.filter((x) => x.studentId === String(stuId));
+        let list = (data || []).map((r) => {
+          const j = (r.assessment_json || {}) as Record<string, unknown>;
+          return {
+            ...j,
+            recordId: r.id,
+            studentId: String(j.studentId ?? j["รหัสนักเรียน"] ?? r.student_id ?? ""),
+            studentName: String(j.studentName ?? j.fullName ?? j["ชื่อ-นามสกุล"] ?? r.student_name ?? ""),
+            fullName: String(j.fullName ?? j.studentName ?? j["ชื่อ-นามสกุล"] ?? r.student_name ?? ""),
+            classroom: String(j.classroom ?? j["ชั้น/ห้อง"] ?? r.room ?? ""),
+            gender: String(j.gender ?? j["เพศ"] ?? ""),
+            assessmentDate: String(j.assessmentDate ?? j["วันที่ประเมิน"] ?? (r.created_at || "").slice(0, 10)),
+            academicYear: String(j.academicYear ?? r.academic_year ?? "2569"),
+            termYear: String(j.termYear ?? j["เทอม/ปีการศึกษา"] ?? r.term ?? ""),
+            weight: String(j.weight ?? j["น้ำหนัก (กก.)"] ?? "-"),
+            height: String(j.height ?? j["ส่วนสูง (ซม.)"] ?? "-"),
+            nutritionStatus: String(j.nutritionStatus ?? j["ภาวะโภชนาการ (กรมอนามัย)"] ?? r.summary_text ?? "-"),
+            grandTotal: String(j.grandTotal ?? j["คะแนนรวม"] ?? "-"),
+            summary: String(j.summary ?? r.summary_text ?? "ประเมินแล้ว"),
+            developmentConclusion: String(j.developmentConclusion ?? ""),
+          };
+        });
+        const availableClassrooms = Array.from(new Set(list.map((x) => x.classroom).filter(Boolean))).sort();
+        if (stuId) {
+          const q = String(stuId).toLowerCase();
+          list = list.filter((x) => `${x.studentId} ${x.fullName}`.toLowerCase().includes(q));
+        }
         if (year) list = list.filter((x) => x.academicYear === String(year));
         if (roomFilter) list = list.filter((x) => x.classroom === String(roomFilter));
         const total = list.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
         return respond({
           success: true,
+          page,
+          pageSize,
+          total,
+          totalPages,
+          availableClassrooms,
           records: list.slice((page - 1) * pageSize, page * pageSize),
-          pagination: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) },
+          pagination: { page, pageSize, total, totalPages },
         });
       }
 
