@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sitabutr-star-v4';
+const CACHE_NAME = 'sitabutr-star-v5';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const PRECACHE_ASSETS = [
   './shared/sb-client.js',
   './shared/security.js',
   './shared/theme-sky.css',
+  './shared/i18n-engine.js',
+  './shared/sso-bridge.js',
   './assets/campus-bg.webp',
   './assets/school-logo.png'
 ];
@@ -36,33 +38,16 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/parent/')) return; // Parent PWA manages its own scope
 
-  // Network-First for HTML navigations
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
+  // Network-First (no-store) for all same-origin assets so every device stays 100% live
+  event.respondWith(
+    fetch(event.request, { cache: 'no-store' })
+      .then((res) => {
+        if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return res;
-        })
-        .catch(() => caches.match(event.request).then((m) => m || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  // Stale-While-Revalidate for static CSS/JS/Images
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((m) => m || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
 });

@@ -1019,6 +1019,13 @@ const STB_APP = {
   },
 
   accessStaffManagement: function(initialStatusFilter = '') {
+    if (!this.currentUser && window.SitabutrSSO) {
+      const sso = window.SitabutrSSO.getUser();
+      if (sso && !sso.isGuest) {
+        this.currentUser = { username: sso.uid, fullName: sso.name, role: sso.isSystemAdmin ? 'Administrator' : sso.roleGroup };
+        this.updateStaffUserBadge();
+      }
+    }
     if (!this.currentUser) {
       this.openLoginModal();
       return;

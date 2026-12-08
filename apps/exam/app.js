@@ -783,6 +783,33 @@ window.onload = function() {
   if(roleSelect) {
     roleSelect.addEventListener('change', toggleLoginMode);
   }
+  const ssoUser = window.SitabutrSSO ? window.SitabutrSSO.getUser() : null;
+  const ssoMode = window.SitabutrSSO ? window.SitabutrSSO.getMode() : '';
+
+  if (ssoMode === 'student' || (ssoUser && ssoUser.isGuest)) {
+    if (roleSelect) roleSelect.value = 'Student';
+    document.querySelectorAll('.role-pill-btn[data-role="Teacher"], .role-pill-btn[data-role="Admin"]').forEach(function(b) {
+      b.style.display = 'none';
+    });
+    toggleLoginMode();
+    return;
+  }
+
+  if (ssoUser && !ssoUser.isGuest) {
+    const canExamAdmin = Boolean(ssoUser.isAdmin || ssoUser.isSystemAdmin || (ssoUser.allowedApps || []).indexOf('exam:admin') !== -1);
+    const targetRole = (ssoMode === 'admin' && canExamAdmin) ? 'Admin' : 'Teacher';
+    const tok = (window.SitabutrSecurity && window.SitabutrSecurity.getSessionToken) ? window.SitabutrSecurity.getSessionToken() : '';
+    currentUser = {
+      success: true,
+      role: targetRole,
+      uid: ssoUser.uid,
+      name: ssoUser.name,
+      token: tok
+    };
+    initDashboard();
+    return;
+  }
+
   toggleLoginMode();
 };
 

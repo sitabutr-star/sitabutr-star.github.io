@@ -24,6 +24,7 @@
 
   <script src="../shared/security.js"></script>
   <script src="../shared/sb-client.js"></script>
+  <script src="../shared/i18n-engine.js"></script>
 </head>
 <body>
   <div class="campus-bg" aria-hidden="true"></div>
@@ -93,9 +94,12 @@
 
       <main class="split-right">
         <div class="form-wrap">
-          <div class="eyebrow">
-            <i class="fas fa-shield-alt"></i>
-            <span>PARENT SECURE SIGN IN</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <div class="eyebrow" style="margin-bottom:0;">
+              <i class="fas fa-shield-alt"></i>
+              <span>PARENT SECURE SIGN IN</span>
+            </div>
+            <div id="p-login-i18n"></div>
           </div>
           <h2 class="form-title">เข้าสู่ระบบผู้ปกครอง</h2>
           <p class="form-subtitle">กรอกเลขประจำตัวนักเรียนและรหัสผ่าน (เลขบัตรประชาชน / เบอร์โทรผู้ปกครอง / วันเดือนปีเกิด)</p>
@@ -183,7 +187,8 @@
             <div id="nav-stu-room" style="font-size:0.75rem;color:#475569;">-</div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div id="p-nav-i18n"></div>
           <button type="button" id="p-btn-nav-pwa" class="bar-btn bar-btn-primary">
             <i class="fas fa-download"></i> <span>ติดตั้งแอป PWA</span>
           </button>
@@ -233,5 +238,11 @@
   </div>
 
   <script src="./app.js"></script>
+  <script>
+    if (window.SitabutrI18n) {
+      window.SitabutrI18n.renderControls(document.getElementById("p-login-i18n"));
+      window.SitabutrI18n.renderControls(document.getElementById("p-nav-i18n"));
+    }
+  </script>
 </body>
 </html>

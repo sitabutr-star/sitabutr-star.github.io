@@ -1,4 +1,4 @@
-const PARENT_CACHE = 'sitabutr-parent-v2';
+const PARENT_CACHE = 'sitabutr-parent-v3';
 const PARENT_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const PARENT_ASSETS = [
   './manifest.json',
   '../shared/sb-client.js',
   '../shared/security.js',
+  '../shared/i18n-engine.js',
   '../assets/campus-bg.webp',
   '../assets/school-logo.png'
 ];
@@ -36,31 +37,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
+  event.respondWith(
+    fetch(event.request, { cache: 'no-store' })
+      .then((res) => {
+        if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(PARENT_CACHE).then((cache) => cache.put(event.request, clone));
-          return res;
-        })
-        .catch(() => caches.match(event.request).then((m) => m || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const net = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const clone = res.clone();
-            caches.open(PARENT_CACHE).then((cache) => cache.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || net;
-    })
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((m) => m || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
 });

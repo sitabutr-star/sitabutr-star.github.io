@@ -17,6 +17,8 @@ function buildCorsHeaders(req: Request): Record<string, string> {
     "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-sitabutr-token",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+  "Pragma": "no-cache",
     "Vary": "Origin",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",

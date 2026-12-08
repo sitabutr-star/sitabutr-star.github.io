@@ -39,11 +39,13 @@
       } catch (_e) {}
       var hdrs = {
         "Content-Type": "application/json",
-        "apikey": PUBLISHABLE_KEY
+        "apikey": PUBLISHABLE_KEY,
+        "Cache-Control": "no-cache"
       };
       if (portalToken) hdrs["x-sitabutr-token"] = portalToken;
       var resp = await fetch(url, {
         method: "POST",
+        cache: "no-store",
         headers: hdrs,
         body: bodyStr,
         signal: ctrl.signal
@@ -77,11 +79,7 @@
     var url = SUPABASE_URL + "/functions/v1/" + encodeURIComponent(fnName);
     var bodyStr = JSON.stringify({ action: String(action), args: Array.isArray(args) ? args : [] });
 
-    var dedupeKey = isReadAction(action) ? (fnName + "::" + bodyStr) : null;
-    if (dedupeKey && inflightReads[dedupeKey]) {
-      return inflightReads[dedupeKey];
-    }
-
+    // Zero-Cache: always hit DB directly (no in-RAM read dedupe/cache)
     var execPromise = (async function () {
       var lastErr = null;
       for (var attempt = 0; attempt <= maxRetries; attempt++) {
@@ -99,11 +97,6 @@
       throw makeFriendlyError(lastErr);
     })();
 
-    if (dedupeKey) {
-      inflightReads[dedupeKey] = execPromise.finally(function () {
-        delete inflightReads[dedupeKey];
-      });
-    }
     return execPromise;
   }
 

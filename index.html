@@ -32,6 +32,7 @@
 
   <script src="./shared/security.js"></script>
   <script src="./shared/sb-client.js"></script>
+  <script src="./shared/i18n-engine.js"></script>
 
   <style>
     :root {
@@ -922,6 +923,85 @@
       .hero-heading { font-size: 1.55rem; }
       .stage-user-pill { max-width: 125px; padding: 4px 8px; font-size: 0.74rem; }
     }
+
+    /* ================= DARK MODE ([data-theme="dark"], WCAG >= 4.5:1) ================= */
+    html[data-theme="dark"],
+    html[data-theme="dark"] body {
+      background-color: #0b1120 !important;
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .campus-scenery-bg {
+      background-image: linear-gradient(135deg, rgba(11, 17, 32, 0.92), rgba(15, 23, 42, 0.95)), url('./assets/campus-bg.webp');
+    }
+    html[data-theme="dark"] .split-card {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .split-right {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .form-title,
+    html[data-theme="dark"] .field-head label,
+    html[data-theme="dark"] .role-mini-title,
+    html[data-theme="dark"] .remember-row {
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .form-subtitle,
+    html[data-theme="dark"] .field-hint,
+    html[data-theme="dark"] .role-mini-desc,
+    html[data-theme="dark"] .login-footer,
+    html[data-theme="dark"] .divider-row span {
+      color: #cbd5e1;
+      background-color: transparent;
+    }
+    html[data-theme="dark"] .divider-row span { background: #1e293b; }
+    html[data-theme="dark"] .eyebrow,
+    html[data-theme="dark"] .dev-highlight { color: #38bdf8; }
+    html[data-theme="dark"] .input-shell,
+    html[data-theme="dark"] .role-mini,
+    html[data-theme="dark"] .btn-secondary-full {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .input-addon,
+    html[data-theme="dark"] .pwd-toggle {
+      background: #1e293b;
+      border-color: #334155;
+      color: #38bdf8;
+    }
+    html[data-theme="dark"] .input-shell input { color: #f8fafc; }
+    html[data-theme="dark"] .input-shell input::placeholder { color: #94a3b8; }
+    html[data-theme="dark"] .portal-shell,
+    html[data-theme="dark"] .portal-main { background: #0b1120; }
+    html[data-theme="dark"] .portal-sidebar {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border-right-color: #334155;
+    }
+    html[data-theme="dark"] .nav-item.active {
+      background: #0f172a;
+      color: #38bdf8;
+    }
+    html[data-theme="dark"] .main-topbar {
+      background: #1e293b;
+      border-bottom-color: #334155;
+    }
+    html[data-theme="dark"] .topbar-title { color: #f8fafc; }
+    html[data-theme="dark"] .btn-sidebar-toggle,
+    html[data-theme="dark"] .stage-user-pill,
+    html[data-theme="dark"] .btn-reload-app {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .stage-user-pill i,
+    html[data-theme="dark"] .btn-sidebar-toggle { color: #38bdf8; }
+    html[data-theme="dark"] .modal-panel { background: #1e293b; color: #f8fafc; }
+    html[data-theme="dark"] .rbac-table th { background: #0f172a; color: #f8fafc; border-color: #334155; }
+    html[data-theme="dark"] .rbac-table td { background: #1e293b; color: #f8fafc; border-color: #334155; }
+    html[data-theme="dark"] .bar-btn { background: #0f172a; border-color: #334155; color: #f8fafc; }
+    html[data-theme="dark"] .bar-btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
   </style>
 </head>
 <body>
@@ -993,9 +1073,12 @@
 
       <main class="split-right">
         <div class="form-wrap">
-          <div class="eyebrow">
-            <i class="fas fa-shield-alt"></i>
-            <span>SECURE SIGN IN</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <div class="eyebrow" style="margin-bottom:0;">
+              <i class="fas fa-shield-alt"></i>
+              <span>SECURE SIGN IN</span>
+            </div>
+            <div id="login-i18n-controls"></div>
           </div>
           <h2 class="form-title">เข้าสู่ระบบเจ้าหน้าที่</h2>
           <p class="form-subtitle">กรอกรหัสประจำตัวและเบอร์โทรศัพท์ เพื่อเข้าสู่ระบบตามสิทธิ์กลุ่มงานที่ได้รับ</p>
@@ -1239,6 +1322,23 @@
           </div>
         </div>
 
+        <div class="nav-group" data-group="control">
+          <button type="button" class="nav-group-header">
+            <span>การควบคุมระบบ</span>
+            <i class="fas fa-chevron-down group-chevron"></i>
+          </button>
+          <div class="nav-group-items">
+            <a href="#exam:admin" data-app="exam:admin" data-route="./apps/exam/index.html?mode=admin" data-title="ควบคุมระบบสอบ (Admin)" class="nav-item" title="ควบคุมระบบสอบ (Admin)" data-keywords="ควบคุมระบบสอบ exam admin สอบ">
+              <span class="nav-icon ic-indigo"><i class="fas fa-user-shield"></i></span>
+              <span class="nav-label">ควบคุมระบบสอบ (Admin)</span>
+            </a>
+            <a href="#system-control" id="nav-system-control" class="nav-item" style="display:none;" title="ควบคุมระบบและสิทธิ์" data-keywords="ควบคุมระบบ สิทธิ์ rbac admin">
+              <span class="nav-icon ic-blue"><i class="fas fa-sliders-h"></i></span>
+              <span class="nav-label">ควบคุมระบบและสิทธิ์</span>
+            </a>
+          </div>
+        </div>
+
         <div id="empty-state" class="sb-empty">ไม่พบระบบงานที่ค้นหา</div>
       </nav>
 
@@ -1274,6 +1374,7 @@
           <div id="app-stage-title" class="topbar-title">โรงเรียนสีตบุตรบำรุง</div>
         </div>
         <div class="topbar-right">
+          <div id="topbar-i18n-controls"></div>
           <div id="stage-user-pill" class="stage-user-pill">
             <i class="fas fa-user-circle"></i>
             <span id="stage-user-name">ผู้ใช้งาน</span>
@@ -1301,6 +1402,9 @@
           </button>
           <button type="button" id="rbac-tab-user" class="bar-btn" onclick="switchRbacTab('user')">
             <i class="fas fa-user-edit"></i> สิทธิ์เฉพาะบุคคล (Override)
+          </button>
+          <button type="button" id="rbac-tab-registry" class="bar-btn" onclick="switchRbacTab('registry')">
+            <i class="fas fa-sync-alt"></i> ทะเบียนเมนูอัตโนมัติ (Sync)
           </button>
         </div>
 
@@ -1332,6 +1436,12 @@
             <select id="rbac-user-group-override" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit;"></select>
           </div>
           <div style="margin-bottom:12px;">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:700;padding:8px 12px;border-radius:10px;background:#fef08a;color:#0f172a;cursor:pointer;">
+              <input type="checkbox" id="rbac-user-is-sysadmin">
+              <span>แต่งตั้งเป็นผู้ดูแลระบบหลัก (System Admin)</span>
+            </label>
+          </div>
+          <div style="margin-bottom:12px;">
             <div style="font-size:0.84rem; font-weight:600; margin-bottom:6px;">เปิดสิทธิ์เมนูเพิ่มเติมเฉพาะบุคคล:</div>
             <div id="rbac-user-extra-apps" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:6px;"></div>
           </div>
@@ -1340,6 +1450,32 @@
             <button type="button" class="bar-btn bar-btn-primary" onclick="saveUserOverride()">
               <i class="fas fa-save"></i> บันทึกสิทธิ์รายบุคคล
             </button>
+          </div>
+        </div>
+
+        <div id="rbac-pane-registry" style="display:none;">
+          <p style="margin:0 0 10px; font-size:0.84rem;">
+            ระบบจะดึงรายการเมนูหลักและเมนูย่อยจากฐานข้อมูลโดยตรง หากมีการพัฒนาเมนูใหม่สามารถกดซิงค์จากไฟล์ทะเบียนกลางหรือเพิ่มรายการใหม่ด้านล่างได้ทันที
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button type="button" class="bar-btn bar-btn-primary" onclick="syncRegistryFromJson()">
+              <i class="fas fa-sync-alt"></i> ซิงค์ทะเบียนเมนูเข้าฐานข้อมูล
+            </button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px,1fr)); gap:8px; margin-bottom:12px;">
+            <input type="text" id="reg-new-key" placeholder="รหัสเมนู (เช่น sports)" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
+            <input type="text" id="reg-new-title" placeholder="ชื่อเมนูที่แสดง" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
+            <select id="reg-new-cat" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
+              <option value="academic">ฝ่ายบริหารงานวิชาการ</option>
+              <option value="student">ฝ่ายบริการกิจการนักเรียน</option>
+              <option value="budget">ฝ่ายบริหารงานงบประมาณและบุคคล</option>
+              <option value="general">ฝ่ายบริหารงานทั่วไปและสื่อสารองค์กร</option>
+              <option value="welfare">ร้านค้าสวัสดิการและอื่นๆ</option>
+              <option value="kindergarten">เตรียมอนุบาล / อนุบาล</option>
+              <option value="control">การควบคุมระบบ</option>
+            </select>
+            <input type="text" id="reg-new-route" placeholder="เส้นทางไฟล์ (./apps/.../index.html)" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
+            <button type="button" class="bar-btn bar-btn-primary" onclick="addSingleRegistryMenu()">+ เพิ่มเมนู</button>
           </div>
         </div>
       </div>
@@ -1395,12 +1531,19 @@
         var groups = document.querySelectorAll("#portal-nav .nav-group");
         var totalVisible = 0;
 
+        var isSysAdmin = Boolean(user.isAdmin || user.isSystemAdmin);
         groups.forEach(function (grp) {
-          var items = grp.querySelectorAll(".nav-item[data-app]");
+          var items = grp.querySelectorAll(".nav-item");
           var grpVisible = 0;
           items.forEach(function (item) {
+            if (item.id === "nav-system-control") {
+              item.style.display = isSysAdmin ? "flex" : "none";
+              if (isSysAdmin) { grpVisible++; totalVisible++; }
+              return;
+            }
             var appId = item.getAttribute("data-app");
-            var isAllowed = currentUser && currentUser.isAdmin ? true : allowed.has(appId);
+            if (!appId) return;
+            var isAllowed = isSysAdmin ? true : allowed.has(appId);
             if (!isAllowed) {
               item.style.display = "none";
               return;
@@ -1422,12 +1565,38 @@
         document.getElementById("empty-state").style.display = totalVisible === 0 ? "block" : "none";
       }
 
+      function syncDynamicSidebarMenus(menuRegistry) {
+        if (!Array.isArray(menuRegistry)) return;
+        menuRegistry.forEach(function (m) {
+          var key = m.menu_key || m.id;
+          if (!key) return;
+          var existing = document.querySelector('#portal-nav .nav-item[data-app="' + key + '"]');
+          if (existing) {
+            if (m.route_url) existing.setAttribute("data-route", m.route_url);
+            return;
+          }
+          var grp = document.querySelector('#portal-nav .nav-group[data-group="' + (m.category || "general") + '"] .nav-group-items');
+          if (!grp) grp = document.querySelector('#portal-nav .nav-group[data-group="general"] .nav-group-items');
+          if (!grp) return;
+          var a = document.createElement("a");
+          a.href = "#" + key;
+          a.className = "nav-item";
+          a.setAttribute("data-app", key);
+          a.setAttribute("data-title", m.title || key);
+          a.setAttribute("data-route", m.route_url || ("./apps/" + key + "/index.html"));
+          a.setAttribute("title", m.title || key);
+          a.innerHTML = '<span class="nav-icon ' + window.SitabutrSecurity.escapeHtml(m.color_class || "ic-blue") + '"><i class="fas ' + window.SitabutrSecurity.escapeHtml(m.icon || "fa-cube") + '"></i></span><span class="nav-label">' + window.SitabutrSecurity.escapeHtml(m.title || key) + "</span>";
+          grp.appendChild(a);
+        });
+      }
+
       window.openPortalApp = function (slug, title) {
         if (!currentUser) {
           showToast("กรุณาเข้าสู่ระบบก่อนใช้งาน");
           return;
         }
-        if (!currentUser.isAdmin && (currentUser.allowedApps || []).indexOf(slug) === -1) {
+        var isSysAdmin = Boolean(currentUser.isAdmin || currentUser.isSystemAdmin);
+        if (!isSysAdmin && (currentUser.allowedApps || []).indexOf(slug) === -1) {
           showToast("บัญชีของคุณไม่มีสิทธิ์เข้าใช้งานระบบนี้");
           return;
         }
@@ -1445,13 +1614,20 @@
           if (parentGrp) parentGrp.classList.remove("collapsed");
         }
 
-        frame.src = "./apps/" + encodeURIComponent(slug) + "/index.html";
+        var url = (targetItem && targetItem.getAttribute("data-route")) || ("./apps/" + encodeURIComponent(slug) + "/index.html");
+        if (slug === "exam") {
+          url = "./apps/exam/index.html?mode=" + (currentUser.isGuest ? "student" : "teacher");
+        } else if (slug === "exam:admin") {
+          url = "./apps/exam/index.html?mode=admin";
+        }
+        frame.src = url;
         document.getElementById("portal-shell").classList.remove("drawer-open");
         try { history.replaceState({ sitabutrApp: slug }, "", "#" + encodeURIComponent(slug)); } catch (_e) {}
       };
 
-      function applyRoleView(user, preferredSlug) {
+      function applyRoleView(user, preferredSlug, menuRegistry) {
         currentUser = user;
+        var isSysAdmin = Boolean(user.isAdmin || user.isSystemAdmin);
         document.getElementById("login-gate").style.display = "none";
         document.getElementById("portal-shell").style.display = "flex";
 
@@ -1460,13 +1636,14 @@
         var stUser = document.getElementById("stage-user-name");
         if (stUser) stUser.textContent = displayLabel;
         document.getElementById("bar-user-role").textContent = user.roleGroup || "นักเรียน";
-        document.getElementById("btn-admin-rbac").style.display = user.isAdmin ? "inline-flex" : "none";
+        document.getElementById("btn-admin-rbac").style.display = isSysAdmin ? "inline-flex" : "none";
         document.getElementById("btn-logout-label").textContent = user.isGuest ? "เข้าสู่ระบบบุคลากร" : "ออกจากระบบ";
 
+        if (menuRegistry) syncDynamicSidebarMenus(menuRegistry);
         updateSidebarVisibility();
 
         var allowed = new Set(user.allowedApps || DEFAULT_STUDENT_APPS);
-        var slugToOpen = preferredSlug && (user.isAdmin || allowed.has(preferredSlug)) ? preferredSlug : "";
+        var slugToOpen = preferredSlug && (isSysAdmin || allowed.has(preferredSlug)) ? preferredSlug : "";
         if (!slugToOpen) {
           var firstVisible = document.querySelector('#portal-nav .nav-item[data-app]:not([style*="display: none"])');
           if (firstVisible) slugToOpen = firstVisible.getAttribute("data-app");
@@ -1500,7 +1677,7 @@
             var res = await window.SitabutrAPI.call("auth-api", "verifySession", [token]);
             if (res && res.valid && res.user) {
               window.SitabutrSecurity.setSession(res.user, token, Boolean(localStorage.getItem("sitabutr_portal_token_v1")));
-              applyRoleView(res.user, hashSlug);
+              applyRoleView(res.user, hashSlug, res.menuRegistry);
               return;
             }
           } catch (_e) {}
@@ -1526,7 +1703,7 @@
           if (res && res.success && res.token && res.user) {
             window.SitabutrSecurity.setSession(res.user, res.token, remember);
             var hashSlug = String(window.location.hash || "").replace(/^#/, "").trim();
-            applyRoleView(res.user, hashSlug);
+            applyRoleView(res.user, hashSlug, res.menuRegistry);
             showToast("เข้าสู่ระบบสำเร็จ: " + res.user.name);
           } else {
             errBox.textContent = (res && res.message) || "รหัสประจำตัวหรือเบอร์โทรศัพท์ไม่ถูกต้อง";
@@ -1613,9 +1790,9 @@
         updateSidebarVisibility();
       });
 
-      // Admin RBAC Console
-      document.getElementById("btn-admin-rbac").addEventListener("click", async function () {
-        if (!currentUser || !currentUser.isAdmin) return;
+      // Admin RBAC & System Control Console
+      async function openSystemControlModal() {
+        if (!currentUser || (!currentUser.isAdmin && !currentUser.isSystemAdmin)) return;
         document.getElementById("rbac-modal").classList.add("open");
         var tok = window.SitabutrSecurity.getSessionToken();
         try {
@@ -1625,18 +1802,80 @@
         } catch (err) {
           showToast("โหลดตารางสิทธิ์ไม่สำเร็จ: " + err.message);
         }
-      });
+      }
+      document.getElementById("btn-admin-rbac").addEventListener("click", openSystemControlModal);
+      var navSysCtrl = document.getElementById("nav-system-control");
+      if (navSysCtrl) {
+        navSysCtrl.addEventListener("click", function (e) {
+          e.preventDefault();
+          openSystemControlModal();
+        });
+      }
 
       window.closeRbacModal = function () {
         document.getElementById("rbac-modal").classList.remove("open");
       };
 
       window.switchRbacTab = function (tab) {
-        var isGroup = tab === "group";
-        document.getElementById("rbac-pane-group").style.display = isGroup ? "block" : "none";
-        document.getElementById("rbac-pane-user").style.display = isGroup ? "none" : "block";
-        document.getElementById("rbac-tab-group").className = "bar-btn" + (isGroup ? " bar-btn-primary" : "");
-        document.getElementById("rbac-tab-user").className = "bar-btn" + (!isGroup ? " bar-btn-primary" : "");
+        document.getElementById("rbac-pane-group").style.display = tab === "group" ? "block" : "none";
+        document.getElementById("rbac-pane-user").style.display = tab === "user" ? "block" : "none";
+        document.getElementById("rbac-pane-registry").style.display = tab === "registry" ? "block" : "none";
+        document.getElementById("rbac-tab-group").className = "bar-btn" + (tab === "group" ? " bar-btn-primary" : "");
+        document.getElementById("rbac-tab-user").className = "bar-btn" + (tab === "user" ? " bar-btn-primary" : "");
+        document.getElementById("rbac-tab-registry").className = "bar-btn" + (tab === "registry" ? " bar-btn-primary" : "");
+      };
+
+      window.syncRegistryFromJson = async function () {
+        var tok = window.SitabutrSecurity.getSessionToken();
+        try {
+          var r = await fetch("./shared/menu-registry.json", { cache: "no-store" });
+          var items = await r.json();
+          var res = await window.SitabutrAPI.call("auth-api", "syncMenuRegistry", [tok, items]);
+          if (res && res.menuRegistry) {
+            syncDynamicSidebarMenus(res.menuRegistry);
+            updateSidebarVisibility();
+          }
+          rbacData = await window.SitabutrAPI.call("auth-api", "adminGetMatrix", [tok]);
+          renderRbacMatrix();
+          renderRbacUsers();
+          showToast("ซิงค์ทะเบียนเมนูเข้าฐานข้อมูลเรียบร้อยแล้ว");
+        } catch (err) {
+          showToast("ซิงค์ไม่สำเร็จ: " + err.message);
+        }
+      };
+
+      window.addSingleRegistryMenu = async function () {
+        var tok = window.SitabutrSecurity.getSessionToken();
+        var key = (document.getElementById("reg-new-key").value || "").trim();
+        var title = (document.getElementById("reg-new-title").value || "").trim();
+        var cat = document.getElementById("reg-new-cat").value;
+        var route = (document.getElementById("reg-new-route").value || "").trim() || ("./apps/" + key + "/index.html");
+        if (!key || !title) {
+          showToast("กรุณากรอกรหัสเมนูและชื่อเมนู");
+          return;
+        }
+        try {
+          var res = await window.SitabutrAPI.call("auth-api", "syncMenuRegistry", [tok, [{
+            menu_key: key,
+            parent_app_id: key.indexOf(":") !== -1 ? key.split(":")[0] : null,
+            title: title,
+            category: cat,
+            route_url: route
+          }]]);
+          if (res && res.menuRegistry) {
+            syncDynamicSidebarMenus(res.menuRegistry);
+            updateSidebarVisibility();
+          }
+          rbacData = await window.SitabutrAPI.call("auth-api", "adminGetMatrix", [tok]);
+          renderRbacMatrix();
+          renderRbacUsers();
+          document.getElementById("reg-new-key").value = "";
+          document.getElementById("reg-new-title").value = "";
+          document.getElementById("reg-new-route").value = "";
+          showToast("เพิ่มเมนู " + title + " เรียบร้อยแล้ว");
+        } catch (err) {
+          showToast("เพิ่มเมนูไม่สำเร็จ: " + err.message);
+        }
       };
 
       function renderRbacMatrix() {
@@ -1700,6 +1939,22 @@
             window.SitabutrSecurity.escapeHtml(a.id) + '"> ' + window.SitabutrSecurity.escapeHtml(a.title) + "</label>";
         }).join("");
 
+        var ovMap = {};
+        (rbacData.overrides || []).forEach(function (o) {
+          ovMap[String(o.user_id || "").toUpperCase()] = o;
+        });
+
+        var syncSelectedUserFields = function () {
+          var uid = (document.getElementById("rbac-user-select").value || "").toUpperCase();
+          var ov = ovMap[uid] || {};
+          document.getElementById("rbac-user-group-override").value = ov.role_group || "";
+          document.getElementById("rbac-user-is-sysadmin").checked = Boolean(ov.is_system_admin);
+          var extraSet = new Set(Array.isArray(ov.extra_apps) ? ov.extra_apps : []);
+          document.querySelectorAll(".ov-extra-cb").forEach(function (cb) {
+            cb.checked = extraSet.has(cb.value);
+          });
+        };
+
         var filterFn = function () {
           var q = (document.getElementById("rbac-user-search").value || "").toLowerCase();
           var sel = document.getElementById("rbac-user-select");
@@ -1710,8 +1965,10 @@
             return '<option value="' + window.SitabutrSecurity.escapeHtml(s.uid) + '">' +
               window.SitabutrSecurity.escapeHtml(s.uid + " — " + s.name + " (" + s.roleGroup + ")") + "</option>";
           }).join("");
+          syncSelectedUserFields();
         };
         document.getElementById("rbac-user-search").oninput = filterFn;
+        document.getElementById("rbac-user-select").onchange = syncSelectedUserFields;
         filterFn();
       }
 
@@ -1719,15 +1976,43 @@
         var tok = window.SitabutrSecurity.getSessionToken();
         var uid = document.getElementById("rbac-user-select").value;
         var grp = document.getElementById("rbac-user-group-override").value || null;
+        var isSysAdminFlag = Boolean(document.getElementById("rbac-user-is-sysadmin").checked);
         var extra = [];
         document.querySelectorAll(".ov-extra-cb:checked").forEach(function (cb) { extra.push(cb.value); });
         try {
-          await window.SitabutrAPI.call("auth-api", "adminSaveUserOverride", [tok, uid, grp, extra, []]);
+          await window.SitabutrAPI.call("auth-api", "adminSaveUserOverride", [tok, uid, grp, extra, [], isSysAdminFlag]);
           showToast("บันทึกสิทธิ์เฉพาะบุคคลเรียบร้อยแล้ว");
+          await refreshLivePermissions();
         } catch (err) {
           showToast("บันทึกไม่สำเร็จ: " + err.message);
         }
       };
+
+      async function refreshLivePermissions() {
+        if (!currentUser || currentUser.isGuest) return;
+        var tok = window.SitabutrSecurity.getSessionToken();
+        if (!tok) return;
+        try {
+          var res = await window.SitabutrAPI.call("auth-api", "getMyPermissions", [tok]);
+          if (res && res.valid && res.user) {
+            currentUser = res.user;
+            window.SitabutrSecurity.setSession(res.user, tok, Boolean(localStorage.getItem("sitabutr_portal_token_v1")));
+            if (res.menuRegistry) syncDynamicSidebarMenus(res.menuRegistry);
+            updateSidebarVisibility();
+          }
+        } catch (_e) {}
+      }
+
+      window.addEventListener("focus", refreshLivePermissions);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") refreshLivePermissions();
+      });
+      setInterval(refreshLivePermissions, 15000);
+
+      if (window.SitabutrI18n) {
+        window.SitabutrI18n.renderControls(document.getElementById("login-i18n-controls"));
+        window.SitabutrI18n.renderControls(document.getElementById("topbar-i18n-controls"));
+      }
 
       // PWA Install Handling
       window.addEventListener("beforeinstallprompt", function (e) {

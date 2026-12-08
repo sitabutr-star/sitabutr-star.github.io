@@ -18,6 +18,8 @@ function buildCorsHeaders(req: Request): Record<string, string> {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-sitabutr-token",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
+    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
   };
@@ -147,19 +149,66 @@ function isPasswordMatch(stored: unknown, entered: unknown): boolean {
   return false;
 }
 
+async function getMenuRegistry(sb: ReturnType<typeof getSupabase>) {
+  const { data } = await sb
+    .from("portal_menu_registry")
+    .select("*")
+    .eq("is_active", true)
+    .order("sort_order");
+  if (data && data.length > 0) {
+    return data.map((m) => ({
+      id: String(m.menu_key),
+      menu_key: String(m.menu_key),
+      parent_app_id: m.parent_app_id ? String(m.parent_app_id) : null,
+      title: String(m.title),
+      category: String(m.category || "general"),
+      icon: String(m.icon || "fa-cube"),
+      color_class: String(m.color_class || "ic-blue"),
+      route_url: String(m.route_url || ""),
+      sort_order: Number(m.sort_order || 100),
+    }));
+  }
+  return ALL_APPS.map((a, idx) => ({
+    id: a.id,
+    menu_key: a.id,
+    parent_app_id: null,
+    title: a.title,
+    category: a.category,
+    icon: "fa-cube",
+    color_class: "ic-blue",
+    route_url: `./apps/${a.id}/index.html`,
+    sort_order: (idx + 1) * 10,
+  }));
+}
+
 async function computeAllowedApps(
   sb: ReturnType<typeof getSupabase>,
   uid: string,
   baseRoleGroup: string,
-  isAdmin: boolean,
-): Promise<{ roleGroup: string; allowedApps: string[] }> {
-  if (isAdmin) return { roleGroup: "Admin", allowedApps: [...ALL_APP_IDS] };
+  isBuiltInAdmin: boolean,
+): Promise<{ roleGroup: string; isSystemAdmin: boolean; allowedApps: string[]; menuRegistry: Array<Record<string, unknown>> }> {
+  const menuRegistry = await getMenuRegistry(sb);
+  const allKeys = menuRegistry.map((m) => m.menu_key);
+
+  if (isBuiltInAdmin) {
+    return { roleGroup: "Admin", isSystemAdmin: true, allowedApps: allKeys, menuRegistry };
+  }
 
   const { data: ov } = await sb
     .from("portal_user_role_overrides")
     .select("*")
-    .eq("user_id", uid)
+    .ilike("user_id", uid)
     .maybeSingle();
+
+  const isSystemAdmin = Boolean(ov?.is_system_admin);
+  if (isSystemAdmin) {
+    return {
+      roleGroup: String(ov?.role_group || baseRoleGroup || "Admin").trim(),
+      isSystemAdmin: true,
+      allowedApps: allKeys,
+      menuRegistry,
+    };
+  }
 
   const roleGroup = String(ov?.role_group || baseRoleGroup || "ครูและบุคลากรทางการศึกษา").trim();
   const { data: perms } = await sb
@@ -176,7 +225,12 @@ async function computeAllowedApps(
   for (const a of extra) allowedSet.add(String(a));
   for (const a of denied) allowedSet.delete(String(a));
 
-  return { roleGroup, allowedApps: ALL_APP_IDS.filter((id) => allowedSet.has(id)) };
+  return {
+    roleGroup,
+    isSystemAdmin: false,
+    allowedApps: allKeys.filter((id) => allowedSet.has(id)),
+    menuRegistry,
+  };
 }
 
 Deno.serve(async (req) => {
@@ -268,16 +322,17 @@ Deno.serve(async (req) => {
           return respond({
             success: true,
             token,
-            user: { uid, name, roleGroup: "Admin", isAdmin: true, allowedApps: ALL_APP_IDS },
+            user: { uid, name, roleGroup: "Admin", isAdmin: true, isSystemAdmin: true, allowedApps: (await getMenuRegistry(sb)).map((m) => m.menu_key) },
+            menuRegistry: await getMenuRegistry(sb),
           });
         }
 
-        // 2. Check Teachers / Staff (all 6 school personnel groups)
+        // 2. Check Teachers / Staff (all 6 school personnel groups, case-insensitive)
         const norm = normalizeId(username);
         const { data: tRows } = await sb
           .from("teachers")
           .select("teacher_id, prefix, first_name, last_name, phone, staff_type, position, national_id, email")
-          .or(`teacher_id.eq.${username},teacher_id.eq.${norm},email.eq.${username},phone.eq.${username}`)
+          .or(`teacher_id.ilike.${username},teacher_id.ilike.${norm},email.ilike.${username},phone.eq.${username}`)
           .limit(5);
 
         const matched = (tRows || []).find(
@@ -299,17 +354,17 @@ Deno.serve(async (req) => {
         const uid = String(matched.teacher_id);
         const name = `${matched.prefix || ""}${matched.first_name || ""} ${matched.last_name || ""}`.trim() || uid;
         const baseGroup = String(matched.staff_type || "ครูและบุคลากรทางการศึกษา").trim();
-        const { roleGroup, allowedApps } = await computeAllowedApps(sb, uid, baseGroup, false);
+        const { roleGroup, isSystemAdmin, allowedApps, menuRegistry } = await computeAllowedApps(sb, uid, baseGroup, false);
 
         const exp = Date.now() + 24 * 3600 * 1000;
-        const token = await createPortalToken({ uid, name, roleGroup, isAdmin: false, exp });
+        const token = await createPortalToken({ uid, name, roleGroup, isAdmin: isSystemAdmin, isSystemAdmin, exp });
         const tokenHash = await sha256Hex(token);
         await sb.from("portal_sessions").upsert({
           token_hash: tokenHash,
           user_id: uid,
           display_name: name,
           role_group: roleGroup,
-          is_admin: false,
+          is_admin: isSystemAdmin,
           allowed_apps: allowedApps,
           expires_at: new Date(exp).toISOString(),
         });
@@ -319,16 +374,18 @@ Deno.serve(async (req) => {
           actor_id: uid,
           actor_name: name,
           action: "LOGIN_SUCCESS",
-          detail: `เข้าสู่ระบบ (${roleGroup})`,
+          detail: `เข้าสู่ระบบ (${roleGroup}${isSystemAdmin ? " • System Admin" : ""})`,
         });
 
         return respond({
           success: true,
           token,
-          user: { uid, name, roleGroup, position: matched.position || "", isAdmin: false, allowedApps },
+          user: { uid, name, roleGroup, position: matched.position || "", isAdmin: isSystemAdmin, isSystemAdmin, allowedApps },
+          menuRegistry,
         });
       }
 
+      case "getMyPermissions":
       case "verifySession": {
         const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
         const parsed = await verifyPortalToken(token);
@@ -343,11 +400,17 @@ Deno.serve(async (req) => {
         if (!sess || new Date(sess.expires_at).getTime() < Date.now()) {
           return respond({ valid: false });
         }
-        const { roleGroup, allowedApps } = await computeAllowedApps(
+        const isBuiltInAdmin = String(sess.user_id).toLowerCase() === "admin";
+        let baseGroup = String(sess.role_group || "ครูและบุคลากรทางการศึกษา");
+        if (!isBuiltInAdmin) {
+          const { data: trow } = await sb.from("teachers").select("staff_type").ilike("teacher_id", String(sess.user_id)).maybeSingle();
+          if (trow?.staff_type) baseGroup = String(trow.staff_type);
+        }
+        const { roleGroup, isSystemAdmin, allowedApps, menuRegistry } = await computeAllowedApps(
           sb,
           String(sess.user_id),
-          String(sess.role_group),
-          Boolean(sess.is_admin),
+          baseGroup,
+          isBuiltInAdmin,
         );
         return respond({
           valid: true,
@@ -355,9 +418,11 @@ Deno.serve(async (req) => {
             uid: sess.user_id,
             name: sess.display_name,
             roleGroup,
-            isAdmin: Boolean(sess.is_admin),
+            isAdmin: isSystemAdmin,
+            isSystemAdmin,
             allowedApps,
           },
+          menuRegistry,
         });
       }
 
@@ -376,13 +441,17 @@ Deno.serve(async (req) => {
       case "adminGetMatrix": {
         const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
         const parsed = await verifyPortalToken(token);
-        if (!parsed || !parsed.isAdmin) {
+        const { isSystemAdmin: liveSysAdmin } = parsed
+          ? await computeAllowedApps(sb, String(parsed.uid), String(parsed.roleGroup || ""), String(parsed.uid).toLowerCase() === "admin")
+          : { isSystemAdmin: false };
+        if (!parsed || (!parsed.isAdmin && !liveSysAdmin)) {
           return respond({ success: false, message: "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น" }, 403);
         }
-        const [{ data: perms }, { data: overrides }, { data: teachers }] = await Promise.all([
+        const [{ data: perms }, { data: overrides }, { data: teachers }, menuRegistry] = await Promise.all([
           sb.from("portal_menu_permissions").select("role_group, app_id, allowed"),
-          sb.from("portal_user_role_overrides").select("user_id, role_group, extra_apps, denied_apps"),
+          sb.from("portal_user_role_overrides").select("user_id, role_group, extra_apps, denied_apps, is_system_admin"),
           sb.from("teachers").select("teacher_id, prefix, first_name, last_name, staff_type, position").order("seq_no"),
+          getMenuRegistry(sb),
         ]);
         const staffList = (teachers || []).map((t) => ({
           uid: String(t.teacher_id || ""),
@@ -393,22 +462,58 @@ Deno.serve(async (req) => {
         return respond({
           success: true,
           groups: ALL_GROUPS,
-          apps: ALL_APPS,
+          apps: menuRegistry,
           matrix: perms || [],
           overrides: overrides || [],
           staffList,
         });
       }
 
+      case "syncMenuRegistry": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const parsed = await verifyPortalToken(token);
+        const { isSystemAdmin: liveSysAdmin } = parsed
+          ? await computeAllowedApps(sb, String(parsed.uid), String(parsed.roleGroup || ""), String(parsed.uid).toLowerCase() === "admin")
+          : { isSystemAdmin: false };
+        if (!parsed || (!parsed.isAdmin && !liveSysAdmin)) {
+          return respond({ success: false, message: "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น" }, 403);
+        }
+        const items = Array.isArray(args[1]) ? args[1] : [];
+        const rows = items
+          .filter((m) => m && m.menu_key && m.title)
+          .map((m, idx) => ({
+            menu_key: String(m.menu_key).trim(),
+            parent_app_id: m.parent_app_id ? String(m.parent_app_id).trim() : null,
+            title: String(m.title).trim(),
+            category: String(m.category || "general").trim(),
+            icon: String(m.icon || "fa-cube").trim(),
+            color_class: String(m.color_class || "ic-blue").trim(),
+            route_url: String(m.route_url || `./apps/${m.menu_key}/index.html`).trim(),
+            sort_order: Number(m.sort_order || (idx + 1) * 10),
+            is_active: m.is_active !== false,
+            updated_at: new Date().toISOString(),
+          }));
+        if (rows.length > 0) {
+          const { error } = await sb.from("portal_menu_registry").upsert(rows, { onConflict: "menu_key" });
+          if (error) throw error;
+        }
+        return respond({ success: true, synced: rows.length, menuRegistry: await getMenuRegistry(sb) });
+      }
+
       case "adminSaveMatrix": {
         const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
         const parsed = await verifyPortalToken(token);
-        if (!parsed || !parsed.isAdmin) {
+        const { isSystemAdmin: liveSysAdmin } = parsed
+          ? await computeAllowedApps(sb, String(parsed.uid), String(parsed.roleGroup || ""), String(parsed.uid).toLowerCase() === "admin")
+          : { isSystemAdmin: false };
+        if (!parsed || (!parsed.isAdmin && !liveSysAdmin)) {
           return respond({ success: false, message: "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น" }, 403);
         }
+        const menuReg = await getMenuRegistry(sb);
+        const validKeys = new Set(menuReg.map((m) => m.menu_key));
         const updates = Array.isArray(args[1]) ? args[1] : [];
         const cleanRows = updates
-          .filter((u) => ALL_GROUPS.includes(String(u.role_group)) && ALL_APP_IDS.includes(String(u.app_id)))
+          .filter((u) => ALL_GROUPS.includes(String(u.role_group)) && validKeys.has(String(u.app_id)))
           .map((u) => ({
             role_group: String(u.role_group),
             app_id: String(u.app_id),
@@ -435,13 +540,17 @@ Deno.serve(async (req) => {
       case "adminSaveUserOverride": {
         const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
         const parsed = await verifyPortalToken(token);
-        if (!parsed || !parsed.isAdmin) {
+        const { isSystemAdmin: liveSysAdmin } = parsed
+          ? await computeAllowedApps(sb, String(parsed.uid), String(parsed.roleGroup || ""), String(parsed.uid).toLowerCase() === "admin")
+          : { isSystemAdmin: false };
+        if (!parsed || (!parsed.isAdmin && !liveSysAdmin)) {
           return respond({ success: false, message: "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น" }, 403);
         }
         const userId = String(args[1] || "").trim();
         const roleGroup = args[2] ? String(args[2]).trim() : null;
         const extraApps = Array.isArray(args[3]) ? args[3].map(String) : [];
         const deniedApps = Array.isArray(args[4]) ? args[4].map(String) : [];
+        const isSysAdminFlag = Boolean(args[5]);
         if (!userId) return respond({ success: false, message: "กรุณาระบุรหัสบุคลากร" });
 
         const { error } = await sb.from("portal_user_role_overrides").upsert({
@@ -449,6 +558,7 @@ Deno.serve(async (req) => {
           role_group: roleGroup,
           extra_apps: extraApps,
           denied_apps: deniedApps,
+          is_system_admin: isSysAdminFlag,
           updated_at: new Date().toISOString(),
         });
         if (error) throw error;
@@ -458,7 +568,7 @@ Deno.serve(async (req) => {
           actor_id: String(parsed.uid),
           actor_name: String(parsed.name || parsed.uid),
           action: "ADMIN_USER_OVERRIDE",
-          detail: `ปรับสิทธิ์เฉพาะบุคคล ${userId}`,
+          detail: `ปรับสิทธิ์เฉพาะบุคคล ${userId}${isSysAdminFlag ? " (System Admin)" : ""}`,
         });
         return respond({ success: true });
       }

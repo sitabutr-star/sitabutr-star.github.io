@@ -207,3 +207,37 @@ html, body {
   .glass-grid, .role-cards { grid-template-columns: 1fr; }
   .hero-heading { font-size: 1.55rem; }
 }
+
+/* Dark Mode for Parent Portal ([data-theme="dark"]) */
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background: #0b1120 !important;
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .campus-bg {
+  background-image: linear-gradient(135deg, rgba(11, 17, 32, 0.92), rgba(15, 23, 42, 0.95)), url('../assets/campus-bg.webp');
+}
+html[data-theme="dark"] .split-card,
+html[data-theme="dark"] .split-right,
+html[data-theme="dark"] .panel-card,
+html[data-theme="dark"] .kpi-box,
+html[data-theme="dark"] .modal-panel {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+html[data-theme="dark"] .form-title,
+html[data-theme="dark"] .field-head label,
+html[data-theme="dark"] .kpi-val { color: #f8fafc !important; }
+html[data-theme="dark"] .form-subtitle,
+html[data-theme="dark"] .field-hint,
+html[data-theme="dark"] .kpi-label,
+html[data-theme="dark"] .login-footer { color: #cbd5e1 !important; }
+html[data-theme="dark"] .input-shell,
+html[data-theme="dark"] .btn-secondary-full,
+html[data-theme="dark"] .tab-btn:not(.active) {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .input-shell input { color: #f8fafc !important; background: transparent !important; }
