@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบบริหารจัดการการนิเทศการสอนออนไลน์ - โรงเรียนสีตบุตรบำรุง</title>
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/GhZgMM3p/tra-rr.png">
+
+  <!-- External Modern Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+
+  <!-- Modular Styles (อยู่ใน head ได้อย่างปลอดภัย) -->
+  <link rel="stylesheet" href="./styles.css">
+  
+</head>
+<body>
+
+  <!-- ====================================================================
+       กำแพงกั้น CSS Wall (.sbt-scope) ป้องกันเมนูหลายตัวทำให้ส่วนอื่นเพี้ยน
+       ==================================================================== -->
+  <div class="sbt-scope" id="sbt-app-root">
+
+    <!-- Global Loading Spinner Overlay พร้อมแถบโหลดแจ้งระยะเวลา -->
+    <div id="sbt-global-loader" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15,23,42,0.55); z-index: 999998; align-items: center; justify-content: center; backdrop-filter: blur(6px);">
+      <div style="background: #ffffff; padding: 28px 36px; border-radius: 24px; box-shadow: 0 25px 50px -12px rgba(15,43,92,0.25); display: flex; flex-direction: column; align-items: center; width: 90%; max-width: 380px; border: 1.5px solid #e2e8f0; text-align: center;">
+        
+        <!-- Animated Icon Container -->
+        <div style="position: relative; width: 56px; height: 56px; margin-bottom: 14px; display: flex; align-items: center; justify-content: center;">
+          <span class="sbt-spinner"></span>
+          <img src="https://cdn-icons-png.flaticon.com/512/3503/3503827.png" style="width: 26px; height: 26px; object-fit: contain; position: absolute;" alt="Loading">
+        </div>
+
+        <!-- หัวข้อสถานะ -->
+        <div id="sbt-loader-title" style="font-family: 'Prompt', sans-serif; font-weight: 700; color: #0f2b5c; font-size: 1.12rem; margin-bottom: 4px;">
+          กำลังประมวลผลข้อมูล...
+        </div>
+
+        <!-- คำอธิบายสถานะย่อย -->
+        <div id="sbt-loader-subtitle" style="font-size: 0.85rem; color: #64748b; margin-bottom: 16px;">
+          กรุณารอสักครู่ ระบบกำลังบันทึกและซิงค์ข้อมูล
+        </div>
+
+        <!-- แท่งโหลดความคืบหน้า (Progress Bar) -->
+        <div style="width: 100%; height: 10px; background: #e2e8f0; border-radius: 9999px; overflow: hidden; margin-bottom: 10px; position: relative;">
+          <div id="sbt-loader-bar" style="width: 5%; height: 100%; background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 50%, #7d2ae8 100%); border-radius: 9999px; transition: width 0.25s ease;"></div>
+        </div>
+
+        <!-- ตัวเลขเปอร์เซ็นต์และแจ้งระยะเวลาเวลาที่ใช้ไป -->
+        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: #64748b;">
+          <span id="sbt-loader-percent" style="font-weight: 700; color: #1e3a8a;">5%</span>
+          <span style="display: flex; align-items: center; gap: 5px;">
+            <img src="https://cdn-icons-png.flaticon.com/512/2972/2972531.png" style="width: 14px; height: 14px; vertical-align: middle;" alt="Timer">
+            <span id="sbt-loader-time" style="font-weight: 600; color: #475569;">0.0 วินาที</span>
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="sbt-layout">
+
+      <!-- ================================================================
+           พื้นที่เนื้อหาหลักเต็มความกว้าง (FULL-WIDTH PORTAL)
+           ================================================================ -->
+      <div class="sbt-main-content">
+
+        <!-- Top Header Bar พร้อมตราโรงเรียนและปุ่มกลับหน้าหลัก -->
+        <header class="sbt-main-header">
+          <div class="sbt-brand-box" onclick="showSec('dash'); loadDash();">
+            <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียนสีตบุตรบำรุง" class="sbt-header-logo">
+            <div class="sbt-brand-text">
+              <div class="sbt-header-title">โรงเรียนสีตบุตรบำรุง</div>
+              <div class="sbt-header-subtitle">ระบบบริหารจัดการการนิเทศการสอนออนไลน์</div>
+              <span id="page-title" class="d-none">แผงควบคุมระบบหลักสูตรและการนิเทศ</span>
+            </div>
+          </div>
+
+          <div class="sbt-header-right">
+            <button type="button" class="sbt-guide-btn" onclick="openSystemGuideModal()" title="คู่มือและขั้นตอนการใช้ระบบ">
+              <img src="https://cdn-icons-png.flaticon.com/512/3503/3503827.png" class="sbt-guide-btn-icon" alt="Guide">
+              <span>ขั้นตอนการใช้งาน</span>
+            </button>
+            <button type="button" class="sbt-home-btn" onclick="showSec('dash'); loadDash();">
+              <img src="https://cdn-icons-png.flaticon.com/512/1946/1946488.png" class="sbt-home-btn-icon" alt="Home">
+              <span>หน้าหลัก (แผงควบคุม)</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Workspace Container -->
+        <main class="sbt-content-container">
+
+          <!-- ==============================================================
+               โมดูลที่ 1: แผงควบคุม (DASHBOARD - dash)
+               ============================================================== -->
+          <section id="dash" class="sbt-glass-card active-section">
+            <!-- Canva-Style Hero Welcome Banner (ส่วนต้อนรับระดับพรีเมียม สไตล์ Canva Studio) -->
+            <div class="sbt-canva-hero">
+              <div class="sbt-canva-hero-content">
+                <div class="sbt-canva-badge">
+                  <img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png" style="width: 14px; height: 14px; object-fit: contain;" alt="Badge">
+                  <span>SMART SUPERVISION SYSTEM &bull; โรงเรียนสีตบุตรบำรุง</span>
+                </div>
+                <h1 class="sbt-canva-hero-title">
+                  ยกระดับคุณภาพการจัดการเรียนรู้ <span class="sbt-canva-gradient-text">สู่อนาคตที่สร้างสรรค์</span>
+                </h1>
+                <p class="sbt-canva-hero-desc mb-0">
+                  ระบบบริหารจัดการและนิเทศการสอนออนไลน์แบบครบวงจร ครอบคลุมการส่งแผนการจัดการเรียนรู้ การตรวจรับรอง การนัดหมาย การประเมินผล และการรายงานผลอัตโนมัติ
+                </p>
+              </div>
+              <div class="sbt-canva-hero-graphic">
+                <div class="sbt-canva-graphic-blob">
+                  <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" class="sbt-canva-graphic-img" alt="Canva Education Graphic">
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 KPI Cards (สไตล์ Canva Elevated Stat Tiles) -->
+            <div class="sbt-kpi-grid">
+              <div class="sbt-kpi-card">
+                <div class="sbt-kpi-icon-box" style="background: linear-gradient(135deg, rgba(30, 58, 138, 0.12), rgba(125, 42, 232, 0.12));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" class="sbt-kpi-icon-img" alt="Total">
+                </div>
+                <div>
+                  <div class="sbt-kpi-num" id="k0">0</div>
+                  <div class="sbt-kpi-label">งานทั้งหมดในระบบ</div>
+                </div>
+              </div>
+
+              <div class="sbt-kpi-card">
+                <div class="sbt-kpi-icon-box" style="background: linear-gradient(135deg, rgba(255, 189, 89, 0.18), rgba(245, 158, 11, 0.15));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/2088/2088617.png" class="sbt-kpi-icon-img" alt="Pending">
+                </div>
+                <div>
+                  <div class="sbt-kpi-num" id="k1" style="color: #d97706;">0</div>
+                  <div class="sbt-kpi-label">รอประเมิน / รออนุมัติ</div>
+                </div>
+              </div>
+
+              <div class="sbt-kpi-card">
+                <div class="sbt-kpi-icon-box" style="background: linear-gradient(135deg, rgba(0, 191, 99, 0.15), rgba(16, 185, 129, 0.15));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/845/845646.png" class="sbt-kpi-icon-img" alt="Completed">
+                </div>
+                <div>
+                  <div class="sbt-kpi-num" id="k2" style="color: #16a34a;">0</div>
+                  <div class="sbt-kpi-label">เสร็จสิ้นสมบูรณ์</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- แผงปุ่มดำเนินการด่วน (Quick Actions Grid รวมทุกโมดูล สไตล์ Canva Interactive Tiles) -->
+            <div class="sbt-quick-title">
+              <img src="https://cdn-icons-png.flaticon.com/512/3075/3075908.png" style="width: 24px; height: 24px; object-fit: contain;" alt="Actions">
+              <span>ปุ่มดำเนินการด่วน (ระบบบริหารงานนิเทศการสอน)</span>
+            </div>
+            <div class="sbt-quick-grid">
+              <!-- 1. ส่งแผนการสอนใหม่ -->
+              <div class="sbt-action-card" onclick="showSec('teach')">
+                <div class="sbt-action-icon-box" style="background: linear-gradient(135deg, rgba(0, 196, 204, 0.14), rgba(37, 99, 235, 0.12));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/3389/3389081.png" class="sbt-action-icon-img" alt="Upload">
+                </div>
+                <div class="sbt-action-card-text">
+                  <div class="sbt-action-label">ส่งแผนการสอนใหม่</div>
+                  <div class="sbt-action-desc">อัปโหลดไฟล์แผนการจัดการเรียนรู้ (.pdf)</div>
+                </div>
+                <div class="sbt-action-card-arrow">&#10140;</div>
+              </div>
+
+              <!-- 2. ตรวจแผนการสอน -->
+              <div class="sbt-action-card" onclick="showSec('acad'); loadAllPlans();">
+                <div class="sbt-action-icon-box" style="background: linear-gradient(135deg, rgba(125, 42, 232, 0.14), rgba(168, 85, 247, 0.12));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/942/942748.png" class="sbt-action-icon-img" alt="Review">
+                </div>
+                <div class="sbt-action-card-text">
+                  <div class="sbt-action-label">ตรวจแผนการสอน</div>
+                  <div class="sbt-action-desc">ตรวจสอบ รับรองแผน และลงนามรับรองดิจิทัล</div>
+                </div>
+                <div class="sbt-action-card-arrow">&#10140;</div>
+              </div>
+
+              <!-- 3. จองนัดหมายการนิเทศ -->
+              <div class="sbt-action-card" onclick="showSec('cal'); loadCal();">
+                <div class="sbt-action-icon-box" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(14, 165, 233, 0.12));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/2693/2693507.png" class="sbt-action-icon-img" alt="Calendar">
+                </div>
+                <div class="sbt-action-card-text">
+                  <div class="sbt-action-label">จองนัดหมายการนิเทศ</div>
+                  <div class="sbt-action-desc">ปฏิทินจองคิวนัดหมาย และเลือกกรรมการ 3 ท่าน</div>
+                </div>
+                <div class="sbt-action-card-arrow">&#10140;</div>
+              </div>
+
+              <!-- 4. บันทึกผลการประเมิน -->
+              <div class="sbt-action-card" onclick="showSec('eval'); loadEvals();">
+                <div class="sbt-action-icon-box" style="background: linear-gradient(135deg, rgba(255, 189, 89, 0.2), rgba(245, 158, 11, 0.15));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png" class="sbt-action-icon-img" alt="Eval">
+                </div>
+                <div class="sbt-action-card-text">
+                  <div class="sbt-action-label">บันทึกผลการประเมิน</div>
+                  <div class="sbt-action-desc">ประเมินเกณฑ์ 3 ส่วน 16 ข้อ พร้อมลายเซ็น</div>
+                </div>
+                <div class="sbt-action-card-arrow">&#10140;</div>
+              </div>
+
+              <!-- 5. อนุมัติผล (ผู้บริหาร) -->
+              <div class="sbt-action-card" onclick="showSec('approve'); loadApprovals();">
+                <div class="sbt-action-icon-box" style="background: linear-gradient(135deg, rgba(255, 87, 87, 0.14), rgba(236, 72, 153, 0.12));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/2912/2912773.png" class="sbt-action-icon-img" alt="Approve">
+                </div>
+                <div class="sbt-action-card-text">
+                  <div class="sbt-action-label">อนุมัติผล (ผู้บริหาร)</div>
+                  <div class="sbt-action-desc">ตรวจผล ลงนามผู้บริหาร และจัดสร้างรายงาน PDF</div>
+                </div>
+                <div class="sbt-action-card-arrow">&#10140;</div>
+              </div>
+
+              <!-- 6. ตั้งค่าคณะกรรมการ -->
+              <div class="sbt-action-card" onclick="showSec('mgmt'); loadSupervisorMgmt();">
+                <div class="sbt-action-icon-box" style="background: linear-gradient(135deg, rgba(0, 191, 99, 0.15), rgba(16, 185, 129, 0.12));">
+                  <img src="https://cdn-icons-png.flaticon.com/512/3524/3524659.png" class="sbt-action-icon-img" alt="Settings">
+                </div>
+                <div class="sbt-action-card-text">
+                  <div class="sbt-action-label">ตั้งค่าคณะกรรมการ</div>
+                  <div class="sbt-action-desc">จัดการรายชื่อและตำแหน่งกรรมการผู้นิเทศ</div>
+                </div>
+                <div class="sbt-action-card-arrow">&#10140;</div>
+              </div>
+            </div>
+
+            <!-- คิวรอรับการนิเทศ (Real-time Wait Queue) ขยายเต็มความกว้าง (เอาสัดส่วนงานออกตามความต้องการ) -->
+            <div class="mb-4">
+              <div class="sbt-section-header">
+                <h2 class="sbt-section-title">
+                  <img src="https://cdn-icons-png.flaticon.com/512/2088/2088617.png" class="sbt-section-icon" alt="Queue">
+                  <span>คิวรอรับการนิเทศ (Real-time Wait Queue)</span>
+                </h2>
+              </div>
+              <div class="sbt-table-responsive">
+                <table class="sbt-table">
+                  <thead>
+                    <tr>
+                      <th>วันที่ / คาบเรียน</th>
+                      <th>ครูผู้สอน (วิชา)</th>
+                      <th>สถานะปัจจุบัน</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rtBody">
+                    <tr><td colspan="3" class="py-4 text-center"><div style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; color: #64748b; font-size: 0.92rem;"><span class="sbt-spinner" style="width: 20px; height: 20px; border-width: 2.5px;"></span><span>กำลังโหลดข้อมูลคิวนิเทศ...</span></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Completed Evaluations History with PDF Viewer Button -->
+            <div class="sbt-section-header mt-4">
+              <h2 class="sbt-section-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/337/337946.png" class="sbt-section-icon" alt="PDF">
+                <span>ประวัติผลการประเมินที่เสร็จสิ้น</span>
+              </h2>
+            </div>
+            <div class="sbt-table-responsive">
+              <table class="sbt-table">
+                <thead>
+                  <tr>
+                    <th>วันที่นิเทศ</th>
+                    <th>ครูผู้สอน</th>
+                    <th>รายวิชา</th>
+                    <th>คะแนนที่ได้</th>
+                    <th>เอกสารรายงาน PDF</th>
+                  </tr>
+                </thead>
+                <tbody id="dashCompletedBody">
+                  <tr><td colspan="5" class="py-4 text-muted">ยังไม่มีประวัติการพิมพ์เอกสาร</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               โมดูลที่ 2: ส่งแผนการสอน (TEACH - teach)
+               ============================================================== -->
+          <section id="teach" class="sbt-glass-card">
+            <div class="sbt-section-header">
+              <h2 class="sbt-section-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/3389/3389081.png" class="sbt-section-icon" alt="Upload">
+                <span>อัปโหลดและส่งรายงานแผนการจัดการเรียนรู้</span>
+              </h2>
+            </div>
+            <form id="fileForm">
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="sbt-form-group">
+                    <label class="sbt-label">ชื่อ-สกุล ครูผู้สอน <span class="text-danger">*</span></label>
+                    <input type="text" id="t_name" class="sbt-input" placeholder="ระบุชื่อ-สกุล ครูผู้สอน (เช่น นายสมชาย ใจดี)" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="sbt-form-group">
+                    <label class="sbt-label">รหัสและรายวิชา / ระดับชั้น <span class="text-danger">*</span></label>
+                    <input type="text" id="t_sub" class="sbt-input" placeholder="เช่น ว21101 วิทยาศาสตร์ ม.1 (ห้ามตัดเลขศูนย์)" required>
+                  </div>
+                </div>
+              </div>
+              <div class="sbt-form-group mb-4">
+                <label class="sbt-label">เลือกไฟล์เอกสารแผนการสอน (.pdf เท่านั้น) <span class="text-danger">*</span></label>
+                <input type="file" id="t_file" class="sbt-input" accept=".pdf" required>
+                <small class="text-muted mt-1 d-block">ไฟล์จะถูกจัดเก็บใน Google Drive ของโรงเรียนสีตบุตรบำรุงอย่างปลอดภัย</small>
+              </div>
+              <button type="button" onclick="processUpload()" class="sbt-btn sbt-btn-primary w-100 py-3 fs-5">
+                <img src="https://cdn-icons-png.flaticon.com/512/786/786205.png" class="sbt-btn-icon-img" alt="Send">
+                <span>ส่งรายงานแผนการสอน</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- ==============================================================
+               โมดูลที่ 3: ตรวจแผนการสอน (ACADEMIC REVIEW - acad)
+               ============================================================== -->
+          <section id="acad" class="sbt-glass-card">
+            <div class="sbt-section-header">
+              <h2 class="sbt-section-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/942/942748.png" class="sbt-section-icon" alt="Review">
+                <span>ตรวจสอบและลงนามรับรองแผนการสอน</span>
+              </h2>
+              <div>
+                <button type="button" class="sbt-btn sbt-btn-danger" onclick="deleteSelectedPlans()">
+                  <img src="https://cdn-icons-png.flaticon.com/512/3096/3096673.png" class="sbt-btn-icon-img" alt="Delete">
+                  <span>ลบรายการที่เลือก</span>
+                </button>
+              </div>
+            </div>
+            <div class="sbt-table-responsive">
+              <table class="sbt-table">
+                <thead>
+                  <tr>
+                    <th width="5%"><input type="checkbox" id="selectAllPlans" class="form-check-input" onclick="toggleAllPlans(this)"></th>
+                    <th>ครูผู้สอน (วิชา)</th>
+                    <th>ลิงก์แผน</th>
+                    <th>สถานะ / ลายเซ็น</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="allPlansBody">
+                  <tr><td colspan="5" class="py-4 text-center"><div style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; color: #64748b; font-size: 0.92rem;"><span class="sbt-spinner" style="width: 20px; height: 20px; border-width: 2.5px;"></span><span>กำลังโหลดข้อมูลแผนการสอน...</span></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               โมดูลที่ 4: จองนัดหมายการนิเทศ (CALENDAR - cal)
+               ============================================================== -->
+          <section id="cal" class="sbt-glass-card">
+            <div class="sbt-section-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <h2 class="sbt-section-title m-0">
+                <img src="https://cdn-icons-png.flaticon.com/512/2693/2693507.png" class="sbt-section-icon" alt="Calendar">
+                <span>ปฏิทินนัดหมายการนิเทศการสอนออนไลน์</span>
+              </h2>
+
+              <!-- ป้ายคำอธิบายสถานะสี (Status Legend) สไตล์ Modern Official พร้อมวงกลมเลือกสถานะ -->
+              <div class="sbt-cal-legend-container">
+                <span class="sbt-cal-legend-badge sbt-legend-red" onclick="filterCalStatus('รอการประเมิน', this)" title="คลิกเพื่อกรองสถานะรอการประเมิน">
+                  <span class="sbt-legend-dot"></span>รอการประเมิน
+                </span>
+                <span class="sbt-cal-legend-badge sbt-legend-amber" onclick="filterCalStatus('รออนุมัติจากผู้บริหาร', this)" title="คลิกเพื่อกรองสถานะรออนุมัติผล">
+                  <span class="sbt-legend-dot"></span>รออนุมัติผล
+                </span>
+                <span class="sbt-cal-legend-badge sbt-legend-green" onclick="filterCalStatus('เสร็จสิ้นสมบูรณ์', this)" title="คลิกเพื่อกรองสถานะเสร็จสิ้นสมบูรณ์">
+                  <span class="sbt-legend-dot"></span>เสร็จสิ้นสมบูรณ์
+                </span>
+                <span class="sbt-cal-legend-badge sbt-legend-all active-filter" onclick="filterCalStatus('all', this)" title="คลิกเพื่อแสดงทุกสถานะ">
+                  <span class="sbt-legend-dot"></span>ทั้งหมด
+                </span>
+              </div>
+            </div>
+
+            <!-- แถบแนะนำการใช้งานแบบ Interactive Guide -->
+            <div class="sbt-cal-quick-guide mb-4">
+              <div class="d-flex align-items-center gap-2">
+                <img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png" style="width: 20px; height: 20px; flex-shrink: 0;" alt="Tip">
+                <div class="small" style="color: #1e3a8a; line-height: 1.5;">
+                  <strong>คำแนะนำการใช้งาน:</strong> คลิกที่ <strong>ช่องวันที่</strong> เพื่อเปิดฟอร์มจองคิวนัดหมายใหม่ | <strong>ลากวาง (Drag & Drop)</strong> รายการเพื่อเลื่อนวันนัดหมาย | คลิกที่ <strong>รายการนัดหมาย</strong> เพื่อจัดการหรือลบ
+                </div>
+              </div>
+            </div>
+
+            <!-- คอนเทนเนอร์ปฏิทินสมัยใหม่ -->
+            <div id="calendar" class="sbt-calendar-wrapper"></div>
+          </section>
+
+          <!-- ==============================================================
+               โมดูลที่ 5: บันทึกผลการประเมิน (EVALUATION - eval)
+               ============================================================== -->
+          <section id="eval" class="sbt-glass-card">
+            <div class="sbt-section-header">
+              <h2 class="sbt-section-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png" class="sbt-section-icon" alt="Eval">
+                <span>แบบฟอร์มประเมินการนิเทศ</span>
+              </h2>
+            </div>
+            <form id="evalForm">
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="sbt-form-group">
+                    <label class="sbt-label">1. เลือกครูผู้รับการนิเทศ <span class="text-danger">*</span></label>
+                    <select id="ev_id" class="sbt-select" required></select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="sbt-form-group">
+                    <label class="sbt-label">2. ชื่อของคุณ (ผู้นิเทศ) <span class="text-danger">*</span></label>
+                    <select id="ev_name" class="sbt-select sup-select" required></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 🔔 แถบแจ้งเตือนสถานะการประเมิน (กรณีเคยประเมินแล้ว หรือยังไม่ประเมิน) -->
+              <div id="evalStatusAlert" class="mb-4" style="display: none;"></div>
+
+              <div class="sbt-form-group mb-4">
+                <label class="sbt-label">3. เกณฑ์การประเมิน (รูบริค 5 ระดับ) <span class="text-danger">*</span></label>
+                <div class="sbt-table-responsive">
+                  <table class="sbt-table sbt-rubric-table">
+                    <thead>
+                      <tr>
+                        <th width="50%" class="text-start ps-3">ตัวชี้วัด / หัวข้อการประเมิน</th>
+                        <th width="10%">มากที่สุด (5)</th>
+                        <th width="10%">มาก (4)</th>
+                        <th width="10%">ปานกลาง (3)</th>
+                        <th width="10%">น้อย (2)</th>
+                        <th width="10%">น้อยที่สุด (1)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rubricBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="sbt-form-group mb-4">
+                <label class="sbt-label">4. ข้อเสนอแนะเพื่อการพัฒนาและจุดเด่น <span class="text-danger">*</span></label>
+                <textarea id="ev_feed" class="sbt-textarea" rows="3" placeholder="ระบุสิ่งที่ครูทำได้ดี และข้อเสนอแนะเพื่อยกระดับคุณภาพการสอน..." required></textarea>
+              </div>
+
+              <div class="sbt-form-group mb-4">
+                <label class="sbt-label">5. ภาพถ่ายหลักฐานการจัดกิจกรรมการเรียนรู้ (ถ้ามี)</label>
+                <input type="file" id="ev_img" class="sbt-input" accept="image/*">
+                <div id="ev_img_preview" class="mt-2" style="display: none;"></div>
+              </div>
+
+              <div class="sbt-form-group mb-5">
+                <label class="sbt-label">6. ลายมือชื่ออิเล็กทรอนิกส์ของผู้นิเทศ <span class="text-danger">*</span></label>
+                <div class="sbt-signature-box">
+                  <button type="button" id="evalClearSigBtn" class="sbt-clear-sig-btn" onclick="sigPadEval.clear()">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2954/2954893.png" style="width: 14px; height: 14px;" alt="Clear">
+                    <span>ล้างลายเซ็น</span>
+                  </button>
+                  <canvas id="sig-canvas-eval" class="sbt-signature-pad"></canvas>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <button type="button" id="evalResetBtn" onclick="resetEvalForm()" class="sbt-btn sbt-btn-outline w-100 py-3">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2267/2267901.png" class="sbt-btn-icon-img" alt="Reset">
+                    <span>ล้างข้อมูลฟอร์ม</span>
+                  </button>
+                </div>
+                <div class="col-md-9">
+                  <button type="button" id="evalSubmitBtn" onclick="submitEval()" class="sbt-btn sbt-btn-primary w-100 py-3 fs-5">
+                    <img id="evalSubmitIcon" src="https://cdn-icons-png.flaticon.com/512/2874/2874091.png" class="sbt-btn-icon-img" alt="Save">
+                    <span id="evalSubmitText">บันทึกและส่งผลการประเมิน</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- ==============================================================
+               โมดูลที่ 6: อนุมัติผล (ผู้บริหาร) (APPROVE - approve)
+               ============================================================== -->
+          <section id="approve" class="sbt-glass-card">
+            <div class="sbt-section-header">
+              <h2 class="sbt-section-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/2912/2912773.png" class="sbt-section-icon" alt="Approve">
+                <span>งานรอตรวจสอบและอนุมัติรายงานผลการประเมิน (ผู้บริหาร)</span>
+              </h2>
+            </div>
+            <div class="sbt-table-responsive mb-4">
+              <table class="sbt-table">
+                <thead>
+                  <tr>
+                    <th>วันที่นิเทศ</th>
+                    <th>วิชา (ครูผู้รับการนิเทศ)</th>
+                    <th>คะแนนเฉลี่ย</th>
+                    <th>การดำเนินการ</th>
+                  </tr>
+                </thead>
+                <tbody id="approveBody">
+                  <tr><td colspan="4" class="py-4 text-center"><div style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; color: #64748b; font-size: 0.92rem;"><span class="sbt-spinner" style="width: 20px; height: 20px; border-width: 2.5px;"></span><span>กำลังโหลดเอกสารรออนุมัติ...</span></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Executive Signature & Decision Section -->
+            <div id="adminSignSection" style="display: none; background: #ffffff; padding: 28px; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: var(--sbt-shadow-md);">
+              <h3 class="fw-bold mb-3 text-center" style="color: #0f2b5c; font-family: 'Prompt', sans-serif;">
+                <img src="https://cdn-icons-png.flaticon.com/512/2921/2921222.png" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 6px;" alt="Signature">
+                <span>ตรวจสอบและบันทึกผลการพิจารณา (ผู้บริหาร)</span>
+              </h3>
+              <input type="hidden" id="approve_id">
+
+              <!-- Decision Toggle: อนุมัติ vs ไม่อนุมัติ -->
+              <div class="d-flex justify-content-center gap-3 mb-4">
+                <label class="d-flex align-items-center gap-2 p-3 px-4 rounded-3 border" style="background: #f0fdf4; border-color: #86efac !important; cursor: pointer;">
+                  <input type="radio" name="admin_decision" id="decision_approve" value="approve" checked onchange="toggleAdminDecision('approve')" style="width: 18px; height: 18px; accent-color: #16a34a;">
+                  <span class="fw-bold" style="color: #166534; font-size: 1rem;">
+                    <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; margin-right: 4px;"></span>อนุมัติผลการประเมิน
+                  </span>
+                </label>
+                <label class="d-flex align-items-center gap-2 p-3 px-4 rounded-3 border" style="background: #fef2f2; border-color: #fca5a5 !important; cursor: pointer;">
+                  <input type="radio" name="admin_decision" id="decision_reject" value="reject" onchange="toggleAdminDecision('reject')" style="width: 18px; height: 18px; accent-color: #dc2626;">
+                  <span class="fw-bold" style="color: #991b1b; font-size: 1rem;">
+                    <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #dc2626; margin-right: 4px;"></span>ไม่อนุมัติ / ปรับปรุงแก้ไข
+                  </span>
+                </label>
+              </div>
+
+              <!-- Container 1: กรณีอนุมัติ (เซ็นชื่ออย่างเดียว) -->
+              <div id="adminApproveContainer">
+                <p class="text-center text-muted mb-2" style="font-size: 0.92rem;">
+                  กรุณาลงลายมือชื่อดิจิทัลเพื่อรับรองและจัดทำเอกสารรายงานผลการประเมิน PDF
+                </p>
+                <div class="sbt-signature-box mb-4">
+                  <button type="button" class="sbt-clear-sig-btn" onclick="sigPadAdmin.clear()">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2954/2954893.png" style="width: 14px; height: 14px;" alt="Clear">
+                    <span>ล้างลายเซ็น</span>
+                  </button>
+                  <canvas id="sig-canvas-admin" class="sbt-signature-pad"></canvas>
+                </div>
+                <button type="button" onclick="confirmApprove()" class="sbt-btn sbt-btn-primary w-100 py-3 fs-5">
+                  <img src="https://cdn-icons-png.flaticon.com/512/337/337946.png" class="sbt-btn-icon-img" alt="PDF">
+                  <span>อนุมัติและจัดสร้างเอกสารรายงาน PDF (ขนาด A4)</span>
+                </button>
+              </div>
+
+              <!-- Container 2: กรณีไม่อนุมัติ (กรอกคำแนะนำ ไม่ต้องเซ็น) -->
+              <div id="adminRejectContainer" style="display: none;">
+                <div class="mb-3">
+                  <label for="admin_comment" class="form-label fw-bold" style="color: #991b1b; font-size: 0.95rem;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 4px;" alt="Note">
+                    <span>คำแนะนำ / เหตุผลที่ไม่อนุมัติ (ระบุสิ่งที่ต้องปรับปรุงแก้ไข) *</span>
+                  </label>
+                  <textarea id="admin_comment" class="form-control" rows="4" placeholder="กรุณาระบุคำแนะนำ หรือข้อเสนอแนะในการปรับปรุงแก้ไข เพื่อแจ้งให้ผู้รับการนิเทศและคณะกรรมการทราบ..." style="border-radius: 12px; border: 1.5px solid #fca5a5; font-size: 0.95rem; line-height: 1.5;"></textarea>
+                  <div class="form-text mt-2 text-muted" style="font-size: 0.85rem;">
+                    💡 ในกรณีไม่อนุมัติ ไม่จำเป็นต้องลงลายมือชื่อ ระบบจะบันทึกผลและส่งกลับคำแนะนำให้ครูผู้รับการนิเทศทันที
+                  </div>
+                </div>
+                <button type="button" onclick="confirmApprove()" class="sbt-btn w-100 py-3 fs-5" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff; border: none; border-radius: 12px; font-weight: 600; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);">
+                  <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" class="sbt-btn-icon-img" alt="Reject" style="width: 20px; height: 20px; vertical-align: middle; margin-right: 6px;">
+                  <span>บันทึกผลไม่อนุมัติและส่งกลับคำแนะนำ</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               โมดูลที่ 7: ตั้งค่าคณะกรรมการ (MANAGEMENT - mgmt)
+               ============================================================== -->
+          <section id="mgmt" class="sbt-glass-card">
+            <div class="sbt-section-header">
+              <h2 class="sbt-section-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/3524/3524659.png" class="sbt-section-icon" alt="Settings">
+                <span>ตั้งค่ารายชื่อคณะกรรมการผู้นิเทศ</span>
+              </h2>
+            </div>
+            <!-- Add / Edit Supervisor Form -->
+            <div class="row g-3 mb-4 p-4 bg-white border rounded-4 shadow-sm" style="border-color: #e2e8f0 !important;">
+              <div class="col-md-5">
+                <div class="sbt-form-group mb-0">
+                  <label class="sbt-label">ชื่อ-สกุล กรรมการผู้นิเทศ</label>
+                  <input type="text" id="m_name" class="sbt-input" placeholder="เช่น นางสาวสมศรี มีสุข">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="sbt-form-group mb-0">
+                  <label class="sbt-label">ตำแหน่ง / วิทยฐานะ</label>
+                  <input type="text" id="m_pos" class="sbt-input" placeholder="เช่น หัวหน้ากลุ่มสาระการเรียนรู้">
+                </div>
+              </div>
+              <div class="col-md-3 d-flex align-items-end">
+                <input type="hidden" id="m_id">
+                <button onclick="saveSupervisor()" class="sbt-btn sbt-btn-primary w-100 py-2">
+                  <img src="https://cdn-icons-png.flaticon.com/512/2874/2874091.png" class="sbt-btn-icon-img" alt="Save">
+                  <span>บันทึกกรรมการ</span>
+                </button>
+              </div>
+            </div>
+            <div class="sbt-table-responsive">
+              <table class="sbt-table">
+                <thead>
+                  <tr>
+                    <th>ชื่อ-สกุล</th>
+                    <th>ตำแหน่ง</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="supTableBody">
+                  <tr><td colspan="3" class="py-4 text-center"><div style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; color: #64748b; font-size: 0.92rem;"><span class="sbt-spinner" style="width: 20px; height: 20px; border-width: 2.5px;"></span><span>กำลังโหลดรายชื่อกรรมการ...</span></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               โมดูลที่ 8: ตรวจสอบและทดสอบระบบนิเทศ (DIAGNOSTICS - tests)
+               ============================================================== -->
+          <section id="tests" class="sbt-glass-card">
+            <div class="sbt-section-header">
+              <h2 class="sbt-section-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/1541/1541400.png" class="sbt-section-icon" alt="Diagnostics">
+                <span>ตรวจสอบและทดสอบระบบนิเทศการสอน โรงเรียนสีตบุตรบำรุง</span>
+              </h2>
+              <div>
+                <button class="sbt-btn sbt-btn-primary" id="btn-run-all-tests" onclick="runAutomatedTests()" style="background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%); border: none; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);">
+                  <img src="https://cdn-icons-png.flaticon.com/512/1541/1541400.png" class="sbt-btn-icon-img" alt="Run">
+                  <span>ตรวจสอบความพร้อมระบบนิเทศ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Architecture Guidelines Summary (ฉบับภาษาผู้ใช้งานระบบนิเทศ) -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-3">
+                <div class="p-3 bg-white border rounded-3 text-center">
+                  <div class="text-muted small fw-semibold">การประมวลผลงานนิเทศ</div>
+                  <div class="fw-bold text-success fs-5">ทำงานต่อเนื่องไม่สะดุด</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 bg-white border rounded-3 text-center">
+                  <div class="text-muted small fw-semibold">รหัสวิชาและข้อมูลครู</div>
+                  <div class="fw-bold text-primary fs-5">คงรูปถูกต้อง 100%</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 bg-white border rounded-3 text-center">
+                  <div class="text-muted small fw-semibold">ฐานข้อมูลผลการประเมิน</div>
+                  <div class="fw-bold text-warning fs-5">จัดเก็บและขยายพื้นที่อัตโนมัติ</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 bg-white border rounded-3 text-center">
+                  <div class="text-muted small fw-semibold">ความเสถียรของระบบนิเทศ</div>
+                  <div class="fw-bold text-info fs-5">ปกป้องหน้าจอและข้อมูลปลอดภัย</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Test Results Output -->
+            <div class="p-4 bg-dark text-white rounded-4 font-monospace" style="min-height: 200px; font-size: 0.9rem;" id="testOutputArea">
+              กดปุ่ม "ตรวจสอบความพร้อมระบบนิเทศ" เพื่อตรวจสอบความถูกต้องและความสมบูรณ์ของระบบนิเทศทั้งหมด...
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+  </div> <!-- End of .sbt-scope -->
+
+  <!-- ==============================================================
+       MODAL 1: จองคิวนัดหมาย (BOOK MODAL)
+       (อยู่นอก .sbt-scope เพื่อป้องกันปัญหา Stacking Context & ผ้าม่านทับหน้าจอ)
+       ============================================================== -->
+  <div class="modal fade sbt-scope-modal" id="bookModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius: 24px; border:none; box-shadow: var(--sbt-shadow-lg);">
+        <div class="modal-header bg-light">
+          <h5 class="fw-bold m-0" style="color: #0f2b5c; font-family: 'Prompt', sans-serif;">
+            <img src="https://cdn-icons-png.flaticon.com/512/2693/2693507.png" style="width: 22px; height: 22px; vertical-align: middle; margin-right: 8px;" alt="Book">
+            <span>จองคิววันที่: </span><span id="selDate" class="text-success"></span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-4">
+            <div class="col-12">
+              <label class="sbt-label">เลือกครูผู้สอนและวิชา (เฉพาะผู้ที่แผนผ่านการอนุมัติแล้วเท่านั้น) <span class="text-danger">*</span></label>
+              <select id="q_plan" class="sbt-select" required></select>
+            </div>
+            <div class="col-12">
+              <label class="sbt-label">คาบเรียน / เวลาที่ทำการนิเทศ <span class="text-danger">*</span></label>
+              <input type="text" id="q_per" class="sbt-input" placeholder="เช่น คาบ 3 (10:10 - 11:00 น.)" required>
+            </div>
+            <div class="col-md-4">
+              <label class="sbt-label">กรรมการท่านที่ 1 <span class="text-danger">*</span></label>
+              <select id="q_s1" class="sbt-select sup-select" required></select>
+            </div>
+            <div class="col-md-4">
+              <label class="sbt-label">กรรมการท่านที่ 2 <span class="text-danger">*</span></label>
+              <select id="q_s2" class="sbt-select sup-select" required></select>
+            </div>
+            <div class="col-md-4">
+              <label class="sbt-label">กรรมการท่านที่ 3 <span class="text-danger">*</span></label>
+              <select id="q_s3" class="sbt-select sup-select" required></select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="sbt-btn sbt-btn-outline" data-bs-dismiss="modal">
+            <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" class="sbt-btn-icon-img" alt="Cancel">
+            <span>ยกเลิก</span>
+          </button>
+          <button type="button" onclick="confirmQuickBook()" class="sbt-btn sbt-btn-primary">
+            <img src="https://cdn-icons-png.flaticon.com/512/2874/2874091.png" class="sbt-btn-icon-img" alt="Save">
+            <span>บันทึกนัดหมาย</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL 2: ลงนามตรวจแผนการสอน (PLAN SIGN MODAL)
+       (อยู่นอก .sbt-scope เพื่อป้องกันปัญหา Stacking Context & ผ้าม่านทับหน้าจอ)
+       ============================================================== -->
+  <div class="modal fade sbt-scope-modal" id="planSignModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 24px; border:none; box-shadow: var(--sbt-shadow-lg);">
+        <div class="modal-header bg-light">
+          <h5 class="fw-bold m-0" style="color: #0f2b5c; font-family: 'Prompt', sans-serif;">
+            <img src="https://cdn-icons-png.flaticon.com/512/2921/2921222.png" style="width: 22px; height: 22px; vertical-align: middle; margin-right: 8px;" alt="Signature">
+            <span>ลงนามรับรองการตรวจแผนการจัดการเรียนรู้</span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <input type="hidden" id="ps_id">
+          
+          <div class="mb-3">
+            <label class="sbt-label" for="ps_comment">
+              ข้อคิดเห็น / ข้อเสนอแนะในการตรวจแผน 
+              <span id="ps_comment_warn" class="text-danger fw-bold" style="font-size: 0.82rem;">(หากไม่อนุมัติแผน *ต้องระบุเหตุผลทุกครั้ง*)</span>
+            </label>
+            <textarea id="ps_comment" class="sbt-input" rows="3" placeholder="ระบุข้อคิดเห็น หรือสิ่งที่ต้องแก้ไขในกรณีไม่อนุมัติแผน..."></textarea>
+          </div>
+
+          <div class="sbt-signature-box mb-4">
+            <button type="button" class="sbt-clear-sig-btn" onclick="if(sigPadPlan) sigPadPlan.clear();">
+              <img src="https://cdn-icons-png.flaticon.com/512/2954/2954893.png" style="width: 14px; height: 14px;" alt="Clear">
+              <span>ล้างลายเซ็น</span>
+            </button>
+            <canvas id="sig-canvas-plan" class="sbt-signature-pad"></canvas>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" onclick="submitPlanReview('ไม่อนุมัติ')" class="sbt-btn sbt-btn-danger w-50 py-3">
+              <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" class="sbt-btn-icon-img" alt="Reject">
+              <span>ไม่อนุมัติแผน</span>
+            </button>
+            <button type="button" onclick="submitPlanReview('อนุมัติแล้ว')" class="sbt-btn sbt-btn-primary w-50 py-3">
+              <img src="https://cdn-icons-png.flaticon.com/512/845/845646.png" class="sbt-btn-icon-img" alt="Approve">
+              <span>อนุมัติแผน</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL 2.5: อัปโหลดแผนการสอนใหม่ทับไฟล์เดิม (RE-UPLOAD PLAN MODAL)
+       ============================================================== -->
+  <div class="modal fade sbt-scope-modal" id="reuploadPlanModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 24px; border:none; box-shadow: var(--sbt-shadow-lg);">
+        <div class="modal-header" style="background: linear-gradient(135deg, #0f2b5c 0%, #1e3a8a 100%); color: #ffffff;">
+          <h5 class="fw-bold m-0" style="font-family: 'Prompt', sans-serif;">
+            <img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" style="width: 22px; height: 22px; vertical-align: middle; margin-right: 8px;" alt="Notice">
+            <span>หมายเหตุผลการตรวจ & อัปโหลดแผนการสอนใหม่</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <input type="hidden" id="reupload_id">
+          
+          <div id="reupload_plan_info" class="mb-3 p-3" style="background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-weight: 700; color: #0f2b5c;" id="reupload_teacher_sub">-</div>
+          </div>
+
+          <div class="mb-3 p-3" style="background: #fff1f2; border-radius: 12px; border: 1.5px solid #fecdd3;">
+            <div style="font-weight: 700; color: #9f1239; font-size: 0.9rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+              <img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" style="width: 16px; height: 16px;" alt="Notice">
+              <span>เหตุผลที่แผนไม่ผ่านการอนุมัติ:</span>
+            </div>
+            <div id="reupload_reason_text" style="color: #881337; font-size: 0.9rem; line-height: 1.45;">-</div>
+          </div>
+
+          <div class="sbt-form-group mb-4">
+            <label class="sbt-label">เลือกไฟล์แผนการสอนฉบับแก้ไข (.pdf เท่านั้น) <span class="text-danger">*</span></label>
+            <input type="file" id="reupload_file" class="sbt-input" accept=".pdf" required>
+            <small class="text-muted mt-1 d-block">ระบบจะลบไฟล์เดิมใน Google Drive ลงถังขยะ และบันทึกไฟล์ใหม่แทนที่พร้อมส่งตรวจใหม่อัตโนมัติ</small>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" class="sbt-btn sbt-btn-outline w-50 py-3" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="button" onclick="submitReuploadPlan()" class="sbt-btn sbt-btn-primary w-50 py-3">
+              <img src="https://cdn-icons-png.flaticon.com/512/786/786205.png" class="sbt-btn-icon-img" alt="Save">
+              <span>บันทึกและส่งไฟล์ใหม่</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL 3: หมายเหตุและขั้นตอนการใช้งานระบบ (SYSTEM GUIDE MODAL)
+       (อยู่นอก .sbt-scope เพื่อป้องกันปัญหา Stacking Context & ผ้าม่านทับหน้าจอ)
+       ============================================================== -->
+  <div class="modal fade sbt-scope-modal" id="systemGuideModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: var(--sbt-shadow-lg); overflow: hidden;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #0f2b5c 0%, #1e3a8a 50%, #7d2ae8 100%); color: #ffffff; padding: 22px 28px; border: none;">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
+              <img src="https://cdn-icons-png.flaticon.com/512/3503/3503827.png" style="width: 26px; height: 26px; object-fit: contain;" alt="Guide">
+            </div>
+            <div>
+              <h5 class="fw-bold m-0" style="font-family: 'Prompt', sans-serif; font-size: 1.25rem;">ขั้นตอนการใช้งานระบบ</h5>
+              <div class="small" style="color: #cbd5e1;">ระบบบริหารจัดการการนิเทศการสอนออนไลน์ โรงเรียนสีตบุตรบำรุง</div>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body p-4" style="max-height: 75vh; overflow-y: auto;">
+          <!-- 5 ขั้นตอนหลักในการดำเนินงานนิเทศการสอน -->
+          <div>
+            <h6 class="fw-bold text-navy mb-3 d-flex align-items-center gap-2" style="font-family: 'Prompt', sans-serif; font-size: 1.05rem;">
+              <span class="sbt-status-circle sbt-circle-blue"></span>
+              <span>5 ขั้นตอนหลักในการดำเนินงานนิเทศการสอนออนไลน์</span>
+            </h6>
+
+            <div class="sbt-guide-timeline">
+              <!-- Step 1 -->
+              <div class="sbt-guide-step-item">
+                <div class="sbt-guide-step-num" style="background: linear-gradient(135deg, #00c4cc, #2563eb);">1</div>
+                <div class="sbt-guide-step-content">
+                  <div class="fw-bold text-navy d-flex align-items-center gap-2">
+                    <span>ส่งแผนการจัดการเรียนรู้ (ครูผู้สอน)</span>
+                    <span class="badge rounded-pill bg-light text-primary border" style="font-size: 0.72rem; font-weight: 500;">ขั้นตอนแรก</span>
+                  </div>
+                  <div class="text-muted small mt-1">
+                    ครูผู้สอนกรอกข้อมูลชื่อ-สกุล รหัสวิชา (เช่น ว21101 โดยระบบรักษาเลขศูนย์นำหน้าเสมอ) และอัปโหลดไฟล์แผนการสอน (.pdf) เข้าสู่ระบบ โดยข้อมูลจะเข้าสู่ <b>คิวรอรับการนิเทศ (Real-time Wait Queue)</b> แสดงสถานะ <span class="text-warning fw-bold">"รอตรวจแผนการสอน"</span> แบบเรียลไทม์ทันที
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="sbt-guide-step-item">
+                <div class="sbt-guide-step-num" style="background: linear-gradient(135deg, #7d2ae8, #a855f7);">2</div>
+                <div class="sbt-guide-step-content">
+                  <div class="fw-bold text-navy">ตรวจและลงนามรับรองแผน (ฝ่ายวิชาการ)</div>
+                  <div class="text-muted small mt-1">
+                    ฝ่ายวิชาการเปิดตรวจสอบเนื้อหาไฟล์แผนการสอน และลงนามรับรองดิจิทัลด้วยหมึกสีน้ำเงินทางการ:
+                    <ul class="mt-1 mb-0 ps-3">
+                      <li><b class="text-success">กรณีอนุมัติ:</b> สถานะเปลี่ยนเป็น <b>"ผ่านการนิเทศ"</b> พร้อมปุ่ม <b>"จองนัดหมาย"</b> เพื่อดำเนินการต่อ</li>
+                      <li><b class="text-danger">กรณีไม่อนุมัติ:</b> ระบบบังคับระบุหมายเหตุเหตุผล โดยครูผู้สอนสามารถกดดูหมายเหตุและอัปโหลดแผนการสอนฉบับแก้ไขใหม่ทับไฟล์เดิมได้ทันที</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="sbt-guide-step-item">
+                <div class="sbt-guide-step-num" style="background: linear-gradient(135deg, #2563eb, #38bdf8);">3</div>
+                <div class="sbt-guide-step-content">
+                  <div class="fw-bold text-navy">จองนัดหมายการนิเทศ (ปฏิทินออนไลน์)</div>
+                  <div class="text-muted small mt-1">
+                    เลือกวันที่บนปฏิทินออนไลน์ เลือกครูที่แผนผ่านการอนุมัติแล้ว ระบุคาบเรียน/เวลา และแต่งตั้งคณะกรรมการผู้นิเทศครบ 3 ท่าน เมื่อบันทึกสำเร็จ คิวรอรับการนิเทศจะขึ้นสถานะ <b>"รอรับการนิเทศ (0/3)"</b> พร้อมแสดงรายชื่อคณะกรรมการทั้ง 3 ท่านแยกรายบุคคล
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="sbt-guide-step-item">
+                <div class="sbt-guide-step-num" style="background: linear-gradient(135deg, #ffbd59, #f59e0b);">4</div>
+                <div class="sbt-guide-step-content">
+                  <div class="fw-bold text-navy d-flex align-items-center gap-2">
+                    <span>บันทึกผลการประเมิน (คณะกรรมการผู้นิเทศ 3 ท่าน)</span>
+                    <span class="badge rounded-pill bg-danger text-white" style="font-size: 0.7rem; font-weight: 500;">ล็อกห้ามแก้ไข</span>
+                  </div>
+                  <div class="text-muted small mt-1">
+                    กรรมการผู้นิเทศแต่ละท่านเข้าสู่แบบฟอร์มประเมิน (ระบบมี Popup แจ้งเตือนข้อควรระวังก่อนเริ่มประเมินทุกครั้ง) ให้คะแนนตามเกณฑ์ 3 ส่วน 16 ข้อ (ระดับ 1-5) ระบุข้อเสนอแนะ แนบภาพถ่ายกิจกรรม และลงนามดิจิทัล:
+                    <ul class="mt-1 mb-0 ps-3">
+                      <li><b>กฎความโปร่งใส:</b> เมื่อกดส่งผลการประเมินแล้ว <b>ระบบจะล็อกผลการประเมินทันที ห้ามแก้ไขตามระเบียบ</b></li>
+                      <li><b>สถานะแยกกรรมการ:</b> คิวรอรับการนิเทศจะแสดงป้ายสถานะ <span class="text-success fw-bold">"ประเมินแล้ว"</span> และ <span class="text-warning fw-bold">"ยังไม่ประเมิน"</span> ของกรรมการทั้ง 3 ท่านแบบเรียลไทม์</li>
+                      <li>เมื่อครบ 3 ท่าน ระบบจะคำนวณคะแนนเฉลี่ยอัตโนมัติ และส่งต่อไปยังผู้บริหารทันที (สถานะ "รออนุมัติผล (3/3)")</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 5 -->
+              <div class="sbt-guide-step-item">
+                <div class="sbt-guide-step-num" style="background: linear-gradient(135deg, #00bf63, #16a34a);">5</div>
+                <div class="sbt-guide-step-content">
+                  <div class="fw-bold text-navy">ตรวจสอบ อนุมัติผล และจัดสร้างรายงาน PDF (ผู้บริหาร)</div>
+                  <div class="text-muted small mt-1">
+                    ผู้บริหารตรวจสอบผลคะแนนเฉลี่ย ข้อคิดเห็น และภาพถ่ายหลักฐานของกรรมการทั้ง 3 ท่าน โดยสามารถเลือกพิจารณาได้ 2 รูปแบบ:
+                    <ul class="mt-1 mb-0 ps-3">
+                      <li><b class="text-success">กรณีอนุมัติ:</b> ลงลายมือชื่อดิจิทัลเพื่อรับรองผล (ไม่ต้องกรอกคำแนะนำ) ระบบจะจัดทำเอกสารรายงานผลการนิเทศ PDF ขนาด <b>A4 หน้าเดียว (ระยะขอบ 1 ซม.)</b> พร้อมให้เปิดดูได้ทันที</li>
+                      <li><b class="text-danger">กรณีไม่อนุมัติ:</b> ระบุคำแนะนำและเหตุผลเพื่อส่งกลับให้ปรับปรุงแก้ไข (ไม่ต้องเซ็นชื่อ) โดยในคิวติดตามสถานะจะแสดงป้าย <b>"ผู้บริหารไม่อนุมัติ"</b> พร้อมกล่องหมายเหตุแจ้งเหตุผลและคำแนะนำอย่างชัดเจน</li>
+                      <li><b class="text-primary">เปิดดูรายงานผล:</b> เมื่อผู้บริหารเซ็นอนุมัติแล้ว สามารถเปิดดูรายงานผลการนิเทศได้ในตารางประวัติผลการนิเทศ โดยเปิดดูผ่านเว็บเบราว์เซอร์ได้ทันที พร้อมสั่งพิมพ์หรือบันทึกเป็น PDF ขนาด A4 หน้าเดียว</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 bg-light p-3">
+          <button type="button" class="sbt-btn sbt-btn-primary px-4" data-bs-dismiss="modal">
+            <img src="https://cdn-icons-png.flaticon.com/512/845/845646.png" class="sbt-btn-icon-img" alt="Close">
+            <span>เข้าใจแล้ว & เริ่มต้นใช้งาน</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับเปิดดูรายงานผลการนิเทศในเบราว์เซอร์ (Browser View) -->
+  <div class="modal fade" id="evaluationReportModal" tabindex="-1" aria-labelledby="evaluationReportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+        <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f2b5c 0%, #1e3a8a 100%); padding: 14px 24px;">
+          <div class="d-flex align-items-center gap-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/337/337946.png" style="width: 22px; height: 22px;" alt="Report">
+            <h5 class="modal-title fs-6 fw-bold mb-0" id="evaluationReportModalLabel">รายงานผลการประเมินการนิเทศการสอนออนไลน์ (มุมมองเบราว์เซอร์)</h5>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-success fw-bold px-3 d-inline-flex align-items-center gap-1" onclick="printEvaluationReport()" style="border-radius: 8px; font-size: 0.82rem;">
+              <span>🖨️ สั่งพิมพ์ / บันทึกเป็น PDF</span>
+            </button>
+            <a id="btnReportNewTab" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1" style="border-radius: 8px; font-size: 0.82rem; text-decoration: none;">
+              <span>↗️ เปิดแท็บใหม่</span>
+            </a>
+            <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="px-3 pt-2 pb-0" style="background: #f1f5f9;">
+          <div class="alert alert-light border shadow-sm py-2 px-3 mb-0 d-flex align-items-center justify-content-between flex-wrap gap-2" style="font-size: 0.8rem; border-radius: 8px; background-color: #ffffff; border-color: #cbd5e1 !important; color: #334155;">
+            <div class="d-flex align-items-center gap-2">
+              <span style="font-size: 1.1rem;">💡</span>
+              <span><b>การพิมพ์ขนาด A4 หน้าเดียว (ระยะขอบ 1 ซม. ทั้ง 4 ด้าน):</b> ระบบปรับขนาดให้พอดีหน้า A4 แล้ว | ขนาดกระดาษ: <b>A4</b> | ระยะขอบ: <b>ค่าเริ่มต้น (Default)</b> | มาตราส่วน (Scale): <b>ค่าเริ่มต้น (Default / 100%)</b> | ไม่ติ๊ก <b>หัวกระดาษและท้ายกระดาษ</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-body p-3 p-md-4" style="background: #f1f5f9;" id="evaluationReportModalBody">
+          <!-- เนื้อหารายงานผล A4 จะถูกโหลดใส่ตรงนี้ -->
+        </div>
+        <div class="modal-footer bg-light p-2 px-3 border-top d-flex justify-content-between">
+          <span class="text-muted small" id="reportFooterInfo">โรงเรียนสีตบุตรบำรุง • เอกสาร A4 หน้าเดียว</span>
+          <div class="d-flex gap-2">
+            <a id="btnReportDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="sbt-btn sbt-btn-outline" style="padding: 4px 12px; font-size: 0.82rem; text-decoration: none; display: none;">
+              <span>📥 ดาวน์โหลดไฟล์ Drive</span>
+            </a>
+            <button type="button" class="sbt-btn sbt-btn-secondary" style="padding: 4px 14px; font-size: 0.82rem;" data-bs-dismiss="modal">
+              ปิดหน้าต่าง
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container and Modal Components (ต้องอยู่ภายใน body ตามมาตรฐาน HTML) -->
+  <style>
+/**
+ * ==============================================================================
+ * ระบบนิเทศการสอน โรงเรียนสีตบุตรบำรุง
+ * Toast.html - ระบบแจ้งเตือนแบบ Slide-in Right Toast พร้อม Progress bar วิ่งนับถอยหลัง
+ * ==============================================================================
+ */
+
+/* กล่องรวม Toast (Container) ปักหมุดที่มุมขวาบน */
+.sbt-toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 380px;
+  width: calc(100vw - 40px);
+  pointer-events: none;
+  font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ตัวกล่อง Toast */
+.sbt-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #ffffff;
+  padding: 14px 16px 18px 16px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+  pointer-events: auto;
+  overflow: hidden;
+  cursor: default;
+  transform: translateX(120%);
+  opacity: 0;
+  animation: sbtSlideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sbt-toast:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -5px rgba(0, 0, 0, 0.16);
+}
+
+/* หยุด Progress bar ชั่วขณะเมื่อผู้ใช้เอาเมาส์ชี้เพื่ออ่านข้อความ */
+.sbt-toast:hover .sbt-toast-progress-bar {
+  animation-play-state: paused;
+}
+
+/* คลาสสำหรับสไลด์ปิดออกไปทางขวา */
+.sbt-toast.hiding {
+  animation: sbtSlideOutRight 0.3s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+/* สีตามประเภท Toast */
+.sbt-toast.success {
+  border-left: 5px solid #16a34a;
+  color: #15803d;
+}
+.sbt-toast.error {
+  border-left: 5px solid #dc2626;
+  color: #b91c1c;
+}
+.sbt-toast.warning {
+  border-left: 5px solid #ea580c;
+  color: #c2410c;
+}
+.sbt-toast.info {
+  border-left: 5px solid #1e3a8a;
+  color: #1e3a8a;
+}
+
+/* ไอคอน */
+.sbt-toast-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.sbt-toast-icon-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+/* เนื้อหา */
+.sbt-toast-body {
+  flex: 1;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.sbt-toast-title {
+  font-family: 'Prompt', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  color: #0f2b5c !important;
+  margin-bottom: 3px !important;
+  line-height: 1.3 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  word-break: break-word !important;
+}
+
+.sbt-toast-message {
+  font-family: 'Sarabun', sans-serif !important;
+  font-size: 0.88rem !important;
+  color: #1e293b !important;
+  line-height: 1.45 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  word-break: break-word !important;
+}
+
+/* ปุ่มปิด (X) */
+.sbt-toast-close {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  transition: color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.sbt-toast-close:hover {
+  color: #0f172a;
+}
+
+/* ==========================================================================
+   PROGRESS BAR เส้นเล็กๆ วิ่งด้านล่างของ Toast แสดงเวลานับถอยหลัง
+   ========================================================================== */
+.sbt-toast-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 4px;
+  background: #f1f5f9;
+}
+
+.sbt-toast-progress-bar {
+  height: 100%;
+  width: 100%;
+  animation: sbtProgress linear forwards;
+}
+
+.sbt-toast.success .sbt-toast-progress-bar { background: #16a34a; }
+.sbt-toast.error   .sbt-toast-progress-bar { background: #dc2626; }
+.sbt-toast.warning .sbt-toast-progress-bar { background: #ea580c; }
+.sbt-toast.info    .sbt-toast-progress-bar { background: #1e3a8a; }
+
+/* Keyframe แอนิเมชันสไลด์เข้าจากขวา */
+@keyframes sbtSlideInRight {
+  0% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Keyframe แอนิเมชันสไลด์ออกทางขวา */
+@keyframes sbtSlideOutRight {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+/* Keyframe แอนิเมชัน Progress Bar วิ่งจาก 100% ลดลงเหลือ 0% */
+@keyframes sbtProgress {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+/* ปรับตำแหน่งบนจอมือถือ */
+@media (max-width: 768px) {
+  .sbt-toast-container {
+    top: auto;
+    bottom: 20px;
+    right: 50%;
+    transform: translateX(50%);
+    width: calc(100vw - 32px);
+  }
+}
+</style>
+
+<!-- Toast Container Root -->
+<div id="sbt-toast-container" class="sbt-toast-container" aria-live="polite"></div>
+
+<script>
+/**
+ * JavaScript Engine สำหรับจัดการ Toast Slide-in Right
+ */
+const SbtToast = {
+  container: null,
+
+  init: function() {
+    this.container = document.getElementById('sbt-toast-container');
+  },
+
+  /**
+   * แสดงกล่อง Toast
+   * รองรับทุกรูปแบบการเรียกใช้งาน:
+   * 1. SbtToast.show('หัวข้อ', 'ข้อความรายละเอียด', 'warning', 4000)
+   * 2. SbtToast.show('ข้อความแจ้งเตือน', 'success')
+   * 3. SbtToast.show('ข้อความเดี่ยว')
+   * 4. SbtToast.show({ title, message, type, duration })
+   */
+  show: function(arg1, arg2, arg3, arg4) {
+    if (!this.container) this.init();
+
+    let title = "";
+    let message = "";
+    let toastType = "info";
+    let toastDuration = 4000;
+
+    if (typeof arg1 === 'object' && arg1 !== null) {
+      title = arg1.title || "";
+      message = arg1.message || "";
+      toastType = arg1.type || "info";
+      toastDuration = arg1.duration !== undefined ? arg1.duration : 4000;
+    } else if (typeof arg1 === 'string' && typeof arg2 === 'string') {
+      const knownTypes = ['success', 'error', 'warning', 'info'];
+      if (knownTypes.includes(arg2.toLowerCase()) && arg3 === undefined) {
+        title = "";
+        message = arg1;
+        toastType = arg2.toLowerCase();
+      } else {
+        title = arg1;
+        message = arg2;
+        toastType = (arg3 && typeof arg3 === 'string' && knownTypes.includes(arg3.toLowerCase())) ? arg3.toLowerCase() : 'info';
+        if (arg4 !== undefined) toastDuration = arg4;
+      }
+    } else if (typeof arg1 === 'string' && arg2 === undefined) {
+      title = "";
+      message = arg1;
+      toastType = "info";
+    }
+
+    // หาก message ว่าง แต่มี title ให้ยก title มาแสดงเป็น message เพื่อป้องกันกล่องเปล่า
+    if (!message && title) {
+      message = title;
+      title = "";
+    }
+
+    const icons = {
+      success: '<img src="https://cdn-icons-png.flaticon.com/512/845/845646.png" class="sbt-toast-icon-img" alt="Success">',
+      error: '<img src="https://cdn-icons-png.flaticon.com/512/463/463612.png" class="sbt-toast-icon-img" alt="Error">',
+      warning: '<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" class="sbt-toast-icon-img" alt="Warning">',
+      info: '<img src="https://cdn-icons-png.flaticon.com/512/189/189664.png" class="sbt-toast-icon-img" alt="Info">'
+    };
+
+    // สร้าง Element Toast
+    const toast = document.createElement('div');
+    toast.className = `sbt-toast ${toastType}`;
+
+    toast.innerHTML = `
+      <div class="sbt-toast-icon">${icons[toastType] || icons.info}</div>
+      <div class="sbt-toast-body">
+        ${title ? `<div class="sbt-toast-title">${title}</div>` : ''}
+        <div class="sbt-toast-message">${message}</div>
+      </div>
+      <button class="sbt-toast-close" title="ปิด">&times;</button>
+      <div class="sbt-toast-progress">
+        <div class="sbt-toast-progress-bar" style="animation-duration: ${toastDuration}ms;"></div>
+      </div>
+    `;
+
+    // ปุ่มกดปิด
+    const closeBtn = toast.querySelector('.sbt-toast-close');
+    let hideTimeout = null;
+
+    const dismissToast = () => {
+      if (toast.classList.contains('hiding')) return;
+      clearTimeout(hideTimeout);
+      toast.classList.add('hiding');
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.parentNode.removeChild(toast);
+        }
+      }, 300);
+    };
+
+    closeBtn.addEventListener('click', dismissToast);
+
+    // ปิดอัตโนมัติเมื่อครบเวลา toastDuration
+    if (toastDuration > 0) {
+      hideTimeout = setTimeout(dismissToast, toastDuration);
+    }
+
+    this.container.appendChild(toast);
+    return toast;
+  },
+
+  success: function(message, title, duration) {
+    return this.show({ title: title || "สำเร็จ", message: message, type: "success", duration: duration || 3500 });
+  },
+
+  error: function(message, title, duration) {
+    return this.show({ title: title || "เกิดข้อผิดพลาด", message: message, type: "error", duration: duration || 5000 });
+  },
+
+  warning: function(message, title, duration) {
+    return this.show({ title: title || "แจ้งเตือน", message: message, type: "warning", duration: duration || 4000 });
+  },
+
+  info: function(message, title, duration) {
+    return this.show({ title: title || "ข้อมูล", message: message, type: "info", duration: duration || 3500 });
+  }
+};
+</script>
+
+  <style>
+/**
+ * ==============================================================================
+ * ระบบนิเทศการสอน โรงเรียนสีตบุตรบำรุง
+ * Modal.html - ระบบ Popup Modal แจ้งเตือนและยืนยันการทำรายการ
+ * ตามข้อกำหนด: "ต้องสร้าง popup แจ้งเตือนทุกครั้ง"
+ * ==============================================================================
+ */
+
+/* ผ้าม่านพื้นหลัง (Backdrop) */
+.sbt-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 999990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.sbt-modal-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* กล่องตัวโมดอล (Dialog Box) */
+.sbt-modal-dialog {
+  background: #ffffff;
+  border-radius: 16px;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  transform: scale(0.92) translateY(10px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid #e2e8f0;
+}
+
+.sbt-modal-backdrop.open .sbt-modal-dialog {
+  transform: scale(1) translateY(0);
+}
+
+/* หัวข้อ Modal */
+.sbt-modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+}
+
+.sbt-modal-title {
+  font-family: 'Prompt', sans-serif;
+  font-weight: 700;
+  font-size: 1.18rem;
+  color: #0f2b5c !important;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sbt-modal-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.4rem;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.sbt-modal-close-btn:hover {
+  color: #0f172a;
+  background: #e2e8f0;
+}
+
+/* เนื้อหาใน Modal */
+.sbt-modal-body {
+  padding: 1.5rem;
+  font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1rem;
+  color: #0f172a !important;
+  line-height: 1.65;
+  max-height: 70vh;
+  overflow-y: auto;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* ส่วนท้ายปุ่มกด (Footer) */
+.sbt-modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  background: #f8fafc;
+}
+
+/* ปรับแต่งสำหรับจอมือถือ */
+@media (max-width: 768px) {
+  .sbt-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .sbt-modal-dialog {
+    max-width: 100%;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    transform: translateY(100%);
+  }
+
+  .sbt-modal-backdrop.open .sbt-modal-dialog {
+    transform: translateY(0);
+  }
+
+  .sbt-modal-footer {
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+
+  .sbt-modal-footer .sbt-btn {
+    width: 100%;
+  }
+}
+</style>
+
+<!-- Modal Container HTML -->
+<div id="sbt-modal-backdrop" class="sbt-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="sbt-modal-dialog">
+    <div class="sbt-modal-header">
+      <div id="sbt-modal-title" class="sbt-modal-title">
+        <img id="sbt-modal-icon-img" src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" style="width: 22px; height: 22px; object-fit: contain;" alt="Alert">
+        <span id="sbt-modal-title-text">แจ้งเตือนระบบ</span>
+      </div>
+      <button id="sbt-modal-close-x" class="sbt-modal-close-btn" title="ปิด">&times;</button>
+    </div>
+    <div id="sbt-modal-body" class="sbt-modal-body">
+      <!-- เนื้อหาจะถูกแทรกแบบ Dynamic -->
+    </div>
+    <div id="sbt-modal-footer" class="sbt-modal-footer">
+      <button id="sbt-modal-btn-cancel" class="sbt-btn sbt-btn-outline">ยกเลิก</button>
+      <button id="sbt-modal-btn-confirm" class="sbt-btn sbt-btn-primary">ตกลง</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * JavaScript Engine สำหรับ Popup Modal
+ */
+const SbtModal = {
+  backdrop: null,
+  titleEl: null,
+  iconEl: null,
+  bodyEl: null,
+  btnConfirm: null,
+  btnCancel: null,
+  btnCloseX: null,
+  onConfirmCallback: null,
+  onCancelCallback: null,
+
+  init: function() {
+    this.backdrop = document.getElementById('sbt-modal-backdrop');
+    this.titleEl = document.getElementById('sbt-modal-title-text');
+    this.iconEl = document.getElementById('sbt-modal-icon-img');
+    this.bodyEl = document.getElementById('sbt-modal-body');
+    this.btnConfirm = document.getElementById('sbt-modal-btn-confirm');
+    this.btnCancel = document.getElementById('sbt-modal-btn-cancel');
+    this.btnCloseX = document.getElementById('sbt-modal-close-x');
+
+    if (this.btnCloseX && !this.btnCloseX._hasListener) {
+      this.btnCloseX.addEventListener('click', () => this.close());
+      this.btnCloseX._hasListener = true;
+    }
+    if (this.btnCancel && !this.btnCancel._hasListener) {
+      this.btnCancel.addEventListener('click', () => {
+        if (typeof this.onCancelCallback === 'function') this.onCancelCallback();
+        this.close();
+      });
+      this.btnCancel._hasListener = true;
+    }
+    if (this.btnConfirm && !this.btnConfirm._hasListener) {
+      this.btnConfirm.addEventListener('click', () => {
+        if (typeof this.onConfirmCallback === 'function') this.onConfirmCallback();
+        this.close();
+      });
+      this.btnConfirm._hasListener = true;
+    }
+
+    // ปิดเมื่อคลิกนอกกล่อง Dialog
+    if (this.backdrop && !this.backdrop._hasListener) {
+      this.backdrop.addEventListener('click', (e) => {
+        if (e.target === this.backdrop) this.close();
+      });
+      this.backdrop._hasListener = true;
+    }
+
+    // ปิดเมื่อกดปุ่ม Escape
+    if (!window._sbtModalEscapeBound) {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && SbtModal.backdrop && SbtModal.backdrop.classList.contains('open')) {
+          SbtModal.close();
+        }
+      });
+      window._sbtModalEscapeBound = true;
+    }
+  },
+
+  /**
+   * แสดง Popup แจ้งเตือนแบบมีปุ่ม ตกลง ปุ่มเดียว (Alert)
+   */
+  alert: function(title, message, onOk) {
+    this.init();
+
+    if (this.titleEl) this.titleEl.innerHTML = title || "แจ้งเตือนระบบ";
+    if (this.bodyEl) this.bodyEl.innerHTML = message || "";
+    if (this.iconEl) this.iconEl.src = "https://cdn-icons-png.flaticon.com/512/1828/1828843.png";
+    if (this.btnCancel) this.btnCancel.style.display = "none";
+    if (this.btnConfirm) {
+      this.btnConfirm.innerText = "ตกลง";
+      this.btnConfirm.className = "sbt-btn sbt-btn-primary";
+    }
+    this.onConfirmCallback = onOk;
+    this.onCancelCallback = null;
+
+    this.open();
+  },
+
+  /**
+   * แสดง Popup ยืนยันการทำรายการแบบมีปุ่ม ตกลง และ ยกเลิก (Confirm)
+   */
+  confirm: function(title, message, onConfirm, onCancel, confirmText, isDanger) {
+    this.init();
+
+    if (this.titleEl) this.titleEl.innerHTML = title || "ยืนยันการทำรายการ";
+    if (this.bodyEl) this.bodyEl.innerHTML = message || "";
+    if (this.iconEl) {
+      this.iconEl.src = isDanger
+        ? "https://cdn-icons-png.flaticon.com/512/3096/3096673.png"
+        : "https://cdn-icons-png.flaticon.com/512/1828/1828843.png";
+    }
+    if (this.btnCancel) this.btnCancel.style.display = "inline-flex";
+    if (this.btnConfirm) {
+      this.btnConfirm.innerText = confirmText || "ยืนยัน";
+      this.btnConfirm.className = isDanger ? "sbt-btn sbt-btn-danger" : "sbt-btn sbt-btn-primary";
+    }
+    
+    this.onConfirmCallback = onConfirm;
+    this.onCancelCallback = onCancel;
+
+    this.open();
+  },
+
+  /**
+   * แสดง Popup แบบกำหนดคุณสมบัติได้อิสระ (Custom Dialog)
+   */
+  show: function(opts) {
+    opts = opts || {};
+    this.init();
+
+    if (this.titleEl) this.titleEl.innerHTML = opts.title || "แจ้งเตือนระบบ";
+    if (this.bodyEl) this.bodyEl.innerHTML = opts.html || opts.body || opts.message || "";
+    if (this.iconEl) {
+      const iconSrc = opts.iconUrl || opts.icon;
+      if (iconSrc) {
+        this.iconEl.src = iconSrc;
+      } else if (opts.type === 'danger') {
+        this.iconEl.src = "https://cdn-icons-png.flaticon.com/512/3096/3096673.png";
+      } else if (opts.type === 'success') {
+        this.iconEl.src = "https://cdn-icons-png.flaticon.com/512/190/190411.png";
+      } else {
+        this.iconEl.src = "https://cdn-icons-png.flaticon.com/512/1828/1828843.png";
+      }
+    }
+    if (this.btnCancel) {
+      this.btnCancel.style.display = (opts.cancelText || opts.showCancel) ? "inline-flex" : "none";
+      if (opts.cancelText) this.btnCancel.innerText = opts.cancelText;
+    }
+    if (this.btnConfirm) {
+      this.btnConfirm.style.display = opts.hideConfirm ? "none" : "inline-flex";
+      this.btnConfirm.innerText = opts.confirmText || "ตกลง";
+      if (opts.confirmBtnClass) {
+        this.btnConfirm.className = opts.confirmBtnClass;
+      } else {
+        this.btnConfirm.className = opts.type === 'danger' ? "sbt-btn sbt-btn-danger" : "sbt-btn sbt-btn-primary";
+      }
+    }
+    this.onConfirmCallback = opts.onConfirm || null;
+    this.onCancelCallback = opts.onCancel || null;
+
+    this.open();
+  },
+
+  open: function() {
+    if (this.backdrop) this.backdrop.classList.add('open');
+  },
+
+  close: function() {
+    if (this.backdrop) this.backdrop.classList.remove('open');
+  }
+};
+</script>
+
+
+  <!-- Bootstrap 5 JavaScript Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Modular Application Controller -->
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+
+</body>
+</html>

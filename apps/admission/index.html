@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ใบสมัครเข้าเรียน - โรงเรียนสีตบุตรบำรุง</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 (Web Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<!-- loader overlay -->
+<div id="mainLoader">
+    <h2 id="loaderTitle" style="color: var(--primary-color);"><i class="fa-solid fa-circle-notch fa-spin" style="margin-right:10px;"></i> กำลังเตรียมระบบ...</h2>
+    <p id="loaderSubtitle" style="color: var(--text-muted);">กรุณารอสักครู่ครับ</p>
+</div>
+
+<div class="container">
+    <!-- Language Bar -->
+    <div class="no-print lang-switcher" style="position: absolute; top: 18px; right: 18px; z-index: 100; display:flex; gap:6px;">
+        <button type="button" id="btnLang_th" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85em; width:auto; margin:0; display:flex; align-items:center; gap:6px; border-radius: 10px; background: #1e3a8a; color: #ffffff; font-weight: 700;" onclick="changeAppLang('th')"><img src="https://flagcdn.com/w20/th.png" width="16" alt="TH"> TH</button>
+        <button type="button" id="btnLang_en" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85em; width:auto; margin:0; display:flex; align-items:center; gap:6px; border-radius: 10px;" onclick="changeAppLang('en')"><img src="https://flagcdn.com/w20/gb.png" width="16" alt="EN"> EN</button>
+        <button type="button" id="btnLang_ch" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85em; width:auto; margin:0; display:flex; align-items:center; gap:6px; border-radius: 10px;" onclick="changeAppLang('ch')"><img src="https://flagcdn.com/w20/cn.png" width="16" alt="CH"> CH</button>
+    </div>
+
+    <!-- Student photo preview inside form -->
+    <img id="photo-preview" src="" alt="พรีวิวรูปถ่าย" style="display:none;">
+    
+    <form id="applicationForm">
+        <div id="applicationFormSection">
+        <div class="header" style="text-align: center; position: relative; margin-bottom: 20px;">
+            <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="โลโก้" style="width: 90px; height: auto; margin-bottom: 10px; filter: drop-shadow(0 4px 8px rgba(30,58,138,0.15));">
+            <h3 style="margin-top: 0; font-size: 1.4rem; color: var(--primary-color);">โรงเรียนสีตบุตรบำรุง</h3>
+            <p style="margin: 0; font-size: 0.9em; color: var(--text-muted);">ปีการศึกษา <span class="auto-year-be" style="font-weight:bold;"></span> แห่งมูลนิธิไทย – จีน เพื่อการศึกษาและวัฒนธรรม</p>
+            <p style="margin: 5px 0; color: var(--text-muted);">*******************************************************************</p>
+            <h2 id="mainFormTitle" style="font-size: 1.8rem; margin-top: 10px;">ใบสมัครเข้าเรียน</h2>
+        </div>
+        
+        <div style="text-align: right; margin-top: 15px; position: relative;">
+            <div class="no-print" style="margin-bottom: 12px;">
+                <label style="display:inline-block; font-size: 0.9em; color: var(--primary-color); font-weight: bold; margin-right: 10px;"><i class="fa-solid fa-calendar-day" style="margin-right:6px;"></i> เลือกวันที่สมัครเรียน:</label>
+                <input type="date" id="app_date_picker" style="width: auto; padding: 6px 10px; display:inline-block; cursor:pointer; margin: 0;">
+            </div>
+            <label style="display:inline;">วันที่ <input type="text" name="app_date" id="app_date" class="inline-input" style="width:50px;"> 
+            เดือน <input type="text" name="app_month" id="app_month" class="inline-input" style="width:110px;"> 
+            พ.ศ. <input type="text" name="app_year" id="app_year" class="inline-input" style="width:65px;"></label>
+        </div>
+
+        <div class="level-box-container" style="margin-top: 12px; border: 1px solid rgba(30, 58, 138, 0.15); padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.45);">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;">
+                <!-- แถวบน: เตรียมอนุบาล | อนุบาล | ประถม | มัธยม -->
+                <label style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap; cursor:pointer; margin: 0;">
+                    <input type="radio" name="level" value="เตรียมอนุบาล" style="width:auto; margin:0;" onchange="toggleCurriculum()"> ระดับเตรียมอนุบาล
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap; cursor:pointer; margin: 0;">
+                    <input type="radio" name="level" value="อนุบาล" style="width:auto; margin:0;" onchange="toggleCurriculum()"> ระดับอนุบาล (ระบุชั้น) <input type="text" name="level_k" class="inline-input" style="width:55px;">
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap; cursor:pointer; margin: 0;">
+                    <input type="radio" name="level" value="ประถม" style="width:auto; margin:0;" onchange="toggleCurriculum()"> ระดับประถม (ระบุชั้น) <input type="text" name="level_p" class="inline-input" style="width:55px;">
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap; cursor:pointer; margin: 0;">
+                    <input type="radio" name="level" value="มัธยม" style="width:auto; margin:0;" onchange="toggleCurriculum()"> ระดับมัธยม (ระบุชั้น) <input type="text" name="level_m" class="inline-input" style="width:55px;">
+                </label>
+                
+                <div id="curriculum-section" style="display:none; align-items:center; gap:8px; flex-wrap:nowrap; margin-left: 15px;">
+                    <span style="white-space:nowrap; font-weight:600; color:var(--primary-color);">แผนการจัดหลักสูตร:</span>
+                    <select name="level_curriculum" id="level_curriculum" onchange="syncCurriculumToReport()" style="padding:6px 12px; border-radius:10px; min-width:240px; max-width:420px; font-size:0.9em; margin:0;">
+                        <option value="">⏳ กำลังโหลดหลักสูตร...</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="section-title"><i class="fa-solid fa-id-card" style="margin-right:8px;"></i> ข้อมูลผู้สมัครเข้าเรียน (Student's Information)</h4>
+        <div class="grid-2">
+            <div><label>เลขประจำตัวประชาชน (13 หลัก)/เลขที่หนังสือเดินทาง (Passport No.) :</label><input type="text" name="student_id" maxlength="13" inputmode="numeric"></div>
+            <div><label>ชื่อ-นามสกุล (ระบุ ด.ช./ ด.ญ. /นาย /น.ส.):</label><input type="text" name="student_name_th"></div>
+        </div>
+        <div class="grid-2">
+            <div><label>Student’s First Name (English):</label><input type="text" name="student_name_en"></div>
+            <div><label>Family Name (English):</label><input type="text" name="student_surname_en"></div>
+        </div>
+        <div class="grid-4">
+            <div><label>วัน/เดือน/ปีเกิด (ว/ด/ป.):</label><input type="date" name="dob"></div>
+            <div><label>เชื้อชาติ (Race):</label><input type="text" name="race"></div>
+            <div><label>สัญชาติ (Nationality):</label><input type="text" name="nationality"></div>
+            <div><label>ศาสนา (Religion):</label><input type="text" name="religion"></div>
+        </div>
+        <div class="grid-2">
+            <div><label>โรคประจำตัว / ข้อจำกัดทางร่างกาย:</label><input type="text" name="disease" placeholder="ระบุโรคประจำตัว (ถ้ามี)"></div>
+            <div><label>หมู่โลหิต (Blood Type):</label><input type="text" name="blood_type"></div>
+        </div>
+        <div class="grid-3">
+            <div><label>สถานที่เกิด โรงพยาบาล:</label><input type="text" name="birth_hospital"></div>
+            <div><label>อำเภอ/เขต:</label><input type="text" name="birth_district"></div>
+            <div><label>จังหวัด:</label><input type="text" name="birth_province"></div>
+        </div>
+
+        <h4 class="section-title"><i class="fa-solid fa-house-chimney" style="margin-right:8px;"></i> ที่อยู่ตามทะเบียนบ้าน (Permanent Address)</h4>
+        <div class="grid-4">
+            <div><label>บ้านเลขที่:</label><input type="text" name="p_house"></div>
+            <div><label>หมู่ที่:</label><input type="text" name="p_moo"></div>
+            <div style="grid-column: span 2;"><label>หมู่บ้าน/อาคาร/คอนโด:</label><input type="text" name="p_village"></div>
+        </div>
+        <div class="grid-3">
+            <div><label>ซอย/ตรอก:</label><input type="text" name="p_soi"></div>
+            <div><label>ถนน:</label><input type="text" name="p_road"></div>
+            <div><label>แขวง/ตำบล:</label><input type="text" name="p_subdistrict"></div>
+        </div>
+        <div class="grid-4">
+            <div><label>เขต/อำเภอ:</label><input type="text" name="p_district"></div>
+            <div><label>จังหวัด:</label><input type="text" name="p_province"></div>
+            <div><label>รหัสไปรษณีย์:</label><input type="text" name="p_zip" inputmode="numeric" maxlength="5"></div>
+            <div><label>โทรศัพท์ที่บ้าน/มือถือ:</label><input type="text" name="p_phone" inputmode="numeric"></div>
+        </div>
+
+        <h4 class="section-title"><i class="fa-solid fa-location-dot" style="margin-right:8px;"></i> ที่อยู่ปัจจุบันที่สะดวกติดต่อ (Present Address)</h4>
+        <div class="no-print" style="margin-bottom: 12px; padding-left: 5px;">
+            <label style="cursor: pointer; color: var(--primary-light); font-weight: bold; display: inline-flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="copyAddr" style="width: auto; margin:0;" onclick="copyAddress()"> คัดลอกข้อมูลจากทะเบียนบ้านด้านบน
+            </label>
+        </div>
+        <div class="grid-4">
+            <div><label>บ้านเลขที่:</label><input type="text" name="c_house" id="c_house"></div>
+            <div><label>หมู่ที่:</label><input type="text" name="c_moo" id="c_moo"></div>
+            <div style="grid-column: span 2;"><label>หมู่บ้าน/อาคาร/คอนโด:</label><input type="text" name="c_village" id="c_village"></div>
+        </div>
+        <div class="grid-3">
+            <div><label>ซอย/ตรอก:</label><input type="text" name="c_soi" id="c_soi"></div>
+            <div><label>ถนน:</label><input type="text" name="c_road" id="c_road"></div>
+            <div><label>แขวง/ตำบล:</label><input type="text" name="c_subdistrict" id="c_subdistrict"></div>
+        </div>
+        <div class="grid-4">
+            <div><label>เขต/อำเภอ:</label><input type="text" name="c_district" id="c_district"></div>
+            <div><label>จังหวัด:</label><input type="text" name="c_province" id="c_province"></div>
+            <div><label>รหัสไปรษณีย์:</label><input type="text" name="c_zip" id="c_zip" inputmode="numeric" maxlength="5"></div>
+            <div><label>โทรศัพท์ที่สะดวกติดต่อ:</label><input type="text" name="c_phone" id="c_phone" inputmode="numeric"></div>
+        </div>
+
+        <h4 class="section-title"><i class="fa-solid fa-phone-volume" style="margin-right:8px;"></i> บุคคลที่สามารถติดต่อได้กรณีฉุกเฉิน</h4>
+        <div class="grid-2">
+            <div><label>ชื่อ-นามสกุล บุคคลติดต่อฉุกเฉิน:</label><input type="text" name="emergency_name"></div>
+            <div><label>เบอร์โทรศัพท์ติดต่อ (กรณีฉุกเฉิน):</label><input type="text" name="emergency_phone" inputmode="numeric"></div>
+        </div>
+
+        <h4 class="section-title"><i class="fa-solid fa-graduation-cap" style="margin-right:8px;"></i> ประวัติการศึกษาเดิมของนักเรียน</h4>
+        <div class="old-school-box">
+            <p style="margin-top: 0; margin-bottom: 12px; font-weight: bold; color: var(--primary-color);">
+                ก่อนเข้าเรียนที่โรงเรียนสีตบุตรบำรุง ได้สำเร็จการศึกษาจากชั้น
+            </p>
+            <div class="grid-2">
+                <div><label>ระดับชั้นเรียนเดิม:</label><input type="text" name="old_level" placeholder="เช่น ป.6, ม.3"></div>
+                <div><label>จากโรงเรียนเดิมชื่อ:</label><input type="text" name="old_school" placeholder="ระบุชื่อสถาบันการศึกษาเดิม"></div>
+            </div>
+            <div class="grid-2">
+                <div><label>อำเภอ/เขต:</label><input type="text" name="old_district"></div>
+                <div><label>จังหวัด:</label><input type="text" name="old_province"></div>
+            </div>
+            <div>
+                <label>สาเหตุประสงค์ย้าย / ลาออกเพราะ:</label>
+                <input type="text" name="leave_reason" placeholder="ระบุเหตุผลในการย้ายโรงเรียน">
+            </div>
+        </div>
+
+        <h4 class="section-title"><i class="fa-solid fa-users" style="margin-right:8px;"></i> ประวัติผู้ปกครองและครอบครัว</h4>
+        
+        <div class="sub-title">ข้อมูลผู้ให้กำเนิด (บิดา)</div>
+        <div class="no-print" style="margin-bottom: 12px; padding-left: 5px;">
+            <label style="cursor: pointer; color: var(--primary-light); font-weight: bold; display: inline-flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="copyAddrFather" style="width: auto; margin:0;" onclick="copyAddressToFather()"> คัดลอกข้อมูลที่อยู่ตามทะเบียนบ้าน
+            </label>
+        </div>
+        <div class="grid-3">
+            <div style="grid-column: span 2;"><label>ชื่อ-สกุล บิดา (ระบุ นาย):</label><input type="text" name="f_name"></div>
+            <div><label>อายุ (ปี):</label><input type="number" name="f_age"></div>
+            <div><label>เชื้อชาติ:</label><input type="text" name="f_race"></div>
+            <div><label>สัญชาติ:</label><input type="text" name="f_nat"></div>
+            <div><label>ศาสนา:</label><input type="text" name="f_rel"></div>
+            <div><label>ประกอบอาชีพ:</label><input type="text" name="f_job"></div>
+            <div><label>สถานที่ประกอบอาชีพ / ทำงาน:</label><input type="text" name="f_work"></div>
+            <div><label>โทรศัพท์ที่ทำงาน / มือถือ:</label><input type="text" name="f_phone" inputmode="numeric"></div>
+        </div>
+        <div class="grid-4">
+            <div><label>ที่อยู่บ้านเลขที่:</label><input type="text" name="f_house"></div>
+            <div><label>หมู่ที่:</label><input type="text" name="f_moo"></div>
+            <div style="grid-column: span 2;"><label>หมู่บ้าน/อาคาร/คอนโด:</label><input type="text" name="f_village"></div>
+        </div>
+        <div class="grid-4">
+            <div><label>ซอย/ตรอก:</label><input type="text" name="f_soi"></div>
+            <div><label>ถนน:</label><input type="text" name="f_road"></div>
+            <div><label>แขวง/ตำบล:</label><input type="text" name="f_sub"></div>
+            <div><label>เขต/อำเภอ:</label><input type="text" name="f_dist"></div>
+            <div><label>จังหวัด:</label><input type="text" name="f_prov"></div>
+            <div><label>รหัสไปรษณีย์:</label><input type="text" name="f_zip"></div>
+        </div>
+
+        <div class="sub-title">ข้อมูลผู้ให้กำเนิด (มารดา)</div>
+        <div class="no-print" style="margin-bottom: 12px; padding-left: 5px;">
+            <label style="cursor: pointer; color: var(--primary-light); font-weight: bold; display: inline-flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="copyAddrMother" style="width: auto; margin:0;" onclick="copyAddressToMother()"> คัดลอกข้อมูลที่อยู่ตามทะเบียนบ้าน
+            </label>
+        </div>
+        <div class="grid-3">
+            <div style="grid-column: span 2;"><label>ชื่อ-สกุล มารดา (ระบุ นาง/น.ส.):</label><input type="text" name="m_name"></div>
+            <div><label>อายุ (ปี):</label><input type="number" name="m_age"></div>
+            <div><label>เชื้อชาติ:</label><input type="text" name="m_race"></div>
+            <div><label>สัญชาติ:</label><input type="text" name="m_nat"></div>
+            <div><label>ศาสนา:</label><input type="text" name="m_rel"></div>
+            <div><label>ประกอบอาชีพ:</label><input type="text" name="m_job"></div>
+            <div><label>สถานที่ประกอบอาชีพ / ทำงาน:</label><input type="text" name="m_work"></div>
+            <div><label>โทรศัพท์ที่ทำงาน / มือถือ:</label><input type="text" name="m_phone"></div>
+        </div>
+        <div class="grid-4">
+            <div><label>ที่อยู่บ้านเลขที่:</label><input type="text" name="m_house"></div>
+            <div><label>หมู่ที่:</label><input type="text" name="m_moo"></div>
+            <div style="grid-column: span 2;"><label>หมู่บ้าน/อาคาร/คอนโด:</label><input type="text" name="m_village"></div>
+        </div>
+        <div class="grid-4">
+            <div><label>ซอย/ตรอก:</label><input type="text" name="m_soi"></div>
+            <div><label>ถนน:</label><input type="text" name="m_road"></div>
+            <div><label>แขวง/ตำบล:</label><input type="text" name="m_sub"></div>
+            <div><label>เขต/อำเภอ:</label><input type="text" name="m_dist"></div>
+            <div><label>จังหวัด:</label><input type="text" name="m_prov"></div>
+            <div><label>รหัสไปรษณีย์:</label><input type="text" name="m_zip"></div>
+        </div>
+
+        <div class="sub-title">ข้อมูลผู้ปกครองที่มิใช่บิดา/มารดา (กรณีไม่ได้อยู่กับบิดามารดา)</div>
+        <div class="grid-3">
+            <div style="grid-column: span 2;"><label>ชื่อ-สกุล ผู้ปกครอง (นาย/นาง/น.ส.):</label><input type="text" name="g_name"></div>
+            <div><label>อายุ (ปี):</label><input type="number" name="g_age"></div>
+            <div><label>ประกอบอาชีพ:</label><input type="text" name="g_job"></div>
+            <div><label>สถานที่ประกอบอาชีพ / ทำงาน:</label><input type="text" name="g_work"></div>
+            <div><label>เบอร์โทรศัพท์ติดต่อผู้ปกครอง:</label><input type="text" name="g_phone"></div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 10px; gap: 10px;">
+            <div>
+                <label style="margin-top:0;">สถานะความสัมพันธ์ของบิดา-มารดา:</label>
+                <div class="radio-group" style="margin-top: 4px; display:flex; flex-wrap:wrap; gap: 4px 12px; font-size: 0.88em;">
+                    <label style="margin:0;"><input type="radio" name="family_status" value="บิดา-มารดาอยู่ด้วยกัน" style="width:auto; margin:0;"> บิดา-มารดาอยู่ด้วยกัน</label>
+                    <label style="margin:0;"><input type="radio" name="family_status" value="หย่าร้าง" style="width:auto; margin:0;"> หย่าร้าง</label>
+                    <label style="margin:0;"><input type="radio" name="family_status" value="หม้าย" style="width:auto; margin:0;"> หม้าย</label>
+                    <label style="margin:0;"><input type="radio" name="family_status" value="ถึงแก่กรรม" style="width:auto; margin:0;"> ถึงแก่กรรม</label>
+                </div>
+            </div>
+            <div>
+                <label style="margin-top:0;">สิทธิ์การเบิกสวัสดิการค่าเล่าเรียน:</label>
+                <div class="radio-group" style="margin-top: 4px; display:flex; flex-wrap:wrap; gap: 4px 12px; font-size: 0.88em;">
+                    <label style="margin:0;"><input type="radio" name="allowance" value="เบิกได้" style="width:auto; margin:0;"> เบิกได้ (Yes)</label>
+                    <label style="margin:0;"><input type="radio" name="allowance" value="เบิกไม่ได้" style="width:auto; margin:0;"> เบิกไม่ได้ (No)</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- UPLOAD FILES CONTAINER -->
+        <div class="no-print upload-area">
+            <h3 style="font-size: 1.15rem; margin-bottom: 5px; color: var(--primary-color);"><i class="fa-solid fa-file-arrow-up" style="margin-right:8px;"></i> แนบภาพและอัปโหลดเอกสารหลักฐาน</h3>
+            <p style="font-size: 0.85em; color: var(--text-muted); margin-top:0; margin-bottom: 8px;">* ระบบรองรับไฟล์ภาพสกุล (JPG, PNG) และไฟล์ PDF ความละเอียดปกติ</p>
+            <div style="background: rgba(239, 246, 255, 0.85); border: 1px solid #bfdbfe; border-left: 4px solid var(--primary-light); padding: 8px 14px; border-radius: 8px; margin-bottom: 20px; font-size: 0.88em; color: #1e40af; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-circle-info" style="color: var(--primary-light); font-size: 1.1em; flex-shrink: 0;"></i>
+                <span><strong>หมายเหตุ:</strong> สามารถนำเอกสารส่งตามที่หลังได้ในกรณีนำมาไม่ครบ</span>
+            </div>
+
+            <label style="margin-bottom: 12px; color: var(--text-dark); display: block; font-size: 0.95em;"><b>1. รูปถ่ายนักเรียนหน้าตรง (ขนาด 1.5 นิ้ว)</b></label>
+            <div class="upload-grid" style="margin-bottom: 25px;">
+                <div>
+                    <label>อัปโหลดรูปถ่ายผู้สมัคร</label>
+                    <input type="file" name="student_photo" id="student_photo" accept="image/png, image/jpeg" onchange="previewImage(event)">
+                    <div id="photo-upload-preview-box" style="display:none; margin-top:12px; text-align:center;">
+                        <img id="upload-photo-preview" src="" style="max-width: 130px; max-height: 170px; border-radius: 12px; border: 2px solid var(--primary-light); box-shadow: var(--soft-shadow); object-fit: cover;" alt="รูปถ่ายผู้สมัคร">
+                        <p style="margin: 6px 0 0; font-size: 0.82em; color: var(--primary-color); font-weight: 600;"><i class="fa-solid fa-circle-check" style="color:#10b981;"></i> พรีวิวรูปถ่ายที่เลือก</p>
+                    </div>
+                </div>
+            </div>
+
+            <label style="margin-bottom: 12px; color: var(--text-dark); display: block; font-size: 0.95em;"><b>2. เอกสารแสดงผลการเรียนเดิม</b></label>
+            <div class="upload-grid">
+                <div><label>ปพ.1 (ระเบียนผลการเรียน)</label><input type="file" name="doc_transcript_1" id="doc_transcript_1" accept=".pdf, image/*"></div>
+                <div><label>ปพ.6 (สมุดรายงานประจำตัว)</label><input type="file" name="doc_transcript_6" id="doc_transcript_6" accept=".pdf, image/*"></div>
+                <div><label>ปพ.7 (ใบรับรองการเป็นนักเรียน)</label><input type="file" name="doc_transcript_7" id="doc_transcript_7" accept=".pdf, image/*"></div>
+            </div>
+
+            <label style="margin-bottom: 12px; color: var(--text-dark); display: block; font-size: 0.95em;"><b>3. สำเนาทะเบียนบ้าน (ลงนามรับรองสำเนาถูกต้อง)</b></label>
+            <div class="upload-grid">
+                <div><label>ทะเบียนบ้าน (นักเรียน)</label><input type="file" name="doc_house_student" id="doc_house_student" accept=".pdf, image/*"></div>
+                <div><label>ทะเบียนบ้าน (บิดา)</label><input type="file" name="doc_house_father" id="doc_house_father" accept=".pdf, image/*"></div>
+                <div><label>ทะเบียนบ้าน (มารดา)</label><input type="file" name="doc_house_mother" id="doc_house_mother" accept=".pdf, image/*"></div>
+                <div><label>ทะเบียนบ้าน (ผู้ปกครอง)</label><input type="file" name="doc_house_parent" id="doc_house_parent" accept=".pdf, image/*"></div>
+            </div>
+
+            <label style="margin-bottom: 12px; color: var(--text-dark); display: block; font-size: 0.95em;"><b>4. สำเนาบัตรประชาชน (หรือหนังสือเดินทางกรณีชาวต่างชาติ)</b></label>
+            <div class="upload-grid">
+                <div><label>บัตรประชาชน (นักเรียน)</label><input type="file" name="doc_id_student" id="doc_id_student" accept=".pdf, image/*"></div>
+                <div><label>บัตรประชาชน (บิดา)</label><input type="file" name="doc_id_father" id="doc_id_father" accept=".pdf, image/*"></div>
+                <div><label>บัตรประชาชน (มารดา)</label><input type="file" name="doc_id_mother" id="doc_id_mother" accept=".pdf, image/*"></div>
+                <div><label>บัตรประชาชน (ผู้ปกครอง)</label><input type="file" name="doc_id_parent" id="doc_id_parent" accept=".pdf, image/*"></div>
+            </div>
+
+            <label style="margin-bottom: 12px; color: var(--text-dark); display: block; font-size: 0.95em;"><b>5. สำเนาสูติบัตรนักเรียน</b></label>
+            <div class="upload-grid">
+                <div><label>สูติบัตร (นักเรียน)</label><input type="file" name="doc_birth_student" id="doc_birth_student" accept=".pdf, image/*"></div>
+            </div>
+
+            <label style="margin-bottom: 12px; color: var(--text-dark); display: block; font-size: 0.95em;"><b>6. สำเนาใบสำคัญเปลี่ยนชื่อ-สกุล (ถ้ามี)</b></label>
+            <div class="upload-grid">
+                <div><label>เปลี่ยนชื่อ (นักเรียน)</label><input type="file" name="doc_name_student" id="doc_name_student" accept=".pdf, image/*"></div>
+                <div><label>เปลี่ยนชื่อ (บิดา)</label><input type="file" name="doc_name_father" id="doc_name_father" accept=".pdf, image/*"></div>
+                <div><label>เปลี่ยนชื่อ (มารดา)</label><input type="file" name="doc_name_mother" id="doc_name_mother" accept=".pdf, image/*"></div>
+                <div><label>เปลี่ยนชื่อ (ผู้ปกครอง)</label><input type="file" name="doc_name_parent" id="doc_name_parent" accept=".pdf, image/*"></div>
+            </div>
+        </div>
+
+        <div class="page1-consent-block">
+            <div style="margin-top: 10px; line-height: 1.55; text-align: justify; text-indent: 30px;">
+                ข้าพเจ้า <input type="text" name="consent_parent" class="inline-input" style="width: 250px;"> ผู้ปกครองของ <input type="text" name="consent_student" class="inline-input" style="width: 250px;"> มีความเกี่ยวข้องเป็น <input type="text" name="consent_relation" class="inline-input" style="width: 150px;"> ยินดีที่จะปฏิบัติตามเงื่อนไขของโรงเรียน ดังต่อไปนี้คือ เมื่อข้าพเจ้าได้ชำระค่ามัดจำการเรียน หากไม่ประสงค์ที่จะเรียนต่อ ข้าพเจ้าขอยินยอมที่จะไม่รับเงินคืนทุกกรณีและเมื่อมีความประสงค์จะลาออกระหว่างภาคการศึกษา ข้าพเจ้าจะแจ้งทางโรงเรียนเป็นลายลักษณ์อักษร ข้าพเจ้าขอรับรองว่าเอกสารหลักฐาน และข้อความต่าง ๆ เป็นความจริงทุกประการ
+            </div>
+
+            <!-- Signature Frame Section -->
+            <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                <div style="width: 280px; text-align: center;">
+                    <!-- fixed-height area: img floats down to bottom, right above the line -->
+                    <div style="height: 52px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;">
+                        <img id="print-sig-preview" src="" style="max-height: 50px; max-width: 200px; display:none;">
+                    </div>
+                    <div>ลงชื่อ <span style="display:inline-block; width: 160px; border-bottom: 1px dotted #cbd5e1;"></span> ผู้ปกครอง</div>
+
+                    <!-- signature canvas (hidden in PDF mode) -->
+                    <div class="no-print" style="margin-top: 12px; text-align: center;">
+                        <canvas id="sigCanvas" height="120" style="max-width: 100%;"></canvas>
+                        <div style="margin-top: 8px;"><button type="button" class="btn btn-red" onclick="clearSig()"><i class="fa-solid fa-eraser"></i> ลบลายเซ็นวาดใหม่</button></div>
+                    </div>
+                </div>
+            </div>
+            <div style="clear:both;"></div>
+        </div>
+
+        <!-- PRINT ONLY: OFFICER EVALUATION SECTION -->
+        <div class="print-only" style="margin-top: 35px; border-top: 2px solid #000; padding-top: 20px;">
+            <h4 style="text-align: left; font-size: 1.15em;">เฉพาะเจ้าหน้าที่</h4>
+            <p>
+                <span style="display:inline-block; width:20px; text-align:center; font-weight:bold;">[<span id="chk_status_complete">&nbsp;&nbsp;&nbsp;</span>]</span> เอกสารครบถ้วน &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+                <span style="display:inline-block; width:20px; text-align:center; font-weight:bold;">[<span id="chk_status_incomplete">&nbsp;&nbsp;&nbsp;</span>]</span> เอกสารไม่ครบ สิ่งที่ขาดคือ ..........................................................................................
+            </p>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px; border: none;">
+                <tr>
+                    <td style="width: 50%; vertical-align: top; border: none; background: transparent; padding: 5px;">
+                        <p style="margin-bottom:5px; font-weight: bold;">1. หลักฐานแสดงผลการเรียน</p>
+                        <p style="margin-top:0; padding-left:15px; font-size:0.95em;">
+                            [<span id="chk_doc_transcript_1">&nbsp;&nbsp;</span>] ปพ.1 &nbsp;&nbsp; 
+                            [<span id="chk_doc_transcript_6">&nbsp;&nbsp;</span>] ปพ.6 &nbsp;&nbsp; 
+                            [<span id="chk_doc_transcript_7">&nbsp;&nbsp;</span>] ปพ.7
+                        </p>
+
+                        <p style="margin-bottom:5px; font-weight: bold;">2. สำเนาทะเบียนบ้าน</p>
+                        <p style="margin-top:0; padding-left:15px; font-size:0.95em;">
+                            [<span id="chk_doc_house_student">&nbsp;&nbsp;</span>] นักเรียน &nbsp; 
+                            [<span id="chk_doc_house_father">&nbsp;&nbsp;</span>] บิดา &nbsp; 
+                            [<span id="chk_doc_house_mother">&nbsp;&nbsp;</span>] มารดา &nbsp; 
+                            [<span id="chk_doc_house_parent">&nbsp;&nbsp;</span>] ผู้ปกครอง
+                        </p>
+
+                        <p style="margin-bottom:5px; font-weight: bold;">3. สำเนาบัตรประชาชน</p>
+                        <p style="margin-top:0; padding-left:15px; font-size:0.95em;">
+                            [<span id="chk_doc_id_student">&nbsp;&nbsp;</span>] นักเรียน &nbsp; 
+                            [<span id="chk_doc_id_father">&nbsp;&nbsp;</span>] บิดา &nbsp; 
+                            [<span id="chk_doc_id_mother">&nbsp;&nbsp;</span>] มารดา &nbsp; 
+                            [<span id="chk_doc_id_parent">&nbsp;&nbsp;</span>] ผู้ปกครอง
+                        </p>
+                    </td>
+                    <td style="width: 50%; vertical-align: top; border: none; background: transparent; padding: 5px;">
+                        <p style="margin-bottom:5px; font-weight: bold;">4. สำเนาสูติบัตร</p>
+                        <p style="margin-top:0; padding-left:15px; font-size:0.95em;">
+                            [<span id="chk_doc_birth_student">&nbsp;&nbsp;</span>] นักเรียน
+                        </p>
+
+                        <p style="font-weight: bold;">5. รูปถ่ายนักเรียน 1.5 นิ้ว 2 รูป &nbsp;&nbsp; 
+                            [<span id="chk_doc_photo_yes">&nbsp;&nbsp;</span>] มี &nbsp;&nbsp; 
+                            [<span id="chk_doc_photo_no">&nbsp;&nbsp;</span>] ไม่มี
+                        </p>
+
+                        <p style="margin-bottom:5px; font-weight: bold;">6. ใบเปลี่ยนชื่อ-สกุล (ถ้ามี)</p>
+                        <p style="margin-top:0; padding-left:15px; font-size:0.95em;">
+                            [<span id="chk_doc_name_student">&nbsp;&nbsp;</span>] นักเรียน &nbsp; 
+                            [<span id="chk_doc_name_father">&nbsp;&nbsp;</span>] บิดา &nbsp; 
+                            [<span id="chk_doc_name_mother">&nbsp;&nbsp;</span>] มารดา &nbsp; 
+                            [<span id="chk_doc_name_parent">&nbsp;&nbsp;</span>] ผู้ปกครอง
+                        </p>
+                    </td>
+                </tr>
+            </table>
+            
+            <div style="margin-top: 30px; float: right; width: 300px; text-align: center;">
+                <div style="height: 52px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;">
+                    <img id="staff-sig-print" src="" style="max-height: 50px; max-width: 220px; display:none;">
+                </div>
+                <div>ลงชื่อ <span style="display:inline-block; width: 150px; border-bottom: 1px dotted #cbd5e1;"></span> ผู้ตรวจหลักฐาน</div>
+            </div>
+            <div style="clear:both;"></div>
+
+            <h4 style="margin-top: 25px; text-align: left; font-size: 1.15em;">ความเห็นของผู้อำนวยการ</h4>
+            <p>
+                <span style="display:inline-block; width:20px; text-align:center; font-weight:bold;">[<span id="chk_dir_approve">&nbsp;&nbsp;&nbsp;</span>]</span> อนุมัติให้รับเข้าเรียน &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+                <span style="display:inline-block; width:20px; text-align:center; font-weight:bold;">[<span id="chk_dir_reject">&nbsp;&nbsp;&nbsp;</span>]</span> ไม่อนุมัติ
+            </p>
+            
+            <div style="margin-top: 30px; float: right; width: 300px; text-align: center;">
+                <div style="height: 52px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;">
+                    <img id="dir-sig-print" src="" style="max-height: 50px; max-width: 220px; display:none;">
+                </div>
+                <div>ลงชื่อ <span style="display:inline-block; width: 150px; border-bottom: 1px dotted #cbd5e1;"></span> ผู้อำนวยการ</div>
+            </div>
+            <div style="clear:both;"></div>
+        </div>
+        </div>
+
+        <!-- PRINT ONLY: STUDENT REGISTRATION PAGE (A4 PAGE 2) -->
+        <div class="print-only page-break" id="enrollmentFormSection" style="box-sizing: border-box;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div style="width: 180px;"></div>
+                <div style="text-align: center; flex-grow: 1;">
+                    <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" style="width: 75px; filter: drop-shadow(0 4px 8px rgba(30,58,138,0.15));">
+                    <h2 style="margin: 2px 0; font-size: 1.3rem;">โรงเรียนสีตบุตรบำรุง</h2>
+                    <p style="margin: 0; font-weight: bold; font-size: 0.92em;">ปีการศึกษา <input type="text" name="reg_year_display" id="regYearDisplay" class="inline-input auto-year-be" style="width: 60px; font-weight:bold;"></p>
+                    <h3 style="margin: 6px 0; font-size: 1.1rem;">ใบมอบตัวนักเรียน<br><span style="font-size: 0.75em; font-weight: normal; color: var(--text-muted);">(Registration Form)</span></h3>
+                </div>
+
+                <div style="width: 180px; display: flex; flex-direction: column; align-items: flex-end;">
+                    <div class="reg-photo-box" style="width: 1.2in; height: 1.6in; border: 1px solid #000; display: flex; align-items: center; justify-content: center; flex-direction: column; font-size: 0.85em; position: relative; background: #fff;">
+                        <span>รูปถ่าย</span><span>(Photo)</span>
+                        <img id="reg-photo-preview" src="" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; display:none; z-index:10;">
+                    </div>
+                    <div style="width: 100%; text-align: left; font-size: 0.88em; margin-top: 6px;">
+                        <div><span style="font-size: 0.78em; color: #444;">(เฉพาะเจ้าหน้าที่)</span></div>
+                        <div style="margin-top: 2px; display:flex; align-items:flex-end;">
+                            <span style="white-space:nowrap; margin-right:4px;">วันที่รับมอบตัว</span>
+                            <input type="text" name="reg_enroll_date" class="inline-input" style="flex-grow:1; text-align:center;">
+                        </div>
+                        <div style="margin-top: 3px; display:flex; align-items:flex-end;">
+                            <span style="white-space:nowrap; margin-right:4px;">เลขประจำตัว</span>
+                            <input type="text" name="student_id_auto" class="inline-input" style="flex-grow:1; text-align:center;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reg-content">
+                <div style="display: flex;">
+                    <div style="width: 130px; font-weight: bold; padding-top: 5px;">มอบตัวนักเรียน</div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; align-items: center;">
+                            <label style="display: inline-flex; align-items: center; margin: 0; width: 140px; cursor: pointer;">
+                                <input type="radio" name="reg_level" value="เตรียมอนุบาล" style="margin-right: 5px; margin-top: 0; margin-bottom: 0; width: auto;"> ชั้นเตรียมอนุบาล
+                            </label>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <label style="display: inline-flex; align-items: center; margin: 0; width: 140px; cursor: pointer;">
+                                <input type="radio" name="reg_level" value="อนุบาล" style="margin-right: 5px; margin-top: 0; margin-bottom: 0; width: auto;"> ชั้นอนุบาล
+                            </label> 
+                            <span style="display: inline-block;">ปีที่ <input type="text" name="reg_level_k" class="inline-input" style="width: 100px;"></span>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <label style="display: inline-flex; align-items: center; margin: 0; width: 140px; cursor: pointer;">
+                                <input type="radio" name="reg_level" value="ประถม" style="margin-right: 5px; margin-top: 0; margin-bottom: 0; width: auto;"> ชั้นประถมศึกษา
+                            </label> 
+                            <span style="display: inline-block;">ปีที่ <input type="text" name="reg_level_p" class="inline-input" style="width: 100px;"></span>
+                        </div>
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <label style="display: inline-flex; align-items: center; margin: 0; width: 140px; cursor: pointer;">
+                                <input type="radio" name="reg_level" value="มัธยม" style="margin-right: 5px; margin-top: 0; margin-bottom: 0; width: auto;"> ชั้นมัธยมศึกษา
+                            </label> 
+                            <span style="display: inline-block;">ปีที่ <input type="text" name="reg_level_m" class="inline-input" style="width: 50px;"></span>
+                            <span style="display: inline-block; margin-left: 8px;">หลักสูตร <input type="text" name="reg_curriculum" id="reg_curriculum" class="inline-input" style="width: 200px;" readonly></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <span style="font-size: 0.8em; color: var(--text-muted);">(Parent/Guardian's name)</span><br>
+                    ข้าพเจ้า (ชื่อ-สกุล ผู้ปกครอง) <input type="text" name="reg_parent" class="inline-input" style="width: 320px;"> เกี่ยวข้องเป็น <input type="text" name="reg_relation" class="inline-input" style="width: 120px;"> ของนักเรียน
+                </div>
+                <div class="reg-grid">
+                    <div style="width: 55%;">
+                        <div style="font-weight: bold; margin-bottom: 5px;">ขอมอบตัว</div>
+                        <div><label><input type="radio" name="title_name" value="นาย" style="width:auto; margin:0;"> นาย <input type="text" name="name_mr" class="inline-input" style="width: 250px;"></label></div>
+                        <div><label><input type="radio" name="title_name" value="นางสาว" style="width:auto; margin:0;"> นางสาว <input type="text" name="name_miss" class="inline-input" style="width: 230px;"></label></div>
+                        <div><label><input type="radio" name="title_name" value="เด็กชาย" style="width:auto; margin:0;"> เด็กชาย <input type="text" name="name_boy" class="inline-input" style="width: 230px;"></label></div>
+                        <div><label><input type="radio" name="title_name" value="เด็กหญิง" style="width:auto; margin:0;"> เด็กหญิง <input type="text" name="name_girl" class="inline-input" style="width: 230px;"></label></div>
+                    </div>
+                    <div style="width: 44%;">
+                    <!-- กล่องประเภทห้องเรียน (ดึงจากระบบหลักสูตร + เจ้าหน้าที่เลือก) -->
+                    <div class="reg-box" id="regClassTypeBox" style="margin-bottom: 6px;">
+                        <p class="reg-box-title">ประเภทห้องเรียน</p>
+                        <div id="regClassTypeCheckboxes" style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 4px 10px; font-size: 0.88em; padding: 2px 4px;">
+                            <label style="display:inline-flex; align-items:center; gap:4px; margin:0;"><input type="checkbox" id="chk_room_normal" style="width:auto; margin:0;" disabled> ห้องเรียนปกติ</label>
+                            <label style="display:inline-flex; align-items:center; gap:4px; margin:0;"><input type="checkbox" id="chk_room_cec" style="width:auto; margin:0;" disabled> ห้องเรียน CEC</label>
+                        </div>
+                    </div>
+
+                    <!-- กล่องประเภทนักเรียน -->
+                    <div class="reg-box">
+                        <p class="reg-box-title">ประเภทนักเรียน</p>
+                        <div style="display: flex; justify-content: space-around; margin-bottom:4px; font-size:0.88em;">
+                            <span style="display:inline-flex; align-items:center; gap:4px; cursor:default;"><span class="custom-box" id="box_student_new"></span> นักเรียนใหม่</span>
+                            <span style="display:inline-flex; align-items:center; gap:4px; cursor:default;"><span class="custom-box" id="box_student_old"></span> นักเรียนเก่า</span>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="parent-agreement-block" style="page-break-inside: avoid; break-inside: avoid;">
+                    <div style="margin-top: 10px; text-align: justify; text-indent: 30px; line-height: 1.4;">
+                        ในฐานะผู้ปกครองนักเรียน ข้าพเจ้าขอมอบตัว ด.ช./ด.ญ./นาย/นางสาว <input type="text" name="reg_student_name1" class="inline-input" style="width: 250px;"> เข้าเป็นนักเรียนในโรงเรียนนี้และขอรับรองว่า ข้าพเจ้าจะรับผิดชอบในเรื่องต่างๆ ทั้งด้านความประพฤติ การเล่าเรียน และพยายามตักเตือนให้ประพฤติตามคำสอน ข้อบังคับระเบียบวินัยของโรงเรียนด้วยดีทุกประการ โดยข้าพเจ้ายินดีรับผิดชอบชำระเงินบำรุงการศึกษา ค่าใช้จ่ายต่างๆ ให้ครบถ้วนถูกต้องตามระเบียบของโรงเรียน ตั้งแต่วันนี้เป็นต้นไป และถ้าหาก ด.ช./ด.ญ./นาย/นางสาว <input type="text" name="reg_student_name2" class="inline-input" style="width: 250px;"> ทำการเสียหายใดๆเกี่ยวกับทรัพย์สินของบุคคลใด หรือของสถานศึกษา ข้าพเจ้ายินดีรับชดใช้ค่าเสียหายที่เกิดขึ้นทุกกรณี
+                    </div>
+
+                    <div style="margin-top: 12px; float: right; width: 280px; text-align: center;">
+                        <!-- fixed-height area: img floats down to bottom, right above the line -->
+                        <div style="height: 52px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;">
+                            <img id="reg-sig-preview" src="" style="max-height: 48px; max-width: 200px; display:none;">
+                        </div>
+                        <div>ลงชื่อ <span style="display:inline-block; width: 140px; border-bottom: 1px dotted #cbd5e1;"></span> ผู้ปกครอง</div>
+                    </div>
+                    <div style="clear:both;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="no-print" style="margin-top: 40px; display: flex; gap: 20px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" id="btnBack" onclick="goToDashboard()" style="flex: 1; min-width: 180px;"><i class="fa-solid fa-arrow-left"></i> ยกเลิกและกลับหน้าหลัก</button>
+            <button type="button" class="btn btn-green" id="submitBtn" onclick="submitData()" style="flex: 2; min-width: 250px;"><i class="fa-solid fa-paper-plane"></i> ยืนยันส่งใบสมัครเรียนออนไลน์</button>
+        </div>
+
+    </form>
+    
+    <!-- dyn attachments -->
+    <div id="doc-attachments-section"></div>
+
+</div>
+
+<!-- Translation and data population JS -->
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./early.js"></script>
+  <script src="./app.js"></script>
+
+<!-- SITA Notification DOM Elements -->
+<div class="sita-toast-container" id="sitaToastContainer" aria-live="polite"></div>
+<div class="sita-modal-backdrop" id="sitaModalBackdrop" onclick="closeSitaModal()"></div>
+<div class="sita-modal" id="sitaModal" role="dialog" aria-modal="true">
+    <div class="sita-modal-content">
+        <div class="sita-modal-icon" id="sitaModalIcon"><i class="fa-solid fa-circle-info" style="color:#3b82f6; font-size:2.6rem;"></i></div>
+        <h3 class="sita-modal-title" id="sitaModalTitle">แจ้งเตือน</h3>
+        <p class="sita-modal-body" id="sitaModalBody"></p>
+        <div class="sita-modal-actions">
+            <button type="button" class="sita-modal-btn sita-btn-cancel" id="sitaModalCancelBtn" onclick="closeSitaModal()" style="display:none;">ยกเลิก</button>
+            <button type="button" class="sita-modal-btn sita-btn-ok" id="sitaModalOkBtn" onclick="closeSitaModal()">ตกลง</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

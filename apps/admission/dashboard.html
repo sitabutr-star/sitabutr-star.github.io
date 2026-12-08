@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการการรับสมัครเรียน - โรงเรียนสีตบุตรบำรุง</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 Icons from CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="./dashboard-styles.css">
+</head>
+<body>
+
+    <!-- SECTION: LANDING PAGE -->
+    <div class="glass-panel" id="landingSection" style="text-align: center;">
+        <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" style="width: 110px; display: block; margin: 0 auto 20px; filter: drop-shadow(0 6px 10px rgba(30,58,138,0.15));" alt="โรงเรียนสีตบุตรบำรุง">
+        <h3 style="font-weight: 500; color: var(--text-muted); margin-bottom: 6px;">ระบบงานทะเบียนและรับสมัคร</h3>
+        <h1 style="font-size: 2.2rem; margin-bottom: 25px;">ระบบรับสมัครนักเรียนใหม่</h1>
+        
+        <div class="stat-container" style="max-width: 600px; margin: 0 auto 35px;">
+            <div class="stat-box">
+                <div class="stat-icon"><img src="https://cdn-icons-png.flaticon.com/512/3135/3135810.png" width="28" height="28" alt="Students" style="object-fit:contain;"></div>
+                <div class="stat-details" style="text-align: left;">
+                    <p>ผู้สมัครทั้งหมด</p>
+                    <h2 id="statTotal">-</h2>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);"><img src="https://cdn-icons-png.flaticon.com/512/2088/2088617.png" width="28" height="28" alt="Pending" style="object-fit:contain;"></div>
+                <div class="stat-details" style="text-align: left;">
+                    <p>รอการอนุมัติ</p>
+                    <h2 id="statPending" style="color: #ea580c;">-</h2>
+                </div>
+            </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 15px; max-width: 480px; margin: 0 auto;">
+            <button class="btn btn-green" onclick="goToForm()" style="display:inline-flex; align-items:center; justify-content:center; gap:10px; font-weight:700; font-size:1.02rem; padding: 16px 28px;">
+                <img src="https://cdn-icons-png.flaticon.com/512/3534/3534033.png" alt="Application" style="width:22px; height:22px; filter: brightness(0) invert(1); object-fit:contain;">
+                <span>กรอกใบสมัครเข้าเรียนใหม่</span>
+            </button>
+            <button class="btn btn-blue" onclick="showLogin()" style="display:inline-flex; align-items:center; justify-content:center; gap:10px; font-weight:700; font-size:1.02rem; padding: 16px 28px;">
+                <img src="https://cdn-icons-png.flaticon.com/512/5087/5087579.png" alt="Login" style="width:22px; height:22px; filter: brightness(0) invert(1); object-fit:contain;">
+                <span>Login</span>
+            </button>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 30px;">© โรงเรียนสีตบุตรบำรุง — Sita Butr Bamrung School</p>
+    </div>
+
+    <!-- SECTION: LOGIN PAGE -->
+    <div class="glass-panel" id="loginSection" style="max-width: 450px;">
+        <div style="text-align: center; margin-bottom: 25px;">
+            <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" style="width: 80px; margin-bottom: 10px;" alt="School Emblem">
+            <h2 style="margin: 0;">เข้าสู่ระบบหลังบ้าน</h2>
+            <p style="font-size: 0.85em; color: var(--text-muted); margin: 4px 0 0;">เฉพาะเจ้าหน้าที่และผู้บริหารโรงเรียน</p>
+        </div>
+        
+        <label>เลือกตำแหน่งผู้ใช้งาน:</label>
+        <select id="username">
+            <option value="" disabled selected>-- กรุณาเลือกตำแหน่ง --</option>
+            <option value="staff">เจ้าหน้าที่วิชาการ</option>
+            <option value="director">ผู้อำนวยการโรงเรียน</option>
+            <option value="admin">ผู้ดูแลระบบสูงสุด (Admin)</option>
+        </select>
+        
+        <label>รหัสผ่าน (Password):</label>
+        <input type="password" id="password" placeholder="กรอกรหัสผ่านเพื่อเข้าใช้งาน">
+        
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 25px;">
+            <button class="btn btn-blue" onclick="login()" style="display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                <img src="https://cdn-icons-png.flaticon.com/512/5087/5087579.png" alt="Login" style="width:18px; height:18px; filter: brightness(0) invert(1);">
+                <span>Login</span>
+            </button>
+            <button class="btn btn-yellow" onclick="goHome()" style="display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                <i class="fa-solid fa-arrow-left"></i> <span>ย้อนกลับหน้าแรก</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- SECTION: SPLIT DASHBOARD LAYOUT -->
+    <div class="dashboard-layout" id="dashboardSection">
+        <!-- Sidebar hidden in single-column layout while preserving DOM IDs -->
+        <div class="sidebar" style="display:none;" id="sidebarNav">
+            <div class="sidebar-brand">
+                <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" class="sidebar-logo" alt="School Emblem">
+                <div class="sidebar-school-info">
+                    <h3>ระบบรับสมัครนักเรียน</h3>
+                    <h2>โรงเรียนสีตบุตรบำรุง</h2>
+                </div>
+            </div>
+            <div class="sidebar-menu">
+                <a href="#table-section" class="menu-item active" id="menuStats" onclick="scrollToSection('table-section')">จัดการเอกสาร</a>
+                <a href="#table-section" class="menu-item" id="menuTable" onclick="scrollToSection('table-section')">จัดการเอกสาร</a>
+                <a href="#backupPanel" class="menu-item" id="menuBackupLink" style="display:none;" onclick="scrollToSection('backupPanel')">สำรองข้อมูล</a>
+                <a href="#adminPanel" class="menu-item" id="menuAdminLink" style="display:none;" onclick="scrollToSection('adminPanel')">ตั้งค่ารหัสผ่าน</a>
+            </div>
+            <div class="sidebar-footer">
+                <button class="btn btn-red" onclick="goHome()">ออกจากระบบ</button>
+            </div>
+        </div>
+        
+        <!-- Main content area (Full Width Clean Layout) -->
+        <div class="main-content">
+            <div class="top-nav">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" style="width: 52px; height: auto; filter: drop-shadow(0 2px 6px rgba(30,58,138,0.15));" alt="โรงเรียนสีตบุตรบำรุง">
+                    <div>
+                        <h2 style="font-size: 1.35rem; margin: 0; color: var(--primary-blue); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            โรงเรียนสีตบุตรบำรุง
+                            <span id="roleLabel" class="badge badge-blue" style="font-size: 0.72rem; font-weight: 600; padding: 4px 10px;"></span>
+                        </h2>
+                        <p style="margin: 2px 0 0; font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">ระบบสารสนเทศจัดการการรับสมัครนักเรียนใหม่ (ส่วนงานเจ้าหน้าที่)</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <!-- Auto Sync Badge -->
+                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 20px; font-size: 0.82rem; font-weight: 600; color: #047857;">
+                        <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 6px #10b981;"></span>
+                        <span>ซิงค์ข้อมูลอัตโนมัติ</span>
+                    </div>
+
+                    <!-- Hidden Background Buttons for Auto-Cache & Manual Failsafe -->
+                    <button class="btn btn-yellow" style="display:none;" onclick="clearAppCache()" id="btnClearCache" title="ล้างแคชระบบ">
+                        <i class="fa-solid fa-broom"></i> <span>ล้างแคชระบบ</span>
+                    </button>
+                    <button class="btn btn-blue" style="display:none;" onclick="loadTable()" id="btnRefreshTable" title="รีเฟรชตารางข้อมูล">
+                        <i class="fa-solid fa-arrows-rotate"></i> <span>รีเฟรชข้อมูล</span>
+                    </button>
+
+                    <!-- Logout Button -->
+                    <button class="btn btn-red" style="width: auto; padding: 9px 18px; font-size: 0.88em; border-radius: 12px; margin: 0; display: inline-flex; align-items: center; gap: 6px;" onclick="goHome()">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin setting Panel -->
+            <div id="adminPanel" style="display:none;" class="panel-card">
+                <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-sliders"></i> ตั้งค่ารหัสผ่านเข้าใช้งานระบบ (เฉพาะ Admin เท่านั้น)</h3>
+                <div class="form-row">
+                    <select id="targetUser" style="margin: 0;">
+                        <option value="admin">ผู้ดูแลระบบสูงสุด (admin)</option>
+                        <option value="staff">เจ้าหน้าที่วิชาการ (staff)</option>
+                        <option value="director">ผู้อำนวยการ (director)</option>
+                    </select>
+                    <input type="text" id="newPass" placeholder="รหัสผ่านใหม่ที่ต้องการตั้งค่า" style="margin: 0;">
+                    <button class="btn btn-yellow" style="margin: 0; display: inline-flex; align-items: center; gap: 8px;" onclick="changePass()"><i class="fa-solid fa-floppy-disk"></i> <span>บันทึกเปลี่ยนรหัส</span></button>
+                </div>
+            </div>
+
+            <!-- Backup & Restore Panel -->
+            <div id="backupPanel" style="display:none;" class="panel-card" style="background: rgba(239,246,255,0.7); border:1px solid #bfdbfe;">
+                <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-database"></i> สำรองและกู้คืนข้อมูลใบสมัคร</h3>
+                <div class="backup-actions">
+                    <button class="btn btn-blue" onclick="doBackup()" style="display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-file-arrow-down"></i> <span>Backup ข้อมูลใบสมัครทั้งหมด (.json)</span>
+                    </button>
+                    <label class="btn btn-yellow" style="cursor:pointer; text-align:center; padding:14px 28px; border-radius:16px; font-weight:700; display: inline-flex; align-items: center; gap: 8px;" for="restoreFileInput">
+                        <i class="fa-solid fa-file-arrow-up"></i> <span>Restore กู้คืนจากไฟล์ (.json)</span>
+                    </label>
+                    <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="doRestore(this)">
+                </div>
+                <p id="backupMsg" style="display:none;" class="msg-box"></p>
+            </div>
+
+            <!-- Data Table Grid Panel -->
+            <div class="panel-card table-panel" id="table-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <h3 style="margin: 0; display: inline-flex; align-items: center; gap: 8px;"><i class="fa-solid fa-clipboard-list"></i> <span>รายการตรวจสอบและอนุมัติใบสมัครเข้าเรียน</span></h3>
+                    <div id="filterResultCount" style="font-size: 0.88em; color: var(--text-muted); font-weight: 600;">
+                        แสดง 0 จาก 0 รายการ
+                    </div>
+                </div>
+
+                <!-- Search & Filter Toolbar -->
+                <div class="filter-toolbar" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; margin-bottom: 12px; align-items: center;">
+                    <input type="text" id="tableSearchInput" placeholder="ค้นหา ชื่อ-สกุล, รหัส, เลขบัตร ปชช., เบอร์โทร..." style="flex: 2; min-width: 220px; margin: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.9em;" oninput="applyFilters()">
+                    <select id="filterDocStatus" style="flex: 1; min-width: 150px; margin: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.9em;" onchange="applyFilters()">
+                        <option value="ALL">สถานะเอกสารทั้งหมด</option>
+                        <option value="รอตรวจสอบ">รอตรวจสอบ</option>
+                        <option value="เอกสารครบถ้วน">เอกสารครบถ้วน</option>
+                        <option value="เอกสารไม่ครบ">เอกสารไม่ครบ</option>
+                    </select>
+                    <select id="filterDirStatus" style="flex: 1; min-width: 150px; margin: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.9em;" onchange="applyFilters()">
+                        <option value="ALL">สถานะรับเข้าทั้งหมด</option>
+                        <option value="รอพิจารณา">รอพิจารณา</option>
+                        <option value="อนุมัติให้รับเข้าเรียน">อนุมัติให้รับเข้าเรียน</option>
+                        <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>รหัส</th>
+                                <th>ชื่อ-สกุลนักเรียน</th>
+                                <th>ระดับชั้น</th>
+                                <th>สถานะเอกสาร</th>
+                                <th>สถานะรับเข้าเรียน</th>
+                                <th style="text-align: center;">จัดการข้อมูล</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="6" align="center" style="padding: 24px; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin" style="margin-right: 8px; color: var(--primary-blue);"></i> กำลังโหลดข้อมูล...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Bar -->
+                <div class="pagination-container" id="paginationBar" style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(226, 232, 240, 0.7);">
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 0.88em; color: var(--text-muted);">
+                        <span>แสดงต่อหน้า:</span>
+                        <select id="pageSizeSelect" style="width: auto; margin: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9em;" onchange="changePageSize(this.value)">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <button class="btn btn-blue" id="btnPrevPage" onclick="prevPage()" style="padding: 7px 16px; margin: 0; font-size: 0.85em; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px;" disabled><i class="fa-solid fa-chevron-left"></i> ก่อนหน้า</button>
+                        <span id="pageInfo" style="font-weight: 600; font-size: 0.9em; color: var(--primary-blue);">หน้า 1 / 1</span>
+                        <button class="btn btn-blue" id="btnNextPage" onclick="nextPage()" style="padding: 7px 16px; margin: 0; font-size: 0.85em; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px;" disabled>ถัดไป <i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: EVALUATION MODAL -->
+    <div class="glass-panel" id="modalSection" style="max-width: 900px; margin: 30px auto;">
+        <h2 style="border-bottom: 2px solid rgba(30, 58, 138, 0.1); padding-bottom: 12px; margin-bottom: 20px; text-align: center;"><i class="fa-solid fa-file-circle-check" style="color:var(--primary-blue); margin-right:8px;"></i> ตรวจสอบและลงนามพิจารณาเอกสาร</h2>
+        
+        <div style="background: rgba(255,255,255,0.5); padding: 20px; border-radius: 16px; margin-bottom: 20px; box-shadow: var(--soft-shadow);">
+            <p style="font-size: 1.15em; margin: 0;"><strong>ชื่อนักเรียน:</strong> <span id="mName" style="color: var(--primary-blue); font-weight: 700;"></span></p>
+        </div>
+        
+        <div style="background: rgba(255, 255, 255, 0.65); padding: 22px; border-radius: 16px; margin-bottom: 20px; border-left: 5px solid var(--primary-light); box-shadow: var(--soft-shadow);">
+            <strong>ประวัติการศึกษาเดิม:</strong> <br>
+            <span id="mEducation" style="line-height: 1.8;"></span>
+        </div>
+        
+        <div style="background: #ffffff; padding: 22px; border-radius: 16px; margin-bottom: 25px; font-size: 0.95em; border: 2px dashed rgba(30,58,138,0.15); box-shadow: var(--inset-shadow);">
+            <strong><i class="fa-solid fa-paperclip" style="color:var(--primary-light); margin-right:6px;"></i> เอกสารแนบหลักฐาน (คลิกลิงค์เพื่อเปิดดูในหน้าใหม่):</strong> 
+            <div id="mDocs" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 12px;"></div>
+        </div>
+
+        <!-- Academic Staff Div -->
+        <div id="staffDiv" style="display:none; padding: 24px; border: 1px solid #bfdbfe; border-radius: 18px; background: rgba(239,246,255,0.65); margin-bottom: 20px;">
+            <label style="font-weight: bold; color: var(--primary-blue); font-size: 1.15em; margin-bottom: 15px;"><i class="fa-solid fa-user-pen" style="margin-right:6px;"></i> ส่วนประเมินงานสำหรับเจ้าหน้าที่วิชาการ</label>
+            
+            <label>ตรวจสอบความถูกต้องของเอกสารหลักฐาน:</label>
+            <select id="docStatus">
+                <option value="-">รอตรวจสอบ</option>
+                <option value="เอกสารครบถ้วน">เอกสารครบถ้วน</option>
+                <option value="เอกสารไม่ครบ">เอกสารไม่ครบ</option>
+            </select>
+            
+            <div style="background: #ffffff; padding: 22px; border-radius: 16px; margin-top: 20px; border: 1px solid #bfdbfe; box-shadow: var(--soft-shadow);">
+                <p style="margin-top:0; font-weight:bold; color: var(--primary-light); font-size: 1em;"><i class="fa-solid fa-file-lines" style="margin-right:6px;"></i> ข้อมูลสำหรับพิมพ์ในใบมอบตัวนักเรียน</p>
+                
+                <label>วันที่รับมอบตัวนักเรียน:</label>
+                <div style="display:flex; gap:12px; margin-bottom:12px; flex-wrap: wrap;">
+                    <input type="date" id="staffEnrollDateInput" style="margin:0; flex:1; min-width: 150px; cursor:pointer;">
+                    <input type="text" id="staffEnrollDate" placeholder="แสดงผลอัตโนมัติ (เช่น 16 พฤษภาคม 2567)" style="margin:0; flex:1.5; min-width: 200px; background:#f1f5f9; pointer-events:none;" readonly>
+                </div>
+                
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <label style="margin:0; font-weight:600; font-size:0.95em; color:var(--text-dark);">เลขประจำตัวนักเรียน (5 หลัก ออกโดยโรงเรียน - เจ้าหน้าที่กรอกเอง):</label>
+                    <span id="studentIdStatusBadge" style="font-size:0.78rem; padding:3px 10px; border-radius:9999px; background:#eff6ff; color:#2563eb; font-weight:600; display:none;"></span>
+                </div>
+                <div style="display:flex; gap:12px; margin-bottom:18px; align-items:center; flex-wrap:wrap;">
+                    <div style="flex:0 0 240px; min-width:200px;">
+                        <input type="text" id="staffStudentID" maxlength="5" inputmode="numeric" placeholder="" style="margin:0; width:100%; height:48px; box-sizing:border-box; letter-spacing:4px; font-family:'Outfit', monospace; font-weight:800; font-size:1.3rem; text-align:center; color:var(--primary-blue); background:#ffffff; border:2px solid #3b82f6; border-radius:12px; box-shadow:0 2px 8px rgba(59,130,246,0.15);">
+                    </div>
+                    <span style="font-size:0.85em; color:var(--text-muted);"><i class="fa-solid fa-pen" style="color:var(--primary-light); margin-right:4px;"></i> เจ้าหน้าที่วิชาการเป็นผู้กำหนดและกรอกเลขประจำตัว 5 หลัก</span>
+                    <span id="btnAutoAssignID" style="display:none;"></span>
+                </div>
+                
+                <label style="font-weight:bold; color:#1e40af;">ประเภทแผนการจัดห้องเรียน / หลักสูตร (ส่งเข้า curriculum_id):</label>
+                <div id="staffClassTypeRadioContainer" style="margin: 10px 0 20px; display:flex; gap:10px 18px; flex-wrap: wrap; padding:12px; background:#f8fafc; border:1px solid #bfdbfe; border-radius:8px;">
+                    <label style="font-weight:normal; margin:0; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="staffClassType" value="ห้องเรียนปกติ" style="width: auto; margin:0;" > ห้องเรียนปกติ
+                    </label>
+                    <label style="font-weight:normal; margin:0; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="staffClassType" value="CEC" style="width: auto; margin:0;" > ห้องเรียน CEC
+                    </label>
+                    <label style="font-weight:normal; margin:0; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="staffClassType" value="EP/MEP" style="width: auto; margin:0;" > EP / MEP
+                    </label>
+                    <label style="font-weight:normal; margin:0; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="staffClassType" value="GIFTED" style="width: auto; margin:0;" > GIFTED (วิทย์-คณิต)
+                    </label>
+                    <label style="font-weight:normal; margin:0; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="staffClassType" value="STEM" style="width: auto; margin:0;" > STEM & Digital
+                    </label>
+                </div>
+                
+                <label>ประเภทและสถานะของนักเรียน:</label>
+                <div style="margin: 10px 0 20px; display:flex; gap:20px; flex-wrap: wrap;">
+                    <label style="font-weight:normal; margin:0; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="staffStudentType" value="นักเรียนใหม่" style="width: auto; margin:0;" onchange="onStudentTypeChanged(this.value)"> นักเรียนใหม่
+                    </label>
+                    <label style="font-weight:normal; margin:0; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="radio" name="staffStudentType" value="นักเรียนเก่า" style="width: auto; margin:0;" onchange="onStudentTypeChanged(this.value)"> นักเรียนเก่า
+                    </label>
+                </div>
+
+                <hr style="border:none; border-top:1px dashed rgba(191,219,254,0.35); margin:20px 0;">
+                <p style="margin:0 0 10px; font-weight:bold; color:#1e40af; font-size:0.95em;"><i class="fa-solid fa-folder-tree" style="margin-right:6px;"></i> การจัดระดับชั้นและจัดห้องเรียนในระบบฐานข้อมูล</p>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:15px; margin-bottom:12px;">
+                    <div>
+                        <label style="margin:0 0 4px 0;">ระดับชั้นเรียน:</label>
+                        <select id="staffGradeLevel" style="margin:0; width:100%;">
+                            <option value="">-- เลือกระดับชั้น --</option>
+                            <option value="เตรียมอนุบาล">เตรียมอนุบาล</option>
+                            <optgroup label="ระดับอนุบาล">
+                                <option value="อนุบาล 1">อนุบาล 1</option>
+                                <option value="อนุบาล 2">อนุบาล 2</option>
+                                <option value="อนุบาล 3">อนุบาล 3</option>
+                            </optgroup>
+                            <optgroup label="ระดับประถมศึกษา">
+                                <option value="ประถมศึกษาปีที่ 1">ประถมศึกษาปีที่ 1</option>
+                                <option value="ประถมศึกษาปีที่ 2">ประถมศึกษาปีที่ 2</option>
+                                <option value="ประถมศึกษาปีที่ 3">ประถมศึกษาปีที่ 3</option>
+                                <option value="ประถมศึกษาปีที่ 4">ประถมศึกษาปีที่ 4</option>
+                                <option value="ประถมศึกษาปีที่ 5">ประถมศึกษาปีที่ 5</option>
+                                <option value="ประถมศึกษาปีที่ 6">ประถมศึกษาปีที่ 6</option>
+                            </optgroup>
+                            <optgroup label="ระดับมัธยมศึกษา">
+                                <option value="มัธยมศึกษาปีที่ 1">มัธยมศึกษาปีที่ 1</option>
+                                <option value="มัธยมศึกษาปีที่ 2">มัธยมศึกษาปีที่ 2</option>
+                                <option value="มัธยมศึกษาปีที่ 3">มัธยมศึกษาปีที่ 3</option>
+                                <option value="มัธยมศึกษาปีที่ 4">มัธยมศึกษาปีที่ 4</option>
+                                <option value="มัธยมศึกษาปีที่ 5">มัธยมศึกษาปีที่ 5</option>
+                                <option value="มัธยมศึกษาปีที่ 6">มัธยมศึกษาปีที่ 6</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="margin:0 0 4px 0;">ห้องเรียน (เช่น 1/1, 3):</label>
+                        <input type="text" id="staffClassRoom" placeholder="ระบุเลขห้องเรียน" style="margin:0; width:100%;">
+                    </div>
+                </div>
+
+            <!-- Signature block -->
+            <div style="margin-top: 20px; text-align: center;">
+                <label style="margin-bottom: 8px;">ลายเซ็นผู้ตรวจเอกสาร (เจ้าหน้าที่วิชาการ):</label>
+                <img id="staffSigShow" src="" style="display:none; max-height:110px; border:1px solid #cbd5e1; border-radius: 12px; background:#fff; margin: 10px auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.05));">
+                <div style="display: flex; justify-content: center; margin: 10px 0;">
+                    <canvas id="staffCanvas" height="150" style="display:none;"></canvas>
+                </div>
+                <button id="btnStaffClear" class="btn btn-yellow" style="display:none; padding:6px 15px; width:auto; font-size:0.85em;" onclick="clearCanvas('staffCanvas')"><i class="fa-solid fa-eraser"></i> เซ็นใหม่ / ลบภาพลายเซ็น</button>
+            </div>
+        </div>
+
+        <!-- Director Div -->
+        <div id="dirDiv" style="display:none; margin-top: 20px; padding: 24px; border: 1px solid #cbd5e1; border-radius: 18px; background: rgba(248,250,252,0.85); box-shadow: var(--soft-shadow);">
+            <label style="font-weight: bold; font-size: 1.15em; display:block; margin-bottom:15px; color: var(--primary-blue);"><i class="fa-solid fa-user-tie" style="margin-right:6px;"></i> ผลการพิจารณาตัดสินอนุมัติ (สำหรับผู้อำนวยการ)</label>
+            
+            <div style="display:flex; gap:25px; margin: 15px 0 25px; flex-wrap: wrap;">
+                <label style="cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:8px; margin:0;">
+                    <input type="radio" name="dirStatusRadio" value="อนุมัติให้รับเข้าเรียน" style="width:auto; margin:0;"> <i class="fa-solid fa-circle-check" style="color:var(--success);"></i> อนุมัติให้รับเข้าเรียน
+                </label>
+                <label style="cursor:pointer; font-weight:600; color:#ef4444; display:inline-flex; align-items:center; gap:8px; margin:0;">
+                    <input type="radio" name="dirStatusRadio" value="ไม่อนุมัติ" style="width:auto; margin:0;"> <i class="fa-solid fa-circle-xmark"></i> ไม่อนุมัติรับเข้าเรียน
+                </label>
+            </div>
+
+            <!-- Signature block -->
+            <div style="margin-top: 20px; text-align: center;">
+                <label style="margin-bottom: 8px;">ลายเซ็นอนุมัติ (ผู้อำนวยการโรงเรียน):</label>
+                <img id="dirSigShow" src="" style="display:none; max-height:110px; border:1px solid #cbd5e1; border-radius:12px; background:#fff; margin:10px auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.05));">
+                <div style="display: flex; justify-content: center; margin:10px 0;">
+                    <canvas id="dirCanvas" height="150" style="display:none;"></canvas>
+                </div>
+                <button id="btnDirClear" class="btn btn-yellow" style="display:none; padding:6px 15px; width:auto; font-size:0.85em;" onclick="clearCanvas('dirCanvas')"><i class="fa-solid fa-eraser"></i> เซ็นใหม่ / ลบภาพลายเซ็น</button>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:15px; margin-top:35px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-green" style="max-width: 220px;" onclick="saveData()"><i class="fa-solid fa-floppy-disk"></i> บันทึกการพิจารณา</button>
+            <button type="button" class="btn btn-blue" id="btnModalImport" style="max-width: 260px; background: linear-gradient(135deg, #8b5cf6, #5b21b6); display:none;" onclick="saveAndImport()"><i class="fa-solid fa-cloud-arrow-up"></i> ส่งเข้าฐานข้อมูล</button>
+            <button class="btn btn-red" style="max-width: 180px;" onclick="closeModal()"><i class="fa-solid fa-arrow-left"></i> ย้อนกลับ</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS INTEGRATION -->
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./dashboard-app.js"></script>
+
+    <!-- SITA Notification DOM Elements -->
+    <div class="sita-toast-container" id="sitaToastContainer" aria-live="polite"></div>
+    <div class="sita-modal-backdrop" id="sitaModalBackdrop" onclick="closeSitaModal()"></div>
+    <div class="sita-modal" id="sitaModal" role="dialog" aria-modal="true">
+        <div class="sita-modal-content">
+            <div class="sita-modal-icon" id="sitaModalIcon"><i class="fa-solid fa-circle-info" style="color:#3b82f6; font-size:2.6rem;"></i></div>
+            <h3 class="sita-modal-title" id="sitaModalTitle">แจ้งเตือน</h3>
+            <p class="sita-modal-body" id="sitaModalBody"></p>
+            <div class="sita-modal-actions">
+                <button type="button" class="sita-modal-btn sita-btn-cancel" id="sitaModalCancelBtn" onclick="closeSitaModal()" style="display:none;">ยกเลิก</button>
+                <button type="button" class="sita-modal-btn sita-btn-ok" id="sitaModalOkBtn" onclick="closeSitaModal()">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
