@@ -113,6 +113,7 @@ Deno.serve(async (req: Request) => {
           const cls = String(row.room || "").trim();
           if (!cls || INACTIVE_STATUSES.has(sts)) continue;
           if (!row.student_id && !row.first_name) continue;
+          const parentJson = (row.parent_json || {}) as Record<string, unknown>;
           cleanData.push({
             sheetRow: row.id,
             classStr: cls,
@@ -124,6 +125,14 @@ Deno.serve(async (req: Request) => {
             status: sts,
             isRetained: sts === "ซ้ำชั้น",
             scoreStatus: row.score_status || "ครบ",
+            phone: String(row.phone || ""),
+            nationalId: String(row.national_id || ""),
+            nickname: String(row.nickname || ""),
+            gender: String(row.gender || ""),
+            enrolledDate: String(row.enrolled_date || ""),
+            cardNumber: String(row.card_number || ""),
+            parentName: String(parentJson.name || ""),
+            parentPhone: String(parentJson.phone || ""),
           });
         }
         sortAndRenumber(cleanData);
@@ -291,6 +300,97 @@ Deno.serve(async (req: Request) => {
           timestamp: new Date(r.created_at).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" }),
           action: `${r.action}: ${r.detail}`.trim(),
         })));
+      }
+
+      case "createStudent": {
+        const rec = (args[0] || {}) as Record<string, unknown>;
+        const sid = String(rec.id || rec.student_id || "").trim();
+        const cls = String(rec.classStr || rec.room || "").trim();
+        const fname = String(rec.fname || rec.first_name || "").trim();
+        const lname = String(rec.lname || rec.last_name || "").trim();
+        if (!sid || !cls || !fname) {
+          return jsonRes({ success: false, message: "กรุณาระบุรหัสนักเรียน ชั้นเรียน และชื่อ" });
+        }
+        const { data: existing } = await supabase
+          .from("students")
+          .select("id")
+          .eq("student_id", sid)
+          .maybeSingle();
+        if (existing) {
+          return jsonRes({ success: false, message: `รหัสนักเรียน ${sid} มีอยู่ในระบบแล้ว` });
+        }
+        const { error } = await supabase.from("students").insert({
+          student_id: sid,
+          room: cls,
+          seat_no: String(rec.no || rec.seat_no || ""),
+          prefix: String(rec.title || rec.prefix || ""),
+          first_name: fname,
+          last_name: lname,
+          nickname: String(rec.nickname || ""),
+          gender: String(rec.gender || ""),
+          national_id: String(rec.nationalId || rec.national_id || ""),
+          phone: String(rec.phone || ""),
+          status: String(rec.status || "กำลังศึกษา"),
+          parent_json: {
+            name: String(rec.parentName || ""),
+            phone: String(rec.parentPhone || ""),
+          },
+          health_json: {},
+          extra_json: {},
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+        await writeRosterLog("createStudent", `เพิ่มนักเรียน ${sid} (${cls}) ${fname} ${lname}`);
+        return jsonRes({ success: true, id: sid, message: `เพิ่มนักเรียน ${sid} เรียบร้อยแล้ว` });
+      }
+
+      case "updateStudentProfile": {
+        const rec = (args[0] || {}) as Record<string, unknown>;
+        const sheetRow = rec.sheetRow;
+        const sid = String(rec.id || rec.student_id || "").trim();
+        if (!sheetRow && !sid) {
+          return jsonRes({ success: false, message: "ไม่พบข้อมูลอ้างอิงนักเรียน" });
+        }
+        const patch: Record<string, unknown> = {
+          room: String(rec.classStr || rec.room || "").trim(),
+          seat_no: String(rec.no || rec.seat_no || ""),
+          student_id: sid,
+          prefix: String(rec.title || rec.prefix || ""),
+          first_name: String(rec.fname || rec.first_name || "").trim(),
+          last_name: String(rec.lname || rec.last_name || "").trim(),
+          nickname: String(rec.nickname || ""),
+          gender: String(rec.gender || ""),
+          national_id: String(rec.nationalId || rec.national_id || ""),
+          phone: String(rec.phone || ""),
+          status: String(rec.status || "กำลังศึกษา"),
+          parent_json: {
+            name: String(rec.parentName || ""),
+            phone: String(rec.parentPhone || ""),
+          },
+          updated_at: new Date().toISOString(),
+        };
+        const q = sheetRow
+          ? supabase.from("students").update(patch).eq("id", sheetRow)
+          : supabase.from("students").update(patch).eq("student_id", sid);
+        const { error } = await q;
+        if (error) throw error;
+        await writeRosterLog("updateStudentProfile", `แก้ไขประวัตินักเรียน ${sid} (${patch.room})`);
+        return jsonRes({ success: true, message: `บันทึกข้อมูลนักเรียน ${sid} เรียบร้อยแล้ว` });
+      }
+
+      case "deleteStudent": {
+        const sheetRow = args[0];
+        const sid = String(args[1] || "").trim();
+        if (!sheetRow && !sid) {
+          return jsonRes({ success: false, message: "ไม่พบข้อมูลอ้างอิงที่ต้องการลบ" });
+        }
+        const q = sheetRow
+          ? supabase.from("students").delete().eq("id", sheetRow)
+          : supabase.from("students").delete().eq("student_id", sid);
+        const { error } = await q;
+        if (error) throw error;
+        await writeRosterLog("deleteStudent", `ลบประวัตินักเรียน ${sid || sheetRow}`);
+        return jsonRes({ success: true, message: `ลบข้อมูลนักเรียน ${sid || ""} เรียบร้อยแล้ว` });
       }
 
       default:

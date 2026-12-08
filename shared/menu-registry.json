@@ -19,5 +19,6 @@
   { "menu_key": "welfare-shop", "parent_app_id": null, "title": "ร้านค้าสวัสดิการ", "category": "welfare", "icon": "fa-store", "color_class": "ic-rose", "route_url": "./apps/welfare-shop/index.html", "sort_order": 170 },
   { "menu_key": "nurse", "parent_app_id": null, "title": "ห้องพยาบาล", "category": "welfare", "icon": "fa-first-aid", "color_class": "ic-emerald", "route_url": "./apps/nurse/index.html", "sort_order": 180 },
   { "menu_key": "topup", "parent_app_id": null, "title": "ระบบเติมเงิน", "category": "welfare", "icon": "fa-credit-card", "color_class": "ic-rose", "route_url": "./apps/topup/index.html", "sort_order": 190 },
-  { "menu_key": "kindergarten", "parent_app_id": null, "title": "พัฒนาการปฐมวัย", "category": "kindergarten", "icon": "fa-child", "color_class": "ic-orange", "route_url": "./apps/kindergarten/index.html", "sort_order": 200 }
+  { "menu_key": "kindergarten", "parent_app_id": null, "title": "พัฒนาการปฐมวัย", "category": "kindergarten", "icon": "fa-child", "color_class": "ic-orange", "route_url": "./apps/kindergarten/index.html", "sort_order": 200 },
+  { "menu_key": "hr:apply", "parent_app_id": "hr", "title": "สมัครงานบุคลากร", "category": "general", "icon": "fa-file-signature", "color_class": "ic-emerald", "route_url": "./apps/hr/index.html?mode=apply", "sort_order": 210 }
 ]

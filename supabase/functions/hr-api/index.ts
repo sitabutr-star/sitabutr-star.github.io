@@ -69,6 +69,68 @@ function mapTeacherRow(t: Record<string, unknown>, idx: number) {
   };
 }
 
+function mapAppRow(a: Record<string, unknown>, idx: number) {
+  const raw = (a.raw_json || {}) as Record<string, unknown>;
+  const fn = String(raw.firstName || "").trim();
+  const ln = String(raw.lastName || "").trim();
+  const prefix = String(raw.prefix || "").trim();
+  const fullName = String(a.applicant_name || `${prefix}${fn} ${ln}`).trim();
+  return {
+    rowIndex: idx + 1,
+    staffId: String(a.id || ""),
+    isApplicant: true,
+    department: String(raw.department || "ผู้สมัครงานรอพิจารณา"),
+    position: String(a.position_applied || raw.position || "ผู้สมัครงาน"),
+    positionCode: String(raw.positionCode || ""),
+    prefix,
+    firstName: fn || fullName,
+    lastName: ln,
+    fullName,
+    firstNameEn: String(raw.firstNameEn || ""),
+    lastNameEn: String(raw.lastNameEn || ""),
+    citizenId: String(raw.citizenId || ""),
+    passportNo: String(raw.passportNo || ""),
+    passportCountry: String(raw.passportCountry || ""),
+    licenseNo: String(raw.licenseNo || ""),
+    licenseIssueDate: String(raw.licenseIssueDate || ""),
+    licenseExpireDate: String(raw.licenseExpireDate || ""),
+    ssoNo: String(raw.ssoNo || ""),
+    bankAccount: String(raw.bankAccount || ""),
+    birthDate: String(raw.birthDate || ""),
+    bloodGroup: String(raw.bloodGroup || ""),
+    nationality: String(raw.nationality || "ไทย"),
+    race: String(raw.race || "ไทย"),
+    religion: String(raw.religion || "พุทธ"),
+    maritalStatus: String(raw.maritalStatus || ""),
+    age: String(raw.age || ""),
+    education: String(raw.education || ""),
+    subjectGroup: String(raw.subjectGroup || ""),
+    status: String(a.status || "รอพิจารณา"),
+    startDate: String(raw.startDate || ""),
+    retireDate: String(raw.retireDate || ""),
+    phone: String(a.phone || raw.phone || ""),
+    email: String(a.email || raw.email || ""),
+    address: String(raw.address || ""),
+    photoUrl: String(raw.photoUrl || ""),
+  };
+}
+
+async function generateNextStaffId(sb: ReturnType<typeof getSupabase>): Promise<string> {
+  const { data } = await sb.from("teachers").select("teacher_id");
+  const existing = new Set((data || []).map((r) => String(r.teacher_id || "").trim().toUpperCase()));
+  let maxNum = 0;
+  for (const id of existing) {
+    const m = id.match(/^SB(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n > maxNum) maxNum = n;
+    }
+  }
+  let next = maxNum + 1;
+  while (existing.has(`SB${String(next).padStart(3, "0")}`)) next++;
+  return `SB${String(next).padStart(3, "0")}`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -109,15 +171,23 @@ Deno.serve(async (req) => {
       }
 
       case "getInitialDashboardData": {
-        const { data, error } = await sb.from("teachers").select("*").order("seq_no");
+        const [{ data, error }, { data: appsData }] = await Promise.all([
+          sb.from("teachers").select("*").order("seq_no"),
+          sb.from("hr_job_applications").select("*").order("created_at", { ascending: false }),
+        ]);
         if (error) throw error;
         const rows = (data || []).map((t, i) => mapTeacherRow(t, i));
+        const appRows = (appsData || []).map((a, i) => mapAppRow(a, i));
         const depts = Array.from(new Set(rows.map((r) => r.department).filter(Boolean)));
         const positions = Array.from(new Set(rows.map((r) => r.position).filter(Boolean)));
         const positionCounts: Record<string, number> = {};
-        let totalApplicants = 0;
+        const groupCounts: Record<string, number> = { __ALL__: rows.length, __EMPTY__: 0, __APPLICANTS__: appRows.length };
+        let totalApplicants = appRows.length;
         let activeStaffCount = 0;
         for (const r of rows) {
+          const rawType = String((data || [])[r.rowIndex - 2]?.staff_type ?? "").trim();
+          if (!rawType) groupCounts.__EMPTY__++;
+          else groupCounts[rawType] = (groupCounts[rawType] || 0) + 1;
           if (r.status.includes("ผู้สมัคร") || r.status.includes("รอการ")) totalApplicants++;
           else activeStaffCount++;
           positionCounts[r.position] = (positionCounts[r.position] || 0) + 1;
@@ -129,6 +199,7 @@ Deno.serve(async (req) => {
           schoolLogo: "https://i.postimg.cc/GhZgMM3p/tra-rr.png",
           departments: depts,
           positions,
+          groupCounts,
           stats: {
             totalStaff: rows.length,
             activeStaffCount,
@@ -147,21 +218,37 @@ Deno.serve(async (req) => {
         const department = String(p.department || "").trim();
         const statusFilter = String(p.status || "").trim();
 
-        const { data, error } = await sb.from("teachers").select("*").order("seq_no");
+        const [{ data, error }, { data: appsData }] = await Promise.all([
+          sb.from("teachers").select("*").order("seq_no"),
+          sb.from("hr_job_applications").select("*").order("created_at", { ascending: false }),
+        ]);
         if (error) throw error;
-        const all = (data || []).map((t, i) => mapTeacherRow(t, i));
-        const departments = Array.from(new Set(all.map((r) => r.department).filter(Boolean)));
+        const rawList = data || [];
+        const all = rawList.map((t, i) => ({ ...mapTeacherRow(t, i), _rawStaffType: String(t.staff_type ?? "").trim() }));
+        const appRows = (appsData || []).map((a, i) => ({ ...mapAppRow(a, i), _rawStaffType: "__APPLICANTS__" }));
+
+        const groupCounts: Record<string, number> = { __ALL__: all.length, __EMPTY__: 0, __APPLICANTS__: appRows.length };
+        for (const r of all) {
+          if (!r._rawStaffType) groupCounts.__EMPTY__++;
+          else groupCounts[r._rawStaffType] = (groupCounts[r._rawStaffType] || 0) + 1;
+        }
+        const departments = Array.from(new Set(all.map((r) => r._rawStaffType).filter(Boolean)));
         const statuses = Array.from(new Set(all.map((r) => r.status).filter(Boolean)));
 
-        let filtered = all;
-        if (department) filtered = filtered.filter((r) => r.department === department);
-        if (statusFilter) {
-          if (statusFilter === "ครู") {
-            filtered = filtered.filter((r) => !r.status.includes("ผู้สมัคร") && !r.status.includes("รอการ"));
-          } else if (statusFilter === "ผู้สมัครงาน") {
-            filtered = filtered.filter((r) => r.status.includes("ผู้สมัคร") || r.status.includes("รอการ"));
-          } else {
-            filtered = filtered.filter((r) => r.status === statusFilter);
+        let filtered: any[] = [];
+        if (department === "__APPLICANTS__" || statusFilter === "ผู้สมัครงาน") {
+          filtered = appRows;
+        } else if (department === "__EMPTY__") {
+          filtered = all.filter((r) => !r._rawStaffType);
+        } else {
+          filtered = all;
+          if (department) filtered = filtered.filter((r) => r._rawStaffType === department || r.department === department);
+          if (statusFilter) {
+            if (statusFilter === "ครู") {
+              filtered = filtered.filter((r) => !r.status.includes("ผู้สมัคร") && !r.status.includes("รอการ"));
+            } else {
+              filtered = filtered.filter((r) => r.status === statusFilter);
+            }
           }
         }
         if (search) {
@@ -180,6 +267,7 @@ Deno.serve(async (req) => {
           currentPage: page,
           departments,
           statuses,
+          groupCounts,
         });
       }
 
@@ -194,32 +282,104 @@ Deno.serve(async (req) => {
 
       case "saveStaffBatch": {
         const item = (args[0] || {}) as Record<string, unknown>;
-        const sid = String(item.staffId || `SB${Date.now()}`).trim();
+        const rawSid = String(item.staffId || "").trim();
+        const sid = rawSid || (await generateNextStaffId(sb));
+        if (sid.startsWith("APP-")) {
+          const { error } = await sb
+            .from("hr_job_applications")
+            .update({
+              applicant_name: String(item.fullName || `${item.prefix || ""}${item.firstName || ""} ${item.lastName || ""}`.trim()),
+              position_applied: String(item.position || ""),
+              phone: String(item.phone || ""),
+              email: String(item.email || ""),
+              status: String(item.status || "รอพิจารณา"),
+              raw_json: item,
+            })
+            .eq("id", sid);
+          if (error) throw error;
+          return respond({ success: true, staffId: sid, message: "อัปเดตข้อมูลผู้สมัครงานเรียบร้อยแล้ว" });
+        }
+        const phoneStr = String(item.phone || "").trim();
+        const deptStr = item.department !== undefined ? String(item.department).trim() : "ครูและบุคลากรทางการศึกษา";
         const { error } = await sb.from("teachers").upsert(
           {
             teacher_id: sid,
             prefix: String(item.prefix || ""),
             first_name: String(item.firstName || ""),
             last_name: String(item.lastName || ""),
-            phone: String(item.phone || ""),
-            staff_type: String(item.department || "ครูและบุคลากรทางการศึกษา"),
+            phone: phoneStr,
+            staff_type: deptStr,
             position: String(item.position || "ครูผู้สอน"),
             email: String(item.email || ""),
             national_id: String(item.citizenId || ""),
-            extra_json: item,
+            extra_json: { ...item, staffId: sid, department: deptStr, phone: phoneStr },
             updated_at: new Date().toISOString(),
           },
           { onConflict: "teacher_id" },
         );
         if (error) throw error;
-        return respond({ success: true, staffId: sid, message: "บันทึกข้อมูลบุคลากรเรียบร้อยแล้ว" });
+        return respond({ success: true, staffId: sid, message: `บันทึกข้อมูลบุคลากร (${sid}) เรียบร้อยแล้ว` });
       }
 
       case "deleteStaffRecord": {
         const sid = String(args[0] || "").trim();
+        if (!sid) return respond({ success: false, message: "กรุณาระบุรหัสบุคลากร" });
+        if (sid.toUpperCase() === "SB020" || sid.toLowerCase() === "admin") {
+          return respond({ success: false, message: "ไม่สามารถลบบัญชีผู้ดูแลระบบหลัก (SB020 / admin) ได้" });
+        }
+        if (sid.startsWith("APP-")) {
+          const { error } = await sb.from("hr_job_applications").delete().eq("id", sid);
+          if (error) throw error;
+          return respond({ success: true, staffId: sid, message: "ลบใบสมัครงานเรียบร้อยแล้ว" });
+        }
         const { error } = await sb.from("teachers").delete().eq("teacher_id", sid);
         if (error) throw error;
-        return respond({ success: true, staffId: sid });
+        return respond({ success: true, staffId: sid, message: `ลบข้อมูลบุคลากร ${sid} เรียบร้อยแล้ว` });
+      }
+
+      case "approveJobApplication": {
+        const appId = String(args[0] || "").trim();
+        const assignedDept = String(args[1] || "").trim();
+        const customStaffId = String(args[2] || "").trim();
+        if (!appId) return respond({ success: false, message: "ไม่พบรหัสใบสมัครงาน" });
+        const { data: appRow, error: fetchErr } = await sb
+          .from("hr_job_applications")
+          .select("*")
+          .eq("id", appId)
+          .maybeSingle();
+        if (fetchErr) throw fetchErr;
+        if (!appRow) return respond({ success: false, message: "ไม่พบข้อมูลใบสมัครงานในระบบ" });
+        const raw = (appRow.raw_json || {}) as Record<string, unknown>;
+        const newSid = customStaffId || (await generateNextStaffId(sb));
+        const deptFinal = assignedDept || String(raw.department || "ครูและบุคลากรทางการศึกษา").trim();
+        const firstName = String(raw.firstName || appRow.applicant_name || "").trim();
+        const lastName = String(raw.lastName || "").trim();
+        const { error: insErr } = await sb.from("teachers").upsert(
+          {
+            teacher_id: newSid,
+            prefix: String(raw.prefix || ""),
+            first_name: firstName,
+            last_name: lastName,
+            phone: String(appRow.phone || raw.phone || ""),
+            staff_type: deptFinal,
+            position: String(appRow.position_applied || raw.position || "ครูผู้สอน"),
+            email: String(appRow.email || raw.email || ""),
+            national_id: String(raw.citizenId || ""),
+            extra_json: { ...raw, staffId: newSid, department: deptFinal, status: "ปฏิบัติงาน" },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "teacher_id" },
+        );
+        if (insErr) throw insErr;
+        await sb.from("hr_job_applications").delete().eq("id", appId);
+        await sb.from("activity_logs").insert({
+          role: "HR",
+          user_id: newSid,
+          user_name: `${firstName} ${lastName}`.trim(),
+          action: "approveJobApplication",
+          detail: `อนุมัติใบสมัคร ${appId} -> รหัสบุคลากร ${newSid} (${deptFinal})`,
+        });
+        return respond({ success: true, staffId: newSid, message: `อนุมัติรับเข้าเป็นบุคลากรเรียบร้อย (${newSid})` });
       }
 
       case "getStaffDocuments": {

@@ -1149,7 +1149,7 @@
 
           <button type="button" id="btn-student-access" class="btn-secondary-full">
             <i class="fas fa-user-graduate"></i>
-            <span>เข้าใช้งานสำหรับนักเรียน / บุคคลทั่วไป (สอบ / เลือกตั้ง / สมัครเรียน)</span>
+            <span>เข้าใช้งานสำหรับนักเรียน / บุคคลทั่วไป (สอบ / เลือกตั้ง / สมัครเรียน / สมัครงานบุคลากร)</span>
           </button>
 
           <button type="button" id="btn-login-pwa-guide" class="btn-secondary-full">
@@ -1284,6 +1284,10 @@
             <a href="#pr" data-app="pr" data-title="ระบบประชาสัมพันธ์ผู้ปกครอง" class="nav-item" title="ระบบประชาสัมพันธ์ผู้ปกครอง" data-keywords="ประชาสัมพันธ์ ข่าวสาร ประกาศ pr">
               <span class="nav-icon ic-blue"><i class="fas fa-bullhorn"></i></span>
               <span class="nav-label">ประชาสัมพันธ์</span>
+            </a>
+            <a href="#hr:apply" data-app="hr:apply" data-route="./apps/hr/index.html?mode=apply" data-title="สมัครงานบุคลากร" class="nav-item" title="สมัครงานบุคลากร" data-keywords="สมัครงาน บุคลากร ครู job apply hr">
+              <span class="nav-icon ic-emerald"><i class="fas fa-file-signature"></i></span>
+              <span class="nav-label">สมัครงานบุคลากร</span>
             </a>
             <a href="#id-card" data-app="id-card" data-title="ระบบทำบัตรประจำตัวนักเรียนและครู" class="nav-item" title="ระบบทำบัตรประจำตัว" data-keywords="บัตรประจำตัว id card">
               <span class="nav-icon ic-indigo"><i class="fas fa-id-card"></i></span>
@@ -1509,7 +1513,7 @@
 
   <script>
     (function () {
-      var DEFAULT_STUDENT_APPS = ["exam", "election", "admission", "pr"];
+      var DEFAULT_STUDENT_APPS = ["exam", "election", "admission", "pr", "hr:apply"];
       var currentUser = null;
       var currentQuery = "";
       var activeAppSlug = "";
@@ -1623,6 +1627,8 @@
           url = "./apps/exam/index.html?mode=" + (currentUser.isGuest ? "student" : "teacher");
         } else if (slug === "exam:admin") {
           url = "./apps/exam/index.html?mode=admin";
+        } else if (slug === "hr:apply") {
+          url = "./apps/hr/index.html?mode=apply";
         }
         frame.onload = function () {
           try {

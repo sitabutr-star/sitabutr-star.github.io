@@ -37,6 +37,7 @@ const ALL_APPS = [
   { id: "election", title: "ระบบเลือกตั้งสภานักเรียน", category: "ฝ่ายบริการกิจการนักเรียน" },
   { id: "attendance", title: "ระบบเช็คชื่อนักเรียน", category: "ฝ่ายบริการกิจการนักเรียน" },
   { id: "hr", title: "ระบบข้อมูลบุคลากร", category: "ฝ่ายบริหารงานงบประมาณและบุคคล" },
+  { id: "hr:apply", title: "สมัครงานบุคลากร (บุคคลทั่วไป)", category: "ฝ่ายบริหารงานทั่วไปและสื่อสารองค์กร" },
   { id: "leave", title: "ระบบลางานออนไลน์", category: "ฝ่ายบริหารงานงบประมาณและบุคคล" },
   { id: "work-attendance", title: "ระบบเข้างาน", category: "ฝ่ายบริหารงานงบประมาณและบุคคล" },
   { id: "duty-log", title: "ระบบบันทึกเวรประจำวัน", category: "ฝ่ายบริหารงานทั่วไปและสื่อสารองค์กร" },
@@ -260,7 +261,7 @@ Deno.serve(async (req) => {
         return respond({
           success: true,
           roleGroup: "นักเรียน",
-          allowedApps: allowedApps.length ? allowedApps : ["exam", "election", "admission", "pr"],
+          allowedApps: allowedApps.length ? allowedApps : ["exam", "election", "admission", "pr", "hr:apply"],
           apps: ALL_APPS,
           groups: ALL_GROUPS,
         });

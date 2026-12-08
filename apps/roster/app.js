@@ -114,26 +114,53 @@
       return;
     }
 
+    renderRosterRows(currentData, room);
+  }
+
+  function applyRosterSearch() {
+    const q = (document.getElementById('rosterSearch')?.value || '').trim().toLowerCase();
+    const room = document.getElementById('roomSelect').value;
+    const list = !q ? currentData : currentData.filter(r =>
+      `${r.id} ${r.title} ${r.fname} ${r.lname} ${r.nickname || ''} ${r.phone || ''} ${r.classStr || ''}`.toLowerCase().includes(q)
+    );
+    renderRosterRows(list, room);
+  }
+
+  function renderRosterRows(list, room) {
+    if (!list.length) {
+      document.getElementById('table-container').innerHTML =
+        '<div style="text-align:center;padding:30px;font-weight:600;color:var(--slate-400);">ไม่พบรายชื่อนักเรียนที่ตรงกับคำค้นหา</div>';
+      document.getElementById('selBar').style.display = 'none';
+      return;
+    }
+
     let html = `<table>
       <thead><tr>
-        <th width="8%">เลือก</th>
-        <th width="10%">เลขที่</th>
-        <th width="16%">รหัสนักศึกษา</th>
-        <th width="16%">คำนำหน้า</th>
-        <th width="25%">ชื่อ</th>
-        <th width="25%">นามสกุล</th>
+        <th width="6%">เลือก</th>
+        <th width="8%">เลขที่</th>
+        <th width="14%">รหัสนักศึกษา</th>
+        <th width="12%">คำนำหน้า</th>
+        <th width="20%">ชื่อ</th>
+        <th width="20%">นามสกุล</th>
+        <th width="20%">จัดการ</th>
       </tr></thead><tbody>`;
 
-    currentData.forEach((row, i) => {
+    list.forEach((row) => {
+      const idx = currentData.indexOf(row);
+      const safeName = `${row.title || ''}${row.fname || ''} ${row.lname || ''}`.replace(/'/g, "\\'");
       html += `<tr id="row-${row.id}">
         <td style="text-align:center;">
           <input type="checkbox" id="chk-${row.id}" onchange="onCheck('${row.id}', this.checked)">
         </td>
         <td style="text-align:center;font-weight:700;">${row.no}</td>
         <td style="text-align:center;font-family:monospace;font-weight:600;">${row.id}</td>
-        <td><input type="text" id="title_${i}" value="${row.title}"></td>
-        <td><input type="text" id="fname_${i}" value="${row.fname}"></td>
-        <td><input type="text" id="lname_${i}" value="${row.lname}"></td>
+        <td><input type="text" id="title_${idx}" value="${row.title}"></td>
+        <td><input type="text" id="fname_${idx}" value="${row.fname}"></td>
+        <td><input type="text" id="lname_${idx}" value="${row.lname}"></td>
+        <td style="text-align:center;white-space:nowrap;">
+          <button type="button" onclick="openStudentModal(${idx})" style="padding:5px 10px;border-radius:8px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-weight:600;font-size:12px;cursor:pointer;margin-right:4px;">แก้ไข</button>
+          <button type="button" onclick="deleteStudentRow(${Number(row.sheetRow) || 0}, '${String(row.id || '').replace(/'/g, "\\'")}', '${safeName}')" style="padding:5px 10px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:600;font-size:12px;cursor:pointer;">ลบ</button>
+        </td>
       </tr>`;
     });
 
@@ -142,6 +169,89 @@
 
     document.getElementById('selBar').style.display = room ? 'flex' : 'none';
     updateSelUI();
+  }
+
+  function openStudentModal(idx) {
+    const isEdit = idx !== undefined && idx >= 0 && currentData[idx];
+    const row = isEdit ? currentData[idx] : {};
+    const curRoom = document.getElementById('roomSelect')?.value || '';
+    document.getElementById('stuModalTitle').innerHTML = isEdit
+      ? '<i class="fa-solid fa-pen-to-square" style="color:var(--sky-primary);"></i> แก้ไขประวัตินักเรียน'
+      : '<i class="fa-solid fa-user-plus" style="color:var(--sky-primary);"></i> เพิ่มนักเรียนใหม่';
+    document.getElementById('stuSheetRow').value = isEdit ? (row.sheetRow || '') : '';
+    document.getElementById('stuId').value = isEdit ? (row.id || '') : '';
+    document.getElementById('stuRoom').value = isEdit ? (row.classStr || '') : curRoom;
+    document.getElementById('stuTitle').value = row.title || 'ด.ช.';
+    document.getElementById('stuNo').value = isEdit ? (row.no || '') : '';
+    document.getElementById('stuFname').value = row.fname || '';
+    document.getElementById('stuLname').value = row.lname || '';
+    document.getElementById('stuNickname').value = row.nickname || '';
+    document.getElementById('stuNationalId').value = row.nationalId || '';
+    document.getElementById('stuPhone').value = row.phone || '';
+    document.getElementById('stuStatus').value = row.status || 'กำลังศึกษา';
+    document.getElementById('stuParentName').value = row.parentName || '';
+    document.getElementById('stuParentPhone').value = row.parentPhone || '';
+    document.getElementById('studentCrudModal').classList.add('open');
+  }
+
+  function saveStudentProfileModal(e) {
+    if (e) e.preventDefault();
+    const sheetRow = document.getElementById('stuSheetRow').value.trim();
+    const payload = {
+      sheetRow: sheetRow ? Number(sheetRow) : null,
+      id: document.getElementById('stuId').value.trim(),
+      classStr: document.getElementById('stuRoom').value.trim(),
+      title: document.getElementById('stuTitle').value.trim(),
+      no: document.getElementById('stuNo').value.trim(),
+      fname: document.getElementById('stuFname').value.trim(),
+      lname: document.getElementById('stuLname').value.trim(),
+      nickname: document.getElementById('stuNickname').value.trim(),
+      nationalId: document.getElementById('stuNationalId').value.trim(),
+      phone: document.getElementById('stuPhone').value.trim(),
+      status: document.getElementById('stuStatus').value.trim(),
+      parentName: document.getElementById('stuParentName').value.trim(),
+      parentPhone: document.getElementById('stuParentPhone').value.trim(),
+    };
+    const btn = document.getElementById('btnSaveStuModal');
+    if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
+    const reset = () => { if (btn) { btn.disabled = false; btn.textContent = 'บันทึกข้อมูล'; } };
+    const handler = google.script.run
+      .withSuccessHandler(res => {
+        reset();
+        if (res && res.success) {
+          showToast(res.message || 'บันทึกสำเร็จ', 'success');
+          closeModal('studentCrudModal');
+          google.script.run.withSuccessHandler(rooms => {
+            populateRooms(rooms);
+            if (payload.classStr) document.getElementById('roomSelect').value = payload.classStr;
+            filterData();
+          }).getRoomList();
+        } else {
+          showToast((res && res.message) || 'บันทึกไม่สำเร็จ', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        reset();
+        showToast(err.message || String(err), 'error');
+      });
+    if (sheetRow) handler.updateStudentProfile(payload);
+    else handler.createStudent(payload);
+  }
+
+  function deleteStudentRow(sheetRow, studentId, fullName) {
+    if (!confirm(`ยืนยันการลบประวัตินักเรียน ${fullName} (${studentId}) ออกจากฐานข้อมูล?\n\nการลบนี้ไม่สามารถย้อนกลับได้`)) return;
+    showToast('กำลังลบข้อมูล...', 'warn');
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.success) {
+          showToast(res.message || 'ลบข้อมูลสำเร็จ', 'success');
+          filterData();
+        } else {
+          showToast((res && res.message) || 'ลบไม่สำเร็จ', 'error');
+        }
+      })
+      .withFailureHandler(err => showToast(err.message || String(err), 'error'))
+      .deleteStudent(sheetRow, studentId);
   }
 
   function saveSettings() {

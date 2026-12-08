@@ -85,6 +85,13 @@
             </datalist>
           </div>
         </div>
+        <div class="filter-item">
+          <label><i class="fa-solid fa-magnifying-glass"></i> ค้นหานักเรียน</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-search input-icon"></i>
+            <input type="text" id="rosterSearch" oninput="applyRosterSearch()" placeholder="รหัส, ชื่อ, นามสกุล, เบอร์โทร, ห้อง...">
+          </div>
+        </div>
         <div class="filter-actions">
           <button class="btn btn-save" onclick="saveSettings()">
             <i class="fa-solid fa-floppy-disk"></i>
@@ -101,6 +108,13 @@
         <h3>ปุ่มดำเนินการด่วน (Quick Actions Grid)</h3>
       </div>
       <div class="actions-grid">
+        <!-- เพิ่มนักเรียนใหม่ -->
+        <button class="action-btn-item" id="btnAddStudent" onclick="openStudentModal()">
+          <div class="action-icon bg-blue-glow"><i class="fa-solid fa-user-plus"></i></div>
+          <span class="action-title">+ เพิ่มนักเรียนใหม่</span>
+          <span class="action-desc">เพิ่มประวัตินักเรียนเข้าห้องเรียนในฐานข้อมูล</span>
+        </button>
+
         <!-- บันทึกข้อมูลนักเรียน -->
         <button class="action-btn-item" onclick="saveData()">
           <div class="action-icon bg-blue-glow"><i class="fa-solid fa-floppy-disk"></i></div>
@@ -241,6 +255,77 @@
     <div class="modal-actions" style="margin-top: 20px;">
       <button class="btn btn-save" onclick="closeModal('guideModal')" style="width: 100%;">รับทราบและเข้าใจแล้ว</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="studentCrudModal">
+  <div class="modal" style="max-width:560px;">
+    <h3 id="stuModalTitle"><i class="fa-solid fa-user-graduate" style="color:var(--sky-primary);"></i> เพิ่มนักเรียนใหม่</h3>
+    <form id="stuCrudForm" onsubmit="saveStudentProfileModal(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;">
+      <input type="hidden" id="stuSheetRow">
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">รหัสนักเรียน *</label>
+        <input type="text" id="stuId" required placeholder="เช่น 31500" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">ระดับชั้น / ห้อง *</label>
+        <input type="text" id="stuRoom" required placeholder="เช่น ป.1/1" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">คำนำหน้า</label>
+        <select id="stuTitle" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+          <option value="ด.ช.">ด.ช.</option>
+          <option value="ด.ญ.">ด.ญ.</option>
+          <option value="นาย">นาย</option>
+          <option value="นางสาว">นางสาว</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">เลขที่</label>
+        <input type="text" id="stuNo" placeholder="1, 2, ..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">ชื่อจริง *</label>
+        <input type="text" id="stuFname" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">นามสกุล *</label>
+        <input type="text" id="stuLname" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">ชื่อเล่น</label>
+        <input type="text" id="stuNickname" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">เลขบัตรประชาชน</label>
+        <input type="text" id="stuNationalId" placeholder="13 หลัก" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">เบอร์โทรศัพท์</label>
+        <input type="text" id="stuPhone" placeholder="08xxxxxxxx" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">สถานะ</label>
+        <select id="stuStatus" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+          <option value="กำลังศึกษา">กำลังศึกษา</option>
+          <option value="ซ้ำชั้น">ซ้ำชั้น</option>
+          <option value="ลาออก">ลาออก</option>
+          <option value="จบการศึกษา">จบการศึกษา</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">ชื่อผู้ปกครอง</label>
+        <input type="text" id="stuParentName" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">เบอร์โทรผู้ปกครอง</label>
+        <input type="text" id="stuParentPhone" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+      </div>
+      <div class="modal-actions" style="grid-column:span 2;margin-top:8px;display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-cancel" onclick="closeModal('studentCrudModal')">ยกเลิก</button>
+        <button type="submit" id="btnSaveStuModal" class="btn btn-save">บันทึกข้อมูล</button>
+      </div>
+    </form>
   </div>
 </div>
 

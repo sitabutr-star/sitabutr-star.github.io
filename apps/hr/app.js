@@ -566,6 +566,27 @@ const STB_APP = {
       this.checkSavedSession();
       this.loadDashboard();
       this.initThaiDatePickers();
+
+      // Portal SSO & Guest Public Mode Routing
+      const ssoMode = window.SitabutrSSO ? window.SitabutrSSO.getMode() : '';
+      const ssoUser = window.SitabutrSSO ? window.SitabutrSSO.getUser() : null;
+      if (ssoMode === 'apply' || (ssoUser && ssoUser.isGuest)) {
+        const quickStaff = document.getElementById('stb-quick-staff');
+        const navHome = document.getElementById('stb-nav-home');
+        const navBrand = document.getElementById('stb-nav-brand');
+        if (quickStaff) quickStaff.style.display = 'none';
+        if (navHome) navHome.style.display = 'none';
+        if (navBrand) navBrand.style.pointerEvents = 'none';
+        this.switchView('apply');
+      } else if (ssoUser && !ssoUser.isGuest) {
+        this.currentUser = {
+          username: ssoUser.uid,
+          fullName: ssoUser.name,
+          role: (ssoUser.isAdmin || ssoUser.isSystemAdmin) ? 'Administrator' : (ssoUser.roleGroup || 'Staff')
+        };
+        this.updateStaffUserBadge();
+        this.switchView('staff');
+      }
       
       //  Smart Visibility Polling (Pause when inactive tab to save quota, resume immediately when active)
       document.addEventListener('visibilitychange', () => {
@@ -1223,6 +1244,9 @@ const STB_APP = {
             this.cachedDepartments = res.departments;
             this.updateDeptSelects(res.departments);
           }
+          if (res.groupCounts) {
+            this.renderGroupFilterPills(res.groupCounts);
+          }
           if (res.positions) {
             this.cachedPositions = res.positions;
             this.updatePositionAndSubjectSelects(res.positions);
@@ -1256,6 +1280,9 @@ const STB_APP = {
           if (res.departments) {
             this.cachedDepartments = res.departments;
             this.updateDeptSelects(res.departments);
+          }
+          if (res.groupCounts) {
+            this.renderGroupFilterPills(res.groupCounts);
           }
           if (res.positions) {
             this.cachedPositions = res.positions;
@@ -1299,9 +1326,20 @@ const STB_APP = {
     if (filterSelect) {
       const curFilterVal = filterSelect.value;
       const allText = (this.currentLang === 'en') ? 'All Staff Categories / Departments' : (this.currentLang === 'zh' ? '全部人员类型 / 部门' : 'ทุกกลุ่มงาน / ฝ่าย (ประเภทบุคลากร)');
-      filterSelect.innerHTML = '<option value="">' + allText + '</option>' + departments.map(d => {
+      filterSelect.innerHTML = '<option value="">' + allText + '</option>' +
+        departments.map(d => {
+          const displayText = getDeptDisplayName(d, this.currentLang);
+          return '<option value="' + escapeHtml(d) + '" ' + (d === curFilterVal ? 'selected' : '') + '>' + escapeHtml(displayText) + '</option>';
+        }).join('') +
+        '<option value="__EMPTY__" ' + (curFilterVal === '__EMPTY__' ? 'selected' : '') + '>ยังไม่ระบุกลุ่ม</option>' +
+        '<option value="__APPLICANTS__" ' + (curFilterVal === '__APPLICANTS__' ? 'selected' : '') + '>ผู้สมัครงานรอพิจารณา</option>';
+    }
+    const newDeptSelect = document.getElementById('stb-new-department');
+    if (newDeptSelect) {
+      const curNewVal = newDeptSelect.value || 'ครูและบุคลากรทางการศึกษา';
+      newDeptSelect.innerHTML = departments.map(d => {
         const displayText = getDeptDisplayName(d, this.currentLang);
-        return '<option value="' + escapeHtml(d) + '" ' + (d === curFilterVal ? 'selected' : '') + '>' + escapeHtml(displayText) + '</option>';
+        return '<option value="' + escapeHtml(d) + '" ' + (d === curNewVal ? 'selected' : '') + '>' + escapeHtml(displayText) + '</option>';
       }).join('');
     }
   },
@@ -1670,6 +1708,9 @@ const STB_APP = {
             this.cachedDepartments = res.departments;
             this.updateDeptSelects(res.departments);
           }
+          if (res.groupCounts) {
+            this.renderGroupFilterPills(res.groupCounts);
+          }
           if (res.positions) {
             this.cachedPositions = res.positions;
             this.updatePositionAndSubjectSelects(res.positions);
@@ -1729,7 +1770,7 @@ const STB_APP = {
     }
 
     tbody.innerHTML = displayList.map((s) => {
-      const isApp = s.status && (s.status.includes('ผู้สมัคร') || s.status.includes('รอการ'));
+      const isApp = Boolean(s.isApplicant || (s.status && (s.status.includes('ผู้สมัคร') || s.status.includes('รอการ') || s.status.includes('รอพิจารณา'))));
       const safeId = escapeHtml(s.staffId);
       const safeName = escapeHtml(s.fullName);
       const safePos = escapeHtml(s.position);
@@ -1768,6 +1809,9 @@ const STB_APP = {
           '<button onclick="STB_APP.openEditAndReviewModal(\'' + safeId + '\')" class="text-blue-700 hover:text-blue-900 font-bold text-xs bg-white border border-blue-200 px-2 py-1.5 rounded-lg shadow-xs hover:bg-blue-50" title="' + (isApp ? 'ย้อนดูและแก้ไขใบสมัครงาน' : 'แก้ไขข้อมูลครู') + '">' +
             '<i class="fa-solid fa-pen-to-square mr-1"></i> ' + (isApp ? 'แก้ไขใบสมัคร' : 'แก้ไข') +
           '</button>' +
+          (isApp ? '<button onclick="STB_APP.approveApplicant(\'' + safeId + '\', \'' + escapeHtml(s.department || '') + '\')" class="text-emerald-700 hover:text-emerald-900 font-bold text-xs bg-emerald-50 border border-emerald-200 px-2 py-1.5 rounded-lg shadow-xs hover:bg-emerald-100" title="อนุมัติรับเข้าเป็นบุคลากร">' +
+            '<i class="fa-solid fa-check-circle mr-1"></i> อนุมัติรับเข้า' +
+          '</button>' : '') +
           '<button onclick="STB_APP.openDeleteModal(\'' + safeId + '\')" class="text-red-600 hover:text-red-800 font-bold text-xs bg-white border border-red-200 px-2 py-1.5 rounded-lg shadow-xs hover:bg-red-50" title="ลบข้อมูล (เลขรหัสจะถูกนำกลับมาวนใช้ใหม่ได้)">' +
             '<i class="fa-solid fa-trash-can mr-1"></i> ลบ' +
           '</button>' +
@@ -3124,7 +3168,110 @@ const STB_APP = {
     }
   },
 
-  //  เปิดหน้าต่างเลือกกลุ่มบุคลากรสำหรับส่งออก Excel และพิมพ์ PDF (A4 แนวนอน)
+  renderGroupFilterPills: function(groupCounts) {
+    const host = document.getElementById('stb-group-pills');
+    if (!host || !groupCounts) return;
+    const filterSelect = document.getElementById('stb-staff-dept-filter');
+    const curVal = filterSelect ? filterSelect.value : '';
+    const entries = [{ key: '', label: 'ทั้งหมด', count: groupCounts.__ALL__ || 0 }];
+    Object.keys(groupCounts).forEach(function(k) {
+      if (k === '__ALL__' || k === '__EMPTY__' || k === '__APPLICANTS__') return;
+      entries.push({ key: k, label: k, count: groupCounts[k] || 0 });
+    });
+    entries.push({ key: '__EMPTY__', label: 'ยังไม่ระบุกลุ่ม', count: groupCounts.__EMPTY__ || 0 });
+    entries.push({ key: '__APPLICANTS__', label: 'ผู้สมัครงานรอพิจารณา', count: groupCounts.__APPLICANTS__ || 0 });
+    host.innerHTML = entries.map(function(item) {
+      const active = curVal === item.key;
+      const cls = active
+        ? 'px-2.5 py-1 rounded-full bg-blue-600 text-white border border-blue-600 shadow-xs transition-all'
+        : 'px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 transition-all';
+      return '<button type="button" onclick="STB_APP.selectGroupPill(\'' + escapeHtml(item.key) + '\')" class="' + cls + '">' +
+        escapeHtml(item.label) + ' <span class="ml-1 opacity-85">(' + item.count + ')</span></button>';
+    }).join('');
+  },
+
+  selectGroupPill: function(deptKey) {
+    const sel = document.getElementById('stb-staff-dept-filter');
+    if (sel) sel.value = deptKey;
+    this.loadStaff(1);
+  },
+
+  openAddStaffModal: function() {
+    const form = document.getElementById('stb-add-staff-form');
+    if (form) form.reset();
+    const modal = document.getElementById('stb-add-staff-modal');
+    if (modal) {
+      modal.classList.add('active');
+      modal.style.display = 'flex';
+      modal.style.visibility = 'visible';
+      modal.style.opacity = '1';
+      modal.style.pointerEvents = 'auto';
+    }
+  },
+
+  closeAddStaffModal: function() {
+    const modal = document.getElementById('stb-add-staff-modal');
+    if (modal) {
+      modal.classList.remove('active');
+      modal.style.display = 'none';
+      modal.style.pointerEvents = 'none';
+    }
+  },
+
+  submitAddStaff: function(e) {
+    if (e) e.preventDefault();
+    const btn = document.getElementById('stb-btn-save-new-staff');
+    if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
+    const resetBtn = () => { if (btn) { btn.disabled = false; btn.textContent = 'บันทึกบุคลากรใหม่'; } };
+    const item = {
+      isNew: true,
+      staffId: (document.getElementById('stb-new-staffId')?.value || '').trim(),
+      department: (document.getElementById('stb-new-department')?.value || 'ครูและบุคลากรทางการศึกษา').trim(),
+      prefix: (document.getElementById('stb-new-prefix')?.value || '').trim(),
+      position: (document.getElementById('stb-new-position')?.value || 'ครูผู้สอน').trim(),
+      firstName: (document.getElementById('stb-new-firstName')?.value || '').trim(),
+      lastName: (document.getElementById('stb-new-lastName')?.value || '').trim(),
+      phone: (document.getElementById('stb-new-phone')?.value || '').trim(),
+      citizenId: (document.getElementById('stb-new-citizenId')?.value || '').trim(),
+      email: (document.getElementById('stb-new-email')?.value || '').trim(),
+      status: (document.getElementById('stb-new-status')?.value || 'ปฏิบัติงาน').trim()
+    };
+    item.fullName = (item.prefix + item.firstName + ' ' + item.lastName).trim();
+    google.script.run
+      .withSuccessHandler((res) => {
+        resetBtn();
+        if (res && res.success) {
+          this.showToast(res.message || 'เพิ่มบุคลากรสำเร็จ', true);
+          this.closeAddStaffModal();
+          this.loadStaff(1);
+          this.loadDashboard();
+        } else {
+          this.showToast(res ? res.message : 'เพิ่มบุคลากรไม่สำเร็จ', false);
+        }
+      })
+      .withFailureHandler((err) => {
+        resetBtn();
+        this.showToast('เกิดข้อผิดพลาด: ' + err, false);
+      })
+      .saveStaffBatch(item);
+  },
+
+  approveApplicant: function(appId, defaultDept) {
+    if (!appId) return;
+    if (!confirm('ยืนยันอนุมัติรับผู้สมัคร (' + appId + ') เข้าเป็นบุคลากรในระบบ?')) return;
+    google.script.run
+      .withSuccessHandler((res) => {
+        if (res && res.success) {
+          this.showToast(res.message || 'อนุมัติรับเข้าสำเร็จ', true);
+          this.loadStaff(1);
+          this.loadDashboard();
+        } else {
+          this.showToast(res ? res.message : 'อนุมัติไม่สำเร็จ', false);
+        }
+      })
+      .withFailureHandler((err) => this.showToast('เกิดข้อผิดพลาด: ' + err, false))
+      .approveJobApplication(appId, defaultDept === 'ผู้สมัครงานรอพิจารณา' ? 'ครูและบุคลากรทางการศึกษา' : defaultDept);
+  },
   openExportModal: function(defaultAction = 'all') {
     const modal = document.getElementById('stb-export-modal');
     if (!modal) return;

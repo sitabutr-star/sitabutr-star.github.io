@@ -32,6 +32,18 @@
     "จัดการระบบและสิทธิ์เมนูทุกกลุ่ม": { en: "Manage system & all menu permissions", zh: "管理全校系统与菜单权限" },
     "ครูและบุคลากร": { en: "Teachers & Staff", zh: "教师与教职工" },
     "ใช้งานระบบตามกลุ่มงานที่ได้รับ": { en: "Access modules assigned to your role", zh: "使用所属部门授权功能" },
+    "เข้าใช้งานสำหรับนักเรียน / บุคคลทั่วไป (สอบ / เลือกตั้ง / สมัครเรียน / สมัครงานบุคลากร)": {
+      en: "Student / Public Access (Exam / Election / Admission / Job Application)",
+      zh: "学生 / 访客入口（考试 / 选举 / 招生 / 招聘报名）"
+    },
+    "สมัครงานบุคลากร": { en: "Staff Job Application", zh: "教职工招聘报名" },
+    "เพิ่มบุคลากรใหม่": { en: "Add New Staff", zh: "新增教职工" },
+    "ผู้สมัครงานรอพิจารณา": { en: "Pending Applicants", zh: "待审核应聘者" },
+    "ยังไม่ระบุกลุ่ม": { en: "Unassigned Group", zh: "未分组" },
+    "อนุมัติรับเข้าเป็นบุคลากร": { en: "Approve as Staff", zh: "批准录用为教职工" },
+    "เพิ่มนักเรียนใหม่": { en: "Add New Student", zh: "新增学生档案" },
+    "แก้ไขประวัตินักเรียน": { en: "Edit Student Profile", zh: "编辑学生档案" },
+    "ลบข้อมูล": { en: "Delete Record", zh: "删除记录" },
     "เข้าใช้งานสำหรับนักเรียน / บุคคลทั่วไป (สอบ / เลือกตั้ง / สมัครเรียน)": {
       en: "Student / Public Access (Exam / Election / Admission)",
       zh: "学生 / 访客入口（考试 / 选举 / 招生）"
