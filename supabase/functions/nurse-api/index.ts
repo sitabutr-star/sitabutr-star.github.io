@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-sitabutr-token",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -227,27 +227,30 @@ Deno.serve(async (req) => {
         const { data, error } = await sb
           .from("nurse_infirmary_visits")
           .select("*")
+          .order("visit_date", { ascending: false })
           .order("created_at", { ascending: false })
-          .limit(500);
+          .limit(2000);
         if (error) throw error;
 
         let records = (data || []).map((r) => {
           const raw = (r.raw_json || {}) as Record<string, unknown>;
           const med0 = Array.isArray(r.medicines_json) && r.medicines_json[0] ? r.medicines_json[0] : {};
+          const vTime = String(r.visit_time || "").trim();
+          const ts = vTime.length > 10 ? vTime : (r.visit_date ? `${r.visit_date}${vTime ? " " + vTime : ""}` : "");
           return {
             visitId: r.id,
-            timestamp: r.visit_time || r.visit_date,
+            timestamp: ts,
             personType: r.patient_type,
             codeId: r.student_id,
             fullName: r.patient_name,
             classOrDept: r.room,
             symptoms: r.symptoms,
             treatment: r.treatment,
-            medicineGiven: String(raw.medicineGiven ?? med0.name ?? ""),
-            quantity: Number(raw.quantity ?? med0.qty ?? 0),
-            bedNumber: String(raw.bedNumber ?? ""),
-            restStart: String(raw.restStart ?? ""),
-            restEnd: String(raw.restEnd ?? ""),
+            medicineGiven: String(raw.medicineGiven ?? raw.Medicine_Given ?? med0.name ?? ""),
+            quantity: Number(raw.quantity ?? raw.Quantity ?? med0.qty ?? 0),
+            bedNumber: String(raw.bedNumber ?? raw.Bed_Number ?? ""),
+            restStart: String(raw.restStart ?? raw.Rest_Start ?? ""),
+            restEnd: String(raw.restEnd ?? raw.Rest_End ?? ""),
             status: r.disposition,
             recorder: r.staff_name,
           };
@@ -267,7 +270,7 @@ Deno.serve(async (req) => {
           success: true,
           data: {
             records: records.slice((page - 1) * pageSize, page * pageSize),
-            pagination: { page, pageSize, total, totalPages },
+            pagination: { page, pageSize, total, totalRecords: total, totalPages },
           },
         });
       }
@@ -281,17 +284,39 @@ Deno.serve(async (req) => {
       }
 
       case "getInfirmaryDashboardStats": {
-        const { data, error } = await sb.from("nurse_infirmary_visits").select("visit_date, disposition, room");
+        const { data, error } = await sb
+          .from("nurse_infirmary_visits")
+          .select("visit_date, disposition, symptoms");
         if (error) throw error;
         const today = new Date().toISOString().slice(0, 10);
+        const monthPrefix = today.slice(0, 7);
         const rows = data || [];
+        const symMap: Record<string, number> = {};
+        for (const r of rows) {
+          const s = String(r.symptoms || "").split(/[,;\n\r/|•\-\t]| และ | กับ /)[0].trim();
+          const key = s && s !== "-" ? s.slice(0, 30) : "อาการทั่วไป";
+          symMap[key] = (symMap[key] || 0) + 1;
+        }
+        const sortedSym = Object.entries(symMap)
+          .map(([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count);
+        const topSymptoms = sortedSym.length <= 7
+          ? sortedSym
+          : [
+              ...sortedSym.slice(0, 6),
+              { name: "อื่นๆ", count: sortedSym.slice(6).reduce((acc, it) => acc + it.count, 0) },
+            ];
+        const inBedCount = rows.filter((r) => String(r.disposition || "").includes("พัก")).length;
         return respond({
           success: true,
           data: {
             totalVisits: rows.length,
             todayVisits: rows.filter((r) => String(r.visit_date) === today).length,
-            restingNow: rows.filter((r) => String(r.disposition || "").includes("พัก")).length,
+            monthVisits: rows.filter((r) => String(r.visit_date || "").startsWith(monthPrefix)).length,
+            inBedCount,
+            restingNow: inBedCount,
             sentHome: rows.filter((r) => String(r.disposition || "").includes("กลับบ้าน")).length,
+            topSymptoms,
           },
         });
       }
@@ -346,14 +371,14 @@ Deno.serve(async (req) => {
             fullName: r.student_name,
             gradeRoom: r.room,
             gender: r.gender,
-            recordMonth: String(raw.recordMonth || ""),
+            recordMonth: String(raw.recordMonth ?? raw.Record_Month ?? ""),
             academicYear: r.academic_year,
             weightKg: r.weight_kg,
             heightCm: r.height_cm,
             bmiValue: r.bmi,
             bmiStatus: r.nutrition_status,
-            note: String(raw.note || ""),
-            recorder: String(raw.recorder || ""),
+            note: String(raw.note ?? raw.Note ?? ""),
+            recorder: String(raw.recorder ?? raw.Recorder ?? ""),
           };
         });
         if (grade && grade !== "ALL") records = records.filter((r) => r.gradeRoom === grade);
@@ -384,12 +409,38 @@ Deno.serve(async (req) => {
         const { data, error } = await sb.from("nurse_bmi_records").select("nutrition_status");
         if (error) throw error;
         const rows = data || [];
-        const statusCounts: Record<string, number> = {};
+        const statusCounts: Record<string, number> = {
+          "ผอม": 0,
+          "สมส่วน": 0,
+          "ท้วม": 0,
+          "เริ่มอ้วน": 0,
+          "อ้วนมาก": 0,
+        };
         for (const r of rows) {
-          const st = String(r.nutrition_status || "ไม่ระบุ");
-          statusCounts[st] = (statusCounts[st] || 0) + 1;
+          const st = String(r.nutrition_status || "");
+          if (st.includes("ผอม")) statusCounts["ผอม"]++;
+          else if (st.includes("สมส่วน")) statusCounts["สมส่วน"]++;
+          else if (st.includes("ท้วม")) statusCounts["ท้วม"]++;
+          else if (st.includes("เริ่มอ้วน")) statusCounts["เริ่มอ้วน"]++;
+          else if (st.includes("อ้วน")) statusCounts["อ้วนมาก"]++;
         }
-        return respond({ success: true, data: { total: rows.length, statusCounts } });
+        const total = rows.length || 1;
+        const pct = (n: number) => Math.round((n / total) * 100);
+        return respond({
+          success: true,
+          data: {
+            total: rows.length,
+            totalMeasured: rows.length,
+            statusCounts,
+            statusPercentages: {
+              normal: pct(statusCounts["สมส่วน"]),
+              thin: pct(statusCounts["ผอม"]),
+              plump: pct(statusCounts["ท้วม"]),
+              obese1: pct(statusCounts["เริ่มอ้วน"]),
+              obese2: pct(statusCounts["อ้วนมาก"]),
+            },
+          },
+        });
       }
 
       case "lookupStudentBmiProfile": {
@@ -429,15 +480,52 @@ Deno.serve(async (req) => {
       }
 
       case "getStudentHealthRecords": {
+        const page = parseInt(String(payload.page || "1"), 10) || 1;
+        const pageSize = parseInt(String(payload.pageSize || "100"), 10) || 100;
+        const query = String(payload.query || "").trim().toLowerCase();
         const { data, error } = await sb
           .from("nurse_student_health")
           .select("*")
           .order("updated_at", { ascending: false })
           .limit(500);
         if (error) throw error;
+        let records = (data || []).map((r, idx) => {
+          const j = (r.record_json || {}) as Record<string, unknown>;
+          return {
+            rowIndex: idx + 1,
+            recordId: r.id,
+            timestamp: String(j.timestamp ?? j.Timestamp ?? (r.updated_at || "").slice(0, 10)),
+            studentId: normalizeStudentId(j.studentId ?? j.Student_ID ?? r.student_id),
+            fullName: String(j.fullName ?? j.Full_Name ?? r.student_name ?? ""),
+            nickname: String(j.nickname ?? j.Nickname ?? ""),
+            gender: String(j.gender ?? j.Gender ?? ""),
+            birthDate: String(j.birthDate ?? j.Birth_Date ?? ""),
+            race: String(j.race ?? j.Race ?? "ไทย"),
+            nationality: String(j.nationality ?? j.Nationality ?? "ไทย"),
+            gradeRoom: String(j.gradeRoom ?? j.Grade_Room ?? r.room ?? ""),
+            chronicDisease: String(j.chronicDisease ?? j.Chronic_Disease ?? "-"),
+            drugAllergy: String(j.drugAllergy ?? j.Drug_Allergy ?? "-"),
+            foodChemicalAllergy: String(j.foodChemicalAllergy ?? j.Food_Chemical_Allergy ?? "-"),
+            dailyMedication: String(j.dailyMedication ?? j.Daily_Medication ?? "-"),
+            emergencyMedication: String(j.emergencyMedication ?? j.Emergency_Medication ?? "-"),
+            emergencyHospital: String(j.emergencyHospital ?? j.Emergency_Hospital ?? "-"),
+            accidentInsurance: String(j.accidentInsurance ?? j.Accident_Insurance ?? "-"),
+            insuranceHospital: String(j.insuranceHospital ?? j.Insurance_Hospital ?? "-"),
+            medicalExpenseConsent: String(j.medicalExpenseConsent ?? j.Medical_Expense_Consent ?? "-"),
+          };
+        });
+        if (query) {
+          records = records.filter((x) =>
+            `${x.studentId} ${x.fullName} ${x.nickname} ${x.gradeRoom} ${x.chronicDisease} ${x.drugAllergy}`.toLowerCase().includes(query),
+          );
+        }
+        const totalRecords = records.length;
         return respond({
           success: true,
-          data: (data || []).map((r) => ({ ...(r.record_json || {}), recordId: r.id })),
+          data: {
+            records: records.slice((page - 1) * pageSize, page * pageSize),
+            pagination: { page, pageSize, totalRecords, totalPages: Math.max(1, Math.ceil(totalRecords / pageSize)) },
+          },
         });
       }
 
@@ -463,15 +551,56 @@ Deno.serve(async (req) => {
       }
 
       case "getPersonnelHealthRecords": {
+        const page = parseInt(String(payload.page || "1"), 10) || 1;
+        const pageSize = parseInt(String(payload.pageSize || "20"), 10) || 20;
+        const query = String(payload.query || "").trim().toLowerCase();
+        const deptFilter = String(payload.department || "ALL").trim();
         const { data, error } = await sb
           .from("nurse_personnel_health")
           .select("*")
           .order("updated_at", { ascending: false })
           .limit(500);
         if (error) throw error;
+        let records = (data || []).map((r, idx) => {
+          const j = (r.record_json || {}) as Record<string, unknown>;
+          return {
+            rowIndex: idx + 1,
+            recordId: r.id,
+            timestamp: String(j.timestamp ?? j.Timestamp ?? (r.updated_at || "").slice(0, 10)),
+            personnelId: String(j.personnelId ?? j.staffId ?? j.Personnel_ID ?? r.staff_id ?? ""),
+            title: String(j.title ?? j.Title ?? ""),
+            fullName: String(j.fullName ?? j.Full_Name ?? r.staff_name ?? ""),
+            position: String(j.position ?? j.Position ?? ""),
+            department: String(j.department ?? j.Department ?? ""),
+            gender: String(j.gender ?? j.Gender ?? ""),
+            birthDate: String(j.birthDate ?? j.Birth_Date ?? ""),
+            age: String(j.age ?? j.Age ?? ""),
+            bloodType: String(j.bloodType ?? j.Blood_Type ?? ""),
+            phone: String(j.phone ?? j.Phone ?? ""),
+            chronicDisease: String(j.chronicDisease ?? j.Chronic_Disease ?? "-"),
+            drugAllergy: String(j.drugAllergy ?? j.Drug_Allergy ?? "-"),
+            foodChemicalAllergy: String(j.foodChemicalAllergy ?? j.Food_Chemical_Allergy ?? "-"),
+            dailyMedication: String(j.dailyMedication ?? j.Daily_Medication ?? "-"),
+            recorder: String(j.recorder ?? j.Recorder ?? ""),
+          };
+        });
+        const departments = Array.from(new Set(records.map((x) => x.department).filter(Boolean))).sort();
+        if (deptFilter && deptFilter !== "ALL") {
+          records = records.filter((x) => x.department === deptFilter);
+        }
+        if (query) {
+          records = records.filter((x) =>
+            `${x.personnelId} ${x.fullName} ${x.position} ${x.department}`.toLowerCase().includes(query),
+          );
+        }
+        const totalRecords = records.length;
         return respond({
           success: true,
-          data: (data || []).map((r) => ({ ...(r.record_json || {}), recordId: r.id })),
+          data: {
+            records: records.slice((page - 1) * pageSize, page * pageSize),
+            departments,
+            pagination: { page, pageSize, totalRecords, totalPages: Math.max(1, Math.ceil(totalRecords / pageSize)) },
+          },
         });
       }
 
@@ -500,27 +629,83 @@ Deno.serve(async (req) => {
           sb.from("nurse_bmi_records").select("*").eq("student_id", sid).order("measure_date", { ascending: false }),
           sb.from("nurse_student_advice").select("advice").eq("student_id", sid).maybeSingle(),
         ]);
+        const pj = (stu?.parent_json || {}) as Record<string, unknown>;
+        const studentObj = stu ? {
+          studentId: normalizeStudentId(stu.student_id),
+          title: String(stu.prefix || ""),
+          fullName: `${stu.first_name || ""} ${stu.last_name || ""}`.trim(),
+          gradeRoom: String(stu.room || ""),
+          number: String(stu.seat_no || ""),
+          gender: String(stu.gender || ""),
+          address: String(pj.address || "-"),
+        } : null;
+        const normBmi = (bmi || []).map((b) => ({
+          weightKg: b.weight_kg,
+          heightCm: b.height_cm,
+          bmiValue: b.bmi,
+          bmiStatus: b.nutrition_status,
+          timestamp: b.measure_date,
+          recordMonth: b.measure_date,
+        }));
+        const normVisits = (visits || []).map((v) => ({
+          visitId: v.id,
+          timestamp: v.visit_time && v.visit_time.length > 10 ? v.visit_time : `${v.visit_date} ${v.visit_time || ""}`.trim(),
+          symptoms: v.symptoms,
+          treatment: v.treatment,
+          status: v.disposition,
+          recorder: v.staff_name,
+        }));
         return respond({
           success: true,
           data: {
-            student: stu,
-            visits: visits || [],
-            bmiRecords: bmi || [],
-            advice: advice?.advice || "",
+            student: studentObj,
+            bmi: { latest: normBmi[0] || null, history: normBmi },
+            visits: normVisits,
+            parentAdvice: advice?.advice || "",
           },
         });
       }
 
       case "getClassroomComprehensiveReportData": {
         const room = String(payload.gradeRoom || payload.room || "").trim();
-        const [{ data: students }, { data: bmi }, { data: visits }] = await Promise.all([
+        const [{ data: students }, { data: bmi }, { data: visits }, { data: advices }] = await Promise.all([
           sb.from("students").select("*").eq("room", room).order("seat_no"),
-          sb.from("nurse_bmi_records").select("*").eq("room", room),
-          sb.from("nurse_infirmary_visits").select("*").eq("room", room),
+          sb.from("nurse_bmi_records").select("*").eq("room", room).order("measure_date", { ascending: false }),
+          sb.from("nurse_infirmary_visits").select("student_id").eq("room", room),
+          sb.from("nurse_student_advice").select("student_id, advice"),
         ]);
+        const latestBmiBySid: Record<string, Record<string, unknown>> = {};
+        for (const b of bmi || []) {
+          const s = normalizeStudentId(b.student_id);
+          if (!latestBmiBySid[s]) latestBmiBySid[s] = b;
+        }
+        const visitCountBySid: Record<string, number> = {};
+        for (const v of visits || []) {
+          const s = normalizeStudentId(v.student_id);
+          visitCountBySid[s] = (visitCountBySid[s] || 0) + 1;
+        }
+        const adviceBySid: Record<string, string> = {};
+        for (const a of advices || []) {
+          adviceBySid[normalizeStudentId(a.student_id)] = String(a.advice || "");
+        }
+        const rows = (students || []).map((st, i) => {
+          const sid = normalizeStudentId(st.student_id);
+          const b = latestBmiBySid[sid] || {};
+          return {
+            no: st.seat_no || i + 1,
+            studentId: sid,
+            fullName: `${st.prefix || ""}${st.first_name || ""} ${st.last_name || ""}`.trim(),
+            weightKg: b.weight_kg ?? "-",
+            heightCm: b.height_cm ?? "-",
+            bmiValue: b.bmi ?? "-",
+            bmiStatus: String(b.nutrition_status || "ยังไม่ได้บันทึก"),
+            visitCount: visitCountBySid[sid] || 0,
+            parentAdvice: adviceBySid[sid] || "-",
+          };
+        });
         return respond({
           success: true,
-          data: { room, students: students || [], bmiRecords: bmi || [], visits: visits || [] },
+          data: { room, students: rows },
         });
       }
 

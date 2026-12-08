@@ -709,6 +709,10 @@
     }
 
     .sb-app .sb-table-responsive {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       overflow-x: auto;
       overflow-y: auto;
       max-height: 560px;
@@ -717,7 +721,6 @@
       border: 1.5px solid #e2e8f0;
       background: #ffffff;
       position: relative;
-      max-width: 100%;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       scrollbar-width: thin;
       scrollbar-color: #94a3b8 #f1f5f9;
@@ -903,6 +906,21 @@
        Maintained for e2e_deep_guard assertion & universal mobile/touch support
        -------------------------------------------------------------------------- */
     @media screen and (max-width: 768px) {
+      html,
+      body.sb-app {
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+      }
+
+      .sb-main-wrapper,
+      .sb-app .sb-module,
+      .sb-app .sb-card,
+      .sb-app .sb-section {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+
       .sb-main-wrapper {
         padding: 12px 10px 40px 10px;
         gap: 14px;
