@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>ระบบสอบออนไลน์อัจฉริยะ (Premium Ultimate Edition)</title>
+  <!-- Favicon (ป้องกันปัญหา 404 favicon.ico) -->
+  <link rel="icon" href="https://ssl.gstatic.com/docs/spreadsheets/forms/favicon_qp2.png">
+  <link rel="shortcut icon" href="https://ssl.gstatic.com/docs/spreadsheets/forms/favicon_qp2.png">
+  <script>
+    // Early suppression for external browser extension errors in console
+    window.onerror = function(msg, src, line, col, err) {
+      const errorMsg = String(msg || '');
+      if (errorMsg.includes('message channel closed') || errorMsg.includes('asynchronous response') || errorMsg.includes('Extension')) {
+        return true;
+      }
+      return false;
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+      const reasonStr = e && e.reason ? String(e.reason.message || e.reason) : '';
+      if (reasonStr.includes('message channel closed') || reasonStr.includes('asynchronous response') || reasonStr.includes('Extension')) {
+        e.preventDefault();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        return;
+      }
+    });
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      --primary: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.15);
+      --primary-dark: #4338ca;
+      --secondary: #64748b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #06b6d4;
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(255, 255, 255, 0.6);
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+    }
+
+    /* ซ่อนปุ่มหมุนตัวเลข (Spin Buttons) เพื่อให้ครูพิมพ์ตัวเลขได้อย่างอิสระ ไม่เผลอหมุนเลื่อน */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] { 
+      -moz-appearance: textfield; 
+    }
+
+    html {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body { 
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Sarabun', sans-serif;
+      background: #f1f5f9;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(244, 63, 94, 0.05) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-dark); 
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6, .fw-bold, .modal-title, button { 
+      font-family: 'Prompt', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .modern-card { 
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 10px 15px -3px rgba(0, 0, 0, 0.03), 0 20px 25px -5px rgba(0, 0, 0, 0.02);
+      border: 1px solid var(--card-border); 
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modern-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.03);
+    }
+    
+    .btn { 
+      border-radius: 14px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      letter-spacing: 0.2px;
+    }
+    .btn-sm {
+      border-radius: 10px;
+      padding: 0.32rem 0.75rem;
+      font-size: 0.84rem;
+    }
+    .btn:hover:not(:disabled) { 
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    
+    .btn-gradient { 
+      background: linear-gradient(135deg, var(--primary) 0%, #6366f1 100%);
+      color: white; 
+      border: none;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .btn-gradient:hover { 
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); 
+      color: white;
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .hidden { display: none !important; }
+    
+    .profile-bar { 
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 100px;
+      padding: 10px 24px; 
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .table-responsive {
+      border-radius: 16px;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      background: white;
+    }
+    .table { margin-bottom: 0; }
+    .table th {
+      background-color: #f8fafc !important;
+      color: var(--text-muted);
+      border-bottom: 1px solid #e2e8f0;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      padding: 14px 20px;
+    }
+    .table td { 
+      padding: 16px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.95rem;
+    }
+    .table-hover tbody tr:hover td { background-color: #f8fafc !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+    .form-control, .form-select {
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      padding: 0.7rem 1.1rem;
+      background-color: #ffffff;
+      color: var(--text-dark);
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      background-color: #fff;
+      box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+
+    .question-item-node, .question-student-node { 
+      background: white;
+      border-radius: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01), 0 2px 4px -1px rgba(0,0,0,0.01);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .question-item-node:hover { 
+      border-color: var(--primary);
+      box-shadow: 0 12px 20px rgba(79, 70, 229, 0.05); 
+    }
+    
+    .hover-bg-light { 
+      border: 1px solid #e2e8f0 !important;
+      background-color: #fff;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .hover-bg-light:hover { 
+      background-color: #f8fafc;
+      border-color: var(--primary) !important;
+      transform: translateX(4px);
+    }
+
+    .form-check-input:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+    
+    @keyframes heartbeat {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .pulse-timer {
+      animation: heartbeat 2s infinite ease-in-out;
+    }
+
+    .modal-content {
+      border-radius: 28px;
+      border: none;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    }
+    .modal-backdrop {
+      background-color: #0f172a;
+    }
+
+    /* ========================================== */
+    /* QUESTION PALETTE GRID & SIDEBAR */
+    /* ========================================== */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 10px;
+      padding: 4px 2px;
+    }
+    .palette-btn {
+      height: 42px;
+      min-width: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+      text-decoration: none;
+    }
+    .palette-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .palette-btn.unanswered {
+      background-color: #ffffff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .palette-btn.answered {
+      background-color: #10b981 !important;
+      color: #ffffff !important;
+      border-color: #059669 !important;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+    }
+    .palette-btn.current-view {
+      outline: 3px solid #f59e0b !important;
+      outline-offset: 2px !important;
+      border-color: #f59e0b !important;
+      font-weight: 700;
+      transform: scale(1.05);
+    }
+    .palette-legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .palette-legend-dot.legend-current {
+      background-color: #ffffff;
+      border: 2.5px solid #f59e0b;
+      outline: 2px solid #fde68a;
+    }
+    .palette-legend-dot.legend-answered {
+      background-color: #10b981;
+      border: 1px solid #059669;
+    }
+    .palette-legend-dot.legend-unanswered {
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+    }
+    .question-student-node.current-focused-card {
+      border: 2px solid #f59e0b !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 12px 24px rgba(0,0,0,0.06) !important;
+    }
+
+    /* ========================================== */
+    /* SLIDE-IN RIGHT TOAST SYSTEM */
+    /* ========================================== */
+    #toast-container {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 380px;
+      width: 90%;
+      pointer-events: none;
+    }
+    .app-toast {
+      pointer-events: auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      animation: toastSlideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .app-toast.hide-toast {
+      animation: toastSlideOutRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastSlideInRight {
+      from { transform: translateX(115%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes toastSlideOutRight {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(115%); opacity: 0; }
+    }
+    .app-toast-progress-bar {
+      height: 3px;
+      background: var(--primary);
+      width: 100%;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      transition: width linear;
+    }
+    .app-toast.toast-success .app-toast-progress-bar { background: #10b981; }
+    .app-toast.toast-danger .app-toast-progress-bar { background: #ef4444; }
+    .app-toast.toast-warning .app-toast-progress-bar { background: #f59e0b; }
+    .app-toast.toast-info .app-toast-progress-bar { background: #06b6d4; }
+
+    /* ========================================== */
+    /* TEACHER QUESTION DRAG & DROP */
+    /* ========================================== */
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: color 0.15s ease;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+    .drag-handle:hover {
+      color: var(--primary) !important;
+    }
+    .question-item-node.is-dragging {
+      opacity: 0.45;
+      border: 2px dashed #4f46e5 !important;
+      background-color: #f8fafc !important;
+      transform: scale(0.99);
+    }
+    .question-item-node.drag-over-top {
+      border-top: 4px solid #4f46e5 !important;
+    }
+    .question-item-node.drag-over-bottom {
+      border-bottom: 4px solid #4f46e5 !important;
+    }
+
+    /* ========================================================================== */
+    /* RESPONSIVE DESIGN: DESKTOP, TABLET, MOBILE (PORTRAIT & LANDSCAPE) */
+    /* ========================================================================== */
+
+    /* Touch targets and safe area insets */
+    html {
+      -webkit-text-size-adjust: 100%;
+      box-sizing: border-box;
+    }
+    *, *::before, *::after {
+      box-sizing: inherit;
+    }
+    body {
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    img, video, iframe {
+      max-width: 100%;
+    }
+
+    .math-content {
+      overflow-x: auto;
+      max-width: 100%;
+      word-break: break-word;
+      -webkit-overflow-scrolling: touch;
+    }
+    .math-content mjx-container {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      padding: 2px 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Desktop and Large Tablets Landscape (>= 992px) */
+    @media (min-width: 992px) {
+      .exam-sidebar-sticky {
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 4px;
+      }
+      .exam-sidebar-sticky::-webkit-scrollbar {
+        width: 4px;
+      }
+      .exam-sidebar-sticky::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.4);
+        border-radius: 4px;
+      }
+    }
+
+    /* Tablets and Small Laptops (768px to 991.98px) */
+    @media (max-width: 991.98px) {
+      .container {
+        padding-left: 14px;
+        padding-right: 14px;
+        padding-top: 18px !important;
+        padding-bottom: 28px !important;
+        max-width: 100%;
+      }
+      .modern-card {
+        border-radius: 20px;
+        padding: 1.5rem !important;
+      }
+      .profile-bar {
+        border-radius: 20px;
+        padding: 10px 18px;
+        gap: 12px;
+      }
+      #view-exam-room {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+      }
+      .timer-card {
+        padding: 1.1rem 1.25rem !important;
+        border-radius: 18px !important;
+      }
+      .palette-card {
+        padding: 1.1rem 1.25rem !important;
+        border-radius: 18px !important;
+      }
+      .palette-grid {
+        grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+        gap: 8px;
+      }
+      .palette-btn {
+        height: 40px;
+        min-width: 40px;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* Mobile Phones Portrait (< 767.98px) */
+    @media (max-width: 767.98px) {
+      body {
+        font-size: 0.92rem;
+      }
+      .container {
+        padding-left: 10px;
+        padding-right: 10px;
+        padding-top: 10px !important;
+        padding-bottom: 24px !important;
+        max-width: 100% !important;
+      }
+      /* Prevent Safari and Chrome auto-zoom on input focus */
+      .form-control, .form-select {
+        font-size: 16px !important;
+        min-height: 44px;
+        border-radius: 12px;
+      }
+      /* Login card */
+      #view-login {
+        min-height: calc(100vh - 50px) !important;
+        padding-top: 15px;
+      }
+      #view-login .modern-card {
+        padding: 1.75rem 1.25rem !important;
+        border-radius: 22px;
+      }
+      #view-login img {
+        width: 76px !important;
+        height: 76px !important;
+      }
+      #view-login h3 {
+        font-size: 1.35rem;
+      }
+      /* Profile Bar */
+      .profile-bar {
+        border-radius: 16px;
+        padding: 8px 12px;
+        margin-bottom: 1.25rem !important;
+        gap: 8px;
+      }
+      .profile-bar div[style*="width: 48px"] {
+        width: 38px !important;
+        height: 38px !important;
+      }
+      .profile-bar #txt-user-profile {
+        font-size: 0.92rem !important;
+      }
+      .profile-bar .btn-sm {
+        padding: 0.28rem 0.65rem;
+        font-size: 0.78rem;
+      }
+      /* Responsive Tables with Touch Scrolling */
+      .table-responsive {
+        -webkit-overflow-scrolling: touch;
+        border-radius: 12px;
+      }
+      .table th, .table td {
+        padding: 10px 8px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+      /* Exam Room: Timer Card */
+      .timer-card {
+        padding: 0.85rem 1rem !important;
+        margin-bottom: 0.85rem !important;
+      }
+      .timer-card #lbl-time-remaining {
+        font-size: 1.65rem !important;
+      }
+      .timer-card #timer-icon {
+        font-size: 1.5rem !important;
+      }
+      /* Exam Room: Palette Card */
+      .palette-card {
+        padding: 0.9rem 1rem !important;
+      }
+      .palette-grid {
+        grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+        gap: 6px;
+      }
+      .palette-btn {
+        height: 36px;
+        min-width: 36px;
+        font-size: 0.85rem;
+        border-radius: 10px;
+      }
+      /* Exam Room: Question Card */
+      .question-student-node .card-header {
+        padding: 12px 14px !important;
+        gap: 8px !important;
+      }
+      .question-student-node .card-header .badge {
+        min-width: 1.75rem !important;
+        font-size: 0.88rem !important;
+        padding: 0.35rem 0.5rem !important;
+      }
+      .question-student-node .card-header .fs-6 {
+        font-size: 0.95rem !important;
+      }
+      .question-student-node .card-body {
+        padding: 14px 12px !important;
+      }
+      /* Answer Choice Labels */
+      .answer-option-label {
+        padding: 10px 12px !important;
+        gap: 10px !important;
+        border-radius: 12px !important;
+        font-size: 0.92rem;
+      }
+      .answer-option-label .form-check-input {
+        transform: scale(1.2) !important;
+        margin-top: 3px !important;
+      }
+      /* Reading Passage Typography & Container */
+      .passage-rendered-text {
+        font-family: 'Sarabun', sans-serif;
+        word-break: break-word;
+        overflow-wrap: break-word;
+      }
+      .passage-rendered-text p {
+        margin-bottom: 0.85rem;
+        line-height: 1.85;
+      }
+      .passage-rendered-text p:last-child {
+        margin-bottom: 0;
+      }
+      /* Reading Passage Container */
+      .student-passage-wrapper {
+        padding: 12px !important;
+      }
+      .student-passage-content {
+        max-height: 240px !important;
+        font-size: 0.88rem !important;
+        line-height: 1.65 !important;
+        padding: 10px 12px !important;
+      }
+      /* Question Card Footer Navigation */
+      .question-student-node .card-footer {
+        padding: 10px 12px !important;
+        gap: 6px;
+      }
+      .question-student-node .card-footer .btn {
+        padding: 0.4rem 0.75rem !important;
+        font-size: 0.82rem !important;
+        border-radius: 10px !important;
+      }
+      .question-student-node .card-footer span {
+        font-size: 0.78rem !important;
+      }
+      /* Modals */
+      .modal-dialog {
+        margin: 8px auto !important;
+        max-width: calc(100% - 16px) !important;
+      }
+      .modal-content {
+        border-radius: 18px !important;
+      }
+      .modal-header {
+        padding: 14px 16px !important;
+      }
+      .modal-title {
+        font-size: 1.05rem !important;
+      }
+      .modal-body {
+        padding: 14px 12px !important;
+        max-height: calc(100vh - 130px) !important;
+        overflow-y: auto;
+      }
+      .modal-footer {
+        padding: 12px 14px !important;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .modal-footer .btn {
+        flex: 1 1 auto;
+        padding: 0.55rem 1rem !important;
+      }
+      /* Toasts on mobile */
+      #toast-container {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+      }
+    }
+
+    /* Landscape Mode on Phones and Compact Devices (height <= 520px) */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .container {
+        padding-top: 6px !important;
+        padding-bottom: 12px !important;
+        max-width: 100% !important;
+      }
+      /* Login screen in landscape */
+      #view-login {
+        min-height: auto !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+      }
+      #view-login .modern-card {
+        padding: 1rem 1.5rem !important;
+        border-radius: 18px;
+      }
+      #view-login img {
+        width: 52px !important;
+        height: 52px !important;
+        margin-bottom: 4px !important;
+      }
+      #view-login h3 {
+        font-size: 1.15rem !important;
+        margin-bottom: 2px !important;
+      }
+      #view-login .mb-4 {
+        margin-bottom: 0.5rem !important;
+      }
+      #view-login .mb-3 {
+        margin-bottom: 0.45rem !important;
+      }
+      /* Profile Bar */
+      .profile-bar {
+        padding: 6px 14px !important;
+        margin-bottom: 10px !important;
+      }
+      .profile-bar div[style*="width: 48px"] {
+        width: 34px !important;
+        height: 34px !important;
+      }
+      .profile-bar #txt-user-profile {
+        font-size: 0.88rem !important;
+      }
+      /* Exam Room Header */
+      #view-exam-room .modern-card > div[style*="background: linear-gradient(135deg, var(--primary)"] {
+        padding: 8px 14px !important;
+      }
+      #lbl-exam-title {
+        font-size: 1rem !important;
+      }
+      /* Timer card in landscape */
+      .timer-card {
+        padding: 0.6rem 0.9rem !important;
+        margin-bottom: 0.6rem !important;
+      }
+      .timer-card #lbl-time-remaining {
+        font-size: 1.35rem !important;
+      }
+      .timer-card #timer-icon {
+        font-size: 1.25rem !important;
+      }
+      .timer-card .digital-timer-display {
+        gap: 6px !important;
+      }
+      /* Palette grid in landscape */
+      .palette-card {
+        padding: 0.75rem 1rem !important;
+      }
+      .palette-grid {
+        grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)) !important;
+        gap: 4px !important;
+      }
+      .palette-btn {
+        height: 32px !important;
+        min-width: 32px !important;
+        font-size: 0.78rem !important;
+        border-radius: 8px !important;
+      }
+      .palette-legend {
+        padding: 8px 10px !important;
+        margin-bottom: 8px !important;
+      }
+      .palette-legend .small {
+        font-size: 0.75rem !important;
+      }
+      /* Question Card in landscape */
+      .question-student-node .card-header {
+        padding: 8px 12px !important;
+      }
+      .question-student-node .card-body {
+        padding: 10px 12px !important;
+      }
+      .student-passage-content {
+        max-height: 160px !important;
+        font-size: 0.85rem !important;
+        padding: 8px 10px !important;
+      }
+      .student-hs-img {
+        max-height: 200px !important;
+      }
+      .answer-option-label {
+        padding: 8px 10px !important;
+        min-height: 40px !important;
+        font-size: 0.88rem !important;
+      }
+      .question-student-node .card-footer {
+        padding: 6px 12px !important;
+      }
+      .question-student-node .card-footer .btn {
+        padding: 0.3rem 0.65rem !important;
+        font-size: 0.78rem !important;
+      }
+      /* Modals in landscape */
+      .modal-dialog {
+        margin: 4px auto !important;
+        max-width: 95% !important;
+      }
+      .modal-content {
+        max-height: 96vh !important;
+      }
+      .modal-header {
+        padding: 8px 14px !important;
+      }
+      .modal-body {
+        padding: 10px 14px !important;
+        max-height: calc(96vh - 90px) !important;
+        overflow-y: auto;
+      }
+      .modal-footer {
+        padding: 8px 14px !important;
+      }
+    }
+
+    /* Tablet Landscape (min-width: 992px and max-height: 900px) */
+    @media (min-width: 992px) and (max-height: 900px) {
+      .exam-sidebar-sticky {
+        max-height: calc(100vh - 25px);
+        top: 12px;
+      }
+      .timer-card {
+        padding: 0.85rem 1.15rem !important;
+        margin-bottom: 0.75rem !important;
+      }
+      .palette-card {
+        padding: 1rem 1.15rem !important;
+      }
+      .palette-grid {
+        grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+        gap: 6px;
+      }
+      .palette-btn {
+        height: 36px;
+        min-width: 36px;
+        font-size: 0.88rem;
+      }
+      .student-passage-content {
+        max-height: 260px;
+      }
+    }
+
+    /* Print & PDF optimization */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .profile-bar, #toast-container, .btn, .palette-card, .timer-card, .card-footer {
+        display: none !important;
+      }
+      .table {
+        width: 100% !important;
+      }
+    }
+    /* ========================================== */
+    /* SPLIT-SCREEN LOGIN STYLING (OPTION 1) */
+    /* ========================================== */
+    .split-login-card {
+      border-radius: 28px !important;
+      border: 1px solid rgba(226, 232, 240, 0.8) !important;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
+      overflow: hidden;
+    }
+    .split-left-hero {
+      position: relative;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4338ca 100%);
+    }
+    .split-feature-item {
+      transition: all 0.25s ease;
+    }
+    .split-feature-item:hover {
+      background: rgba(255, 255, 255, 0.12) !important;
+      transform: translateX(4px);
+    }
+    .role-pill-btn {
+      font-size: 0.88rem;
+      padding: 0.45rem 0.85rem;
+      border: none !important;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .role-pill-btn.active {
+      background-color: var(--primary) !important;
+      color: #fff !important;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3) !important;
+    }
+    @media (max-width: 991.98px) {
+      .split-login-card {
+        border-radius: 24px !important;
+      }
+    }
+
+    /* ========================================== */
+    /* EXAM IMAGE LIGHTBOX & ANTI-PRINT */
+    /* ========================================== */
+    @media print {
+      #view-exam-room, #exam-image-lightbox {
+        display: none !important;
+      }
+    }
+    #view-exam-room .card-header,
+    #view-exam-room .student-passage-content,
+    #view-exam-room .answer-option-label,
+    #view-exam-room .exam-zoomable-wrap {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .exam-zoomable-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      cursor: zoom-in;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .exam-zoomable-img {
+      display: block;
+      margin: 0 auto;
+    }
+    .exam-zoom-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: auto;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .exam-zoom-badge:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+      transform: scale(1.04);
+    }
+    .answer-option-label.border-primary.bg-primary.bg-opacity-10 {
+      background-color: rgba(79, 70, 229, 0.06) !important;
+      border-color: #6366f1 !important;
+      color: #0f172a;
+    }
+    #exam-image-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000000;
+      background: rgba(15, 23, 42, 0.95);
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #exam-image-lightbox.hidden {
+      display: none !important;
+    }
+    .lightbox-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      z-index: 2;
+    }
+    .lightbox-stage {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: none;
+      padding: 12px;
+    }
+    #exam-lightbox-img {
+      max-width: 92vw;
+      max-height: 76vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      transition: transform 0.08s ease-out;
+      will-change: transform;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #exam-lightbox-img:active {
+      cursor: grabbing;
+    }
+    .lightbox-footer-hint {
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.98);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Smart Anti-Cheat Focus Guard Overlay */
+    #exam-focus-guard-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000050;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      user-select: none;
+    }
+    #exam-focus-guard-overlay.active {
+      display: flex;
+    }
+    .focus-guard-card {
+      max-width: 480px;
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      border: 2px solid #f59e0b;
+    }
+    .focus-guard-countdown {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      background: #fef3c7;
+      color: #0f172a;
+      font-size: 2rem;
+      font-weight: 800;
+      border: 3px solid #f59e0b;
+      margin: 12px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container py-5">
+    <div id="view-login" class="row justify-content-center align-items-center" style="min-height: 82vh;">
+      <div class="col-12 col-xl-11 col-xxl-10 my-auto">
+        <div class="split-login-card modern-card p-0 bg-white overflow-hidden shadow-2xl border-0">
+          <div class="row g-0">
+            <!-- ฝั่งซ้าย: Enterprise Tech & Royal Gradient Brand Hero -->
+            <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-between p-5 split-left-hero position-relative overflow-hidden text-white" style="border-radius: 28px 0 0 28px; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4338ca 100%); min-height: 580px;">
+              <!-- Ambient background lighting -->
+              <div class="position-absolute rounded-circle pointer-events-none" style="width: 320px; height: 320px; background: radial-gradient(circle, rgba(99,102,241,0.35) 0%, transparent 70%); top: -60px; left: -60px; filter: blur(40px);"></div>
+              <div class="position-absolute rounded-circle pointer-events-none" style="width: 280px; height: 280px; background: radial-gradient(circle, rgba(6,182,212,0.25) 0%, transparent 70%); bottom: -40px; right: -40px; filter: blur(40px);"></div>
+              
+              <!-- Content Top: Logo & Title -->
+              <div class="position-relative z-1">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                  <img src="https://i.postimg.cc/J0bbZ7Kr/tra-rr.png" alt="School Logo" class="rounded-circle shadow-lg border border-2 border-warning-subtle" style="width: 68px; height: 68px; object-fit: cover;" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'68\' height=\'68\' viewBox=\'0 0 24 24\' fill=\'%23f59e0b\'><path d=\'M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM3.45 9L12 4.34 20.55 9 12 13.66 3.45 9zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z\'/></svg>';">
+                  <div>
+                    <span class="badge bg-warning bg-opacity-25 text-warning px-2.5 py-1 rounded-pill small fw-semibold border border-warning border-opacity-25">
+                      <i class="bi bi-shield-check me-1"></i> SMART EXAM PLATFORM
+                    </span>
+                    <h4 class="fw-bold m-0 mt-1 text-white tracking-tight" style="font-family:'Prompt', sans-serif;">ระบบสอบออนไลน์</h4>
+                  </div>
+                </div>
+                
+                <h2 class="fw-bold text-white mb-2" style="font-family:'Prompt', sans-serif; font-size: 1.85rem; line-height: 1.35;">
+                  ระบบวัดและประเมินผล<br><span style="background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">การเรียนรู้มาตรฐานสากล</span>
+                </h2>
+                <p class="text-white-50 small mb-0" style="line-height: 1.6;">
+                  แพลตฟอร์มสอบดิจิทัลอัจฉริยะ รองรับข้อสอบครบวงจร 16 รูปแบบ ประเมินผลรวดเร็ว แม่นยำ และปลอดภัยสูงสุด
+                </p>
+              </div>
+
+              <!-- Content Middle: 3 Feature Cards -->
+              <div class="position-relative z-1 my-4 d-flex flex-column gap-3">
+                <div class="p-3 rounded-4 d-flex align-items-center gap-3 border border-white border-opacity-10 split-feature-item" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px);">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0 shadow-sm" style="width: 44px; height: 44px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <i class="bi bi-shield-lock-fill fs-5"></i>
+                  </div>
+                  <div>
+                    <div class="fw-bold text-white small" style="font-family:'Prompt', sans-serif;">Anti-Cheat Shield</div>
+                    <div class="text-white-50" style="font-size: 0.78rem;">ตรวจจับการสลับแท็บ/หน้าจอ บันทึกพฤติกรรมความซื่อสัตย์แบบเรียลไทม์</div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-4 d-flex align-items-center gap-3 border border-white border-opacity-10 split-feature-item" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px);">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0 shadow-sm" style="width: 44px; height: 44px; background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);">
+                    <i class="bi bi-cloud-check-fill fs-5"></i>
+                  </div>
+                  <div>
+                    <div class="fw-bold text-white small" style="font-family:'Prompt', sans-serif;">Real-time Cloud Sync & Auto-Save</div>
+                    <div class="text-white-50" style="font-size: 0.78rem;">สำรองคำตอบอัตโนมัติทุก 5 วินาที พร้อมระบบจัดคิวส่งข้อสอบอัจฉริยะ</div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-4 d-flex align-items-center gap-3 border border-white border-opacity-10 split-feature-item" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px);">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0 shadow-sm" style="width: 44px; height: 44px; background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
+                    <i class="bi bi-cpu-fill fs-5"></i>
+                  </div>
+                  <div>
+                    <div class="fw-bold text-white small" style="font-family:'Prompt', sans-serif;">Automated Smart Grading</div>
+                    <div class="text-white-50" style="font-size: 0.78rem;">ตรวจให้คะแนนปรนัยทันที รองรับข้อเขียนอัตนัยและรายงานผลครบวงจร</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- ฝั่งขวา: ฟอร์มเข้าสู่ระบบ (Clean & Elegant Form) -->
+            <div class="col-12 col-lg-6 p-4 p-sm-5 bg-white d-flex flex-column justify-content-center">
+              <!-- Mobile Header (แสดงเฉพาะบนมือถือ) -->
+              <div class="d-lg-none text-center mb-4">
+                <img src="https://i.postimg.cc/J0bbZ7Kr/tra-rr.png" alt="School Logo" class="rounded-circle shadow-sm mb-2" style="width: 64px; height: 64px; object-fit: cover; border: 2px solid var(--primary);" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'64\' height=\'64\' viewBox=\'0 0 24 24\' fill=\'%234f46e5\'><path d=\'M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM3.45 9L12 4.34 20.55 9 12 13.66 3.45 9zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z\'/></svg>';">
+                <h4 class="fw-bold text-dark m-0" style="font-family:'Prompt', sans-serif;">ระบบสอบออนไลน์</h4>
+                <p class="text-muted small mb-0">ระบบวัดและประเมินผลการเรียนรู้</p>
+              </div>
+
+              <!-- Form Header Desktop -->
+              <div class="mb-4 text-center text-lg-start">
+                <div class="d-none d-lg-inline-block badge bg-primary bg-opacity-10 text-primary px-3 py-1.5 rounded-pill small fw-semibold mb-2">
+                  <i class="bi bi-box-arrow-in-right me-1"></i> ยินดีต้อนรับ เข้าสู่ระบบ
+                </div>
+                <h3 class="fw-bold text-slate-900 m-0" style="font-family:'Prompt', sans-serif;">ลงชื่อเข้าใช้งาน</h3>
+                <p class="text-secondary small mt-1 mb-0">เลือกประเภทผู้ใช้งานและระบุข้อมูลเพื่อเข้าสู่ระบบสอบ</p>
+              </div>
+
+              <!-- Segmented Role Selector Tabs -->
+              <div class="p-1 rounded-pill d-flex mb-4 border border-light-subtle shadow-sm" style="background: #f1f5f9;">
+                <button type="button" class="btn btn-sm role-pill-btn flex-fill rounded-pill fw-semibold active bg-primary text-white shadow-sm" data-role="Student" onclick="setLoginRole('Student', this)">
+                  <i class="bi bi-mortarboard-fill me-1"></i> นักเรียน
+                </button>
+                <button type="button" class="btn btn-sm role-pill-btn flex-fill rounded-pill fw-semibold text-secondary" data-role="Teacher" onclick="setLoginRole('Teacher', this)">
+                  <i class="bi bi-person-workspace me-1"></i> ครูผู้สอน
+                </button>
+                <button type="button" class="btn btn-sm role-pill-btn flex-fill rounded-pill fw-semibold text-secondary" data-role="Admin" onclick="setLoginRole('Admin', this)">
+                  <i class="bi bi-shield-lock-fill me-1"></i> ผู้ดูแล
+                </button>
+              </div>
+              <select id="role" class="d-none">
+                <option value="Student" selected>นักเรียน / นักศึกษา</option>
+                <option value="Teacher">ครูผู้สอน</option>
+                <option value="Admin">ผู้ดูแลระบบ</option>
+              </select>
+
+              <!-- Form Fields -->
+              <form onsubmit="event.preventDefault(); handleLogin();" class="d-flex flex-column gap-3">
+                <div>
+                  <label class="form-label small fw-bold text-secondary mb-1" id="lbl-username">รหัสนักศึกษา</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-light-subtle text-muted rounded-start-3 pe-2"><i class="bi bi-person-badge fs-6"></i></span>
+                    <input type="text" id="username" name="username" autocomplete="username" class="form-control border-light-subtle bg-light ps-2 py-2.5" placeholder="กรอกรหัสประจำตัว..." onkeydown="if(event.key === 'Enter') handleLogin()" oninput="checkAutoLogin()">
+                  </div>
+                </div>
+
+                <div id="div-password" style="display:none;">
+                  <label class="form-label small fw-bold text-secondary mb-1">รหัสผ่าน</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-light-subtle text-muted rounded-start-3 pe-2"><i class="bi bi-shield-lock fs-6"></i></span>
+                    <input type="password" id="password" name="password" autocomplete="current-password" class="form-control border-light-subtle bg-light ps-2 py-2.5" placeholder="กรอกรหัสผ่าน..." onkeydown="if(event.key === 'Enter') handleLogin()" oninput="checkAutoLogin()">
+                    <button class="btn btn-light border border-light-subtle text-muted rounded-end-3" type="button" onclick="togglePasswordVisibility(this)" title="แสดง/ซ่อนรหัสผ่าน">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-gradient w-100 py-3 fs-6 mt-2 fw-bold rounded-3 shadow-md d-flex align-items-center justify-content-center gap-2">
+                  <span>เข้าสู่ระบบ</span>
+                  <i class="bi bi-arrow-right-short fs-4"></i>
+                </button>
+              </form>
+
+              <!-- Security Footer Notice -->
+              <div class="mt-4 pt-3 border-top border-light-subtle d-flex align-items-center justify-content-center gap-2 text-muted small" style="font-size: 0.8rem;">
+                <i class="bi bi-shield-fill-check text-success"></i>
+                <span>ระบบยืนยันตัวตนและการสอบออนไลน์ปลอดภัยมาตรฐานสถานศึกษา</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-dashboard" class="hidden">
+      <div class="profile-bar d-flex justify-content-between align-items-center mb-5">
+        <div class="d-flex align-items-center gap-3">
+          <div class="text-white rounded-circle d-flex justify-content-center align-items-center shadow-md" style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--primary) 0%, #818cf8 100%);">
+            <i class="bi bi-fingerprint fs-5"></i>
+          </div>
+          <div>
+            <p class="text-muted mb-0 small" style="font-size: 0.75rem;">ACCOUNT PROFILE</p>
+            <h6 class="m-0 fw-bold text-dark" id="txt-user-profile" style="font-size: 1.05rem;">ชื่อ-นามสกุล</h6>
+          </div>
+        </div>
+        <button class="btn btn-light text-danger btn-sm rounded-pill px-4 fw-semibold border-0 shadow-sm" onclick="logout()">
+          <i class="bi bi-power"></i> ออกจากระบบ
+        </button>
+      </div>
+
+      <div id="view-admin" class="hidden row g-4">
+        <!-- แถวที่ 1: จัดการรายวิชาและฐานข้อมูลนักเรียน (ซ้าย: ฟอร์ม & ซิงค์, ขวา: ตารางวิชาที่เปิดใช้งานกว้างขวาง) -->
+        <div class="col-lg-4">
+          <div class="modern-card p-4 bg-white mb-4">
+            <h5 class="fw-bold mb-4 text-primary d-flex align-items-center gap-2" id="title-add-subject">
+               <i class="bi bi-plus-circle-fill text-primary"></i> จัดการรายวิชาส่วนกลาง
+            </h5>
+            <input type="hidden" id="adm-sub-old-id">
+            <div class="mb-3"><input type="text" id="adm-sub-id" class="form-control" placeholder="รหัสวิชา (เช่น ว21101)"></div>
+            <div class="mb-3"><input type="text" id="adm-sub-name" class="form-control" placeholder="ชื่อวิชา (เช่น วิทยาศาสตร์)"></div>
+            <div class="mb-3"><input type="text" id="adm-sub-rooms" class="form-control" placeholder="ห้องเรียน (เช่น ม.1/1, ม.1/2)"></div>
+            <div class="mb-4">
+              <label class="form-label small text-muted fw-bold mb-1 d-flex align-items-center gap-1">
+                <i class="bi bi-person-badge text-primary"></i> ครูผู้สอน (ค้นหารหัส หรือชื่อได้)
+              </label>
+              <div class="input-group mb-1">
+                <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" id="adm-sub-teacher-search" class="form-control bg-light border-0" placeholder="พิมพ์รหัส (เช่น SB020) หรือชื่อครู..." oninput="filterAdminTeacherSelect(this.value)" onfocus="this.select()" autocomplete="off">
+                <button class="btn btn-light border-0 text-muted" type="button" onclick="clearAdminTeacherSearch()" title="ล้างการค้นหา">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </div>
+              <select id="adm-sub-teacher" class="form-select bg-light border-0" onchange="onAdminTeacherSelectChange(this.value)">
+                <option value="">-- เลือกครูผู้สอน --</option>
+              </select>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary w-100 fw-bold" id="btn-save-subject" onclick="adminSaveSubjectAction()">บันทึกข้อมูล</button>
+              <button class="btn btn-secondary w-50 hidden" id="btn-cancel-subject" onclick="resetAdminSubjectForm()">ยกเลิก</button>
+            </div>
+          </div>
+
+          <div class="modern-card p-4 bg-white border-start border-4 border-info">
+            <h5 class="fw-bold mb-2 text-info d-flex align-items-center gap-2">
+              <i class="bi bi-arrow-repeat"></i> ฐานข้อมูลนักเรียน (Master DB)
+            </h5>
+            <p class="text-muted small mb-3">เชื่อมต่อฐานข้อมูลหลักแบบ Real-time และทำงานในเบื้องหลัง</p>
+            <button class="btn btn-outline-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2" id="btn-sync-students" onclick="adminTriggerSyncStudents()">
+              <i class="bi bi-cloud-arrow-down-fill"></i> ซิงค์ข้อมูลนักเรียนทั้งหมดทันที
+            </button>
+          </div>
+
+          <div class="modern-card p-4 bg-white border-start border-4 border-success mt-3">
+            <h5 class="fw-bold mb-2 text-success d-flex align-items-center gap-2">
+              <i class="bi bi-person-lines-fill"></i> ฐานข้อมูลครูผู้สอน (Master DB)
+            </h5>
+            <p class="text-muted small mb-3">เชื่อมต่อรายชื่อและรหัสผ่านจากฐานข้อมูลบุคลากรหลักแบบ Real-time</p>
+            <button class="btn btn-outline-success w-100 fw-bold d-flex align-items-center justify-content-center gap-2" id="btn-sync-teachers" onclick="adminTriggerSyncTeachers()">
+              <i class="bi bi-cloud-arrow-down-fill"></i> ซิงค์ข้อมูลครูผู้สอนทั้งหมดทันที
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="modern-card p-4 bg-white h-100 border-start border-4 border-primary d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom flex-shrink-0">
+              <h5 class="fw-bold m-0 d-flex align-items-center gap-2 text-slate-800">
+                <i class="bi bi-journal-bookmark-fill text-primary"></i> วิชาที่เปิดใช้งาน
+              </h5>
+              <div class="d-flex align-items-center gap-2">
+                <span id="admin-subjects-count" class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-2">0 วิชา</span>
+                <button class="btn btn-sm btn-outline-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 32px; height: 32px;" onclick="loadAdminSubjects()" title="รีเฟรชรายวิชา">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mb-3 flex-shrink-0">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="admin-search-subject" class="form-control border-0 bg-light" placeholder="พิมพ์ค้นหารหัสวิชา, ชื่อวิชา, ระดับชั้นห้องเรียน, หรือครูผู้สอน..." oninput="filterAdminSubjects()">
+              </div>
+            </div>
+            <div class="table-responsive flex-grow-1" style="min-height: 480px; max-height: 640px; overflow-y: auto;">
+              <table class="table align-middle table-hover m-0">
+                <thead class="table-light" style="position: sticky; top: 0; z-index: 2;">
+                  <tr>
+                    <th style="width: 15%;">รหัสวิชา</th>
+                    <th style="width: 32%;">ชื่อวิชา</th>
+                    <th style="width: 18%;">ห้องเรียน</th>
+                    <th style="width: 23%;">ครูผู้สอน</th>
+                    <th class="text-center" style="width: 12%;">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-admin-subjects"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 2: ควบคุมข้อสอบที่มอบหมายแล้ว (ขยายเต็มพื้นที่ col-12) -->
+        <div class="col-12">
+          <div class="modern-card p-4 bg-white border-start border-4 border-danger">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+              <h5 class="fw-bold m-0 text-danger d-flex align-items-center gap-2">
+                <i class="bi bi-lock-fill"></i> ควบคุมข้อสอบที่มอบหมายแล้ว
+              </h5>
+              <div class="d-flex align-items-center gap-2">
+                <span id="admin-assignments-count" class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-3 py-2">0 ชุด</span>
+                <button class="btn btn-sm btn-outline-danger rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 32px; height: 32px;" onclick="loadAdminExamAssignments()" title="รีเฟรชสถานะข้อสอบ">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="admin-search-assignment" class="form-control border-0 bg-light" placeholder="พิมพ์ค้นหารหัสวิชา, ชื่อชุดข้อสอบ, ครูผู้สอน, ห้องสอบ, หรือ PIN เข้าสอบ..." oninput="filterAdminExamAssignments()">
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+              <table class="table table-hover align-middle">
+                <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                  <tr>
+                    <th style="width: 15%;">รหัสวิชา</th>
+                    <th style="width: 30%;">ชื่อชุดข้อสอบ</th>
+                    <th style="width: 20%;">ครูผู้สอน</th>
+                    <th style="width: 15%;">ห้องสอบ</th>
+                    <th class="text-center" style="width: 10%;">รหัสเข้าสอบ</th>
+                    <th class="text-center" style="width: 10%;">สถานะล็อก</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-admin-assignments"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 3: รายงานคะแนนสอบภาพรวม (ต่อจากควบคุมข้อสอบ ขยายเต็มพื้นที่ col-12) -->
+        <div class="col-12">
+          <div class="modern-card p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 border-bottom pb-3">
+              <h5 class="fw-bold m-0 text-slate-800 d-flex align-items-center gap-2">
+                <i class="bi bi-grid-3x3-gap-fill text-primary"></i> รายงานคะแนนสอบภาพรวม (Admin)
+              </h5>
+              <div class="d-flex gap-2 align-items-center flex-wrap">
+                <input type="text" id="admin-search-student" class="form-control form-control-sm rounded-xl bg-light border-0 text-dark font-medium" style="min-width: 170px; max-width: 220px;" placeholder="🔍 ค้นหารหัสนักเรียน / ชื่อ..." oninput="filterAdminReport()">
+                <select id="admin-filter-subj" class="form-select form-select-sm rounded-xl bg-light border-0 text-dark font-medium" style="min-width: 130px;" onchange="filterAdminReport()"><option value="ALL">ทุกวิชา</option></select>
+                <select id="admin-filter-room" class="form-select form-select-sm rounded-xl bg-light border-0 text-dark font-medium" style="min-width: 110px;" onchange="filterAdminReport()"><option value="ALL">ทุกห้อง</option></select>
+                <button class="btn btn-sm btn-outline-danger px-3 border-0 bg-light text-danger rounded-xl fw-semibold" onclick="printAdminReportToPDF()"><i class="bi bi-filetype-pdf"></i> PDF</button>
+                <button class="btn btn-sm btn-outline-success px-3 border-0 bg-light text-success rounded-xl fw-semibold" onclick="exportAdminToExcel()"><i class="bi bi-file-excel"></i> Excel</button>
+                <button class="btn btn-sm btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 34px; height: 34px;" onclick="loadAdminReport()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+            </div>
+
+            <div class="card mb-4 border-0 rounded-3xl overflow-hidden" style="background: #fff5f5; border: 1px solid #ffe3e3 !important;">
+              <div class="card-body p-3">
+                <div class="row g-3 align-items-center">
+                  <div class="col-md-5">
+                    <button class="btn btn-danger w-100 fw-bold border-0 shadow-sm" style="background: var(--danger);" onclick="clearAllReportsAction()"><i class="bi bi-eraser-fill"></i> ล้างระบบผลสอบทั้งหมด</button>
+                  </div>
+                  <div class="col-md-7">
+                    <div class="input-group">
+                      <input type="text" id="admin-clear-room-input" class="form-control border-0 bg-white" placeholder="พิมพ์ชื่อห้องเรียน เช่น ป.6/2">
+                      <button class="btn btn-warning fw-bold text-dark px-4 border-0" style="background: #fbc223;" onclick="clearRoomReportsAction()"><i class="bi bi-building-dash"></i> ล้างรายห้อง</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+              <table class="table table-hover align-middle" id="report-table-export">
+                <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                  <tr>
+                    <th style="width: 8%;">เลขที่</th>
+                    <th style="width: 12%;">รหัส</th>
+                    <th style="width: 25%;">ชื่อ-สกุล</th>
+                    <th style="width: 15%;">ห้อง</th>
+                    <th style="width: 20%;">วิชา</th>
+                    <th class="text-center" style="width: 10%;">คะแนน</th>
+                    <th class="text-center" style="width: 10%;">เครื่องมือ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-admin-report"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 mt-2">
+          <div class="modern-card p-4 bg-white border-start border-4 border-primary">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+              <h5 class="fw-bold m-0 text-primary d-flex align-items-center gap-2">
+                <i class="bi bi-journal-check"></i> รายการชุดข้อสอบทั้งหมดในระบบ (ดูเฉลย/พิมพ์)
+              </h5>
+              <div class="d-flex align-items-center gap-2">
+                <span id="admin-allexams-count" class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-2">0 ชุด</span>
+                <button class="btn btn-sm btn-outline-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 32px; height: 32px;" onclick="loadAdminAllExams()" title="รีเฟรชรายการข้อสอบ">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="admin-search-allexam" class="form-control border-0 bg-light" placeholder="พิมพ์ค้นหา Exam ID, ชื่อชุดข้อสอบ, รหัสวิชา, ครูผู้สอน, หรือห้องสอบ..." oninput="filterAdminAllExams()">
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+              <table class="table table-hover align-middle">
+                <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                  <tr>
+                    <th style="width: 12%;">Exam ID</th>
+                    <th style="width: 28%;">ชื่อชุดข้อสอบ</th>
+                    <th style="width: 13%;">รหัสวิชา</th>
+                    <th style="width: 18%;">ผู้สอน</th>
+                    <th style="width: 14%;">ห้องที่สอบ</th>
+                    <th class="text-center text-nowrap" style="width: 15%; min-width: 135px;">การจัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-admin-all-exams">
+                   <tr><td colspan="6" class="text-center text-muted">กำลังโหลดข้อมูล...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 mt-2">
+          <div class="modern-card p-4 bg-white border-start border-4" style="border-color: #6366f1 !important;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 border-bottom pb-3">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-activity fs-4 text-indigo-500" style="color: #6366f1;"></i>
+                <h5 class="fw-bold m-0 text-slate-800">ประวัติการใช้งานระบบ (Activity Log)</h5>
+                <span class="badge rounded-pill bg-light text-dark border ms-1" id="lbl-log-count">0 รายการ</span>
+                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle ms-1" title="เก็บบันทึกย้อนหลัง 6 เดือนและลบออกอัตโนมัติเมื่อครบกำหนด"><i class="bi bi-clock-history me-1"></i>เก็บ 6 เดือน</span>
+              </div>
+              <div class="d-flex gap-2 align-items-center flex-wrap">
+                <span class="text-muted small" id="lbl-log-last-update"></span>
+                <select id="log-filter-role" class="form-select form-select-sm bg-light border-0" style="width:120px;" onchange="filterActivityLog()">
+                  <option value="ALL">ทุก Role</option>
+                  <option value="Admin">Admin</option>
+                  <option value="Teacher">Teacher</option>
+                  <option value="Student">Student</option>
+                </select>
+                <div class="input-group input-group-sm" style="width: 220px;">
+                  <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                  <input type="text" id="log-filter-action" class="form-control form-control-sm bg-light border-0 ps-0" placeholder="ค้นหารหัส, ชื่อ, กิจกรรม..." oninput="filterActivityLog()">
+                </div>
+                <button class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1.5 px-2.5 py-1 fw-medium" onclick="cleanExpiredLogsAction()" title="ลบประวัติที่หมดอายุเกิน 6 เดือนทันที">
+                  <i class="bi bi-trash3 text-danger"></i>
+                  <span class="d-none d-md-inline small">ลบเกิน 6 เดือน</span>
+                </button>
+                <button class="btn btn-sm btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width:34px;height:34px;" onclick="loadActivityLog()" title="รีเฟรช"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+              <table class="table table-hover align-middle mb-0">
+                <thead style="position: sticky; top: 0; z-index: 1;">
+                  <tr>
+                    <th style="width:150px;">เวลา</th>
+                    <th style="width:80px;">Role</th>
+                    <th style="width:90px;">รหัสผู้ใช้</th>
+                    <th>ชื่อ</th>
+                    <th style="width:170px;" class="text-center">กิจกรรม</th>
+                    <th>รายละเอียด</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-activity-log">
+                  <tr><td colspan="6" class="text-center text-muted py-3">กำลังโหลด...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-teacher" class="hidden row g-4">
+        <div class="col-12">
+          <div class="modern-card p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3 flex-wrap gap-2">
+              <h4 class="fw-bold mb-0 text-slate-800 d-flex align-items-center gap-2">
+                <i class="bi bi-safe2-fill text-warning"></i> คลังข้อสอบหลักของคุณ
+              </h4>
+              <div class="d-flex gap-2">
+                <input type="file" id="restore-backup-file" accept=".json" class="d-none" onchange="restoreTeacherExam(this)">
+                <button class="btn btn-outline-primary fw-bold px-3 shadow-sm border-2" onclick="document.getElementById('restore-backup-file').click()">
+                  <i class="bi bi-cloud-arrow-up-fill"></i> นำเข้าไฟล์กู้คืน (.json)
+                </button>
+                <button class="btn btn-success fw-bold px-4 shadow-md border-0" style="background: var(--success);" onclick="openCreateExamModal()"><i class="bi bi-cloud-plus-fill"></i> สร้างชุดข้อสอบใหม่</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr><th>รหัส / ชื่อชุดข้อสอบ</th><th>รายวิชา & ห้องที่เปิดสอบ</th><th class="text-center">ประเภท / เวลา</th><th class="text-center">จำนวนข้อ</th><th class="text-center" style="min-width: 280px;">แถบจัดการเครื่องมือ</th></tr>
+                </thead>
+                <tbody id="tbl-teacher-exams"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 mt-3">
+          <div class="modern-card p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 border-bottom pb-3">
+              <h5 class="fw-bold m-0 text-slate-800 d-flex align-items-center gap-2"><i class="bi bi-clipboard-data-fill text-success"></i> รายงานคะแนนสอบแยกตามรายวิชาผู้สอน</h5>
+              <div class="d-flex gap-2 align-items-center">
+                <select id="tch-filter-subj" class="form-select form-select-sm rounded-xl bg-light border-0 text-dark fw-medium" style="min-width: 140px;" onchange="filterTeacherReport()"><option value="ALL">ทุกวิชา</option></select>
+                <select id="tch-filter-room" class="form-select form-select-sm rounded-xl bg-light border-0 text-dark fw-medium" style="min-width: 120px;" onchange="filterTeacherReport()"><option value="ALL">ทุกห้อง</option></select>
+                <button class="btn btn-sm btn-outline-danger px-3 border-0 bg-light text-danger rounded-xl fw-semibold" onclick="printTeacherReportToPDF()"><i class="bi bi-printer"></i> PDF</button>
+                <button class="btn btn-sm btn-outline-success px-3 border-0 bg-light text-success rounded-xl fw-semibold" onclick="exportTeacherToExcel()"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+                <button class="btn btn-sm btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 34px; height: 34px;" onclick="loadTeacherReport()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+              <table class="table table-hover align-middle" id="report-table-teacher-export">
+                <thead style="position: sticky; top: 0; z-index: 1;">
+                  <tr>
+                    <th>เลขที่</th><th>รหัสนักศึกษา</th><th>ชื่อ-นามสกุล</th><th>ห้อง</th>
+                    <th>รายวิชา</th><th>ชื่อชุดข้อสอบ</th><th class="text-center">คะแนนสุทธิ</th>
+                    <th class="text-center">ตรวจสอบคำตอบ & ให้คะแนนงาน</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-teacher-report"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-student" class="hidden row g-4">
+        <div class="col-12">
+          <div class="modern-card p-5 bg-white border-top border-4 border-indigo-600">
+            <h4 class="fw-bold mb-4 text-slate-800 d-flex align-items-center gap-3">
+              <i class="bi bi-journal-check text-primary fs-3"></i> ตารางรายการข้อสอบที่เปิดระบบอยู่ 
+              <span class="badge bg-danger rounded-full px-3 py-2 fs-6">ห้องเรียน <span id="lbl-student-room"></span></span>
+            </h4>
+             <div class="table-responsive shadow-sm">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr><th>รหัสวิชา</th><th>ชื่อชุดข้อสอบ</th><th>ครูผู้สอน</th><th class="text-center">เวลาในการสอบ</th><th class="text-center">จำนวนข้อถาม</th><th class="text-center">สถานะดำเนินการ</th></tr>
+                </thead>
+                <tbody id="tbl-student-exams"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-COLUMN EXAM ROOM: Left Sidebar (Timer + Palette Grid + Legend), Right (Main Exam) -->
+      <div id="view-exam-room" class="hidden row g-4 justify-content-center w-100 px-1 px-md-3">
+        <!-- ฝั่งซ้าย: Sidebar Navigation (Timer + Question Palette Grid + Legend) -->
+        <div class="col-lg-5 col-xl-4">
+          <div class="exam-sidebar-sticky" style="position: sticky; top: 20px; z-index: 1020;">
+            
+            <!-- 1. Modern Redesigned Timer Card (ขยายพื้นที่ ไม่ชนขอบ) -->
+            <div class="modern-card p-4 mb-3.5 bg-white border shadow-sm timer-card" style="border-radius: 22px;">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-bold text-secondary text-uppercase tracking-wider d-flex align-items-center gap-2" style="font-size: 0.85rem;">
+                  <i class="bi bi-clock-history text-primary fs-5"></i> เวลาทำข้อสอบ
+                </span>
+                <span id="timer-status-badge" class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5 small fw-semibold">
+                  ปกติ
+                </span>
+              </div>
+              <div class="d-flex align-items-center justify-content-center py-2.5 my-2 bg-light rounded-3 border">
+                <div class="digital-timer-display d-flex align-items-center gap-2.5">
+                  <i class="bi bi-stopwatch-fill fs-2 text-primary" id="timer-icon"></i>
+                  <span id="lbl-time-remaining" class="font-monospace fw-bold fs-2 text-dark" style="letter-spacing: 2px;">00:00</span>
+                </div>
+              </div>
+              <!-- Timer Progress Bar -->
+              <div class="progress mt-2" style="height: 7px; border-radius: 10px; background-color: #e2e8f0;">
+                <div id="timer-progress-bar" class="progress-bar bg-primary" role="progressbar" style="width: 100%; transition: width 1s linear, background-color 0.5s ease;"></div>
+              </div>
+            </div>
+
+            <!-- 2. Question Palette Grid Card (ขยายพื้นที่ กว้างสบายตา ไม่ชนขอบ) -->
+            <div class="modern-card p-4 bg-white border shadow-sm palette-card" style="border-radius: 22px;">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2" style="font-size: 1rem;">
+                  <i class="bi bi-grid-3x3-gap-fill text-primary fs-5"></i> แผงข้อสอบทั้งหมด
+                </h6>
+                <div class="d-flex align-items-center gap-2">
+                  <span id="palette-progress-badge" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small fw-bold">
+                    0/0 ข้อ
+                  </span>
+                  <button type="button" class="btn btn-sm btn-outline-primary d-lg-none py-1 px-2.5 rounded-pill small fw-semibold" onclick="toggleExamPalette(this)" id="btn-toggle-palette">
+                    <i class="bi bi-chevron-up me-1"></i> <span id="lbl-toggle-palette">พับเก็บ</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Collapsible Section on Mobile / Tablet Portrait -->
+              <div id="palette-collapse-content">
+                <!-- Question Grid Container (ไม่มี Scroll bar แสดงครบทุกข้อ มี padding ป้องกันการชนขอบ) -->
+                <div id="question-palette-grid" class="palette-grid mb-3.5 px-1 py-1">
+                  <!-- Dynamically generated buttons: 1, 2, 3, ... -->
+                </div>
+
+                <!-- 3. Legend (คำอธิบายสัญลักษณ์) -->
+                <div class="palette-legend p-3 bg-light rounded-3 border mb-3">
+                  <div class="small fw-bold text-secondary mb-2" style="font-size: 0.82rem;">
+                    <i class="bi bi-info-circle-fill text-primary me-1"></i> คำอธิบายสัญลักษณ์สี:
+                  </div>
+                  <div class="d-flex flex-column gap-2" style="font-size: 0.84rem;">
+                    <div class="d-flex align-items-center gap-2.5">
+                      <span class="palette-legend-dot legend-current"></span>
+                      <span class="text-dark fw-semibold">กรอบสีไฮไลท์ = กำลังดูข้อนี้</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2.5">
+                      <span class="palette-legend-dot legend-answered"></span>
+                      <span class="text-dark fw-semibold">สีเขียว = ตอบข้อนี้แล้ว</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2.5">
+                      <span class="palette-legend-dot legend-unanswered"></span>
+                      <span class="text-muted">สีขาว = ยังไม่ได้ตอบ</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Main Submit Exam Button (จุดเดียวใต้ Grid ตามข้อกำหนด) -->
+              <button class="btn btn-success w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 btn-submit-exam" style="border-radius: 16px; font-size: 1.05rem;" onclick="submitExam(false)">
+                <i class="bi bi-cloud-arrow-up-fill fs-5"></i> ส่งกระดาษคำตอบ
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ฝั่งขวา: Main Question Card (แสดงเฉพาะข้อที่เลือกทีละข้อ) -->
+        <div class="col-lg-7 col-xl-8">
+          <div class="modern-card p-0 border shadow-sm bg-white" style="overflow: visible; border-radius: 24px;">
+            
+            <div class="p-3.5 p-md-4 text-white d-flex justify-content-between align-items-center flex-wrap gap-3 shadow-sm" 
+                 style="background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%); position: sticky; top: 0; z-index: 1010; border-radius: 24px 24px 0 0;">
+              <div>
+                <span id="lbl-exam-subject-badge" class="badge rounded-pill px-3 py-1 mb-1.5 text-xs fw-semibold tracking-wider" style="background: rgba(255, 255, 255, 0.2); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); backdrop-filter: blur(4px); display: inline-flex; align-items: center;">
+                  <i class="bi bi-mortarboard-fill me-1"></i> โหมดการสอบวัดผล
+                </span>
+                <h4 class="fw-bold m-0 text-white fs-5" id="lbl-exam-title">ชื่อวิชา - ชุดข้อสอบ</h4>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span id="auto-save-indicator" class="badge bg-success bg-opacity-75 text-white px-3 py-1.5 rounded-pill small" style="opacity: 0; transform: translateY(-4px); transition: opacity 0.3s ease, transform 0.3s ease;">
+                  <i class="bi bi-cloud-check-fill me-1"></i> บันทึกอัตโนมัติแล้ว ✓
+                </span>
+              </div>
+            </div>
+           
+            <div class="p-3 p-md-4 p-xl-5" style="background-color: #f8fafc; min-height: 50vh; border-radius: 0 0 24px 24px;">
+              <div id="exam-questions-container" class="d-flex flex-column gap-4"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="examFormModal" data-bs-backdrop="static" data-bs-focus="false" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content border-0 bg-light">
+        <div class="modal-header bg-primary bg-gradient text-white p-4 border-0 shadow-sm" style="background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%);">
+          <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="examModalTitle"><i class="bi bi-layers-half"></i> สร้างและจัดการแก้ไขคลังชุดข้อสอบ</h5>
+          <button type="button" class="btn-close btn-close-white" onclick="confirmCloseExamModal()" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="exam-draft-banner" class="alert d-none justify-content-between align-items-center flex-wrap gap-2 mb-3 shadow-sm" style="background: #fef3c7; color: #0f172a; border: 1px solid #f59e0b; border-radius: 14px;">
+            <div class="small fw-semibold">
+              <i class="bi bi-clock-history me-1"></i> พบแบบร่างข้อสอบที่บันทึกอัตโนมัติค้างไว้ในเครื่อง (<span id="exam-draft-time">-</span>)
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm fw-bold border-0 px-3" style="background: #f59e0b; color: #0f172a;" onclick="restoreTeacherExamDraft()"><i class="bi bi-arrow-counterclockwise me-1"></i> กู้คืนแบบร่าง</button>
+              <button type="button" class="btn btn-sm fw-bold border-0 px-3" style="background: #dc2626; color: #ffffff;" onclick="clearTeacherExamDraft(true)">ลบทิ้ง</button>
+            </div>
+          </div>
+          <input type="hidden" id="form-exam-id">
+          
+          <div class="card border-0 shadow-sm mb-4" style="border-radius: 20px;">
+            <div class="card-body p-4">
+              <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-2"><i class="bi bi-info-square-fill"></i> รายละเอียดข้อมูลหัวข้อสอบพื้นฐาน</h6>
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <label class="form-label small fw-bold text-slate-700">ชื่อชุดข้อสอบการวัดผล</label>
+                  <input type="text" id="form-exam-name" class="form-control border-slate-200" placeholder="ระบุเช่น สอบกลางภาควิชาวิทยาการคำนวณ">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-bold text-slate-700">รหัสวิชาของหลักสูตร</label>
+                  <select id="form-subject-id" class="form-select border-slate-200" onchange="handleFormSubjectChange()">
+                    <option value="">-- เลือกวิชา --</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-bold text-slate-700">ภาคการศึกษา</label>
+                  <input type="text" id="form-exam-term" class="form-control border-slate-200" placeholder="1/2569">
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-bold text-slate-700">ประเภทระบุสอบ</label>
+                  <select id="form-exam-type" class="form-select border-slate-200">
+                    <option value="กลางภาค">กลางภาค</option>
+                    <option value="ปลายภาค">ปลายภาค</option>
+                    <option value="เก็บคะแนน">เก็บคะแนน</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-bold text-danger">กำหนดเวลาสอบ (นาที)</label>
+                  <input type="number" id="form-exam-time" class="form-control border-danger border-opacity-30 fw-bold text-danger" placeholder="60">
+                </div>
+                <div class="col-md-9">
+                  <label class="form-label small fw-bold text-slate-500">ผูกห้องเรียนในการเปิดสอบ (หรือมอบหมายภายหลังได้)</label>
+                  <div id="form-exam-rooms-container" class="p-2 border-0 bg-light rounded-2xl d-flex flex-wrap gap-2" style="border: 1px solid #e2e8f0 !important; min-height: 40px;">
+                    <span class="text-muted small">กรุณาเลือกวิชาก่อน...</span>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-bold text-primary"><i class="bi bi-key-fill text-warning"></i> รหัส PIN (4 หลัก)</label>
+                  <input type="text" id="form-exam-pin" class="form-control text-center fw-bold text-primary fs-5" maxlength="4" placeholder="0000" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4);">
+                  <div class="text-danger small mt-1" style="font-size: 0.75rem;">* หากเลือกห้อง ต้องระบุ PIN 4 หลัก</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm mb-4" style="background: #ecfdf5; border-radius: 20px; border: 1px solid #c6f6d5 !important;">
+            <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <h6 class="fw-bold text-success mb-1 d-flex align-items-center gap-2"><i class="bi bi-file-earmark-spreadsheet-fill"></i> ระบบนำเข้าข้อสอบจากไฟล์เทมเพลต Excel (Bulk Import)</h6>
+                <small class="text-muted d-block">อัปโหลดไฟล์ Excel รองรับการโหลดทั้งปรนัยและอัตนัยพร้อมกำหนดเกณฑ์คะแนนสะสม</small>
+              </div>
+              <div class="d-flex gap-2 align-items-center">
+                <input type="file" id="bulk-exam-excel" class="form-control form-control-sm bg-white border-slate-200" accept=".xlsx, .xls" onchange="handleExcelUploadV2(this)" style="max-width: 250px;">
+                <button type="button" class="btn btn-success btn-sm text-nowrap border-0 px-3 py-2 rounded-xl font-medium" style="background: var(--success);" onclick="downloadExcelTemplateV2()"><i class="bi bi-download-bottom"></i> โหลดเทมเพลต Excel</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3 mt-4 flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+              <h5 class="fw-bold m-0 text-slate-800 d-flex align-items-center gap-2"><i class="bi bi-list-ol text-primary"></i> รายการสไลด์ข้อคำถามในคลัง</h5>
+              <span class="badge bg-white text-dark border shadow-xs px-3 py-1.5 rounded-pill fs-7" id="exam-summary-badge">
+                <i class="bi bi-check-circle-fill text-success me-1"></i>รวม <b id="lbl-total-q-count">0</b> ข้อ | คะแนนรวม <b id="lbl-total-exam-score" class="text-primary">0</b> คะแนน
+              </span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap justify-content-end">
+              <button type="button" class="btn btn-outline-success btn-sm px-3 rounded-pill shadow-sm border-2 fw-semibold" onclick="distributeScoreEqually()" title="คำนวณและเฉลี่ยคะแนนให้เท่ากันทุกข้ออัตโนมัติ"><i class="bi bi-calculator-fill"></i> เฉลี่ยคะแนนเท่ากันทุกข้อ</button>
+              <button type="button" class="btn btn-outline-info btn-sm px-3 rounded-pill shadow-sm border-2 fw-semibold" onclick="openMarkdownMathGuide()"><i class="bi bi-patch-question-fill text-info"></i> คู่มือเขียนสูตร/จัดข้อความ</button>
+              <button type="button" class="btn btn-outline-warning btn-sm px-3 rounded-pill shadow-sm border-2 fw-semibold text-warning-emphasis" onclick="addNewQuestionField({type:'section_header'})"><i class="bi bi-bookmark-star-fill"></i> เพิ่มหัวข้อตอน (Section)</button>
+              <button type="button" class="btn btn-outline-primary btn-sm px-3 rounded-pill shadow-sm border-2" onclick="openQuestionBankModal()"><i class="bi bi-folder2-open"></i> ดึงจากคลังข้อสอบ</button>
+              <button type="button" class="btn btn-primary btn-sm px-4 rounded-pill shadow-sm border-0 bg-indigo-600" onclick="addNewQuestionField()"><i class="bi bi-plus-lg"></i> เพิ่มหัวข้อคำถาม</button>
+            </div>
+          </div>
+          
+          <div id="questions-container" class="d-flex flex-column gap-3"></div>
+        </div>
+        <div class="modal-footer bg-white border-0 p-4 shadow-inner">
+          <button type="button" class="btn btn-light px-4 text-slate-600" onclick="confirmCloseExamModal()">ยกเลิกปิดหน้าต่าง</button>
+          <button type="button" class="btn btn-success px-5 fw-bold shadow-md border-0" style="background: var(--success);" onclick="submitExamFormAction()">บันทึกข้อมูลและอัปเดตลงคลัง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-assign-exam" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-2xl border-0">
+        <div class="modal-header bg-white border-bottom p-4">
+          <h5 class="modal-title fw-bold text-slate-900 d-flex align-items-center gap-2"><i class="bi bi-send-check text-primary"></i> แผงการมอบหมายงานห้องสอบ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4 bg-light">
+          <input type="hidden" id="modal-exam-id">
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-slate-700">ระบุเลือกรายวิชาเป้าหมาย</label>
+            <select id="modal-tch-subject" class="form-select border-slate-200" onchange="handleModalSubjectChange()"><option value="">-- เลือกวิชา --</option></select>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-bold text-slate-700">เทอม/ภาคเรียน</label>
+              <input type="text" id="modal-tch-term" class="form-control border-slate-200" placeholder="เช่น 1/2026">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold text-slate-700">ประเภทตรวจสอบ</label>
+              <select id="modal-tch-type" class="form-select border-slate-200"><option value="กลางภาค">กลางภาค</option><option value="ปลายภาค">ปลายภาค</option></select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-danger">ลิมิตเวลาสอบ (นาที)</label>
+            <input type="number" id="modal-tch-time" class="form-control border-slate-200 fw-bold text-dark" placeholder="60">
+          </div>
+          <div class="mb-3 p-3 bg-light border border-warning rounded shadow-sm">
+            <label class="form-label small fw-bold text-primary d-flex align-items-center justify-content-between mb-2">
+              <span class="d-flex align-items-center gap-1.5">
+                <i class="bi bi-key-fill text-warning fs-5"></i> ตั้งรหัสเข้าสอบ (PIN 4 หลัก)
+                <span class="text-danger">*</span>
+              </span>
+              <span class="badge bg-danger text-white rounded-pill px-2.5 py-1 text-xs fw-bold">จำเป็นต้องระบุ</span>
+            </label>
+            <input type="text" id="modal-tch-pin" class="form-control fw-bold text-center text-primary fs-3 letter-spacing-widest bg-white" 
+                   maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off"
+                   placeholder="0000" 
+                   oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4);" 
+                   style="letter-spacing: 6px;">
+            <!-- หมายเหตุใต้ การตั้งรหัสเข้าสอบ ตามที่ผู้ใช้ระบุ -->
+            <div class="mt-2.5 p-2.5 bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded-3 d-flex align-items-start gap-2">
+              <i class="bi bi-exclamation-triangle-fill text-danger flex-shrink-0 mt-0.5 fs-6"></i>
+              <div class="small text-danger fw-semibold" style="font-size: 0.82rem; line-height: 1.45;">
+                <strong>หมายเหตุสำคัญ:</strong> ครูผู้สอนต้องระบุรหัสเข้าสอบเป็น <u>ตัวเลข 4 หลักเท่านั้น</u> (ห้ามเว้นว่าง — รองรับเลข 0 นำหน้า เช่น 0123) เพื่อใช้ยืนยันตัวตนก่อนเริ่มสอบ เมื่อนักเรียนกด "เข้าห้องสอบ" ระบบจะเปิดโหมดเต็มหน้าจอให้อัตโนมัติ พร้อมระบบผ่อนผันกรณีโปรแกรมภายนอกเด้ง (คลิกที่หน้าจอภายใน 5 วินาที หรือ 3 วินาทีกรณีสลับแท็บ จะไม่ถูกนับเป็นทุจริต และจำกัดสูงสุด 3 ครั้ง)
+              </div>
+            </div>
+          </div>
+          <div class="mb-2 mt-4">
+            <label class="form-label small fw-bold text-primary">ทำเครื่องหมายเลือกห้องเรียนผู้มีสิทธิ์ทำข้อสอบชุดนี้</label>
+            <div id="modal-tch-rooms" class="p-3 border-0 bg-white rounded-2xl shadow-inner d-flex flex-wrap gap-2" style="max-height: 160px; overflow-y: auto; border: 1px solid #e2e8f0 !important;">
+              <span class="text-muted small">กรุณาเลือกวิชาก่อน...</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-white border-0 p-4">
+          <button type="button" class="btn btn-light text-slate-500" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="button" class="btn btn-primary px-4 fw-bold border-0 shadow-md" style="background: var(--primary);" onclick="saveAssignmentAction()">บันทึกการส่งมอบงานสอบ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-view-answers" data-bs-focus="false" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-2xl overflow-hidden">
+        <div class="modal-header text-dark p-4 border-0" style="background: #e0f2fe; border-bottom: 1px solid #bae6fd !important;">
+          <h5 class="modal-title fw-bold d-flex align-items-center gap-2 text-sky-950"><i class="bi bi-patch-check-fill text-sky-600 fs-4"></i> รายงานกระดาษคำตอบและแผงลงคะแนนประเมินผล</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4" style="background-color: #f8fafc;" id="student-answers-container"></div>
+        <div class="modal-footer bg-white border-0 p-4" id="student-answers-footer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: คลังข้อสอบ (Question Bank) -->
+  <div class="modal fade" id="modal-question-bank" data-bs-focus="false" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content shadow-2xl border-0">
+        <div class="modal-header bg-white border-bottom p-4">
+          <h5 class="modal-title fw-bold text-slate-900 d-flex align-items-center gap-2"><i class="bi bi-folder2-open text-primary"></i> คลังข้อสอบส่วนตัว</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4 bg-light">
+          <!-- Filter Controls -->
+          <div class="row g-2 mb-3">
+            <div class="col-sm-4">
+              <select id="qb-filter-type" class="form-select form-select-sm border-slate-200" onchange="filterQuestionBank()">
+                <option value="">-- ทุกประเภทข้อสอบ --</option>
+                <option value="objective">ปรนัย (เลือกตอบ)</option>
+                <option value="essay">อัตนัย (เขียนบรรยาย)</option>
+                <option value="truefalse">ถูก/ผิด (True/False)</option>
+                <option value="fillinblank">เติมคำ (Fill in Blank)</option>
+                <option value="cloze">Cloze Test</option>
+                <option value="matching">จับคู่ (Matching)</option>
+                <option value="ordering">เรียงลำดับ (Ordering)</option>
+                <option value="shortanswer">คำตอบสั้น (Short Answer)</option>
+                <option value="reading">อ่านบทความแล้วตอบ</option>
+                <option value="listening">ฟังเสียงแล้วตอบ</option>
+                <option value="imagebased">ดูภาพแล้วตอบ</option>
+                <option value="categorization">จัดกลุ่ม (Categorization)</option>
+                <option value="inlinecloze">เลือกคำเติมในประโยค (Inline Choices)</option>
+                <option value="hotspot">ชี้จุดบนภาพ (Image Hotspot)</option>
+                <option value="errorident">หาคำผิด (Error Identification)</option>
+                <option value="matrixgrid">ตารางความสัมพันธ์ (Matrix Grid)</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <input type="text" id="qb-search-text" class="form-control form-control-sm border-slate-200" placeholder="ค้นหาข้อความคำถาม..." oninput="filterQuestionBank()">
+            </div>
+            <div class="col-sm-4">
+              <input type="text" id="qb-filter-tag" class="form-control form-control-sm border-slate-200" placeholder="หมวดหมู่/ป้ายกำกับ..." oninput="filterQuestionBank()">
+            </div>
+          </div>
+          <!-- Question List -->
+          <div id="qb-list-container" class="d-flex flex-column gap-2" style="max-height: 400px; overflow-y: auto;">
+            <div class="text-center text-muted p-5">
+              <div class="spinner-border text-primary spinner-border-sm mb-2"></div>
+              <br>กำลังโหลดคลังข้อสอบ...
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-white border-0 p-4 border-top">
+          <button type="button" class="btn btn-light px-4 text-slate-500" data-bs-dismiss="modal">ปิดหน้าต่าง</button>
+          <button type="button" id="btn-import-questions" class="btn btn-primary px-4 fw-bold border-0 shadow-md" style="background: var(--primary);" onclick="importSelectedQuestions()">นำเข้าคำถามที่เลือก (0)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safe In-Page Image Lightbox -->
+  <div id="exam-image-lightbox" class="hidden" role="dialog" aria-modal="true" aria-label="ขยายรูปภาพข้อสอบ" onclick="if (event.target === this || event.target.id === 'exam-lb-stage') closeExamImageLightbox()">
+    <div class="lightbox-toolbar">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-zoom-in text-info fs-5"></i>
+        <span class="fw-bold text-white">ขยายดูรูปภาพข้อสอบ</span>
+        <span id="exam-lb-zoom-label" class="badge rounded-pill px-2 py-1" style="background: #1e293b; color: #ffffff; border: 1px solid #475569;">100%</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm fw-bold px-3" style="background: #1e293b; color: #ffffff; border: 1px solid #475569;" onclick="zoomExamLightbox(-0.5)" title="ย่อรูป"><i class="bi bi-dash-lg"></i></button>
+        <button type="button" class="btn btn-sm fw-bold px-3" style="background: #1e293b; color: #ffffff; border: 1px solid #475569;" onclick="zoomExamLightbox(0.5)" title="ขยายรูป"><i class="bi bi-plus-lg"></i></button>
+        <button type="button" class="btn btn-sm fw-semibold px-3" style="background: #1e293b; color: #ffffff; border: 1px solid #475569;" onclick="resetExamLightbox()">100%</button>
+        <button type="button" id="btn-close-exam-lightbox" class="btn btn-sm fw-bold px-3" style="background: #dc2626; color: #ffffff; border: none;" onclick="closeExamImageLightbox()">✕ ปิด</button>
+      </div>
+    </div>
+    <div id="exam-lb-stage" class="lightbox-stage">
+      <img id="exam-lightbox-img" src="" alt="รูปภาพข้อสอบแบบขยาย" draggable="false">
+    </div>
+    <div class="lightbox-footer-hint">
+      ลากเพื่อเลื่อนดูรายละเอียด • ใช้ล้อเมาส์หรือสองนิ้วถ่างเพื่อซูม (กดปุ่ม "✕ ปิด" หรือแตะพื้นหลังเพื่อปิด — หลีกเลี่ยงการกด Esc)
+    </div>
+  </div>
+
+  <!-- Smart Anti-Cheat Focus Guard Overlay (Click/Tap Anywhere to Auto-Resume Fullscreen) -->
+  <div id="exam-focus-guard-overlay" role="dialog" aria-modal="true" aria-labelledby="focus-guard-title">
+    <div class="focus-guard-card">
+      <div class="fs-1 mb-2">🛡️</div>
+      <h4 id="focus-guard-title" class="fw-bold mb-2" style="color: #0f172a;">หน้าจอสอบหลุดโฟกัสชั่วคราว</h4>
+      <p id="focus-guard-reason" class="small mb-2" style="color: #334155;">ระบบตรวจพบการหลุดออกจากหน้าจอเต็ม (เช่น การแจ้งเตือนจากโปรแกรมอื่น)</p>
+      <div class="focus-guard-countdown" id="focus-guard-timer">5</div>
+      <p class="fw-bold mb-2" style="color: #b45309; font-size: 0.95rem;">
+        คลิกหรือแตะที่ใดก็ได้บนหน้าจอทันที เพื่อกลับเข้าโหมดเต็มหน้าจออัตโนมัติ
+      </p>
+      <p class="small mb-0" style="color: #475569;">
+        หากกลับเข้าหน้าจอภายในเวลาที่กำหนด ระบบจะ <b>ไม่นับเป็นทุจริต</b>
+      </p>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- Marked.js: Markdown renderer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+  <!-- DOMPurify: XSS sanitizer for dynamic HTML and Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script>
+    if (typeof marked !== 'undefined') {
+      marked.setOptions({ breaks: true, gfm: true });
+    }
+  </script>
+  <!-- MathJax 3: LaTeX math formula renderer ($...$ and $$...$$) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$','$'],['\\(','\\)']],
+        displayMath: [['$$','$$'],['\\[','\\]']]
+      },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] },
+      startup: { typeset: false }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+  <script src="./api.js"></script>
+  <script src="./js_logic.js"></script>
+</body>
+</html>
