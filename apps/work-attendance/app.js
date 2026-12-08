@@ -422,7 +422,7 @@
           status: statusText
         });
 
-        // Send to Google Sheets (Photo evidence of real person)
+        // Send to ฐานข้อมูลกลาง (Photo evidence of real person)
         if (typeof google !== 'undefined' && google.script) {
           const finalPhotoToSend = capturedLivePhoto || DEFAULT_SCHOOL_LOGO;
 
@@ -1034,7 +1034,7 @@
 
       if (box) box.style.display = 'block';
       if (title) title.textContent = 'กำลังดำเนินการสำรองข้อมูล... โปรดรอสักครู่';
-      if (body) body.textContent = 'กำลังประมวลผลการคัดลอกไฟล์และจัดเก็บลง Google Sheets / Google Drive...';
+      if (body) body.textContent = 'กำลังประมวลผลการคัดลอกไฟล์และจัดเก็บลง ฐานข้อมูลกลาง...';
 
       if (typeof google !== 'undefined' && google.script) {
         google.script.run
@@ -1333,7 +1333,7 @@
           </div>
 
           <div>
-            <button class="btn-save" id="btnSavePop" onclick="saveFaceFromPop()"><i class="fa-solid fa-floppy-disk"></i> สแกนและบันทึกลงชีต Student</button>
+            <button class="btn-save" id="btnSavePop" onclick="saveFaceFromPop()"><i class="fa-solid fa-floppy-disk"></i> สแกนและบันทึกลงฐานข้อมูลกลาง</button>
           </div>
 
           <!-- CENTERED GREEN MODAL NOTIFICATION IN STANDALONE POPUP -->
@@ -1345,9 +1345,9 @@
               <h3 style="color: #0f172a; font-size: 1.35rem; margin: 0 0 6px 0; font-weight: 700;">[ บันทึกข้อมูลใบหน้าสำเร็จ ]</h3>
               <div id="popFaceSaveSuccessTarget" style="font-size: 1rem; font-weight: 700; color: #0284c7; margin-bottom: 14px;">รหัส: - | ผู้ใช้งาน</div>
               <div id="popFaceSaveSuccessPill" style="padding: 10px 16px; border-radius: 12px; font-size: 0.92rem; font-weight: 600; margin-bottom: 14px; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;">
-                บันทึกลงชีต Google Sheets สำเร็จเรียบร้อยแล้ว
+                บันทึกลงฐานข้อมูลกลางสำเร็จเรียบร้อยแล้ว
               </div>
-              <p id="popFaceSaveSuccessDesc" style="color: #64748b; font-size: 0.85rem; margin: 0 0 20px 0; line-height: 1.5;">ระบบอัปเดตชีต Google Sheets และแคช Kiosk ทันที พร้อมสแกนเข้างาน</p>
+              <p id="popFaceSaveSuccessDesc" style="color: #64748b; font-size: 0.85rem; margin: 0 0 20px 0; line-height: 1.5;">ระบบอัปเดตฐานข้อมูลกลาง และแคช Kiosk ทันที พร้อมสแกนเข้างาน</p>
               <button type="button" onclick="document.getElementById('popFaceSaveSuccessModal').style.display='none'; const b=document.getElementById('btnSavePop'); if(b) b.disabled=false;" style="background: #16a34a; color: white; border: none; padding: 11px 36px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1rem; box-shadow: 0 4px 14px rgba(22,163,74,0.3);">ตกลง</button>
             </div>
           </div>
@@ -1505,7 +1505,7 @@
       const status = document.getElementById('faceDetectStatus');
       if (status) {
         status.style.color = '#38bdf8';
-        status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกข้อมูลใบหน้านักเรียนรหัส ' + studentId + ' ลงชีต Student...';
+        status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกข้อมูลใบหน้านักเรียนรหัส ' + studentId + ' ลงฐานข้อมูล Student...';
       }
 
       google.script.run
@@ -1747,8 +1747,8 @@
             return;
           }
 
-          if (logBox) logBox.innerHTML = `<div style="color: #38bdf8;">[3/3] สกัดใบหน้าสำเร็จ ${validBatchToSave.length} คน กำลังบันทึกลงชีต Student และ Personnel...</div>` + logBox.innerHTML;
-          if (statusText) statusText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกลงฐานข้อมูล Google Sheets...';
+          if (logBox) logBox.innerHTML = `<div style="color: #38bdf8;">[3/3] สกัดใบหน้าสำเร็จ ${validBatchToSave.length} คน กำลังบันทึกลงฐานข้อมูล Student และ Personnel...</div>` + logBox.innerHTML;
+          if (statusText) statusText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกลงฐานข้อมูล ฐานข้อมูลกลาง...';
 
           google.script.run
             .withSuccessHandler(function(saveRes) {
@@ -1766,7 +1766,7 @@
                 alert(`ซิงค์ใบหน้าจาก Google Drive สำเร็จ!\n\n- ตรวจพบรูปภาพ: ${total} รูป\n- อัปเดต/สกัดสำเร็จ: ${successCount} คน\n- ข้าม (ข้อมูลล่าสุดแล้ว): ${skippedCount} คน\n- บันทึกลงฐานข้อมูลเรียบร้อย: ${saveRes.updatedCount} คน`);
               } else {
                 if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> เกิดข้อผิดพลาดในการบันทึก';
-                alert('' + (saveRes ? saveRes.message : 'เกิดข้อผิดพลาดในการบันทึกลงชีต'));
+                alert('' + (saveRes ? saveRes.message : 'เกิดข้อผิดพลาดในการบันทึกลงฐานข้อมูล'));
               }
             })
             .withFailureHandler(function(err) {
@@ -1855,7 +1855,7 @@
       const status = document.getElementById('faceDetectStatus');
       if (status) {
         status.style.color = '#38bdf8';
-        status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังสกัดโครงสร้างใบหน้า (AI Vector) และบันทึกลงชีต Student...';
+        status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังสกัดโครงสร้างใบหน้า (AI Vector) และบันทึกลงฐานข้อมูล Student...';
       }
 
       const canvas = document.createElement('canvas');

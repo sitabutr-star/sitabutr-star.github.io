@@ -267,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            // Load Data from Google Sheets
+            // Load Data from ฐานข้อมูลกลาง
             if (typeof google !== 'undefined' && google.script) {
                 loadingSection.style.display = 'block';
                 dashboardSection.style.display = 'none';
@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     })
                     .withFailureHandler(function(error) {
                         console.error(error);
-                        alert('ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้: ' + error.message);
+                        alert('ไม่สามารถโหลดข้อมูลจากฐานข้อมูลได้: ' + error.message);
                         loadingSection.style.display = 'none';
                         showSection('dashboard');
                     })
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 console.log('Local Preview Mode: Simulating database...');
                 setTimeout(() => {
-                    // จำลองข้อมูลห้องเรียนสำหรับทดสอบภายนอก Apps Script
+                    // จำลองข้อมูลห้องเรียนสำหรับทดสอบภายนอก ระบบฐานข้อมูลกลาง
                     const mockRooms = ["ม.1/1", "ม.1/2", "ม.2/1", "ม.2/2", "ม.3/1", "ม.3/2"];
                     roomSelect.innerHTML = '<option value="">-- กรุณาเลือกห้องเรียน --</option>';
                     mockRooms.forEach(opt => {
@@ -2641,7 +2641,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     showLoading(false);
                     let cause = err.message;
                     if (cause.includes("Script function not found")) {
-                        cause += "<br><br><span style='color:red;'><b>สาเหตุหลัก:</b> คุณครูอาจจะยังไม่ได้อัปเดตโค้ด Code.txt หรือลืมกด Deploy (การทำให้ใช้งานได้) ครับ ทำให้ระบบบนเว็บยังเป็นเวอร์ชันเก่าอยู่</span><br><br><b>วิธีแก้ไข:</b> ก๊อปปี้โค้ดใน Code.txt ไปวางใน Apps Script แล้วกด Deploy ใหม่อีกครั้งครับ";
+                        cause += "<br><br><span style='color:red;'><b>สาเหตุหลัก:</b> คุณครูอาจจะยังไม่ได้อัปเดตโค้ด Code.txt หรือลืมกด Deploy (การทำให้ใช้งานได้) ครับ ทำให้ระบบบนเว็บยังเป็นเวอร์ชันเก่าอยู่</span><br><br><b>วิธีแก้ไข:</b> ก๊อปปี้โค้ดใน Code.txt ไปวางใน ระบบฐานข้อมูลกลาง แล้วกด Deploy ใหม่อีกครั้งครับ";
                     }
                     showModal("ไม่สามารถบันทึกได้ (ข้อผิดพลาดของระบบ)", "<b>รายละเอียด:</b> " + cause);
                 })

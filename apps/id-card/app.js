@@ -1,6 +1,6 @@
 /**
  * @fileoverview High-Performance Client Engine (CR80 300DPI Dual-Orientation, Custom PNG/JPG Template Import)
- * @author Senior Google Apps Script Architect
+ * @author Senior ระบบฐานข้อมูลกลาง Architect
  */
 
 // Global Application State (Encapsulated)
@@ -2136,7 +2136,7 @@ const App = {
           this.showLoading(false);
           if (res && res.success) {
             this.closeSpreadsheetModal();
-            this.showToast(res.data.message || 'เชื่อมต่อ Google Sheet สำเร็จ', 'success');
+            this.showToast(res.data.message || 'เชื่อมต่อ ฐานข้อมูลกลาง สำเร็จ', 'success');
             this.loadInitialData();
           } else {
             this.showToast(res ? res.error : 'เชื่อมต่อไม่สำเร็จ', 'error');
@@ -2150,7 +2150,7 @@ const App = {
     } else {
       this.showLoading(false);
       this.closeSpreadsheetModal();
-      this.showToast('จำลองการเชื่อมต่อ Google Sheet สำเร็จ (Standalone)', 'success');
+      this.showToast('จำลองการเชื่อมต่อ ฐานข้อมูลกลาง สำเร็จ (Standalone)', 'success');
     }
   },
 

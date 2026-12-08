@@ -353,7 +353,7 @@
         if (typeof google !== 'undefined' && google.script) {
           google.script.run
             .withSuccessHandler(function(res) {
-              showScheduleToast('บันทึกอัตโนมัติสำเร็จ ', 'อัปเดตตารางเวลาของ ' + pName + ' และซิงค์ลงชีต WorkSchedule เรียบร้อยแล้ว', true, false);
+              showScheduleToast('บันทึกอัตโนมัติสำเร็จ ', 'อัปเดตตารางเวลาของ ' + pName + ' และซิงค์ลงฐานข้อมูลกลาง เรียบร้อยแล้ว', true, false);
             })
             .withFailureHandler(function(err) {
               showScheduleToast('เกิดข้อผิดพลาดในการบันทึก ', err.message, false, false);

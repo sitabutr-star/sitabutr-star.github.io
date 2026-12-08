@@ -1172,7 +1172,7 @@
           })
           .withFailureHandler(function (err) {
             state.isSyncing = false;
-            handleApiFailure(err, 'บันทึกข้อมูลลง Google Sheets ไม่สำเร็จ');
+            handleApiFailure(err, 'บันทึกข้อมูลลง ฐานข้อมูลกลาง ไม่สำเร็จ');
             updateSyncStatus('idle');
 
             if (state.hasPendingSync) {
@@ -1499,7 +1499,7 @@
 
       // Delete Assessment
       function deleteAssessment(recordId, allIdsStr) {
-        if (!confirm('ยืนยันการลบผลการประเมิน?\n(ระบบจะลบข้อมูลทั้ง 3 ครั้งออกจาก Google Sheets ทันที)')) {
+        if (!confirm('ยืนยันการลบผลการประเมิน?\n(ระบบจะลบข้อมูลทั้ง 3 ครั้งออกจาก ฐานข้อมูลกลาง ทันที)')) {
           return;
         }
 

@@ -923,29 +923,29 @@
             <span>SECURE SIGN IN</span>
           </div>
           <h2 class="form-title">เข้าสู่ระบบเจ้าหน้าที่</h2>
-          <p class="form-subtitle">กรอกชื่อผู้ใช้และรหัสผ่าน เพื่อเข้าสู่ระบบตามสิทธิ์กลุ่มงานที่ได้รับ</p>
+          <p class="form-subtitle">กรอกรหัสประจำตัวและเบอร์โทรศัพท์ เพื่อเข้าสู่ระบบตามสิทธิ์กลุ่มงานที่ได้รับ</p>
 
           <form id="portal-login-form">
             <div class="field-group">
               <div class="field-head">
-                <label for="login-username">ชื่อผู้ใช้ / รหัสบุคลากร</label>
-                <span class="field-hint">Username / Staff ID</span>
+                <label for="login-username">รหัสประจำตัว</label>
+                <span class="field-hint">Staff ID</span>
               </div>
               <div class="input-shell">
-                <div class="input-addon"><i class="fas fa-user"></i></div>
-                <input id="login-username" type="text" placeholder="กรอกชื่อผู้ใช้หรือรหัสบุคลากร" autocomplete="username" required>
+                <div class="input-addon"><i class="fas fa-id-badge"></i></div>
+                <input id="login-username" type="text" placeholder="เช่น SBS01, SB001, 00118" autocomplete="username" required>
               </div>
             </div>
 
             <div class="field-group">
               <div class="field-head">
-                <label for="login-password">รหัสผ่าน</label>
-                <span class="field-hint">Password</span>
+                <label for="login-password">เบอร์โทรศัพท์</label>
+                <span class="field-hint">Phone Number</span>
               </div>
               <div class="input-shell">
-                <div class="input-addon"><i class="fas fa-key"></i></div>
-                <input id="login-password" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required>
-                <button type="button" id="btn-toggle-pwd" class="pwd-toggle" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+                <div class="input-addon"><i class="fas fa-phone"></i></div>
+                <input id="login-password" type="password" placeholder="กรอกเบอร์โทรศัพท์ 10 หลัก" autocomplete="current-password" required>
+                <button type="button" id="btn-toggle-pwd" class="pwd-toggle" aria-label="แสดงหรือซ่อนเบอร์โทรศัพท์">
                   <i class="fas fa-eye"></i>
                 </button>
               </div>
@@ -989,12 +989,6 @@
             <i class="fas fa-user-graduate"></i>
             <span>เข้าใช้งานสำหรับนักเรียน / บุคคลทั่วไป (สอบ / เลือกตั้ง / สมัครเรียน)</span>
           </button>
-
-          <a href="./parent/" class="btn-secondary-full">
-            <i class="fas fa-house-user"></i>
-            <span>เข้าสู่ระบบผู้ปกครอง (Parent Portal PWA แยกลิงก์)</span>
-            <i class="fas fa-external-link-alt"></i>
-          </a>
 
           <button type="button" id="btn-login-pwa-guide" class="btn-secondary-full">
             <i class="fas fa-download"></i>
@@ -1298,8 +1292,8 @@
       <button type="button" id="btn-back-portal" onclick="closePortalApp()" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.24); border-radius:8px; padding:6px 12px; font-size:0.84rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:inherit;">
         <i class="fas fa-arrow-left"></i> กลับหน้าหลัก
       </button>
-      <div id="app-stage-title" style="font-size:0.95rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:60%;">โรงเรียนสีตบุตรบำรุง</div>
-      <div style="width:92px;"></div>
+      <div id="app-stage-title" style="font-size:0.95rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:44%;">โรงเรียนสีตบุตรบำรุง</div>
+      <div id="stage-user-pill" style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:999px; padding:4px 10px; font-size:0.78rem; font-weight:600; color:#ffffff; max-width:34%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><i class="fas fa-user-circle"></i><span id="stage-user-name" style="overflow:hidden; text-overflow:ellipsis;">ผู้ใช้งาน</span></div>
     </header>
     <iframe id="app-viewport" title="Sitabutr App" style="width:100%; height:calc(100% - 46px); border:0; background:#ffffff;" allow="fullscreen *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *"></iframe>
   </div>
@@ -1335,7 +1329,10 @@
         gate.style.display = "none";
         shell.style.display = "block";
 
-        document.getElementById("bar-user-name").textContent = user.name || "ผู้ใช้งาน";
+        var displayLabel = (user.name || "ผู้ใช้งาน") + (user.uid && !user.isGuest ? " (" + user.uid + ")" : "");
+        document.getElementById("bar-user-name").textContent = displayLabel;
+        var stUser = document.getElementById("stage-user-name");
+        if (stUser) stUser.textContent = displayLabel;
         document.getElementById("bar-user-role").textContent = user.roleGroup || "นักเรียน";
         document.getElementById("btn-admin-rbac").style.display = user.isAdmin ? "inline-flex" : "none";
         document.getElementById("btn-logout-label").textContent = user.isGuest ? "เข้าสู่ระบบบุคลากร" : "ออกจากระบบ";

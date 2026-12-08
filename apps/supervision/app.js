@@ -356,7 +356,7 @@ function showLoadingSpinner(show, titleMsg, subtitleMsg) {
       const elapsedSec = (elapsedMs / 1000).toFixed(1);
       if (timeEl) timeEl.innerText = elapsedSec + ' วินาที';
 
-      // จำลองการเพิ่มขึ้นของเปอร์เซ็นต์ตามระยะเวลาทั่วไปของ Google Apps Script
+      // จำลองการเพิ่มขึ้นของเปอร์เซ็นต์ตามระยะเวลาทั่วไปของ ระบบฐานข้อมูลกลาง
       let pct = 8;
       if (elapsedMs < 1000) {
         pct = Math.round(8 + (elapsedMs / 1000) * 32); // 0-1s -> 8% ถึง 40%
@@ -855,7 +855,7 @@ function deleteSelectedPlans() {
     '</div>' +
     '<div style="background: #f8fafc; border-left: 4px solid #ef4444; border-radius: 6px; padding: 10px 14px; color: #b91c1c; font-size: 0.88rem; display: flex; align-items: flex-start; gap: 8px;">' +
     '<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" style="width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0;" alt="Alert">' +
-    '<span><strong>คำเตือน:</strong> ระบบจะลบรายการในชีตฐานข้อมูล และ<strong>ลบไฟล์เอกสาร PDF ทั้งหมดใน Google Drive ออกจากโฟลเดอร์ให้ด้วย</strong></span>' +
+    '<span><strong>คำเตือน:</strong> ระบบจะลบรายการในฐานข้อมูลกลาง และ<strong>ลบไฟล์เอกสาร PDF ทั้งหมดใน Google Drive ออกจากโฟลเดอร์ให้ด้วย</strong></span>' +
     '</div>';
 
   if (typeof SbtModal !== 'undefined') {
@@ -2193,7 +2193,7 @@ function loadSystemDiagnostics() {
   const out = document.getElementById('testOutputArea');
   if (out) {
     out.innerText = '=== ข้อมูลความพร้อมระบบนิเทศการสอน โรงเรียนสีตบุตรบำรุง ===\n' +
-      '[] ระบบนิเทศการสอน: เชื่อมต่อฐานข้อมูล Google Sheets ถูกต้อง ปลอดภัย\n' +
+      '[] ระบบนิเทศการสอน: เชื่อมต่อฐานข้อมูลกลาง ถูกต้อง ปลอดภัย\n' +
       '[] การประมวลผลงานนิเทศ: กลไกทำงานต่อเนื่อง ป้องกันระบบหยุดชะงัก (Batch Engine)\n' +
       '[] คลังเอกสารแผนการสอนและรายงาน PDF: Google Drive พร้อมใช้งานสมบูรณ์\n' +
       '[] การรักษาความถูกต้องรหัสวิชาและข้อมูลครู: คงรูปเลขศูนย์นำหน้า 100% (Zero Preserved)\n' +

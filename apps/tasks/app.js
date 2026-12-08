@@ -1731,7 +1731,7 @@ function handleFormAssignTask(e) {
       };
       reader.readAsDataURL(file);
     } else {
-      showToast('กำลังบันทึกข้อมูลเข้า Google Sheets...', 'info');
+      showToast('กำลังบันทึกข้อมูลลงฐานข้อมูลกลาง...', 'info');
       sendTaskSaveToBackend(taskData, btn);
     }
   } catch (err) {
@@ -7257,7 +7257,7 @@ function syncSheetData(silent) {
           }
 
           if (!silent) {
-            showToast('ซิงค์ข้อมูลสดจาก Google Sheets เรียบร้อยแล้ว (อัปเดต ' + res.timestamp + ')', 'success');
+            showToast('ซิงค์ข้อมูลสดจากฐานข้อมูลกลาง เรียบร้อยแล้ว (อัปเดต ' + res.timestamp + ')', 'success');
           }
         } else {
           if (!silent) {
@@ -7542,7 +7542,7 @@ function showToast(message, type, duration) {
 }
 
 function handleGasError(err) {
-  console.error('GAS Error:', err);
+  console.error('Server Error:', err);
   showToast('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์: ' + (err ? err.message || err.toString() : 'Unknown'), 'error');
 }
 

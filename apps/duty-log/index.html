@@ -238,7 +238,7 @@
             </div>
             <div class="duty-stat-card__info">
               <span class="duty-stat-card__value" id="statActiveShard">SHARD_MAIN</span>
-              <span class="duty-stat-card__label">Google Sheets Shard ใช้งาน</span>
+              <span class="duty-stat-card__label">ฐานข้อมูลกลาง Shard ใช้งาน</span>
             </div>
           </div>
         </div>
@@ -1071,16 +1071,16 @@
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <div style="background: #F9FAFB; border: 1px solid var(--duty-border); padding: 16px; border-radius: var(--duty-radius-sm);">
               <h4 style="margin-bottom: 8px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                <span></span> จัดการรหัสผ่านผู้ดูแลระบบ (Admin PIN ใน Google Sheets)
+                <span></span> จัดการรหัสผ่านผู้ดูแลระบบ (Admin PIN ใน ฐานข้อมูลกลาง)
               </h4>
               <p style="font-size: 0.88rem; color: var(--duty-text-muted); margin-bottom: 12px;">
-                รหัสผ่านสำหรับยืนยันการลบข้อมูลบันทึกเวรและรูปภาพประจำเดือน โดยระบบจะบันทึกและจัดเก็บรหัสนี้ไว้ใน Google Sheets (แผ่นงาน SystemSettings) โดยตรง
+                รหัสผ่านสำหรับยืนยันการลบข้อมูลบันทึกเวรและรูปภาพประจำเดือน โดยระบบจะบันทึกและจัดเก็บรหัสนี้ไว้ใน ฐานข้อมูลกลาง (แผ่นงาน SystemSettings) โดยตรง
               </p>
               <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                 <input type="password" id="adminOldPinInput" class="duty-form-input" placeholder="รหัส PIN เดิม" style="max-width: 180px; font-weight: 700; text-align: center; letter-spacing: 2px;" maxlength="12" inputmode="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
                 <input type="password" id="adminNewPinInput" class="duty-form-input" placeholder="รหัส PIN ใหม่" style="max-width: 220px; font-weight: 700; text-align: center; letter-spacing: 2px;" maxlength="12" inputmode="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
                 <button type="button" class="duty-btn duty-btn--primary" onclick="changeAdminPinFromUI()">
-                  บันทึกรหัส PIN ลงชีต
+                  บันทึกรหัส PIN ลงฐานข้อมูล
                 </button>
               </div>
             </div>
@@ -1088,7 +1088,7 @@
             <div style="background: #F9FAFB; border: 1px solid var(--duty-border); padding: 16px; border-radius: var(--duty-radius-sm);">
               <h4 style="margin-bottom: 8px; font-weight: 700;">1-Click Clear Cache (CacheService)</h4>
               <p style="font-size: 0.88rem; color: var(--duty-text-muted); margin-bottom: 12px;">
-                ล้างข้อมูลแคชของรายชื่อบุคลากร (Staff Metadata) และ Shard Registry ใน CacheService เพื่อดึงข้อมูลล่าสุดจาก Google Sheets โดยตรง
+                ล้างข้อมูลแคชของรายชื่อบุคลากร (Staff Metadata) และ Shard Registry ใน CacheService เพื่อดึงข้อมูลล่าสุดจาก ฐานข้อมูลกลาง โดยตรง
               </p>
               <button class="duty-btn duty-btn--secondary" id="adminBtnClearCache" onclick="triggerClearCache()">
                 ล้างข้อมูลแคชระบบทันที

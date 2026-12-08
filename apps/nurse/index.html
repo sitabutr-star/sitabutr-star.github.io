@@ -43,9 +43,9 @@
         </div>
       </div>
       <div class="sb-nav-tools">
-        <div id="sbHeaderStatusPill" class="sb-realtime-status-pill" title="ระบบจัดเก็บความจุชีตและการจัดการแคชอัตโนมัติแบบ Real-time">
+        <div id="sbHeaderStatusPill" class="sb-realtime-status-pill" title="เชื่อมต่อฐานข้อมูลกลางแบบเรียลไทม์">
           <span id="sbHeaderStatusDot" class="sb-realtime-dot"></span>
-          <span id="sbHeaderStatusText">Realtime Sync & Smart Cache: Active</span>
+          <span id="sbHeaderStatusText">เชื่อมต่อฐานข้อมูลกลางแบบเรียลไทม์</span>
         </div>
         <!-- Background Automated Cache Handler (Hidden from UI) -->
         <button id="btnQuickClearCache" style="display:none;" aria-hidden="true"></button>
@@ -282,7 +282,7 @@
                   <div id="txtSameDayVisitDetails" style="font-size: 0.88rem; color: #1e293b; margin-top: 6px; line-height: 1.5;"></div>
                   <div style="font-size: 0.8rem; color: #0369a1; margin-top: 6px; font-weight: 600; display: flex; align-items: center; gap: 5px;">
                     <span class="material-symbols-rounded" style="font-size: 16px; color: #10b981;">check_circle</span>
-                    <span>ระบบจะเพิ่มเป็นรายการใหม่ในชีตให้อัตโนมัติ โดยข้อมูลรอบเดิมจะไม่ถูกทับ 100%</span>
+                    <span>ระบบจะเพิ่มเป็นรายการใหม่ในฐานข้อมูลให้อัตโนมัติ โดยข้อมูลรอบเดิมจะไม่ถูกทับ 100%</span>
                   </div>
                 </div>
               </div>
@@ -426,11 +426,11 @@
             <span>แบบบันทึกสุขภาพนักเรียน โรงเรียนสีตบุตรบำรุง</span>
           </h3>
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <button type="button" id="btnOpenParentFormManager" class="sb-btn sb-btn-primary sb-btn-sm" style="background:linear-gradient(135deg, #3730a3 0%, #1e40af 100%);">
+            <button type="button" id="btnOpenParentFormManager" class="sb-btn sb-btn-primary sb-btn-sm" style="display:none; background:linear-gradient(135deg, #3730a3 0%, #1e40af 100%);">
               <span class="material-symbols-rounded" style="font-size:18px;">qr_code_2</span>
-              <span>Google Form ผู้ปกครอง</span>
+              <span>แบบฟอร์มผู้ปกครอง</span>
             </button>
-            <button type="button" id="btnSyncParentForm" class="sb-btn sb-btn-secondary sb-btn-sm" title="ซิงค์คำตอบจาก Google Form">
+            <button type="button" id="btnSyncParentForm" class="sb-btn sb-btn-secondary sb-btn-sm" style="display:none;" title="ซิงค์ข้อมูล">
               <span class="material-symbols-rounded" style="font-size:18px;">sync</span>
               <span>ซิงค์คำตอบ</span>
             </button>
@@ -465,7 +465,7 @@
         <div class="sb-note-box sb-note-purple">
           <span class="material-symbols-rounded note-icon">auto_awesome</span>
           <div class="note-content">
-            <strong>ระบบบันทึกอัตโนมัติ (Auto-Save):</strong> ทุกครั้งที่พิมพ์หรือแก้ไขข้อมูล ระบบจะบันทึกสู่ฐานข้อมูลทันทีโดยไม่ต้องกดปุ่มบันทึก และสามารถคลิกปุ่ม <strong>"Google Form ผู้ปกครอง"</strong> ด้านบนเพื่อแชร์ให้ผู้ปกครองกรอกประวัติสุขภาพได้โดยตรง
+            <strong>ระบบบันทึกอัตโนมัติ (Auto-Save):</strong> ทุกครั้งที่พิมพ์หรือแก้ไขข้อมูล ระบบจะบันทึกสู่ฐานข้อมูลกลางทันทีโดยไม่ต้องกดปุ่มบันทึก
           </div>
         </div>
 
@@ -771,11 +771,11 @@
             </p>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <button type="button" id="btnOpenPersonnelFormManager" class="sb-btn sb-btn-primary sb-btn-sm" style="background:linear-gradient(135deg, #0f766e 0%, #115e59 100%);">
+            <button type="button" id="btnOpenPersonnelFormManager" class="sb-btn sb-btn-primary sb-btn-sm" style="display:none; background:linear-gradient(135deg, #0f766e 0%, #115e59 100%);">
               <span class="material-symbols-rounded" style="font-size:18px;">qr_code_2</span>
-              <span>Google Form ครู/บุคลากร</span>
+              <span>แบบฟอร์มครู/บุคลากร</span>
             </button>
-            <button type="button" id="btnSyncPersonnelForm" class="sb-btn sb-btn-secondary sb-btn-sm" title="ซิงค์คำตอบจาก Google Form บุคลากร">
+            <button type="button" id="btnSyncPersonnelForm" class="sb-btn sb-btn-secondary sb-btn-sm" style="display:none;" title="ซิงค์ข้อมูล">
               <span class="material-symbols-rounded" style="font-size:18px;">sync</span>
               <span>ซิงค์คำตอบ</span>
             </button>
@@ -794,7 +794,7 @@
         <div class="sb-note-box sb-note-teal">
           <span class="material-symbols-rounded note-icon">auto_awesome</span>
           <div class="note-content">
-            <strong>ระบบบันทึกอัตโนมัติ & เชื่อมโยง Google Form:</strong> ข้อมูลที่บุคลากรส่งมาจาก Google Form จะซิงค์เข้าสู่ระบบอัตโนมัติ สามารถคลิกปุ่ม <strong>"แก้ไข (ไอคอนดินสอ)"</strong> ด้านล่างเพื่อเพิ่มเติมผลตรวจสุขภาพประจำปีได้ทันที โดยระบบจะบันทึกอัตโนมัติแบบเรียลไทม์ และคงเลข 0 นำหน้าเบอร์โทรศัพท์เสมอ
+            <strong>ระบบบันทึกอัตโนมัติ (Auto-Save):</strong> สามารถคลิกปุ่ม <strong>"แก้ไข (ไอคอนดินสอ)"</strong> ด้านล่างเพื่อเพิ่มเติมผลตรวจสุขภาพประจำปีได้ทันที โดยระบบจะบันทึกอัตโนมัติแบบเรียลไทม์ และคงเลข 0 นำหน้าเบอร์โทรศัพท์เสมอ
           </div>
         </div>
 
@@ -1611,7 +1611,7 @@
           </h3>
           <span class="sb-badge sb-badge-blue">
             <span class="material-symbols-rounded" style="font-size:16px;">sync_saved_locally</span>
-            Live Google Sheets Sync
+            Live Database Sync
           </span>
         </div>
 
@@ -1637,7 +1637,7 @@
               </tr>
             </thead>
             <tbody id="tbodyDbList">
-              <tr><td colspan="7" style="text-align: center; color: var(--sb-text-muted); padding: 30px;">พิมพ์คำค้นหาเพื่อดึงข้อมูลจากชีต</td></tr>
+              <tr><td colspan="7" style="text-align: center; color: var(--sb-text-muted); padding: 30px;">พิมพ์คำค้นหาเพื่อดึงข้อมูลจากฐานข้อมูล</td></tr>
             </tbody>
           </table>
         </div>
@@ -2067,13 +2067,13 @@
     </div>
   </div>
 
-  <!-- Modal จัดการ Google Form ผู้ปกครอง (Parent Health Google Form) -->
+  <!-- Modal จัดการ แบบฟอร์มออนไลน์ ผู้ปกครอง (Parent Health แบบฟอร์มออนไลน์) -->
   <div id="sbParentFormModalOverlay" class="sb-modal-overlay">
     <div class="sb-modal-box" style="max-width: 580px;">
       <div class="sb-modal-header" style="background: linear-gradient(135deg, #3730a3 0%, #1e40af 100%); color: white;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="material-symbols-rounded" style="font-size:24px;">qr_code_2</span>
-          <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Google Form สำหรับผู้ปกครอง</h3>
+          <h3 style="margin:0; font-size:1.1rem; font-weight:700;">แบบฟอร์มออนไลน์ สำหรับผู้ปกครอง</h3>
         </div>
         <button type="button" id="btnCloseParentFormModal" style="background:transparent; border:none; color:white; cursor:pointer;">
           <span class="material-symbols-rounded">close</span>
@@ -2084,13 +2084,13 @@
           <div style="width:64px; height:64px; border-radius:50%; background:#eff6ff; color:#1e40af; display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto;">
             <span class="material-symbols-rounded" style="font-size:36px;">edit_note</span>
           </div>
-          <h4 style="margin:0 0 8px 0; color:#1e293b; font-size:1.02rem; font-weight:700;">ยังไม่ได้สร้าง Google Form ในระบบ</h4>
+          <h4 style="margin:0 0 8px 0; color:#1e293b; font-size:1.02rem; font-weight:700;">ยังไม่ได้สร้าง แบบฟอร์มออนไลน์ ในระบบ</h4>
           <p style="margin:0 0 20px 0; color:#64748b; font-size:0.9rem; line-height:1.5;">
-            กดปุ่มด้านล่างเพื่อให้ระบบสร้าง Google Form อัตโนมัติ พร้อมหัวข้อคำถามสุขภาพ 14 รายการ และเชื่อมต่อเข้ากับฐานข้อมูลห้องพยาบาล
+            กดปุ่มด้านล่างเพื่อให้ระบบสร้าง แบบฟอร์มออนไลน์ อัตโนมัติ พร้อมหัวข้อคำถามสุขภาพ 14 รายการ และเชื่อมต่อเข้ากับฐานข้อมูลห้องพยาบาล
           </p>
           <button type="button" id="btnCreateParentForm" class="sb-btn sb-btn-primary" style="margin: 0 auto;">
             <span class="material-symbols-rounded" style="font-size:20px;">rocket_launch</span>
-            <span>สร้าง Google Form ผู้ปกครองทันที (1-Click)</span>
+            <span>สร้าง แบบฟอร์มออนไลน์ ผู้ปกครองทันที (1-Click)</span>
           </button>
         </div>
 
@@ -2098,7 +2098,7 @@
           <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
             <span class="material-symbols-rounded" style="color: #15803d; font-size:24px;">check_circle</span>
             <div>
-              <strong style="color:#166534; font-size:0.9rem;">Google Form พร้อมใช้งาน & เชื่อมโยงระบบแล้ว</strong><br>
+              <strong style="color:#166534; font-size:0.9rem;">แบบฟอร์มออนไลน์ พร้อมใช้งาน & เชื่อมโยงระบบแล้ว</strong><br>
               <small style="color:#15803d;">ผู้ปกครองสามารถสแกน QR Code หรือคลิกลิงก์เพื่อกรอกข้อมูลสุขภาพได้ทันที</small>
             </div>
           </div>
@@ -2143,13 +2143,13 @@
     </div>
   </div>
 
-  <!-- Modal จัดการ Google Form ครูและบุคลากร (Personnel Health Google Form) -->
+  <!-- Modal จัดการ แบบฟอร์มออนไลน์ ครูและบุคลากร (Personnel Health แบบฟอร์มออนไลน์) -->
   <div id="sbPersonnelFormModalOverlay" class="sb-modal-overlay">
     <div class="sb-modal-box" style="max-width: 580px;">
       <div class="sb-modal-header" style="background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); color: white;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="material-symbols-rounded" style="font-size:24px;">qr_code_2</span>
-          <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Google Form สุขภาพสำหรับครูและบุคลากร</h3>
+          <h3 style="margin:0; font-size:1.1rem; font-weight:700;">แบบฟอร์มออนไลน์ สุขภาพสำหรับครูและบุคลากร</h3>
         </div>
         <button type="button" id="btnClosePersonnelFormModal" style="background:transparent; border:none; color:white; cursor:pointer;">
           <span class="material-symbols-rounded">close</span>
@@ -2160,13 +2160,13 @@
           <div style="width:64px; height:64px; border-radius:50%; background:#f0fdfa; color:#0f766e; display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto;">
             <span class="material-symbols-rounded" style="font-size:36px;">clinical_notes</span>
           </div>
-          <h4 style="margin:0 0 8px 0; color:#1e293b; font-size:1.02rem; font-weight:700;">ยังไม่ได้สร้าง Google Form บุคลากรในระบบ</h4>
+          <h4 style="margin:0 0 8px 0; color:#1e293b; font-size:1.02rem; font-weight:700;">ยังไม่ได้สร้าง แบบฟอร์มออนไลน์ บุคลากรในระบบ</h4>
           <p style="margin:0 0 20px 0; color:#64748b; font-size:0.9rem; line-height:1.5;">
-            กดปุ่มด้านล่างเพื่อให้ระบบสร้าง Google Form อัตโนมัติ พร้อมหัวข้อคำถามสุขภาพ ประวัติการแพ้ และผู้ติดต่อฉุกเฉิน และเชื่อมต่อเข้ากับฐานข้อมูลห้องพยาบาล
+            กดปุ่มด้านล่างเพื่อให้ระบบสร้าง แบบฟอร์มออนไลน์ อัตโนมัติ พร้อมหัวข้อคำถามสุขภาพ ประวัติการแพ้ และผู้ติดต่อฉุกเฉิน และเชื่อมต่อเข้ากับฐานข้อมูลห้องพยาบาล
           </p>
           <button type="button" id="btnCreatePersonnelForm" class="sb-btn sb-btn-primary" style="margin: 0 auto; background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);">
             <span class="material-symbols-rounded" style="font-size:20px;">rocket_launch</span>
-            <span>สร้าง Google Form บุคลากรทันที (1-Click)</span>
+            <span>สร้าง แบบฟอร์มออนไลน์ บุคลากรทันที (1-Click)</span>
           </button>
         </div>
 
@@ -2174,7 +2174,7 @@
           <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
             <span class="material-symbols-rounded" style="color: #15803d; font-size:24px;">check_circle</span>
             <div>
-              <strong style="color:#166534; font-size:0.9rem;">Google Form พร้อมใช้งาน & เชื่อมโยงระบบแล้ว</strong><br>
+              <strong style="color:#166534; font-size:0.9rem;">แบบฟอร์มออนไลน์ พร้อมใช้งาน & เชื่อมโยงระบบแล้ว</strong><br>
               <small style="color:#15803d;">ครูและบุคลากรสามารถสแกน QR Code หรือคลิกลิงก์เพื่อกรอกข้อมูลสุขภาพได้ทันที</small>
             </div>
           </div>

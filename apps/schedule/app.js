@@ -130,7 +130,7 @@
     }
 
     /**
-     * ดึงข้อมูลบุคลากรและห้องเรียนสดจาก Google Sheets กลาง
+     * ดึงข้อมูลบุคลากรและห้องเรียนสดจาก ฐานข้อมูลกลาง กลาง
      */
     function syncSchoolEntities(showToastNotification) {
       showStatus('กำลังซิงค์ข้อมูลบุคลากรและห้องเรียน...');
@@ -221,7 +221,7 @@
       }
 
       if (rows.length === 0) {
-        html += '<div style="text-align:center; color:#64748b; padding:20px;">ไม่พบรายการวิชาที่มอบหมายให้ครูท่านนี้ในชีต data</div>';
+        html += '<div style="text-align:center; color:#64748b; padding:20px;">ไม่พบรายการวิชาที่มอบหมายให้ครูท่านนี้ในฐานข้อมูลตารางสอน</div>';
       } else {
         html += '<table style="width:100%; border-collapse:collapse; font-size:12px;">';
         html += '<thead><tr style="background:#f1f5f9; text-align:left; border-bottom:2px solid #cbd5e1;">';
@@ -671,7 +671,7 @@
         } else {
           badge.classList.add('mode-separate');
           titleEl.textContent = `บันทึกหลายวิชาพร้อมกัน (Batch Add) - ${subjects.length} วิชา`;
-          textEl.textContent = `ระบบจะสร้างวิชาทั้ง ${subjects.length} วิชาลงชีต data เพื่อให้จัดลงตารางสอนตามปกติ`;
+          textEl.textContent = `ระบบจะสร้างวิชาทั้ง ${subjects.length} วิชาลงฐานข้อมูลตารางสอน เพื่อให้จัดลงตารางสอนตามปกติ`;
         }
         return;
       }
@@ -1123,7 +1123,7 @@
       }
     }
 
-    //  ระบบบันทึกอัตโนมัติลงฐานข้อมูล Google Sheets (Auto-Save to Database Engine)
+    //  ระบบบันทึกอัตโนมัติลงฐานข้อมูล ฐานข้อมูลกลาง (Auto-Save to Database Engine)
     let autoSaveTimer = null;
     let isAutoSaving = false;
     let isRestoringInitialData = false;
@@ -1147,11 +1147,11 @@
       }
       isAutoSaving = true;
       const targetTermSheet = getAcademicYear() + " เทอม " + getAcademicSemester();
-      showStatus(' กำลังบันทึกตารางลงชีต ' + targetTermSheet + ' อัตโนมัติ...');
+      showStatus(' กำลังบันทึกตารางลงฐานข้อมูล ' + targetTermSheet + ' อัตโนมัติ...');
       google.script.run
         .withSuccessHandler(function(m) {
           isAutoSaving = false;
-          showStatus('บันทึกลงชีต ' + targetTermSheet + ' อัตโนมัติเรียบร้อย');
+          showStatus('บันทึกลงฐานข้อมูล ' + targetTermSheet + ' อัตโนมัติเรียบร้อย');
         })
         .withFailureHandler(function(err) {
           isAutoSaving = false;
@@ -1662,8 +1662,8 @@
             schedule = [];
             localStorage.removeItem('school_timetable_cache');
           } else if (data && Array.isArray(data.savedSchedule)) {
-            //  Auto-Restore: กู้คืนตารางเรียนล่าสุดจากชีต schedule_db อัตโนมัติเมื่อเปิดจากเครื่องอื่นหรือล้างแคช
-            // Central Database Authority: ให้ข้อมูลจากฐานข้อมูล Google Sheets เป็นหลักเสมอ ป้องกันเครื่องอื่นติดแคชเก่า
+            //  Auto-Restore: กู้คืนตารางเรียนล่าสุดจากฐานข้อมูลตารางสอน อัตโนมัติเมื่อเปิดจากเครื่องอื่นหรือล้างแคช
+            // Central Database Authority: ให้ข้อมูลจากฐานข้อมูล ฐานข้อมูลกลาง เป็นหลักเสมอ ป้องกันเครื่องอื่นติดแคชเก่า
             const serverSched = data.savedSchedule;
             const isDifferent = JSON.stringify(schedule) !== JSON.stringify(serverSched);
             if (isDifferent) {
@@ -1675,7 +1675,7 @@
             }
           }
 
-          //  Auto-Place Locked Subjects: วิชาไหนที่ล็อคไว้ในชีต data ให้ใส่ในตารางทันทีอัตโนมัติ 100%
+          //  Auto-Place Locked Subjects: วิชาไหนที่ล็อคไว้ในฐานข้อมูลตารางสอน ให้ใส่ในตารางทันทีอัตโนมัติ 100%
           if (!shouldClearSchedule && data && data.workload && data.periodsConfig) {
             applyLockedTasksToSchedule(data.workload, data.periodsConfig);
           }
@@ -1882,7 +1882,7 @@
     }
 
     //  ระบบดึงและลงวิชาที่ล็อคไว้ลงในตารางทันทีอัตโนมัติ (Instant Auto-Placement Engine for Locked Subjects)
-    // วิชาไหนที่ระบุ fixedDay และ fixedPeriod ในชีต data จะถูกดึงและวางลงในตารางทันทีอัตโนมัติ 100% พร้อมล็อคตำแหน่ง (isLocked: true)
+    // วิชาไหนที่ระบุ fixedDay และ fixedPeriod ในฐานข้อมูลตารางสอน จะถูกดึงและวางลงในตารางทันทีอัตโนมัติ 100% พร้อมล็อคตำแหน่ง (isLocked: true)
     function applyLockedTasksToSchedule(workload, periodsConfig) {
       if (!workload || !periodsConfig) return 0;
       const configs = periodsConfig;
@@ -1893,7 +1893,7 @@
       lockedTasks.forEach(task => {
         const fixedSlots = parseFixedSlots(task, configs);
         
-        // 1. ลบ slot ตกค้างเดิมของวิชา/ครู/ห้องนี้ที่ไม่อยู่ใน fixedSlots ใหม่ออก (กรณีผู้ใช้แก้ fixedDay/fixedPeriod ในชีต)
+        // 1. ลบ slot ตกค้างเดิมของวิชา/ครู/ห้องนี้ที่ไม่อยู่ใน fixedSlots ใหม่ออก (กรณีผู้ใช้แก้ fixedDay/fixedPeriod ในฐานข้อมูล)
         schedule = schedule.filter(s => {
           let isSameTask = (s.room === task.room && s.subject === task.subject && normalizeTeacher(s.teacher) === normalizeTeacher(task.teacher));
           if (isSameTask) {
@@ -1963,7 +1963,7 @@
       let count = applyLockedTasksToSchedule(serverData.workload, serverData.periodsConfig);
       renderTableDisplay();
       renderWorkloadList();
-      showToast('ลงคาบล็อคสำเร็จ', `นำวิชาที่ล็อคในชีต data ลงตารางเรียบร้อยแล้ว (${count} คาบ)`, 'success', 4000);
+      showToast('ลงคาบล็อคสำเร็จ', `นำวิชาที่ล็อคในฐานข้อมูลตารางสอน ลงตารางเรียบร้อยแล้ว (${count} คาบ)`, 'success', 4000);
       showStatus(`ลงคาบล็อคเรียบร้อย (${count} คาบ)`);
     }
 
@@ -2562,7 +2562,7 @@
       showToast('ปลดกลุ่มเรียบร้อย', 'เมื่อกด "บันทึกข้อมูล" ระบบจะแยกวิชานี้เป็นอิสระของแต่ละห้องทันที', 'info', 4000);
     }
 
-    //  บันทึกการแก้ไขข้อมูลวิชาและเงื่อนไขฉบับสมบูรณ์ลงใน Google Sheets
+    //  บันทึกการแก้ไขข้อมูลวิชาและเงื่อนไขฉบับสมบูรณ์ลงใน ฐานข้อมูลกลาง
     function saveSettingsModal() {
       const id = parseInt(document.getElementById('modalTaskId').value);
       const sheetRow = parseInt(document.getElementById('modalSheetRow').value) || (id + 2);
@@ -2709,8 +2709,8 @@
       renderTableDisplay();
       renderWorkloadList();
 
-      showStatus('กำลังบันทึกการแก้ไขลง Google Sheets...');
-      showToast('กำลังบันทึก', 'กำลังบันทึกการแก้ไขข้อมูลวิชาลงชีต data...', 'info', 2500);
+      showStatus('กำลังบันทึกการแก้ไขลง ฐานข้อมูลกลาง...');
+      showToast('กำลังบันทึก', 'กำลังบันทึกการแก้ไขข้อมูลวิชาลงฐานข้อมูลตารางสอน...', 'info', 2500);
 
       // ถ้าเป็นกลุ่ม (ครูหลายคน หรือ ห้องหลายห้อง หรือ วิชาหลายวิชา) ให้ใช้ updateWorkloadGroupBatch
       if (isMultiGroup) {
@@ -2769,7 +2769,7 @@
         google.script.run
           .withSuccessHandler(res => {
             showStatus('บันทึกการแก้ไขวิชาเรียบร้อย');
-            showToast('สำเร็จ', res && res.message ? res.message : 'บันทึกการแก้ไขวิชาลง Google Sheets สำเร็จ!', 'success', 3500);
+            showToast('สำเร็จ', res && res.message ? res.message : 'บันทึกการแก้ไขวิชาลง ฐานข้อมูลกลาง สำเร็จ!', 'success', 3500);
             refreshDataFromServer(false);
           })
           .withFailureHandler(err => {
@@ -2821,7 +2821,7 @@
         message: `คุณต้องการลบวิชา <b>"${displayName}"</b> ออกจากฐานข้อมูลและตารางสอนใช่หรือไม่?`,
         subtext: isGroup 
           ? `<b>วิชานี้เป็นกลุ่มวิชา (${groupMembers.length} คน):</b> คาบของวิชานี้จะถูกถอนออกทั้งหมด และลบข้อมูลของครูทุกคนในกลุ่มออกจากชีต <code>data</code>`
-          : '<b>คำเตือน:</b> คาบของวิชานี้ที่จัดไว้ในตารางจะถูกถอนออกทั้งหมด และแถวข้อมูลในชีต <code>data</code> จะถูกลบถาวร',
+          : '<b>คำเตือน:</b> คาบของวิชานี้ที่จัดไว้ในตารางจะถูกถอนออกทั้งหมด และแถวข้อมูลในฐานข้อมูล <code>data</code> จะถูกลบถาวร',
         confirmText: '<i class="fa-solid fa-trash-can"></i> ลบวิชาถาวร',
         cancelText: 'ยกเลิก',
         type: 'danger',
@@ -2850,8 +2850,8 @@
       renderTableDisplay();
       renderWorkloadList();
 
-      showStatus('กำลังลบวิชาออกจาก Google Sheets...');
-      showToast('กำลังลบ', `กำลังลบวิชา "${task.subject}" ออกจากชีต data...`, 'info', 2500);
+      showStatus('กำลังลบวิชาออกจาก ฐานข้อมูลกลาง...');
+      showToast('กำลังลบ', `กำลังลบวิชา "${task.subject}" ออกจากฐานข้อมูลตารางสอน...`, 'info', 2500);
 
       if (isGroup) {
         groupMembers.filter(m => (m.sheetRow || (m.id + 2)) !== sheetRow).forEach(other => {
@@ -3054,7 +3054,7 @@
         groupId: customGroupId
       };
 
-      showToast('กำลังบันทึก', 'กำลังบันทึกรายวิชาลงชีต data...', 'info', 3000);
+      showToast('กำลังบันทึก', 'กำลังบันทึกรายวิชาลงฐานข้อมูลตารางสอน...', 'info', 3000);
       google.script.run.withSuccessHandler(res => {
         closeAddDataModal();
         showToast('สำเร็จ', (res && res.message) ? res.message : 'บันทึกรายวิชาสำเร็จ!', 'success', 4000);
@@ -3163,7 +3163,7 @@
         endTime: endTime
       };
 
-      showToast('กำลังบันทึก', 'กำลังบันทึกคาบเวลาลงชีต timetable_config...', 'info', 3000);
+      showToast('กำลังบันทึก', 'กำลังบันทึกคาบเวลาลงฐานข้อมูล timetable_config...', 'info', 3000);
       google.script.run.withSuccessHandler(res => {
         document.getElementById('newPeriodName').value = '';
         document.getElementById('newPeriodActivity').value = '';
@@ -3190,7 +3190,7 @@
         let failedToAssign = [];
         let hasNewDataToAssign = false;
 
-        //  แทนที่ตำแหน่งเดิม: เก็บเฉพาะวิชาที่ผู้ใช้ล็อคไว้ () โดยหากวิชานั้นมี fixedDay/fixedPeriod ในชีต data ให้เคลียร์ตำแหน่งเก่าที่ไม่ตรงออก
+        //  แทนที่ตำแหน่งเดิม: เก็บเฉพาะวิชาที่ผู้ใช้ล็อคไว้ () โดยหากวิชานั้นมี fixedDay/fixedPeriod ในฐานข้อมูลตารางสอน ให้เคลียร์ตำแหน่งเก่าที่ไม่ตรงออก
         schedule = schedule.filter(s => {
           if (!s.isLocked) return false;
           let matchedW = workload.find(w => (w.subjectCode || "") === (s.subjectCode || "") && w.subject === s.subject && w.room === s.room && w.teacher === s.teacher);
@@ -3198,12 +3198,12 @@
           if (matchedW.fixedDay && matchedW.fixedPeriod != null && matchedW.fixedPeriod !== "") {
             let multiSlots = parseFixedSlots(matchedW, periodsConfig);
             let isAtFixedPos = multiSlots.some(ms => ms.day === s.day && ms.periodIndex === s.periodIndex);
-            if (!isAtFixedPos) return false; // เคลียร์ตำแหน่งเก่าที่ไม่ตรงกับพิกัดล็อคใหม่ในชีต data
+            if (!isAtFixedPos) return false; // เคลียร์ตำแหน่งเก่าที่ไม่ตรงกับพิกัดล็อคใหม่ในฐานข้อมูลตารางสอน
           }
           return true;
         });
 
-        //  Pre-flight Locked Slot Audit: ตรวจสอบความขัดแย้งของวิชาที่ล็อคไว้ในชีต data ป้องกันชนกันตั้งแต่ต้น (รองรับคาบเดี่ยว คาบติดกัน คาบที่ 0 และหลายวัน)
+        //  Pre-flight Locked Slot Audit: ตรวจสอบความขัดแย้งของวิชาที่ล็อคไว้ในฐานข้อมูลตารางสอน ป้องกันชนกันตั้งแต่ต้น (รองรับคาบเดี่ยว คาบติดกัน คาบที่ 0 และหลายวัน)
         let lockedTasks = workload.filter(t => t.fixedDay && t.fixedPeriod != null && t.fixedPeriod !== "");
         let lockedConflicts = [];
 
@@ -3220,7 +3220,7 @@
           });
         });
 
-        // 2. ตรวจสอบการชนกันระหว่างวิชาที่ล็อคในชีต data ด้วยกันเอง (รองรับทั้งคาบเดี่ยว คาบติดกัน และหลายวัน)
+        // 2. ตรวจสอบการชนกันระหว่างวิชาที่ล็อคในฐานข้อมูลตารางสอน ด้วยกันเอง (รองรับทั้งคาบเดี่ยว คาบติดกัน และหลายวัน)
         for (let i = 0; i < lockedTasks.length; i++) {
           for (let j = i + 1; j < lockedTasks.length; j++) {
             let t1 = lockedTasks[i];
@@ -3290,14 +3290,14 @@
             );
             if (conflictSlot) {
               let pLabel = slot.periodName || `คาบ ${slot.periodIndex}`;
-              let msg = `วิชา ${task.subject} ในชีต data ชนกับวิชา ${conflictSlot.subject} ที่ถูกล็อคไว้ในตารางเดิม (วัน${slot.day} ${pLabel})`;
+              let msg = `วิชา ${task.subject} ในฐานข้อมูลตารางสอน ชนกับวิชา ${conflictSlot.subject} ที่ถูกล็อคไว้ในตารางเดิม (วัน${slot.day} ${pLabel})`;
               if (!lockedConflicts.includes(msg)) lockedConflicts.push(msg);
             }
           });
         });
 
         if (lockedConflicts.length > 0) {
-          showToast('พบวิชาล็อคชนกัน', `ข้อมูลในชีต data ขัดแย้งกันเอง:\n${lockedConflicts.slice(0, 2).join(' | ')} (กรุณาแก้ไขในชีต data)`, 'error', 6000);
+          showToast('พบวิชาล็อคชนกัน', `ข้อมูลในฐานข้อมูลตารางสอน ขัดแย้งกันเอง:\n${lockedConflicts.slice(0, 2).join(' | ')} (กรุณาแก้ไขในฐานข้อมูลตารางสอน)`, 'error', 6000);
           return;
         }
 
@@ -3325,7 +3325,7 @@
           }
         }
         if (capacityIssues.length > 0) {
-          showToast('ภาระงานเกินความจุ', `${capacityIssues.slice(0, 2).join(' | ')} (กรุณาปรับลดจำนวนคาบในชีต data)`, 'error', 6500);
+          showToast('ภาระงานเกินความจุ', `${capacityIssues.slice(0, 2).join(' | ')} (กรุณาปรับลดจำนวนคาบในฐานข้อมูลตารางสอน)`, 'error', 6500);
           return;
         }
 
@@ -5635,7 +5635,7 @@
           if (groupId !== "") {
               moveItems = serverData.workload.filter(w => w.groupId === groupId);
           } else {
-              // รองรับการลากวิชา Co-teaching / Hybrid จาก Sidebar อัตโนมัติ (แม้ไม่ได้ใส่ Group ID ในชีต)
+              // รองรับการลากวิชา Co-teaching / Hybrid จาก Sidebar อัตโนมัติ (แม้ไม่ได้ใส่ Group ID ในฐานข้อมูล)
               let hasCoTeacher = serverData.workload.some(other => other.id !== draggedTask.id && other.room === draggedTask.room && other.subject === draggedTask.subject);
               let isHybrid = hybridKeywords.some(kw => draggedTask.subject.includes(kw)) && hasCoTeacher;
               if (isHybrid) {
@@ -6054,8 +6054,8 @@
       //  ยืนยันก่อนบันทึก ป้องกันการเผลอกดทับตารางเดิมโดยไม่ได้ตั้งใจ
       const confirmed = await showConfirmModal({
         title: 'ยืนยันการบันทึกตารางสอน',
-        message: `ยืนยันการบันทึกตารางสอนจำนวน <b>${schedule.length} คาบ</b> (ทุกระดับชั้น) ลงในชีต <code>${targetTermSheet}</code> ใช่หรือไม่?`,
-        subtext: `<div style="color: #dc2626; font-weight: 600; margin-top: 4px;"><i class="fa-solid fa-circle-exclamation"></i> * หมายเหตุ: ระบบจัดเก็บข้อมูลตารางสอนย้อนหลัง 3 ปีการศึกษา หากเกินกว่า 3 ปีจะถูกลบออกโดยอัตโนมัติ</div><div style="margin-top: 3px;"> บันทึกข้อมูลตารางสอนทุกระดับชั้นลงชีต <code>${targetTermSheet}</code> และอัปเดต <code>schedule_db</code> ทันที</div>`,
+        message: `ยืนยันการบันทึกตารางสอนจำนวน <b>${schedule.length} คาบ</b> (ทุกระดับชั้น) ลงในฐานข้อมูล <code>${targetTermSheet}</code> ใช่หรือไม่?`,
+        subtext: `<div style="color: #dc2626; font-weight: 600; margin-top: 4px;"><i class="fa-solid fa-circle-exclamation"></i> * หมายเหตุ: ระบบจัดเก็บข้อมูลตารางสอนย้อนหลัง 3 ปีการศึกษา หากเกินกว่า 3 ปีจะถูกลบออกโดยอัตโนมัติ</div><div style="margin-top: 3px;"> บันทึกข้อมูลตารางสอนทุกระดับชั้นลงฐานข้อมูล <code>${targetTermSheet}</code> และอัปเดต <code>schedule_db</code> ทันที</div>`,
         confirmText: '<i class="fa-solid fa-floppy-disk"></i> ยืนยันบันทึก',
         cancelText: 'ยกเลิก',
         type: 'info',
@@ -6065,13 +6065,13 @@
       if (!confirmed) return;
 
       document.querySelector('.btn-save').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
-      showToast('กำลังบันทึก', `กำลังเขียนตารางสอนลงชีต ${targetTermSheet}...`, 'info', 3000);
+      showToast('กำลังบันทึก', `กำลังเขียนตารางสอนลงฐานข้อมูล ${targetTermSheet}...`, 'info', 3000);
       google.script.run.withSuccessHandler(m => { 
         showToast('สำเร็จ', m, 'success', 5000); 
-        document.querySelector('.btn-save').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 2. บันทึกลงชีต'; 
+        document.querySelector('.btn-save').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 2. บันทึกลงฐานข้อมูล'; 
       }).withFailureHandler(err => {
         showToast('ข้อผิดพลาด', 'เกิดข้อผิดพลาด: ' + err.message, 'error', 6000);
-        document.querySelector('.btn-save').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 2. บันทึกลงชีต';
+        document.querySelector('.btn-save').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 2. บันทึกลงฐานข้อมูล';
       }).saveResultToSheet(schedule, serverData.periodsConfig, serverData.days, getAcademicYear(), getAcademicSemester());
     }
 
@@ -6300,8 +6300,8 @@
         <Cell ss:StyleID="GuideItem"><Data ss:Type="String">ระบุคาบ เช่น "1-2" หรือ "1-2, 3" หรือ "1, 4 | 2" (เว้นว่างเพื่อให้ระบบจัดอัตโนมัติ)</Data></Cell>
       </Row>
       <Row ss:Height="24">
-        <Cell ss:StyleID="GuideHeader"><Data ss:Type="String">วิธีนำเข้า Google Sheets</Data></Cell>
-        <Cell ss:StyleID="GuideHeader"><Data ss:Type="String">คัดลอกข้อมูลในชีต "data" ไปวางทับในแถบ "data" ของ Google Sheets ตารางสอน</Data></Cell>
+        <Cell ss:StyleID="GuideHeader"><Data ss:Type="String">วิธีนำเข้า ฐานข้อมูลกลาง</Data></Cell>
+        <Cell ss:StyleID="GuideHeader"><Data ss:Type="String">คัดลอกข้อมูลในฐานข้อมูล "data" ไปวางทับในแถบ "data" ของ ฐานข้อมูลกลาง ตารางสอน</Data></Cell>
       </Row>
     </Table>
   </Worksheet>
@@ -6750,7 +6750,7 @@
       if (isOverwrite) {
         const confirmed = await showConfirmModal({
           title: 'ยืนยันการแทนที่ข้อมูลวิชาทั้งหมด',
-          message: `คุณเลือกรูปแบบ <b>"ล้างและแทนที่ข้อมูลเดิมทั้งหมด"</b> รายวิชาเดิมทั้งหมดในชีต data จะถูกลบออก และแทนที่ด้วยข้อมูลจากเทมเพลต <b>${parsedImportRows.length} รายการ</b> ต้องการดำเนินการต่อหรือไม่?`,
+          message: `คุณเลือกรูปแบบ <b>"ล้างและแทนที่ข้อมูลเดิมทั้งหมด"</b> รายวิชาเดิมทั้งหมดในฐานข้อมูลตารางสอน จะถูกลบออก และแทนที่ด้วยข้อมูลจากเทมเพลต <b>${parsedImportRows.length} รายการ</b> ต้องการดำเนินการต่อหรือไม่?`,
           subtext: 'ข้อมูลเดิมในแท็บ data จะถูกแทนที่ทั้งหมด กรุณาตรวจสอบก่อนกดยืนยัน',
           confirmText: '<i class="fa-solid fa-triangle-exclamation"></i> ยืนยันล้างและแทนที่',
           cancelText: 'ยกเลิก',
@@ -6762,9 +6762,9 @@
       const confirmBtn = document.getElementById('btnConfirmImport');
       if (confirmBtn) {
         confirmBtn.disabled = true;
-        confirmBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังนำเข้าข้อมูลลงชีต...';
+        confirmBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังนำเข้าข้อมูลลงฐานข้อมูล...';
       }
-      showStatus('กำลังนำเข้าข้อมูลโครงสร้างวิชาลงชีต data...');
+      showStatus('กำลังนำเข้าข้อมูลโครงสร้างวิชาลงฐานข้อมูลตารางสอน...');
 
       google.script.run
         .withSuccessHandler(function(res) {

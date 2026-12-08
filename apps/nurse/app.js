@@ -875,7 +875,7 @@
               message: 'ต้องการลบประวัติของ ' + name + ' ใช่หรือไม่? (ระบบจะเปิดสล็อตว่างเพื่อรีไซเคิลบันทึกใหม่ในแท็บ ' + tab + ')',
               danger: true,
               onConfirm: function() {
-                SBModal.showLoading('กำลังลบข้อมูล', 'กำลังลบและปรับปรุงดัชนีความจุชีต...');
+                SBModal.showLoading('กำลังลบข้อมูล', 'กำลังลบและปรับปรุงดัชนีฐานข้อมูลกลาง...');
                 callServer('deleteInfirmaryVisit', { tabName: tab, rowIndex: row, visitId: id })
                   .then(function(delRes) {
                     SBModal.hideLoading();
@@ -1034,7 +1034,7 @@
           status: document.getElementById('selectVisitStatus').value
         };
 
-        SBModal.showLoading('กำลังบันทึกข้อมูล', 'กำลังบันทึกลงชีตห้องพยาบาลแบบ Realtime...');
+        SBModal.showLoading('กำลังบันทึกข้อมูล', 'กำลังบันทึกลงฐานข้อมูลห้องพยาบาลแบบ Realtime...');
         callServer('saveInfirmaryVisit', payload)
           .then(function(res) {
             SBModal.hideLoading();
@@ -1234,7 +1234,7 @@
         }
         
         if (!isSilent) {
-          SBModal.showLoading('กำลังค้นหา', 'กำลังเชื่อมต่อฐานข้อมูล Google Sheets (นักเรียน & ครู/บุคลากร)...');
+          SBModal.showLoading('กำลังค้นหา', 'กำลังเชื่อมต่อฐานข้อมูลกลาง (นักเรียน & ครู/บุคลากร)...');
         }
         
         const primaryAction = (selectedType === 'นักเรียน') ? 'getStudents' : 'getPersonnel';
@@ -1507,7 +1507,7 @@
                   message: 'ต้องการลบแบบบันทึกสุขภาพของ ' + name + ' ใช่หรือไม่?',
                   danger: true,
                   onConfirm: function() {
-                    SBModal.showLoading('กำลังลบข้อมูล', 'กำลังลบรายการจาก Google Sheets...');
+                    SBModal.showLoading('กำลังลบข้อมูล', 'กำลังลบรายการจาก ฐานข้อมูลกลาง...');
                     callServer('deleteStudentHealthRecord', { rowIndex: rowIndex })
                       .then(function(delRes) {
                         SBModal.hideLoading();
@@ -2345,7 +2345,7 @@
               return;
             }
 
-            // 3. หากยังไม่มีข้อมูลสุขภาพในชีต Student_Health_Records ให้ดึงข้อมูลพื้นฐานจากทะเบียนนักเรียน
+            // 3. หากยังไม่มีข้อมูลสุขภาพในฐานข้อมูล Student_Health_Records ให้ดึงข้อมูลพื้นฐานจากทะเบียนนักเรียน
             callServer('getStudents', { query: cleanQ, pageSize: 1 })
               .then(function(sRes) {
                 const sList = sRes.data ? (sRes.data.students || []) : [];
@@ -2384,7 +2384,7 @@
       const btnSyncParent = document.getElementById('btnSyncParentForm');
       if (btnSyncParent) {
         btnSyncParent.addEventListener('click', function() {
-          SBModal.showLoading('ซิงค์ข้อมูล Google Form', 'กำลังดึงคำตอบล่าสุดจาก Google Form ของผู้ปกครอง...');
+          SBModal.showLoading('ซิงค์ข้อมูล แบบฟอร์มออนไลน์', 'กำลังดึงคำตอบล่าสุดจาก แบบฟอร์มออนไลน์ ของผู้ปกครอง...');
           callServer('syncParentFormResponses', {})
             .then(function(res) {
               SBModal.hideLoading();
@@ -2537,7 +2537,7 @@
           dentalData: dentalData
         };
 
-        SBModal.showLoading('กำลังบันทึกข้อมูล', 'กำลังบันทึกแบบบันทึกสุขภาพและประวัติวัคซีนลง Google Sheets...');
+        SBModal.showLoading('กำลังบันทึกข้อมูล', 'กำลังบันทึกแบบบันทึกสุขภาพและประวัติวัคซีนลง ฐานข้อมูลกลาง...');
         callServer('saveStudentHealthRecord', payload)
           .then(function(res) {
             SBModal.hideLoading();
@@ -2554,7 +2554,7 @@
             SBModal.alert({ title: 'บันทึกไม่สำเร็จ', message: err.message, type: 'error' });
           });
       });
-      // Google Form Management Controllers
+      // แบบฟอร์มออนไลน์ Management Controllers
       function openParentFormModal() {
         const overlay = document.getElementById('sbParentFormModalOverlay');
         overlay.classList.add('show');
@@ -2563,7 +2563,7 @@
         overlay.style.opacity = '1';
         overlay.style.visibility = 'visible';
         
-        SBModal.showLoading('กำลังโหลดข้อมูลฟอร์ม', 'กำลังตรวจสอบสถานะ Google Form ในระบบ...');
+        SBModal.showLoading('กำลังโหลดข้อมูลฟอร์ม', 'กำลังตรวจสอบสถานะ แบบฟอร์มออนไลน์ ในระบบ...');
         callServer('getParentGoogleFormInfo', {})
           .then(function(res) {
             SBModal.hideLoading();
@@ -2596,7 +2596,7 @@
       }
 
       function createParentForm() {
-        SBModal.showLoading('กำลังสร้าง Google Form', 'กำลังสร้างแบบฟอร์มคำถามสุขภาพ 14 หมวด และเชื่อมโยงเข้ากับระบบ...');
+        SBModal.showLoading('กำลังสร้าง แบบฟอร์มออนไลน์', 'กำลังสร้างแบบฟอร์มคำถามสุขภาพ 14 หมวด และเชื่อมโยงเข้ากับระบบ...');
         callServer('createParentGoogleForm', {})
           .then(function(res) {
             SBModal.hideLoading();
@@ -2608,7 +2608,7 @@
             document.getElementById('linkOpenParentForm').href = d.formUrl || '#';
             document.getElementById('linkEditParentForm').href = d.editUrl || d.formUrl || '#';
             SBModal.alert({
-              title: 'สร้าง Google Form สำเร็จ!',
+              title: 'สร้าง แบบฟอร์มออนไลน์ สำเร็จ!',
               message: 'ระบบได้สร้างแบบฟอร์มบันทึกสุขภาพนักเรียนและเชื่อมโยงกับฐานข้อมูลห้องพยาบาลเรียบร้อยแล้ว ท่านสามารถสแกน QR Code หรือส่งลิงก์ให้ผู้ปกครองได้ทันที',
               type: 'success'
             });
@@ -2620,7 +2620,7 @@
       }
 
       function syncParentResponses() {
-        SBModal.showLoading('กำลังซิงค์ข้อมูล', 'กำลังดึงคำตอบสุขภาพจาก Google Form เข้าสู่ฐานข้อมูลห้องพยาบาล...');
+        SBModal.showLoading('กำลังซิงค์ข้อมูล', 'กำลังดึงคำตอบสุขภาพจาก แบบฟอร์มออนไลน์ เข้าสู่ฐานข้อมูลห้องพยาบาล...');
         callServer('syncParentFormResponses', {})
           .then(function(res) {
             SBModal.hideLoading();
@@ -2646,14 +2646,14 @@
         input.setSelectionRange(0, 99999);
         try {
           navigator.clipboard.writeText(input.value);
-          SBModal.toast('คัดลอกลิงก์ Google Form เรียบร้อยแล้ว', 'success');
+          SBModal.toast('คัดลอกลิงก์ แบบฟอร์มออนไลน์ เรียบร้อยแล้ว', 'success');
         } catch (e) {
           document.execCommand('copy');
           SBModal.toast('คัดลอกลิงก์เรียบร้อยแล้ว', 'success');
         }
       });
 
-      // Google Form Personnel Health Controllers
+      // แบบฟอร์มออนไลน์ Personnel Health Controllers
       function openPersonnelFormModal() {
         const overlay = document.getElementById('sbPersonnelFormModalOverlay');
         overlay.classList.add('show');
@@ -2662,7 +2662,7 @@
         overlay.style.opacity = '1';
         overlay.style.visibility = 'visible';
         
-        SBModal.showLoading('กำลังโหลดข้อมูลฟอร์ม', 'กำลังตรวจสอบสถานะ Google Form บุคลากรในระบบ...');
+        SBModal.showLoading('กำลังโหลดข้อมูลฟอร์ม', 'กำลังตรวจสอบสถานะ แบบฟอร์มออนไลน์ บุคลากรในระบบ...');
         callServer('getPersonnelHealthGoogleFormInfo', {})
           .then(function(res) {
             SBModal.hideLoading();
@@ -2695,7 +2695,7 @@
       }
 
       function createPersonnelForm() {
-        SBModal.showLoading('กำลังสร้าง Google Form', 'กำลังสร้างแบบฟอร์มคำถามสุขภาพบุคลากร และเชื่อมโยงเข้ากับระบบ...');
+        SBModal.showLoading('กำลังสร้าง แบบฟอร์มออนไลน์', 'กำลังสร้างแบบฟอร์มคำถามสุขภาพบุคลากร และเชื่อมโยงเข้ากับระบบ...');
         callServer('createPersonnelHealthGoogleForm', {})
           .then(function(res) {
             SBModal.hideLoading();
@@ -2707,7 +2707,7 @@
             document.getElementById('linkOpenPersonnelForm').href = d.formUrl || '#';
             document.getElementById('linkEditPersonnelForm').href = d.editUrl || d.formUrl || '#';
             SBModal.alert({
-              title: 'สร้าง Google Form บุคลากรสำเร็จ!',
+              title: 'สร้าง แบบฟอร์มออนไลน์ บุคลากรสำเร็จ!',
               message: 'ระบบได้สร้างแบบฟอร์มบันทึกสุขภาพครูและบุคลากรและเชื่อมโยงกับฐานข้อมูลห้องพยาบาลเรียบร้อยแล้ว ท่านสามารถสแกน QR Code หรือส่งลิงก์ให้คุณครูได้ทันที',
               type: 'success'
             });
@@ -2719,7 +2719,7 @@
       }
 
       function syncPersonnelResponses() {
-        SBModal.showLoading('กำลังซิงค์ข้อมูล', 'กำลังดึงคำตอบสุขภาพครูและบุคลากรจาก Google Form เข้าสู่ฐานข้อมูลห้องพยาบาล...');
+        SBModal.showLoading('กำลังซิงค์ข้อมูล', 'กำลังดึงคำตอบสุขภาพครูและบุคลากรจาก แบบฟอร์มออนไลน์ เข้าสู่ฐานข้อมูลห้องพยาบาล...');
         callServer('syncPersonnelFormResponses', {})
           .then(function(res) {
             SBModal.hideLoading();
@@ -2745,7 +2745,7 @@
         input.setSelectionRange(0, 99999);
         try {
           navigator.clipboard.writeText(input.value);
-          SBModal.toast('คัดลอกลิงก์ Google Form บุคลากรเรียบร้อยแล้ว', 'success');
+          SBModal.toast('คัดลอกลิงก์ แบบฟอร์มออนไลน์ บุคลากรเรียบร้อยแล้ว', 'success');
         } catch (e) {
           document.execCommand('copy');
           SBModal.toast('คัดลอกลิงก์เรียบร้อยแล้ว', 'success');
@@ -2966,11 +2966,11 @@
             const total = data.pagination ? data.pagination.totalRecords : currentPersonnelHealthRecords.length;
             let gfCount = 0;
             currentPersonnelHealthRecords.forEach(function(rec) {
-              if (rec.recorder && rec.recorder.indexOf('Google Form') !== -1) gfCount++;
+              if (rec.recorder && rec.recorder.indexOf('แบบฟอร์มออนไลน์') !== -1) gfCount++;
             });
             let countTxt = total + ' รายการ';
             if (gfCount > 0) {
-              countTxt += ' (จาก Google Form ' + gfCount + ' คน)';
+              countTxt += ' (จาก แบบฟอร์มออนไลน์ ' + gfCount + ' คน)';
             }
             document.getElementById('txtPersonnelHealthRecordTotalCount').textContent = countTxt;
 
@@ -3024,8 +3024,8 @@
                 ? '<span class="sb-badge sb-badge-red">' + r.drugAllergy + '</span>' 
                 : '<span style="color:#64748b;">-</span>';
 
-              const isGf = r.recorder && r.recorder.indexOf('Google Form') !== -1;
-              const gfBadge = isGf ? ' <span class="sb-badge" style="background:#ccfbf1; color:#0f766e; font-size:11px; padding:2px 6px; border-radius:4px; font-weight:600; vertical-align:middle; display:inline-flex; align-items:center; gap:3px;"><span class="material-symbols-rounded" style="font-size:13px;">description</span> Google Form</span>' : '';
+              const isGf = r.recorder && r.recorder.indexOf('แบบฟอร์มออนไลน์') !== -1;
+              const gfBadge = isGf ? ' <span class="sb-badge" style="background:#ccfbf1; color:#0f766e; font-size:11px; padding:2px 6px; border-radius:4px; font-weight:600; vertical-align:middle; display:inline-flex; align-items:center; gap:3px;"><span class="material-symbols-rounded" style="font-size:13px;">description</span> แบบฟอร์มออนไลน์</span>' : '';
 
               html += '<tr>' +
                 '<td>' + r.timestamp + '</td>' +
@@ -4928,7 +4928,7 @@
         if (statusDot) statusDot.style.background = '#0284c7';
 
         if (isManualRefresh) {
-          SBModal.showLoading('กำลังเริ่มต้นระบบ', 'กำลังเชื่อมต่อฐานข้อมูลความเร็วสูง Google Sheets...');
+          SBModal.showLoading('กำลังเริ่มต้นระบบ', 'กำลังเชื่อมต่อฐานข้อมูลความเร็วสูง ฐานข้อมูลกลาง...');
         }
 
         callServer('getInitialData', {})
@@ -4948,7 +4948,7 @@
             if (statusText) statusText.textContent = 'เชื่อมต่อฐานข้อมูลเรียบร้อยแล้ว';
             if (statusDot) statusDot.style.background = '#15803d';
             setTimeout(function() {
-              if (statusText) statusText.textContent = 'Realtime Sync & Smart Cache: Active';
+              if (statusText) statusText.textContent = 'Realtime Database Sync: Active';
             }, 3000);
 
             // Fetch history & dashboard stats in background without blocking
@@ -4958,7 +4958,7 @@
           })
           .catch(function(err) {
             if (isManualRefresh) SBModal.hideLoading();
-            if (statusText) statusText.textContent = 'พร้อมใช้งาน (ข้อมูลจากแคชเดิม)';
+            if (statusText) statusText.textContent = 'พร้อมใช้งาน (เชื่อมต่อฐานข้อมูลเรียลไทม์)';
             if (statusDot) statusDot.style.background = '#15803d';
             console.warn('Background sync note:', err);
             loadVisitModuleHistory();

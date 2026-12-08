@@ -176,7 +176,7 @@
                 });
             });
             
-            // Load Data from Google Sheets
+            // Load Data from ฐานข้อมูลกลาง
             if (typeof google !== 'undefined' && google.script) {
                 loadingSection.style.display = 'block';
                 modeSection.style.display = 'none';
@@ -207,7 +207,7 @@
                     })
                     .withFailureHandler(function(error) {
                         console.error(error);
-                        alert('ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้: ' + error.message);
+                        alert('ไม่สามารถโหลดข้อมูลจากฐานข้อมูลได้: ' + error.message);
                         loadingSection.style.display = 'none';
                         modeSection.style.display = 'block';
                         updateSidebarMenu('mode');
@@ -745,7 +745,7 @@
             }
             
             if (typeof google === 'undefined' || !google.script) {
-                alert('ไม่สามารถเปิดใช้งานฟังก์ชันนี้ภายนอก Google Apps Script');
+                alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ในขณะนี้');
                 return;
             }
             
@@ -868,7 +868,7 @@
             }
             
             if (typeof google === 'undefined' || !google.script) {
-                alert('ไม่สามารถเปิดใช้งานฟังก์ชันนี้ภายนอก Google Apps Script');
+                alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ในขณะนี้');
                 return;
             }
             
@@ -2245,7 +2245,7 @@ function renderPP5Table(students, category) {
             }
         });
 
-        // Google Form Modal Logic & QR Code
+        // แบบฟอร์มออนไลน์ Modal Logic & QR Code
         function renderParentFormQr(url) {
             const qrContainer = document.getElementById('parentFormQrContainer');
             const qrImg = document.getElementById('parentFormQrImg');
@@ -2294,7 +2294,7 @@ function renderPP5Table(students, category) {
                                                 มีแบบฟอร์มอยู่ในระบบแล้ว (สร้างเรียบร้อยแล้ว)
                                             </div>
                                             <div style="color: #047857; font-size: 12.5px; margin-top: 3px;">
-                                                ระบบตรวจพบแบบฟอร์มเดิมและเชื่อมโยงกับชีต <code>ParentComments</code> เรียบร้อยแล้ว <strong>ไม่อนุญาตให้กดสร้างฟอร์มใหม่ซ้ำซ้อน</strong><br>
+                                                ระบบตรวจพบแบบฟอร์มเดิมและเชื่อมโยงกับฐานข้อมูล <code>ParentComments</code> เรียบร้อยแล้ว <strong>ไม่อนุญาตให้กดสร้างฟอร์มใหม่ซ้ำซ้อน</strong><br>
                                                 กรณีผู้ปกครองส่งคำตอบซ้ำด้วยรหัสประจำตัวเดิม ระบบจะทำการ<strong>อัปเดตข้อมูลเดิมแทน</strong>อัตโนมัติ
                                             </div>
                                         </div>
@@ -2351,7 +2351,7 @@ function renderPP5Table(students, category) {
         document.getElementById('btnSaveParentFormUrl')?.addEventListener('click', () => {
             const url = parentFormUrlInput.value.trim();
             if (!url) {
-                showSlideToast('แจ้งเตือน', 'กรุณากรอกลิงก์ Google Form', 'warning', 3000);
+                showSlideToast('แจ้งเตือน', 'กรุณากรอกลิงก์ แบบฟอร์มออนไลน์', 'warning', 3000);
                 return;
             }
             if (typeof google !== 'undefined' && google.script) {
@@ -2359,7 +2359,7 @@ function renderPP5Table(students, category) {
                     .withSuccessHandler(function(res) {
                         if (res && res.status === 'success') {
                             renderParentFormQr(url);
-                            showSlideToast('บันทึกลิงก์สำเร็จ', 'บันทึกลิงก์ Google Form ผู้ปกครองและปลดล็อคเรียบร้อยแล้ว', 'success', 3500);
+                            showSlideToast('บันทึกลิงก์สำเร็จ', 'บันทึกลิงก์ แบบฟอร์มออนไลน์ ผู้ปกครองและปลดล็อคเรียบร้อยแล้ว', 'success', 3500);
                             openParentFormModalAction(); // รีเฟรชสถานะ
                         } else {
                             const errMsg = (res && res.message) ? res.message : 'ไม่สามารถดึงข้อมูลนักเรียนได้';
@@ -2383,7 +2383,7 @@ function renderPP5Table(students, category) {
             }
             parentFormUrlInput.select();
             document.execCommand('copy');
-            showSlideToast('คัดลอกสำเร็จ', 'คัดลอกลิงก์ Google Form เรียบร้อยแล้ว สามารถส่งต่อให้ผู้ปกครองได้เลยครับ', 'success', 3500);
+            showSlideToast('คัดลอกสำเร็จ', 'คัดลอกลิงก์ แบบฟอร์มออนไลน์ เรียบร้อยแล้ว สามารถส่งต่อให้ผู้ปกครองได้เลยครับ', 'success', 3500);
         });
 
         document.getElementById('btnPrintQrCode')?.addEventListener('click', () => {
@@ -2510,7 +2510,7 @@ function renderPP5Table(students, category) {
                 showModal(
                     'success',
                     'มีแบบฟอร์มในระบบแล้ว (สร้างเรียบร้อยแล้ว)',
-                    'ระบบมี Google Form สำหรับผู้ปกครองอยู่แล้ว จึงไม่อนุญาตให้กดสร้างฟอร์มใหม่ เพื่อป้องกันชีตและฟอร์มซ้ำซ้อนครับ\n\nระบบจะทำการอัปเดตตัวเลือกห้องเรียนในแบบฟอร์มเดิม และจัดเรียงข้อมูลในชีต ParentComments ตามห้องและเลขที่ให้อัตโนมัติ'
+                    'ระบบมี แบบฟอร์มออนไลน์ สำหรับผู้ปกครองอยู่แล้ว จึงไม่อนุญาตให้กดสร้างฟอร์มใหม่ เพื่อป้องกันชีตและฟอร์มซ้ำซ้อนครับ\n\nระบบจะทำการอัปเดตตัวเลือกห้องเรียนในแบบฟอร์มเดิม และจัดเรียงข้อมูลในฐานข้อมูล ParentComments ตามห้องและเลขที่ให้อัตโนมัติ'
                 );
             }
 
@@ -2561,7 +2561,7 @@ function renderPP5Table(students, category) {
                                 showModal(
                                     'success',
                                     'สถานะ: มีแบบฟอร์มเดิมอยู่แล้ว',
-                                    res.message || 'ระบบตรวจพบแบบฟอร์มเดิมอยู่แล้ว จึงไม่อนุญาตให้สร้างฟอร์มใหม่ซ้ำซ้อน โดยได้อัปเดตตัวเลือกห้องเรียนในฟอร์มเดิม และจัดเรียงข้อมูลในชีตตามห้องและเลขที่เรียบร้อยแล้ว'
+                                    res.message || 'ระบบตรวจพบแบบฟอร์มเดิมอยู่แล้ว จึงไม่อนุญาตให้สร้างฟอร์มใหม่ซ้ำซ้อน โดยได้อัปเดตตัวเลือกห้องเรียนในฟอร์มเดิม และจัดเรียงข้อมูลในฐานข้อมูลตามห้องและเลขที่เรียบร้อยแล้ว'
                                 );
                             } else {
                                 showModal(
@@ -2589,7 +2589,7 @@ function renderPP5Table(students, category) {
                         btn.innerHTML = orig;
                         btn.disabled = false;
                         if (err.message && err.message.includes('FormApp')) {
-                            showSlideToast('จำเป็นต้องให้สิทธิ์ FormApp', 'กรุณาเปิด Apps Script แล้วกดยอมรับสิทธิ์ FormApp', 'warning', 6000);
+                            showSlideToast('จำเป็นต้องให้สิทธิ์ FormApp', 'กรุณาเปิด ระบบฐานข้อมูลกลาง แล้วกดยอมรับสิทธิ์ FormApp', 'warning', 6000);
                         } else {
                             showSlideToast('เกิดข้อผิดพลาด', err.message, 'error', 5000);
                         }
@@ -2602,8 +2602,8 @@ function renderPP5Table(students, category) {
                     const mockUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSc-sample/viewform';
                     parentFormUrlInput.value = mockUrl;
                     renderParentFormQr(mockUrl);
-                    showModal('success', 'สถานะ: มีแบบฟอร์มในระบบแล้ว (Mock)', 'ระบบมี Google Form อยู่แล้ว จึงไม่อนุญาตให้สร้างฟอร์มใหม่ซ้ำซ้อน และได้อัปเดตชีตเรียบร้อยแล้ว');
-                    showSlideToast('อัปเดตสำเร็จ', 'อัปเดตแบบฟอร์มเดิมและจัดเรียงข้อมูลในชีตตามห้องและเลขที่เรียบร้อยแล้ว (Mock)', 'success', 3500);
+                    showModal('success', 'สถานะ: มีแบบฟอร์มในระบบแล้ว (Mock)', 'ระบบมี แบบฟอร์มออนไลน์ อยู่แล้ว จึงไม่อนุญาตให้สร้างฟอร์มใหม่ซ้ำซ้อน และได้อัปเดตฐานข้อมูลเรียบร้อยแล้ว');
+                    showSlideToast('อัปเดตสำเร็จ', 'อัปเดตแบบฟอร์มเดิมและจัดเรียงข้อมูลในฐานข้อมูลตามห้องและเลขที่เรียบร้อยแล้ว (Mock)', 'success', 3500);
                 }, 1000);
             }
         });

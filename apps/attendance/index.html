@@ -116,7 +116,7 @@
                 <div id="loading" class="glass-panel" style="display: none;">
                     <div class="loading-wrapper">
                         <div class="spinner"></div>
-                        <p style="font-weight: 500; color: var(--primary-navy);">กำลังโหลดข้อมูลจาก Google Sheets...</p>
+                        <p style="font-weight: 500; color: var(--primary-navy);">กำลังโหลดข้อมูลจากฐานข้อมูลกลาง...</p>
                     </div>
                 </div>
                 
@@ -362,9 +362,9 @@
                                 บันทึกความคิดเห็นตามแบบรายงานพัฒนาคุณภาพผู้เรียน (ตารางที่ 1 ครูประจำชั้น / ตารางที่ 2 ผู้ปกครอง)
                             </p>
                         </div>
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <div style="display: none; gap: 10px; flex-wrap: wrap;">
                             <button id="btnOpenParentFormModal" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 8px;">
-                                <i class="fa-brands fa-google" style="color: #ea4335;"></i> Google Form ผู้ปกครอง
+                                <i class="fa-solid fa-file-lines"></i> แบบฟอร์มผู้ปกครอง
                             </button>
                         </div>
                     </div>
@@ -467,7 +467,7 @@
                                     <i class="fa-solid fa-chalkboard-user"></i> ตารางที่ 1: ความคิดเห็นครูประจำชั้น
                                 </button>
                                 <button id="tabBtnParent" class="tab-comment-btn" style="padding: 10px 20px; font-weight: 600; border: none; background: none; border-bottom: 3px solid transparent; color: var(--text-muted); cursor: pointer; font-size: 15px;">
-                                    <i class="fa-solid fa-hands-holding-child"></i> ตารางที่ 2: ความคิดเห็นผู้ปกครอง (Google Form)
+                                    <i class="fa-solid fa-hands-holding-child"></i> ตารางที่ 2: ความคิดเห็นผู้ปกครอง
                                 </button>
                             </div>
 
@@ -590,14 +590,14 @@
                                 </div>
                             </div>
 
-                            <!-- TAB CONTENT 2: Parent Comments (from Google Form or Manual) -->
+                            <!-- TAB CONTENT 2: Parent Comments (from แบบฟอร์มออนไลน์ or Manual) -->
                             <div id="tabContentParent" style="display: none;">
                                 <div style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 6px; margin-bottom: 20px; font-size: 13.5px; color: #065f46; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                                     <div>
-                                        <i class="fa-solid fa-circle-check"></i> ข้อมูลในตารางนี้ดึงมาจาก <strong>Google Form</strong> ของผู้ปกครองที่บันทึกเข้าชีต <code>ParentComments</code> อัตโนมัติ (หรือคุณครูสามารถพิมพ์บันทึกแทนได้กรณีผู้ปกครองส่งเอกสารแบบกระดาษ)
+                                        <i class="fa-solid fa-circle-check"></i> ข้อมูลในตารางนี้เชื่อมต่อกับฐานข้อมูลกลางโดยตรง หรือคุณครูสามารถพิมพ์บันทึกแทนได้กรณีผู้ปกครองส่งเอกสารแบบกระดาษ
                                     </div>
                                     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                                        <button id="btnQuickOpenQrModal" class="btn btn-sm" style="background: #059669; color: white; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; border-radius: 20px; padding: 6px 16px; font-weight: 600; cursor: pointer; border: none;">
+                                        <button id="btnQuickOpenQrModal" class="btn btn-sm" style="display: none; background: #059669; color: white; align-items: center; gap: 6px; font-size: 13px; border-radius: 20px; padding: 6px 16px; font-weight: 600; cursor: pointer; border: none;">
                                             <i class="fa-solid fa-qrcode"></i> QR Code แบบฟอร์ม
                                         </button>
                                         <span id="parentResponseStatusBadge" class="badge" style="background: #d1fae5; color: #065f46; padding: 6px 14px; border-radius: 20px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
@@ -700,12 +700,12 @@
 
             </div>
 
-            <!-- Modal for Google Form Management -->
+            <!-- Modal for แบบฟอร์มออนไลน์ Management -->
             <div class="modal" id="parentFormModal" style="display: none;">
                 <div class="modal-content" style="max-width: 600px; text-align: left; padding: 30px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                         <h3 style="margin: 0; color: var(--primary-navy); font-size: 20px;">
-                            <i class="fa-brands fa-google" style="color: #ea4335;"></i> Google Form สำหรับผู้ปกครอง (ตารางที่ 2)
+                            <i class="fa-brands fa-google" style="color: #ea4335;"></i> แบบฟอร์มออนไลน์ สำหรับผู้ปกครอง (ตารางที่ 2)
                         </h3>
                         <button id="btnCloseParentFormModal" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);">&times;</button>
                     </div>
@@ -714,7 +714,7 @@
                     <div id="parentFormStatusAlert" style="display: none; padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; font-size: 13.5px; line-height: 1.5;"></div>
 
                     <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px;">
-                        ผู้ปกครองสามารถกรอกความคิดเห็นเกี่ยวกับนักเรียน 7 หัวข้อผ่าน Google Form จากโทรศัพท์มือถือได้สะดวกรวดเร็ว เมื่อส่งแล้วข้อมูลจะถูกบันทึกลงในสเปรดชีตเป้าหมายชีต <code>ParentComments</code> และเชื่อมโยงเข้าสู่ระบบนี้โดยอัตโนมัติ
+                        ผู้ปกครองสามารถกรอกความคิดเห็นเกี่ยวกับนักเรียน 7 หัวข้อผ่าน แบบฟอร์มออนไลน์ จากโทรศัพท์มือถือได้สะดวกรวดเร็ว เมื่อส่งแล้วข้อมูลจะถูกบันทึกลงในสเปรดชีตเป้าหมายชีต <code>ParentComments</code> และเชื่อมโยงเข้าสู่ระบบนี้โดยอัตโนมัติ
                     </p>
 
                     <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
@@ -722,7 +722,7 @@
                             ลิงก์แบบฟอร์มสำหรับส่งให้ผู้ปกครอง:
                         </label>
                         <div class="url-input-group" style="display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
-                            <input type="text" id="parentFormUrlInput" placeholder="วางลิงก์ Google Form ที่นี่..." class="form-control" style="font-size: 13px; background: white;">
+                            <input type="text" id="parentFormUrlInput" placeholder="วางลิงก์ แบบฟอร์มออนไลน์ ที่นี่..." class="form-control" style="font-size: 13px; background: white;">
                             <button id="btnSaveParentFormUrl" class="btn btn-primary btn-sm" style="white-space: nowrap;"><i class="fa-solid fa-save"></i> บันทึกลิงก์</button>
                             <button id="btnCopyParentFormUrl" class="btn btn-secondary btn-sm" style="white-space: nowrap;"><i class="fa-regular fa-copy"></i> คัดลอก</button>
                         </div>
@@ -734,7 +734,7 @@
                             <i class="fa-solid fa-qrcode" style="color: var(--primary-blue); font-size: 18px;"></i> QR Code สำหรับผู้ปกครองสแกนตอบแบบฟอร์ม
                         </div>
                         <div style="display: inline-block; padding: 12px; background: #f8fafc; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 12px;">
-                            <img id="parentFormQrImg" src="" alt="Google Form QR Code" style="width: 200px; height: 200px; display: block; margin: 0 auto; border-radius: 6px;">
+                            <img id="parentFormQrImg" src="" alt="แบบฟอร์มออนไลน์ QR Code" style="width: 200px; height: 200px; display: block; margin: 0 auto; border-radius: 6px;">
                         </div>
                         <p style="font-size: 12.5px; color: var(--text-muted); margin: 0 0 14px 0;">
                             ผู้ปกครองสามารถเปิดกล้องมือถือหรือ LINE สแกน QR Code นี้เพื่อเข้าทำแบบฟอร์มได้ทันที
@@ -750,12 +750,12 @@
                     </div>
 
                     <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: #166534; line-height: 1.5;">
-                        <i class="fa-solid fa-circle-check"></i> <strong>ระบบรวมข้อมูลในชีตเดียว:</strong> ใช้แบบฟอร์มและ QR Code กลางของโรงเรียนร่วมกันทุกห้องเรียน โดยข้อมูลคำตอบของผู้ปกครองทั้งหมดจะถูกบันทึกรวบรวมไว้ที่ชีต <code>ParentComments</code> ในที่เดียวกัน และเรียงลำดับตามห้องเรียนและตามเลขที่ให้อัตโนมัติ (ไม่สร้างชีตหรือฟอร์มใหม่ซ้ำซ้อน)
+                        <i class="fa-solid fa-circle-check"></i> <strong>ระบบรวมข้อมูลในฐานข้อมูลเดียว:</strong> ใช้แบบฟอร์มและ QR Code กลางของโรงเรียนร่วมกันทุกห้องเรียน โดยข้อมูลคำตอบของผู้ปกครองทั้งหมดจะถูกบันทึกรวบรวมไว้ที่ชีต <code>ParentComments</code> ในที่เดียวกัน และเรียงลำดับตามห้องเรียนและตามเลขที่ให้อัตโนมัติ (ไม่สร้างชีตหรือฟอร์มใหม่ซ้ำซ้อน)
                     </div>
 
                     <div style="display: flex; gap: 12px; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 15px;">
                         <span style="font-size: 12px; color: #64748b;">
-                            <i class="fa-solid fa-info-circle"></i> ปรับปรุงรายชื่อห้องในฟอร์ม และจัดเรียงข้อมูลในชีต
+                            <i class="fa-solid fa-info-circle"></i> ปรับปรุงรายชื่อห้องในฟอร์ม และจัดเรียงข้อมูลในฐานข้อมูล
                         </span>
                         <button id="btnCreateParentGoogleForm" class="btn btn-primary btn-sm" style="display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 8px 18px; border-radius: 20px;">
                             <i class="fa-solid fa-sync"></i> อัปเดตแบบฟอร์มเดิม & จัดเรียงชีต

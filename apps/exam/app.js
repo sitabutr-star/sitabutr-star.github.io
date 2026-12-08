@@ -1123,7 +1123,7 @@ function resetAdminSubjectForm() {
 function adminTriggerSyncStudents() {
   Swal.fire({
     title: 'กำลังซิงค์ฐานข้อมูลนักเรียน...',
-    html: 'กำลังดึงข้อมูลนักเรียนจากฐานข้อมูลหลักและอัปเดตลงในชีต Students...',
+    html: 'กำลังดึงข้อมูลนักเรียนจากฐานข้อมูลหลักและอัปเดตลงในฐานข้อมูล Students...',
     allowOutsideClick: false,
     didOpen: function() {
       Swal.showLoading();
@@ -1162,7 +1162,7 @@ function adminTriggerSyncTeachers() {
     if (result.isConfirmed) {
       Swal.fire({
         title: 'กำลังซิงค์ฐานข้อมูลครูผู้สอน...',
-        html: 'กำลังดึงข้อมูลครูและรหัสผ่านจากฐานข้อมูลหลักและอัปเดตลงในชีต Teachers...',
+        html: 'กำลังดึงข้อมูลครูและรหัสผ่านจากฐานข้อมูลหลักและอัปเดตลงในฐานข้อมูล Teachers...',
         allowOutsideClick: false,
         didOpen: function() {
           Swal.showLoading();
@@ -3547,7 +3547,7 @@ function submitExamFormAction() {
     return Swal.fire({
       icon: 'warning',
       title: 'ข้อมูลข้อสอบมีขนาดใหญ่เกินกำหนด',
-      text: 'จำนวนข้อสอบหรือข้อความยาวเกินขีดจำกัดของเซลล์ Google Sheets (49,500 ตัวอักษร) กรุณาลดจำนวนข้อหรือแบ่งชุดข้อสอบ',
+      text: 'จำนวนข้อสอบหรือข้อความยาวเกินขีดจำกัดของเซลล์ ฐานข้อมูลกลาง (49,500 ตัวอักษร) กรุณาลดจำนวนข้อหรือแบ่งชุดข้อสอบ',
       confirmButtonText: 'ตกลง'
     });
   }

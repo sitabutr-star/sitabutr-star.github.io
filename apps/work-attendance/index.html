@@ -113,7 +113,7 @@
             <span>ประวัติการสแกนลงเวลาล่าสุด (Real-Time Audit Logs)</span>
           </div>
           <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">
-            <span class="live-pulse-dot" style="margin-right:6px;"></span>ซิงค์ลง Google Sheets อัตโนมัติ
+            <span class="live-pulse-dot" style="margin-right:6px;"></span>เชื่อมต่อฐานข้อมูลกลางอัตโนมัติ
           </span>
         </div>
 
@@ -548,7 +548,7 @@
             <tbody id="logsTableBodyFull">
               <tr>
                 <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
-                  กำลังดึงข้อมูลประวัติการลงเวลาสดจาก Google Sheets...
+                  กำลังดึงข้อมูลประวัติการลงเวลาจากฐานข้อมูลกลาง...
                 </td>
               </tr>
             </tbody>
@@ -578,7 +578,7 @@
               </div>
               <div>
                 <h3 style="margin: 0; font-size: 1.08rem; font-weight: 700; color: #ffffff;"> ซิงค์รูปภาพและโครงสร้างใบหน้าอัตโนมัติจาก Google Drive (Smart Delta Sync)</h3>
-                <div style="font-size: 0.84rem; color: #94a3b8; margin-top: 3px;">อ่านรหัสประจำตัวจากชื่อไฟล์ภาพใน Drive (เช่น 00129.jpg) สกัด AI Face Vector และบันทึกลงชีตอัตโนมัติ</div>
+                <div style="font-size: 0.84rem; color: #94a3b8; margin-top: 3px;">อ่านรหัสประจำตัวจากชื่อไฟล์ภาพใน Drive (เช่น 00129.jpg) สกัด AI Face Vector และบันทึกลงฐานข้อมูลอัตโนมัติ</div>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -699,7 +699,7 @@
                   <i class="fa-solid fa-upload"></i> ถ่ายรูป/อัปโหลดภาพ
                 </button>
                 <button type="button" id="btnCaptureFace" class="btn-action" onclick="captureAndSaveStudentFace()" disabled style="width: auto; padding: 10px 20px; background: #16a34a; color: white; border-radius: 10px; font-weight: 700; font-size: 0.9rem; opacity: 0.5;">
-                  <i class="fa-solid fa-floppy-disk"></i> สแกนและบันทึกลงชีต Student
+                  <i class="fa-solid fa-floppy-disk"></i> สแกนและบันทึกลงฐานข้อมูลกลาง
                 </button>
               </div>
 
@@ -718,7 +718,7 @@
             <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin: 0 0 4px 0; display: flex; align-items: center; gap: 10px;">
               <i class="fa-solid fa-box-archive" style="color: #0284c7;"></i> ศูนย์สำรองข้อมูลระบบ (Categorized Data Backup System)
             </h2>
-            <div style="font-size: 0.85rem; color: #64748b;">สำรองข้อมูลแยกตามเมนู สร้างไฟล์สำรองใน Google Drive / Google Sheets ป้องกันข้อมูลสูญหาย 100%</div>
+            <div style="font-size: 0.85rem; color: #64748b;">สำรองข้อมูลแยกตามเมนู สร้างไฟล์สำรองใน ฐานข้อมูลกลาง ป้องกันข้อมูลสูญหาย 100%</div>
           </div>
           <button type="button" onclick="runWebAppBackup('full_system')" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 10px 22px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(2,132,199,0.35); font-family: 'Prompt', sans-serif;">
             <i class="fa-solid fa-bolt"></i> สำรองข้อมูลทั้งหมดเต็มรูปแบบ (Full Backup)
@@ -955,9 +955,9 @@
       <h3 style="color: #0f172a; font-size: 1.35rem; margin: 0 0 6px 0; font-weight: 700;">[ บันทึกข้อมูลใบหน้าสำเร็จ ]</h3>
       <div id="faceSaveSuccessTarget" style="font-size: 1rem; font-weight: 700; color: #0284c7; margin-bottom: 14px;">รหัส: - | ผู้ใช้งาน</div>
       <div id="faceSaveSuccessPill" style="padding: 10px 16px; border-radius: 12px; font-size: 0.92rem; font-weight: 600; margin-bottom: 14px; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;">
-        บันทึกลงชีต Google Sheets สำเร็จเรียบร้อยแล้ว
+        บันทึกลงฐานข้อมูลกลางสำเร็จเรียบร้อยแล้ว
       </div>
-      <p id="faceSaveSuccessDesc" style="color: #64748b; font-size: 0.85rem; margin: 0 0 20px 0; line-height: 1.5;">ระบบอัปเดตชีต Google Sheets และแคช Kiosk ทันที พร้อมสแกนเข้างาน</p>
+      <p id="faceSaveSuccessDesc" style="color: #64748b; font-size: 0.85rem; margin: 0 0 20px 0; line-height: 1.5;">ระบบอัปเดตฐานข้อมูลกลาง และแคช Kiosk ทันที พร้อมสแกนเข้างาน</p>
       <button type="button" onclick="document.getElementById('faceSaveSuccessModal').style.display='none';" style="background: #16a34a; color: white; border: none; padding: 11px 36px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1rem; box-shadow: 0 4px 14px rgba(22,163,74,0.3);">ตกลง</button>
     </div>
   </div>

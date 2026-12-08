@@ -143,10 +143,10 @@
     }
     
     function runDatabaseSync() {
-      showStatusModal('กำลังตรวจสอบฐานข้อมูล', 'กำลังซิงค์ Google Sheets...');
+      showStatusModal('กำลังตรวจสอบฐานข้อมูล', 'กำลังซิงค์ ฐานข้อมูลกลาง...');
       google.script.run
         .withSuccessHandler(function(res) {
-          updateStatusModalDone('เชื่อมต่อสำเร็จ', 'ระบบเชื่อมต่อฐานข้อมูล Google Sheets เป็นปกติ', true);
+          updateStatusModalDone('เชื่อมต่อสำเร็จ', 'ระบบเชื่อมต่อฐานข้อมูลกลาง เป็นปกติ', true);
           refreshDashboardStats();
         })
         .withFailureHandler(function(err) {
@@ -420,7 +420,7 @@
         })
         .withFailureHandler(function(err) {
           tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:#EF4444;">โหลดข้อมูลล้มเหลว: ${err.message}</td></tr>`;
-          showToast('การดึงข้อมูลจากชีตล้มเหลว', 'error');
+          showToast('การดึงข้อมูลจากฐานข้อมูลล้มเหลว', 'error');
         })
         .getCurriculums(currentPageNum, currentLimit, grade, year);
     }

@@ -103,7 +103,7 @@
               <small id="swal-pin-count" class="badge bg-light text-secondary border">0 / 6</small>
             </div>
             <div class="alert alert-light border small text-muted mb-0 py-2 px-3" style="border-radius: 8px; font-size: 0.78rem;">
-              <i class="fas fa-shield-alt text-primary me-1"></i> กรอกรหัส PIN จำนวน 6 หลัก (ตัวเลข พิมพ์ใหญ่ พิมพ์เล็ก หรือรูปแบบใดก็ได้ตามที่ตั้งไว้ใน Google Sheets)
+              <i class="fas fa-shield-alt text-primary me-1"></i> กรอกรหัส PIN จำนวน 6 หลัก (ตัวเลข พิมพ์ใหญ่ พิมพ์เล็ก หรือรูปแบบใดก็ได้ตามที่ตั้งไว้ใน ฐานข้อมูลกลาง)
             </div>
           </div>
         `,
@@ -762,7 +762,7 @@
         fileName: tempPhotoFileName
       };
 
-      showLoading(true, 'กำลังบันทึกข้อมูลผู้สมัครลง Google Sheets...');
+      showLoading(true, 'กำลังบันทึกข้อมูลผู้สมัครลง ฐานข้อมูลกลาง...');
       google.script.run
         .withSuccessHandler((res) => {
           showLoading(false);
@@ -787,10 +787,10 @@
                 icon: 'warning',
                 title: 'ต้องการการอนุญาตสิทธิ์ Google Drive',
                 html: '<div class="text-start fs-6 lh-base">' +
-                      '<p class="mb-2">เนื่องจากระบบเพิ่งเพิ่มฟังก์ชันอัปโหลดไฟล์ไปยัง Google Drive บัญชี Google ผู้ดูแลต้องกดยอมรับสิทธิ์ครั้งแรกใน Google Sheets ก่อนครับ</p>' +
+                      '<p class="mb-2">เนื่องจากระบบเพิ่งเพิ่มฟังก์ชันอัปโหลดไฟล์ไปยัง Google Drive บัญชี Google ผู้ดูแลต้องกดยอมรับสิทธิ์ครั้งแรกใน ฐานข้อมูลกลาง ก่อนครับ</p>' +
                       '<div class="p-2 bg-light rounded-2 border mb-3 small">' +
                       '<strong>วิธีเปิดสิทธิ์ (ทำครั้งเดียว):</strong><br>' +
-                      '1. เปิด Google Sheets เลือกระบบเลือกตั้ง<br>' +
+                      '1. เปิด ฐานข้อมูลกลาง เลือกระบบเลือกตั้ง<br>' +
                       '2. ไปที่เมนู <strong> ระบบเลือกตั้ง</strong> ด้านบน<br>' +
                       '3. กด <strong> อนุญาตสิทธิ์ Google Drive (อัปโหลดรูป)</strong> แล้วกดยืนยันสิทธิ์' +
                       '</div>' +
@@ -883,7 +883,7 @@
             </ul>
           </div>
           <div class="alert alert-warning small text-start mb-0">
-            <i class="fas fa-exclamation-triangle me-1"></i> ระบบจะล้างประวัติการลงคะแนนในชีต <b>Logs</b> ทั้งหมด และปรับคะแนนสะสมของผู้สมัครทุกท่านเป็น <b>0</b> (รายชื่อผู้สมัครยังคงอยู่ครบถ้วน)
+            <i class="fas fa-exclamation-triangle me-1"></i> ระบบจะล้างประวัติการลงคะแนนในฐานข้อมูล <b>Logs</b> ทั้งหมด และปรับคะแนนสะสมของผู้สมัครทุกท่านเป็น <b>0</b> (รายชื่อผู้สมัครยังคงอยู่ครบถ้วน)
           </div>
         `,
         icon: 'warning',
@@ -938,7 +938,7 @@
             <div>การกระทำนี้จะล้างข้อมูลถาวร:</div>
             <ul class="mb-0 ps-3 mt-1">
               <li>ประวัติการลงคะแนนใน <b>Logs</b> ทั้งหมด (${totalVoters.toLocaleString()} คะแนน)</li>
-              <li>รายชื่อผู้สมัครในชีต <b>Candidates</b> ทั้งหมด (${totalCands} เบอร์)</li>
+              <li>รายชื่อผู้สมัครในฐานข้อมูล <b>Candidates</b> ทั้งหมด (${totalCands} เบอร์)</li>
             </ul>
           </div>
           <div class="text-start bg-light p-3 rounded-3 border mb-3">

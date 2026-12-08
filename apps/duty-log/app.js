@@ -62,7 +62,7 @@
       
     /**
      * ==========================================================================
-     * ระบบซิงค์ฐานข้อมูลบุคลากรแบบ Realtime (Google Sheets 1142Gff8c6lrFLn7UkvVjyzrj3huVS30GilbizDDdCdY)
+     * ระบบซิงค์ฐานข้อมูลบุคลากรแบบ Realtime (ฐานข้อมูลกลาง 1142Gff8c6lrFLn7UkvVjyzrj3huVS30GilbizDDdCdY)
      * ==========================================================================
      */
     let staffRealtimeSyncInterval = null;
@@ -73,7 +73,7 @@
         btn.disabled = true;
         btn.innerText = 'กำลังซิงค์...';
       }
-      showToast('กำลังซิงค์เรียลไทม์', 'กำลังตรวจสอบและผสานข้อมูลล่าสุดจาก Google Sheets...', 'info', 2500);
+      showToast('กำลังซิงค์เรียลไทม์', 'กำลังตรวจสอบและผสานข้อมูลล่าสุดจาก ฐานข้อมูลกลาง...', 'info', 2500);
 
       callGasApi('syncStaffDatabase', {}, function(res) {
         fetchStaffListRealtime(true, function(success, count) {
@@ -109,12 +109,12 @@
           }
 
           if (isManual) {
-            showToast('ซิงค์ข้อมูลเรียลไทม์สำเร็จ', 'อัปเดตข้อมูลบุคลากรล่าสุด ' + APP_STATE.staffList.length + ' ท่าน ตรงกับ Google Sheets เรียบร้อย', 'success', 3000);
+            showToast('ซิงค์ข้อมูลเรียลไทม์สำเร็จ', 'อัปเดตข้อมูลบุคลากรล่าสุด ' + APP_STATE.staffList.length + ' ท่าน ตรงกับ ฐานข้อมูลกลาง เรียบร้อย', 'success', 3000);
           }
           if (typeof callback === 'function') callback(true, APP_STATE.staffList.length);
         } else {
           if (isManual) {
-            showToast('ซิงค์ข้อมูลไม่สำเร็จ', 'ไม่สามารถเชื่อมต่อกับฐานข้อมูล Google Sheets ได้', 'error', 3500);
+            showToast('ซิงค์ข้อมูลไม่สำเร็จ', 'ไม่สามารถเชื่อมต่อกับฐานข้อมูล ฐานข้อมูลกลาง ได้', 'error', 3500);
           }
           if (typeof callback === 'function') callback(false);
         }
@@ -1442,7 +1442,7 @@
         return;
       }
 
-      // 2. หากยังไม่พบในเมมโมรี ให้เรียก Backend Query ตรงไปยัง Google Apps Script
+      // 2. หากยังไม่พบในเมมโมรี ให้เรียก Backend Query ตรงไปยัง ระบบฐานข้อมูลกลาง
       callGasApi('getStaffMember', { staffId: rawId }, function(res) {
         if (res && res.success && res.data) {
           const serverStaff = res.data;
@@ -2250,7 +2250,7 @@
 
     /**
      * ระบบวาดลายเซ็นดิจิทัลประจำเดือน (Monthly Digital Signature Engine)
-     * รองรับการเก็บแยกรายเดือน (YYYY-MM), ซิงค์อัตโนมัติ 2 ชั้น (LocalStorage + Google Sheets)
+     * รองรับการเก็บแยกรายเดือน (YYYY-MM), ซิงค์อัตโนมัติ 2 ชั้น (LocalStorage + ฐานข้อมูลกลาง)
      */
     const SIGNATURE_PADS = {};
     let _signatureSyncTimeout = null;
@@ -2554,7 +2554,7 @@
       }
 
       // สั่งพิมพ์รายงานทางการ A4 (ระยะขอบ 1 ซม. ตาม @page และ @media print)
-      // ใช้ window.print() มาตรฐานเบราว์เซอร์ ป้องกันข้อผิดพลาด document.write ใน sandbox iframe ของ Google Apps Script
+      // ใช้ window.print() มาตรฐานเบราว์เซอร์ ป้องกันข้อผิดพลาด document.write ใน sandbox iframe ของ ระบบฐานข้อมูลกลาง
       if (typeof closeUniversalModal === 'function') {
         closeUniversalModal();
       }
@@ -2594,7 +2594,7 @@
       let lblPin = ' กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Admin PIN):';
       let placeholderPin = '';
       let hintCase = '';
-      let warnText = '<strong>คำเตือน:</strong> แถวข้อมูลใน Google Sheets และไฟล์ภาพถ่ายใน Google Drive จะถูกย้ายลงถังขยะทันที และไม่สามารถกู้คืนได้';
+      let warnText = '<strong>คำเตือน:</strong> แถวข้อมูลใน ฐานข้อมูลกลาง และไฟล์ภาพถ่ายใน Google Drive จะถูกย้ายลงถังขยะทันที และไม่สามารถกู้คืนได้';
 
       if (lang === 'zh') {
         title = ' 确认删除本月所有值班记录与照片 (需管理员 PIN 码)';
@@ -2604,7 +2604,7 @@
         lblPin = ' 请输入管理员密码 (Admin PIN):';
         placeholderPin = '';
         hintCase = '';
-        warnText = '<strong>警告:</strong> Google Sheets 中的考勤数据行与 Google Drive 中的照片文件将被永久移至回收站，无法撤销。';
+        warnText = '<strong>警告:</strong> ฐานข้อมูลกลาง 中的考勤数据行与 Google Drive 中的照片文件将被永久移至回收站，无法撤销。';
       } else if (lang === 'en') {
         title = ' Confirm Monthly Duty Records Deletion (Admin PIN Required)';
         heading = `You are about to delete all duty records and photos for <u>${escapeHtml(monthName)}</u> (${escapeHtml(monthVal)})`;
@@ -2613,7 +2613,7 @@
         lblPin = ' Enter Admin PIN:';
         placeholderPin = '';
         hintCase = '';
-        warnText = '<strong>Warning:</strong> Rows in Google Sheets and photo files in Google Drive will be permanently trashed and cannot be restored.';
+        warnText = '<strong>Warning:</strong> Rows in ฐานข้อมูลกลาง and photo files in Google Drive will be permanently trashed and cannot be restored.';
       }
 
       const messageHtml = `
@@ -2718,7 +2718,7 @@
               </button>
             </div>
           </div>
-          <p style="font-size: 0.82rem; color: #DC2626; margin: 0;">* รายการในชีตและไฟล์รูปภาพถ่ายสดใน Google Drive จะถูกลบออกด้วย</p>
+          <p style="font-size: 0.82rem; color: #DC2626; margin: 0;">* รายการในฐานข้อมูลและไฟล์รูปภาพถ่ายสดใน Google Drive จะถูกลบออกด้วย</p>
         </div>
       `;
       showConfirmationModal(title, msg, function() {
@@ -2753,10 +2753,10 @@
         showToast('รหัส PIN สั้นเกินไป', 'กรุณากำหนดรหัส Admin PIN ใหม่ อย่างน้อย 4 หลัก', 'warning', 3500);
         return;
       }
-      showToast('กำลังบันทึก', 'กำลังตรวจสอบและบันทึกรหัสผ่านใหม่ลงใน Google Sheets...', 'info', 3000);
+      showToast('กำลังบันทึก', 'กำลังตรวจสอบและบันทึกรหัสผ่านใหม่ลงใน ฐานข้อมูลกลาง...', 'info', 3000);
       callGasApi('setAdminPin', { newPin: newPin, oldPin: oldPin }, function(res) {
         if (res && res.success) {
-          showToast('บันทึกสำเร็จ', 'เปลี่ยนรหัส Admin PIN ในชีต SystemSettings เรียบร้อยแล้ว', 'success', 4000);
+          showToast('บันทึกสำเร็จ', 'เปลี่ยนรหัส Admin PIN ในฐานข้อมูล SystemSettings เรียบร้อยแล้ว', 'success', 4000);
           if (oldPinInput) oldPinInput.value = '';
           if (pinInput) pinInput.value = '';
         } else {
@@ -2766,7 +2766,7 @@
     }
 
     /**
-     * Helper สำหรับติดต่อ Google Apps Script
+     * Helper สำหรับติดต่อ ระบบฐานข้อมูลกลาง
      */
     function callGasApi(action, params, callback) {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -2783,7 +2783,7 @@
             if (typeof callback === 'function') callback(res);
           })
           .withFailureHandler(function(err) {
-            appendAdminLog('GAS Error: ' + err.toString());
+            appendAdminLog('Server Error: ' + err.toString());
             showToast('เกิดข้อผิดพลาด', err.toString(), 'danger', 5000);
             if (typeof callback === 'function') callback({ success: false, error: err.toString() });
           })
@@ -2996,7 +2996,7 @@
               </button>
             </div>
           </div>
-          <p style="font-size: 0.82rem; color: #DC2626; margin: 0;">* รายการในชีตและไฟล์รูปภาพใน Google Drive จะถูกลบออกถาวร</p>
+          <p style="font-size: 0.82rem; color: #DC2626; margin: 0;">* รายการในฐานข้อมูลและไฟล์รูปภาพใน Google Drive จะถูกลบออกถาวร</p>
         </div>
       `;
       showConfirmationModal(title, msg, function() {
@@ -3130,7 +3130,7 @@
       const title = ' ทดสอบระบบ Shard Capacity (ต้องใช้ Admin PIN)';
       const msg = `
         <div style="color: #1E293B;">
-          <p style="margin-bottom: 8px;">ระบบจะจำลองการตรวจสอบความจุชีต หากมีชีตเดิมที่ถูกลบจนว่างจะหมุนเวียนกลับมาใช้ (Recycle-First) ต้องการทดสอบหรือไม่?</p>
+          <p style="margin-bottom: 8px;">ระบบจะจำลองการตรวจสอบฐานข้อมูลกลาง หากมีชีตเดิมที่ถูกลบจนว่างจะหมุนเวียนกลับมาใช้ (Recycle-First) ต้องการทดสอบหรือไม่?</p>
           <div style="margin-bottom: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 12px;">
             <label for="shardTestAdminPin" style="display: block; font-size: 0.85rem; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
                กรุณากรอกรหัส Admin PIN:
@@ -3168,7 +3168,7 @@
       const title = ' ยืนยันล้างข้อมูลแคช (ต้องใช้ Admin PIN)';
       const msg = `
         <div style="color: #1E293B;">
-          <p style="margin-bottom: 8px;">คุณต้องการล้าง CacheService ของระบบหรือไม่? ข้อมูลบุคลากรและโครงสร้างชีตจะถูกดึงใหม่จาก Google Sheets ทันที</p>
+          <p style="margin-bottom: 8px;">คุณต้องการล้าง CacheService ของระบบหรือไม่? ข้อมูลบุคลากรและโครงสร้างชีตจะถูกดึงใหม่จาก ฐานข้อมูลกลาง ทันที</p>
           <div style="margin-bottom: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 12px;">
             <label for="clearCacheAdminPin" style="display: block; font-size: 0.85rem; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
                กรุณากรอกรหัส Admin PIN:

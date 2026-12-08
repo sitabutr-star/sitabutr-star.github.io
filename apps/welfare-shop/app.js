@@ -1,6 +1,6 @@
 /**
  * @fileoverview Frontend Client Controller - Shop Selection Icon Grid Preceding POS Card Scan
- * @author Senior Google Apps Script Architect
+ * @author Senior ระบบฐานข้อมูลกลาง Architect
  */
 
 const AppState = {

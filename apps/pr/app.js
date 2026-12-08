@@ -863,7 +863,7 @@
         linkUrl: linkUrl
       };
 
-      showToast('กำลังบันทึกการแก้ไข...', 'ระบบกำลังอัปเดตข้อมูลใน Google Sheets', 'info', 3000);
+      showToast('กำลังบันทึกการแก้ไข...', 'ระบบกำลังอัปเดตข้อมูลใน ฐานข้อมูลกลาง', 'info', 3000);
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run

@@ -799,7 +799,7 @@ function openModal(idx) {
             let studentName = document.getElementById('mName').innerText || "นักเรียน";
             let roomText = gradeLevel + " / ห้อง " + classRoom;
 
-            if (!confirm(`ยืนยันบันทึกข้อมูลและส่งประวัตินักเรียนเข้าสู่ระบบสารสนเทศส่วนกลาง?\n\nชื่อ: ${studentName}\nชั้นเรียน: ${roomText}\nเลขประจำตัว: ${sIdVal}\n\nเมื่อตกลง ข้อมูลจะถูกเขียนลง Google Sheets ปลายทางทันที`)) return;
+            if (!confirm(`ยืนยันบันทึกข้อมูลและส่งประวัตินักเรียนเข้าสู่ระบบสารสนเทศส่วนกลาง?\n\nชื่อ: ${studentName}\nชั้นเรียน: ${roomText}\nเลขประจำตัว: ${sIdVal}\n\nเมื่อตกลง ข้อมูลจะถูกเขียนลง ฐานข้อมูลกลาง ปลายทางทันที`)) return;
 
             let btnImport = document.getElementById('btnModalImport');
             if (btnImport) { btnImport.disabled = true; btnImport.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกและส่งข้อมูล...'; }
@@ -871,7 +871,7 @@ function openModal(idx) {
             let studentName = row[4] || "นักเรียน";
             let classRoom   = rowJson.staffGradeLevel + " / ห้อง " + rowJson.staffClassRoom;
 
-            if (!confirm(`ยืนยันนำเข้าประวัตินักเรียนเข้าสู่ระบบสารสนเทศส่วนกลาง?\n\nชื่อ: ${studentName}\nชั้นเรียน: ${classRoom}\n\nเมื่อตกลง ข้อมูลจะถูกเขียนลง Google Sheets ปลายทางของทางโรงเรียน`)) return;
+            if (!confirm(`ยืนยันนำเข้าประวัตินักเรียนเข้าสู่ระบบสารสนเทศส่วนกลาง?\n\nชื่อ: ${studentName}\nชั้นเรียน: ${classRoom}\n\nเมื่อตกลง ข้อมูลจะถูกเขียนลง ฐานข้อมูลกลาง ปลายทางของทางโรงเรียน`)) return;
 
             let allImportBtns = document.querySelectorAll('.act-import');
             allImportBtns.forEach(b => { b.disabled = true; b.textContent = "กำลังเชื่อมโยง..."; });
@@ -906,7 +906,7 @@ function openModal(idx) {
                 `คำเตือน: ยืนยันการลบข้อมูลใบสมัครถาวร\n\n` +
                 `ชื่อผู้สมัคร: ${studentName}\n` +
                 `ระดับชั้นเรียน: ${level}\n\n` +
-                `*หมายเหตุ: การลบนี้จะทำลายฐานข้อมูลและไฟล์เอกสารแนบทั้งหมดของนักเรียนท่านนี้ออกจาก Google Drive และ Google Sheets ถาวรโดยไม่สามารถเรียกกู้คืนได้!`
+                `*หมายเหตุ: การลบนี้จะทำลายฐานข้อมูลและไฟล์เอกสารแนบทั้งหมดของนักเรียนท่านนี้ออกจาก ฐานข้อมูลกลางถาวรโดยไม่สามารถเรียกกู้คืนได้!`
             )) return;
             google.script.run.withSuccessHandler(()=>loadTable()).deleteApplication(idx, idCard);
         }
@@ -969,7 +969,7 @@ function openModal(idx) {
                 msg.style.backgroundColor = '#eff6ff';
                 msg.style.borderColor = '#bfdbfe';
                 msg.style.color = '#1d4ed8';
-                msg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังสลายฐานข้อมูลเดิมและเขียนทับตัวสำรองลงชีต...</span>';
+                msg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังลบข้อมูลและอัปเดตฐานข้อมูลกลาง...</span>';
                 
                 google.script.run
                     .withSuccessHandler(function(res) {

@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
         const username = String(args[0] || "").trim();
         const password = String(args[1] || "").trim();
         if (!username || !password) {
-          return respond({ success: false, message: "กรุณากรอกชื่อผู้ใช้และรหัสผ่าน" });
+          return respond({ success: false, message: "กรุณากรอกรหัสประจำตัวและเบอร์โทรศัพท์" });
         }
 
         // Brute-force check: >= 5 failed logins in last 2 minutes
@@ -291,9 +291,9 @@ Deno.serve(async (req) => {
             actor_id: username,
             actor_name: "-",
             action: "LOGIN_FAIL",
-            detail: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
+            detail: "รหัสประจำตัวหรือเบอร์โทรศัพท์ไม่ถูกต้อง",
           });
-          return respond({ success: false, message: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง" });
+          return respond({ success: false, message: "รหัสประจำตัวหรือเบอร์โทรศัพท์ไม่ถูกต้อง" });
         }
 
         const uid = String(matched.teacher_id);
