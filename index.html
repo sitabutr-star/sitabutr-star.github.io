@@ -390,8 +390,8 @@
       padding: 10px 14px;
       border-radius: 12px;
       border: 1.5px solid #bae6fd;
-      background: #f8fafc;
-      color: #0f172a;
+      background: #f8fafc !important;
+      color: #0f172a !important;
       font-size: 0.84rem;
       font-weight: 600;
       font-family: inherit;
@@ -580,9 +580,12 @@
     .nav-item:hover {
       background: rgba(255, 255, 255, 0.15);
     }
+    .nav-item.active,
+    .nav-item.active .nav-label {
+      color: #0f172a !important;
+    }
     .nav-item.active {
-      background: #ffffff;
-      color: #0f172a;
+      background: #ffffff !important;
       font-weight: 700;
       border-left-color: var(--c-gold);
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
@@ -961,9 +964,9 @@
     html[data-theme="dark"] .input-shell,
     html[data-theme="dark"] .role-mini,
     html[data-theme="dark"] .btn-secondary-full {
-      background: #0f172a;
-      border-color: #334155;
-      color: #f8fafc;
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
     }
     html[data-theme="dark"] .input-addon,
     html[data-theme="dark"] .pwd-toggle {
@@ -979,9 +982,10 @@
       background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
       border-right-color: #334155;
     }
-    html[data-theme="dark"] .nav-item.active {
-      background: #0f172a;
-      color: #38bdf8;
+    html[data-theme="dark"] .nav-item.active,
+    html[data-theme="dark"] .nav-item.active .nav-label {
+      background: #0f172a !important;
+      color: #38bdf8 !important;
     }
     html[data-theme="dark"] .main-topbar {
       background: #1e293b;

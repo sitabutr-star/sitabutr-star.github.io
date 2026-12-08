@@ -798,7 +798,7 @@ window.onload = function() {
   if (ssoUser && !ssoUser.isGuest) {
     const canExamAdmin = Boolean(ssoUser.isAdmin || ssoUser.isSystemAdmin || (ssoUser.allowedApps || []).indexOf('exam:admin') !== -1);
     const targetRole = (ssoMode === 'admin' && canExamAdmin) ? 'Admin' : 'Teacher';
-    const tok = (window.SitabutrSecurity && window.SitabutrSecurity.getSessionToken) ? window.SitabutrSecurity.getSessionToken() : '';
+    const tok = (window.SitabutrSSO && window.SitabutrSSO.getToken) ? window.SitabutrSSO.getToken() : '';
     currentUser = {
       success: true,
       role: targetRole,

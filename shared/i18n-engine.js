@@ -12,7 +12,7 @@
 
   // Exact Thai -> { en, zh } dictionary (covers Portal, Login, RBAC, Parent, and all 20 sub-apps)
   var DICT = {
-    "โรงเรียนสีตบุตรบำรุง": { en: "Sitabutr Bamrung School", zh: "诗达布บำรุง学校" },
+    "โรงเรียนสีตบุตรบำรุง": { en: "Sitabutr Bamrung School", zh: "诗达布班隆学校" },
     "ศูนย์รวมระบบงานดิจิทัล": { en: "Digital School Workspace", zh: "学校数字化工作平台" },
     "เข้าสู่ระบบเจ้าหน้าที่": { en: "Staff Sign In", zh: "教职工登录" },
     "เข้าสู่ระบบผู้ปกครอง": { en: "Parent Sign In", zh: "家长登录" },
@@ -120,6 +120,18 @@
     "ผู้รับบริการวันนี้": { en: "Visits Today", zh: "今日就诊" },
     "กำลังนอนพัก": { en: "Resting in Bed", zh: "观察休息中" },
     "ประเมิน BMI แล้ว": { en: "BMI Assessed", zh: "已测 BMI" },
+    "ระบบบริหารจัดการห้องพยาบาล ภาวะโภชนาการ & คลังยา": {
+      en: "Infirmary, Nutrition & Pharmacy Management",
+      zh: "校医室、营养状况与药房管理系统"
+    },
+    "ปุ่มดำเนินการด่วน (Quick Actions Grid)": {
+      en: "Quick Actions Grid",
+      zh: "快捷操作面板 (Quick Actions)"
+    },
+    "แผนภูมิวงกลมแสดงสถิติอาการเจ็บป่วยที่พบบ่อย (วิเคราะห์จากอาการสำคัญแรกที่พบ)": {
+      en: "Common Illness Statistics Pie Chart (Primary Symptom Analysis)",
+      zh: "常见症状统计饼图（基于首诊主要症状分析）"
+    },
     "ยอดบันทึกทั้งหมด": { en: "Total Records", zh: "总记录数" },
     "พิมพ์ชื่อเพื่อกรอง...": { en: "Type name to filter...", zh: "输入姓名筛选..." },
     "พิมพ์รหัส (เช่น 00123) หรือชื่อ": { en: "Enter student ID or name", zh: "输入学号或姓名" },

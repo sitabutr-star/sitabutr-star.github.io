@@ -3,20 +3,39 @@
 
   var THEME_KEY = "sitabutr_theme_v1";
 
+  var TOKEN_KEY = "sitabutr_portal_token_v1";
+  var USER_KEY = "sitabutr_portal_user_v1";
+
   function getUser() {
     try {
-      if (global.SitabutrSecurity && typeof global.SitabutrSecurity.getUser === "function") {
-        var u = global.SitabutrSecurity.getUser();
+      if (global.SitabutrSecurity && typeof global.SitabutrSecurity.getSessionUser === "function") {
+        var u = global.SitabutrSecurity.getSessionUser();
         if (u) return u;
       }
-      if (global.parent && global.parent !== global && global.parent.SitabutrSecurity) {
-        var pu = global.parent.SitabutrSecurity.getUser();
+      if (global.parent && global.parent !== global && global.parent.SitabutrSecurity && typeof global.parent.SitabutrSecurity.getSessionUser === "function") {
+        var pu = global.parent.SitabutrSecurity.getSessionUser();
         if (pu) return pu;
       }
-      var raw = sessionStorage.getItem("sitabutr_portal_user_v1") || localStorage.getItem("sitabutr_portal_user_v1");
+      var raw = sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (_e) {
       return null;
+    }
+  }
+
+  function getToken() {
+    try {
+      if (global.SitabutrSecurity && typeof global.SitabutrSecurity.getSessionToken === "function") {
+        var t = global.SitabutrSecurity.getSessionToken();
+        if (t) return t;
+      }
+      if (global.parent && global.parent !== global && global.parent.SitabutrSecurity && typeof global.parent.SitabutrSecurity.getSessionToken === "function") {
+        var pt = global.parent.SitabutrSecurity.getSessionToken();
+        if (pt) return pt;
+      }
+      return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "";
+    } catch (_e) {
+      return "";
     }
   }
 
@@ -60,6 +79,7 @@
 
   global.SitabutrSSO = {
     getUser: getUser,
+    getToken: getToken,
     getMode: getMode,
     isAdmin: function () {
       var u = getUser();
