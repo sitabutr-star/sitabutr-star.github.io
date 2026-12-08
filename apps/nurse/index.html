@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>โรงเรียนสีตบุตรบำรุง - ระบบห้องพยาบาล & ภาวะโภชนาการ</title>
+  
+  <!-- Google Fonts: Sarabun, Inter & Google Material Symbols Rounded (100% Reliable Official CDN) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Inter:wght@400;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24..48,400..700,1,0&display=swap" rel="stylesheet">
+  
+  <!-- Flatpickr Thai Calendar CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://npmcdn.com/flatpickr/dist/l10n/th.js"></script>
+  <!-- Barcode & QR Code Scanner Engine -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- PDF.js Mozilla HTML5 Pure Engine (100% Reliable In-App Rendering - Never Blocked by Chrome) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  
+  <!-- CSS Scoping & Ultra-Modern UI Engine (Bulletproof Google 3D Vector Icon System) -->
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="sb-app">
+
+  <!-- ========================================================================
+       MAIN APP CONTAINER (NO SIDEBAR - CLEAN FOCUS HUB)
+       ======================================================================== -->
+  <div class="sb-main-wrapper">
+    
+    <!-- TOP GLASS NAVBAR -->
+    <header class="sb-navbar">
+      <div class="sb-nav-brand">
+        <div class="sb-logo-circle">
+          <img id="sbSchoolLogo" src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียนสีตบุตรบำรุง">
+        </div>
+        <div class="sb-brand-info">
+          <h1 id="sbSchoolTitle">โรงเรียนสีตบุตรบำรุง</h1>
+          <p>ระบบบริหารจัดการห้องพยาบาล ภาวะโภชนาการ & คลังยา</p>
+        </div>
+      </div>
+      <div class="sb-nav-tools">
+        <div id="sbHeaderStatusPill" class="sb-realtime-status-pill" title="ระบบจัดเก็บความจุชีตและการจัดการแคชอัตโนมัติแบบ Real-time">
+          <span id="sbHeaderStatusDot" class="sb-realtime-dot"></span>
+          <span id="sbHeaderStatusText">Realtime Sync & Smart Cache: Active</span>
+        </div>
+        <!-- Background Automated Cache Handler (Hidden from UI) -->
+        <button id="btnQuickClearCache" style="display:none;" aria-hidden="true"></button>
+      </div>
+    </header>
+
+    <!-- KPI OVERVIEW STATS ROW (3D GRADIENT BADGES - 100% RELIABLE) -->
+    <section class="sb-kpi-grid">
+      <div class="sb-kpi-card">
+        <div class="sb-3d-badge sb-3d-badge-blue sb-kpi-badge">
+          <span class="material-symbols-rounded">calendar_month</span>
+        </div>
+        <div class="sb-kpi-data">
+          <span id="kpiTodayVisits" class="sb-kpi-num">0</span>
+          <span class="sb-kpi-label">ผู้รับบริการวันนี้</span>
+        </div>
+      </div>
+
+      <div class="sb-kpi-card">
+        <div class="sb-3d-badge sb-3d-badge-amber sb-kpi-badge">
+          <span class="material-symbols-rounded">bed</span>
+        </div>
+        <div class="sb-kpi-data">
+          <span id="kpiInBedCount" class="sb-kpi-num">0</span>
+          <span class="sb-kpi-label">กำลังนอนพัก</span>
+        </div>
+      </div>
+
+      <div class="sb-kpi-card">
+        <div class="sb-3d-badge sb-3d-badge-green sb-kpi-badge">
+          <span class="material-symbols-rounded">scale</span>
+        </div>
+        <div class="sb-kpi-data">
+          <span id="kpiBmiTotalMeasured" class="sb-kpi-num">0</span>
+          <span class="sb-kpi-label">ประเมิน BMI แล้ว</span>
+        </div>
+      </div>
+
+      <div class="sb-kpi-card">
+        <div class="sb-3d-badge sb-3d-badge-purple sb-kpi-badge">
+          <span class="material-symbols-rounded">query_stats</span>
+        </div>
+        <div class="sb-kpi-data">
+          <span id="kpiTotalVisits" class="sb-kpi-num">0</span>
+          <span class="sb-kpi-label">ยอดบันทึกทั้งหมด</span>
+        </div>
+      </div>
+
+      <!-- Hidden for state bindings -->
+      <span id="kpiMonthVisits" style="display:none;">0</span>
+    </section>
+
+    <!-- ========================================================================
+         CENTRAL QUICK COMMAND HUB (5 FOCUSED ACTION BUTTONS)
+         ======================================================================== -->
+    <section class="sb-quick-hub">
+      <div class="sb-hub-header">
+        <h2 class="sb-hub-title">
+          <span class="material-symbols-rounded" style="font-size:24px; color:#0284c7;">apps</span>
+          <span>ปุ่มดำเนินการด่วน (Quick Actions Grid)</span>
+        </h2>
+      </div>
+
+      <div class="sb-hub-grid">
+        <!-- 1. แผงสถิติ & ประวัติ -->
+        <button id="navHistory" class="sb-action-btn active" data-target="moduleHistory">
+          <div class="sb-3d-badge sb-3d-badge-blue sb-action-btn-badge">
+            <span class="material-symbols-rounded">dashboard</span>
+          </div>
+          <span class="sb-action-btn-label">แผงควบคุม<br>(Dashboard)</span>
+        </button>
+
+        <!-- 2. บันทึกเข้าห้องพยาบาล -->
+        <button id="navVisit" class="sb-action-btn" data-target="moduleVisit">
+          <div class="sb-3d-badge sb-3d-badge-cyan sb-action-btn-badge">
+            <span class="material-symbols-rounded">medical_services</span>
+          </div>
+          <span class="sb-action-btn-label">บันทึกการรักษา<br>(New Visit)</span>
+        </button>
+
+        <!-- 3. แบบบันทึกสุขภาพนักเรียน -->
+        <button id="navHealthRecord" class="sb-action-btn" data-target="moduleHealthRecord">
+          <div class="sb-3d-badge sb-3d-badge-purple sb-action-btn-badge">
+            <span class="material-symbols-rounded">medical_information</span>
+          </div>
+          <span class="sb-action-btn-label">สุขภาพนักเรียน<br>(Student Health)</span>
+        </button>
+
+        <!-- 4. แบบบันทึกสุขภาพบุคลากร -->
+        <button id="navPersonnelHealth" class="sb-action-btn" data-target="modulePersonnelHealth">
+          <div class="sb-3d-badge sb-3d-badge-teal sb-action-btn-badge">
+            <span class="material-symbols-rounded">clinical_notes</span>
+          </div>
+          <span class="sb-action-btn-label">สุขภาพบุคลากร<br>(Personnel Health)</span>
+        </button>
+
+        <!-- 5. ภาวะโภชนาการ & BMI -->
+        <button id="navBmi" class="sb-action-btn" data-target="moduleBmi">
+          <div class="sb-3d-badge sb-3d-badge-green sb-action-btn-badge">
+            <span class="material-symbols-rounded">straighten</span>
+          </div>
+          <span class="sb-action-btn-label">ประเมินผล BMI<br>(Nutrition)</span>
+        </button>
+
+        <!-- 6. รายงานสุขภาพ & ประวัติการรักษา (Comprehensive Report) -->
+        <button id="navReports" class="sb-action-btn" data-target="moduleReports">
+          <div class="sb-3d-badge sb-3d-badge-red sb-action-btn-badge">
+            <span class="material-symbols-rounded">summarize</span>
+          </div>
+          <span class="sb-action-btn-label">รายงานสุขภาพ & การรักษา<br>(Comprehensive Report)</span>
+        </button>
+      </div>
+
+      <!-- Background Managed Elements (Preserved for compatibility & continuous workers) -->
+      <div style="display:none;">
+        <button id="navDatabase" data-target="moduleDatabase"></button>
+        <button id="navBatch" data-target="moduleBatch"></button>
+        <div id="quickBtnNewVisit"></div>
+        <div id="quickBtnRecordBmi"></div>
+        <div id="quickBtnPrintReport"></div>
+        <div id="quickBtnSyncDb"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         WORKSPACE CONTENT MODULES
+         ======================================================================== -->
+    
+    <!-- MODULE 1: DASHBOARD -->
+    <section id="moduleHistory" class="sb-module active">
+      <!-- แผนภูมิวงกลมสถิติอาการเจ็บป่วยที่พบบ่อย -->
+      <div class="sb-card">
+        <div class="sb-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h3 class="sb-card-title">
+            <span class="material-symbols-rounded" style="color:#0284c7;">pie_chart</span>
+            <span>แผนภูมิวงกลมแสดงสถิติอาการเจ็บป่วยที่พบบ่อย (วิเคราะห์จากอาการสำคัญแรกที่พบ)</span>
+          </h3>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnRefreshHistory" class="sb-btn sb-btn-secondary sb-btn-sm" style="display:inline-flex; align-items:center; gap:4px;">
+              <span class="material-symbols-rounded" style="font-size:18px;">refresh</span>
+              <span>รีเฟรชสถิติ</span>
+            </button>
+            <button type="button" class="sb-btn sb-btn-primary sb-btn-sm" onclick="switchModule('moduleVisit')" style="display:inline-flex; align-items:center; gap:4px;">
+              <span class="material-symbols-rounded" style="font-size:18px;">history_edu</span>
+              <span>ไปที่บันทึกการรักษา (ดูประวัติทั้งหมด)</span>
+            </button>
+          </div>
+        </div>
+        <div id="boxTopSymptomsList">
+          <div style="color:var(--sb-text-muted); font-size:0.85rem; padding:15px; text-align:center;">กำลังโหลดแผนภูมิวงกลมสถิติอาการ...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: บันทึกการเข้าห้องพยาบาล (VISIT FORM) -->
+    <section id="moduleVisit" class="sb-module">
+      <div class="sb-card">
+        <div class="sb-card-header">
+          <h3 class="sb-card-title">
+            <span class="material-symbols-rounded" style="color:#0284c7;">edit_note</span>
+            <span>แบบบันทึกการเข้ารับบริการห้องพยาบาล</span>
+          </h3>
+          <span class="sb-badge sb-badge-green">
+            <span class="material-symbols-rounded" style="font-size:16px;">autorenew</span>
+            Auto-Recycle Storage
+          </span>
+        </div>
+
+        <!-- หมายเหตุคำแนะนำการใช้งาน -->
+        <div class="sb-note-box sb-note-blue">
+          <span class="material-symbols-rounded note-icon">tips_and_updates</span>
+          <div class="note-content">
+            <strong>คำแนะนำการใช้งาน:</strong> แตะบัตร MIFARE หรือพิมพ์รหัสประจำตัวในช่องรหัส ระบบจะดึงชื่อ-สกุล และแจ้งเตือนโรคประจำตัว/ประวัติแพ้ยาให้อัตโนมัติทันที
+          </div>
+        </div>
+
+        <form id="formInfirmaryVisit">
+          <div class="sb-grid-4" style="margin-bottom:14px;">
+            <div class="sb-form-group">
+              <label class="sb-label" for="selectPersonType">ประเภทบุคคล <span style="color:red">*</span></label>
+              <select id="selectPersonType" class="sb-select" required>
+                <option value="นักเรียน">นักเรียน</option>
+                <option value="ครู/บุคลากร">ครู/บุคลากร</option>
+              </select>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputCodeId" style="display:flex; align-items:center; gap:6px;">
+                <span class="material-symbols-rounded" style="font-size:18px; color:#0284c7;">credit_card</span>
+                <span>รหัสประจำตัว / สแกนบัตร (ดึงข้อมูลอัตโนมัติ) <span style="color:red">*</span></span>
+              </label>
+              <div style="position:relative;">
+                <input type="text" id="inputCodeId" class="sb-input" placeholder="แตะบัตร MIFARE / กรอกรหัส (เช่น 31556)..." required style="padding-right:42px;">
+                <button type="button" id="btnScanVisitCard" title="เปิดกล้องสแกนบาร์โค้ดบัตร" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:#0284c7; cursor:pointer; padding:4px; display:flex; align-items:center; border-radius:6px;">
+                  <span class="material-symbols-rounded" style="font-size:22px;">qr_code_scanner</span>
+                </button>
+              </div>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputFullName">ชื่อ - นามสกุล <span style="color:red">*</span></label>
+              <input type="text" id="inputFullName" class="sb-input" placeholder="ระบุชื่อ-สกุล" required>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputClassDept">ชั้นเรียน / แผนก <span style="color:red">*</span></label>
+              <input type="text" id="inputClassDept" class="sb-input" placeholder="เช่น เตรียมอนุบาล/1 หรือ กลุ่มสาระฯ" required>
+            </div>
+          </div>
+
+          <!-- Background Compatible Search elements -->
+          <div style="display:none;">
+            <input type="text" id="inputSearchPerson">
+            <button type="button" id="btnSearchPerson"></button>
+          </div>
+
+          <div id="boxMedicalAlert" style="display: none; background: #fff1f2; border: 1px solid #fecdd3; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="material-symbols-rounded" style="color:#be123c;">warning</span>
+              <strong style="color: #be123c;">ประวัติทางการแพทย์สำคัญ:</strong>
+            </div>
+            <div style="font-size: 0.9rem; color: #881337; margin-top: 4px;">
+              โรคประจำตัว: <span id="txtChronicDisease">-</span> | แพ้ยา: <span id="txtDrugAllergy" style="font-weight: bold;">-</span>
+            </div>
+          </div>
+
+          <!-- กล่องแจ้งเตือนการเข้ารับบริการซ้ำในวันเดียวกัน (Same-Day Multi-Visit Notification) -->
+          <div id="boxSameDayVisitAlert" style="display: none; background: #eff6ff; border: 1.5px solid #bfdbfe; border-left: 5px solid #0284c7; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+              <div style="display: flex; align-items: flex-start; gap: 10px;">
+                <span class="material-symbols-rounded" style="color: #0284c7; font-size: 24px; flex-shrink: 0; margin-top: 1px;">history_toggle_off</span>
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <strong style="color: #0369a1; font-size: 0.95rem;" id="txtSameDayVisitTitle">แจ้งเตือน: นักเรียนเคยเข้ารับบริการแล้ววันนี้</strong>
+                    <span class="sb-badge sb-badge-blue" style="font-size: 11px;">บันทึกเป็นรอบใหม่แยกต่างหาก</span>
+                  </div>
+                  <div id="txtSameDayVisitDetails" style="font-size: 0.88rem; color: #1e293b; margin-top: 6px; line-height: 1.5;"></div>
+                  <div style="font-size: 0.8rem; color: #0369a1; margin-top: 6px; font-weight: 600; display: flex; align-items: center; gap: 5px;">
+                    <span class="material-symbols-rounded" style="font-size: 16px; color: #10b981;">check_circle</span>
+                    <span>ระบบจะเพิ่มเป็นรายการใหม่ในชีตให้อัตโนมัติ โดยข้อมูลรอบเดิมจะไม่ถูกทับ 100%</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btnCloseSameDayAlert" title="ปิดการแจ้งเตือน" style="background: none; border: none; color: #64748b; cursor: pointer; padding: 4px; display: flex; align-items: center; border-radius: 4px;">
+                <span class="material-symbols-rounded" style="font-size: 18px;">close</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sb-grid-2">
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputSymptoms">อาการสำคัญ <span style="color:red">*</span></label>
+              <textarea id="inputSymptoms" class="sb-textarea" placeholder="เช่น ปวดศีรษะ มีไข้ 38.2C ปวดท้องประจำเดือน หกล้มมีแผลถลอก" required></textarea>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputTreatment">การปฐมพยาบาล / การดูแล</label>
+              <textarea id="inputTreatment" class="sb-textarea" placeholder="เช่น เช็ดตัวลดไข้ ล้างแผลสดด้วยเบตาดีน นอนพักสังเกตอาการ"></textarea>
+            </div>
+          </div>
+
+          <div class="sb-grid-4">
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputVisitDate">วัน-เวลาที่รับบริการ <span style="color:red">*</span></label>
+              <div style="position:relative;">
+                <input type="text" id="inputVisitDate" class="sb-input input-thai-datetime" placeholder="วัน/เดือน/ปี เวลา" required>
+                <span class="material-symbols-rounded" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--sb-text-muted); font-size:18px;">calendar_month</span>
+              </div>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputAttendantName">ชื่อผู้ทำการรักษา <span style="color:red">*</span></label>
+              <input type="text" id="inputAttendantName" class="sb-input" placeholder="เช่น ครูพยาบาล, ครูสมศรี" value="ครูพยาบาล" required>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="selectBedNumber">เตียงนอนพัก</label>
+              <select id="selectBedNumber" class="sb-select">
+                <option value="-">ไม่ได้นอนพัก</option>
+                <option value="เตียง 1">เตียง 1 (ชาย)</option>
+                <option value="เตียง 2">เตียง 2 (ชาย)</option>
+                <option value="เตียง 3">เตียง 3 (หญิง)</option>
+                <option value="เตียง 4">เตียง 4 (หญิง)</option>
+              </select>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="selectVisitStatus">สถานะการรักษา</label>
+              <select id="selectVisitStatus" class="sb-select">
+                <option value="เสร็จสิ้น">เสร็จสิ้น (กลับห้องเรียน)</option>
+                <option value="กำลังนอนพัก">กำลังนอนพัก</option>
+                <option value="ส่งต่อผู้ปกครอง/รพ.">ส่งต่อผู้ปกครอง/รพ.</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px;">
+            <button type="reset" id="btnResetVisitForm" class="sb-btn sb-btn-secondary">
+              <span class="material-symbols-rounded" style="font-size:18px;">restart_alt</span>
+              <span>ล้างแบบฟอร์ม</span>
+            </button>
+            <button type="submit" id="btnSubmitVisit" class="sb-btn sb-btn-primary">
+              <span class="material-symbols-rounded" style="font-size:18px;">save</span>
+              <span>บันทึกข้อมูลเข้าห้องพยาบาล</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ประวัติการเข้ารับบริการล่าสุด (Visit History Card in Module Visit) -->
+      <div class="sb-card" style="margin-top: 20px;">
+        <div class="sb-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h3 class="sb-card-title">
+            <span class="material-symbols-rounded" style="color:#0284c7;">history</span>
+            <span>ประวัติการเข้ารับบริการห้องพยาบาลล่าสุด</span>
+          </h3>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnOpenVisitPdf" class="sb-btn sb-btn-pdf sb-btn-sm" style="display:inline-flex; align-items:center; gap:4px;">
+              <span class="material-symbols-rounded" style="font-size:18px;">picture_as_pdf</span>
+              <span>พิมพ์รายงาน PDF</span>
+            </button>
+            <span class="sb-badge sb-badge-blue" id="txtVisitModuleHistoryCount">0 รายการ</span>
+            <span style="font-size:0.75rem; color:#64748b; background:#f1f5f9; padding:4px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;">
+              <span class="material-symbols-rounded" style="font-size:15px; color:#0284c7;">swap_horiz</span>
+              เลื่อนแนวนอนเพื่อดูข้อมูลครบถ้วน
+            </span>
+            <button type="button" class="sb-btn sb-btn-secondary" id="btnRefreshVisitModuleHistory" style="padding:6px 12px; font-size:13px; display:inline-flex; align-items:center; gap:4px;">
+              <span class="material-symbols-rounded" style="font-size:16px;">refresh</span>
+              <span>รีเฟรชประวัติ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- แถบค้นหาประวัติการเข้ารับบริการตามรหัส/ชื่อ-สกุล -->
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; margin-top:14px; margin-bottom:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:260px; position:relative;">
+            <span class="material-symbols-rounded" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:18px; color:#0284c7; pointer-events:none;">search</span>
+            <input type="text" id="inputVisitModuleSearch" class="sb-input" placeholder="ค้นหาจากรหัส, ชื่อ-สกุล, วัน-เวลา (เช่น 26/10/2569, 13:45), หรืออาการ..." style="padding-left:38px; padding-right:34px;">
+            <button type="button" id="btnClearVisitModuleSearch" title="ล้างการค้นหา" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; padding:4px; display:none; align-items:center;">
+              <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+            </button>
+          </div>
+          <button type="button" id="btnSearchVisitModuleHistory" class="sb-btn sb-btn-primary sb-btn-sm" style="display:inline-flex; align-items:center; gap:4px; padding:7px 14px;">
+            <span class="material-symbols-rounded" style="font-size:16px;">search</span>
+            <span>ค้นหา</span>
+          </button>
+        </div>
+
+        <div class="sb-table-responsive" style="margin-top:12px;">
+          <table class="sb-table sb-table-wide">
+            <thead>
+              <tr>
+                <th style="min-width: 140px; white-space: nowrap;">วัน-เวลา</th>
+                <th style="min-width: 95px; white-space: nowrap; text-align:center;">ประเภท</th>
+                <th style="min-width: 110px; white-space: nowrap; text-align:center;">รหัสประจำตัว</th>
+                <th style="min-width: 170px; white-space: nowrap;">ชื่อ - นามสกุล</th>
+                <th style="min-width: 95px; white-space: nowrap; text-align:center;">ชั้น / แผนก</th>
+                <th style="min-width: 250px; max-width: 340px;">อาการสำคัญ</th>
+                <th style="min-width: 230px; max-width: 320px;">การปฐมพยาบาล</th>
+                <th style="min-width: 110px; white-space: nowrap; text-align:center;">ยาที่จ่าย</th>
+                <th style="min-width: 90px; white-space: nowrap; text-align:center;">เตียง</th>
+                <th style="min-width: 120px; white-space: nowrap; text-align:center;">สถานะ</th>
+                <th style="min-width: 135px; white-space: nowrap;">ผู้ทำการรักษา</th>
+                <th style="min-width: 155px; white-space: nowrap; text-align:center;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyVisitModuleHistoryList">
+              <tr>
+                <td colspan="12" style="text-align:center; padding:24px; color:var(--sb-text-muted);">
+                  กำลังโหลดข้อมูลประวัติการรักษาล่าสุด...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: แบบบันทึกสุขภาพนักเรียน (Student Health Record & Vaccines) -->
+    <section id="moduleHealthRecord" class="sb-module">
+      <div class="sb-card">
+        <div class="sb-card-header">
+          <h3 class="sb-card-title">
+            <span class="material-symbols-rounded" style="color:#1e40af;">medical_information</span>
+            <span>แบบบันทึกสุขภาพนักเรียน โรงเรียนสีตบุตรบำรุง</span>
+          </h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" id="btnOpenParentFormManager" class="sb-btn sb-btn-primary sb-btn-sm" style="background:linear-gradient(135deg, #3730a3 0%, #1e40af 100%);">
+              <span class="material-symbols-rounded" style="font-size:18px;">qr_code_2</span>
+              <span>Google Form ผู้ปกครอง</span>
+            </button>
+            <button type="button" id="btnSyncParentForm" class="sb-btn sb-btn-secondary sb-btn-sm" title="ซิงค์คำตอบจาก Google Form">
+              <span class="material-symbols-rounded" style="font-size:18px;">sync</span>
+              <span>ซิงค์คำตอบ</span>
+            </button>
+            <button type="button" id="btnNewHealthRecordHeader" class="sb-btn sb-btn-secondary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span>
+              <span>สร้างบันทึกใหม่</span>
+            </button>
+            <button type="button" id="btnRefreshHealthRecords" class="sb-btn sb-btn-secondary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">refresh</span>
+              <span>รีเฟรช</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action & Status Header Bar -->
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; margin-bottom:14px; flex-wrap:wrap; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="txtHealthAutoSaveStatus" style="font-size:0.85rem; color:#64748b; font-weight:600; display:inline-flex; align-items:center; gap:5px; background:#f8fafc; padding:6px 12px; border-radius:6px; border:1px solid #e2e8f0;">
+              <span class="material-symbols-rounded" id="iconHealthAutoSave" style="font-size:16px; color:#10b981;">check_circle</span>
+              <span id="labelHealthAutoSave">ระบบบันทึกอัตโนมัติ (Auto-Save) พร้อมใช้งาน</span>
+            </span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="btnNewHealthRecord" class="sb-btn sb-btn-primary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">add</span>
+              <span>บันทึกคนใหม่</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- หมายเหตุคำแนะนำการใช้งาน -->
+        <div class="sb-note-box sb-note-purple">
+          <span class="material-symbols-rounded note-icon">auto_awesome</span>
+          <div class="note-content">
+            <strong>ระบบบันทึกอัตโนมัติ (Auto-Save):</strong> ทุกครั้งที่พิมพ์หรือแก้ไขข้อมูล ระบบจะบันทึกสู่ฐานข้อมูลทันทีโดยไม่ต้องกดปุ่มบันทึก และสามารถคลิกปุ่ม <strong>"Google Form ผู้ปกครอง"</strong> ด้านบนเพื่อแชร์ให้ผู้ปกครองกรอกประวัติสุขภาพได้โดยตรง
+          </div>
+        </div>
+
+        <!-- กล่องค้นหาและสแกนบัตรนักเรียนอัตโนมัติ (Unified Search & Scan) -->
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:14px; margin-bottom:20px; box-shadow:0 1px 3px rgba(15, 23, 42, 0.04);">
+          <label class="sb-label" for="inputHealthSearchStudent" style="color:#1e40af; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+            <span class="material-symbols-rounded" style="font-size:20px;">credit_card</span>
+            <span>แตะบัตร MIFARE (13.56 MHz) / สแกน หรือพิมพ์รหัสนักเรียน (ดึงข้อมูลอัตโนมัติ)</span>
+          </label>
+          <div style="display:flex; gap:10px; max-width:680px;">
+            <div style="position:relative; flex:1;">
+              <input type="text" id="inputHealthSearchStudent" class="sb-input" placeholder="แตะบัตร MIFARE 13.56 MHz / พิมพ์รหัสประจำตัว หรือชื่อ-สกุล..." style="background:#ffffff; padding-right:42px; font-size:0.95rem;">
+              <button type="button" id="btnOpenScanStudentHealthModal" title="เปิดกล้องสแกนบัตรนักเรียน" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:#1e40af; cursor:pointer; padding:4px; display:flex; align-items:center; border-radius:6px;">
+                <span class="material-symbols-rounded" style="font-size:22px;">qr_code_scanner</span>
+              </button>
+            </div>
+            <button type="button" id="btnHealthSearchStudent" class="sb-btn sb-btn-primary" style="background:#1e40af; flex-shrink:0; white-space:nowrap;">
+              <span class="material-symbols-rounded" style="font-size:18px;">search</span>
+              <span>ค้นหา</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ฟอร์มบันทึกสุขภาพนักเรียน -->
+        <form id="formStudentHealthRecord">
+          <input type="hidden" id="inputHealthRowIndex" value="">
+          <input type="hidden" id="inputHealthRecordId" value="">
+
+          <!-- ส่วนที่ 1: ข้อมูลนักเรียน -->
+          <div style="background:#eff6ff; border:1px solid #dbeafe; border-radius:8px; padding:14px; margin-bottom:16px;">
+            <h4 style="margin:0 0 10px 0; color:#1e40af; display:flex; align-items:center; gap:6px; font-size:0.95rem;">
+              <span class="material-symbols-rounded" style="font-size:20px;">person</span>
+              <span>1. ข้อมูลนักเรียน</span>
+            </h4>
+            <div class="sb-grid-4">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthStudentId" style="display:flex; align-items:center; gap:6px;">
+                  <span class="material-symbols-rounded" style="font-size:18px; color:#1e40af;">credit_card</span>
+                  <span>รหัสนักเรียน / สแกนบัตร <span style="color:red">*</span></span>
+                </label>
+                <div style="position:relative;">
+                  <input type="text" id="inputHealthStudentId" class="sb-input health-field" placeholder="แตะบัตร / กรอกรหัส เช่น 31556" required style="padding-right:42px;">
+                  <button type="button" id="btnScanStudentHealthCard" title="เปิดกล้องสแกนบัตรนักเรียน" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:#1e40af; cursor:pointer; padding:4px; display:flex; align-items:center; border-radius:6px;">
+                    <span class="material-symbols-rounded" style="font-size:22px;">qr_code_scanner</span>
+                  </button>
+                </div>
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthFullName">ชื่อ-นามสกุล <span style="color:red">*</span></label>
+                <input type="text" id="inputHealthFullName" class="sb-input health-field" placeholder="ระบุชื่อ-สกุล" required>
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthNickname">ชื่อเล่น</label>
+                <input type="text" id="inputHealthNickname" class="sb-input health-field" placeholder="เช่น บอส">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="selectHealthGender">เพศ <span style="color:red">*</span></label>
+                <select id="selectHealthGender" class="sb-select health-field">
+                  <option value="ชาย">ชาย</option>
+                  <option value="หญิง">หญิง</option>
+                </select>
+              </div>
+            </div>
+            <div class="sb-grid-4" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthBirthDate">วัน-เดือน-ปี เกิด (เลือกจากปฏิทินไทย)</label>
+                <input type="text" id="inputHealthBirthDate" class="sb-input input-thai-date health-field" placeholder="วว/ดด/ปปปป">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthRace">เชื้อชาติ</label>
+                <input type="text" id="inputHealthRace" class="sb-input health-field" value="ไทย">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthNationality">สัญชาติ</label>
+                <input type="text" id="inputHealthNationality" class="sb-input health-field" value="ไทย">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthGradeRoom">ชั้นเรียน/ห้อง</label>
+                <input type="text" id="inputHealthGradeRoom" class="sb-input health-field" placeholder="เช่น เตรียมอนุบาล/1">
+              </div>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 2: ประวัติสุขภาพและข้อควรระวังทางการแพทย์ -->
+          <div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:8px; padding:14px; margin-bottom:16px;">
+            <h4 style="margin:0 0 10px 0; color:#92400e; display:flex; align-items:center; gap:6px; font-size:0.95rem;">
+              <span class="material-symbols-rounded" style="font-size:20px;">health_and_safety</span>
+              <span>2. ประวัติสุขภาพและข้อควรระวังทางการแพทย์</span>
+            </h4>
+            <div class="sb-grid-2">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthChronicDisease">โรคประจำตัว (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputHealthChronicDisease" class="sb-input health-field" value="ไม่มี">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthDrugAllergy">ประวัติการแพ้ยา (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputHealthDrugAllergy" class="sb-input health-field" value="ไม่มี">
+              </div>
+            </div>
+            <div class="sb-grid-2" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthFoodChemical">ประวัติแพ้อาหาร, สารเคมี, เลือด (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputHealthFoodChemical" class="sb-input health-field" value="ไม่มี">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthDailyMed">ยาที่รับประทาน/พ่น เป็นประจำ (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputHealthDailyMed" class="sb-input health-field" value="ไม่มี">
+              </div>
+            </div>
+            <div class="sb-grid-2" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthEmergencyMed">ยาประจำตัวที่ต้องใช้กรณีฉุกเฉิน (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputHealthEmergencyMed" class="sb-input health-field" value="ไม่มี">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthEmergencyHosp">โรงพยาบาลที่ประสงค์ให้นำส่งกรณีฉุกเฉิน</label>
+                <input type="text" id="inputHealthEmergencyHosp" class="sb-input health-field" placeholder="เช่น รพ.หัวเฉียว หรือ 'ไม่มี'">
+              </div>
+            </div>
+            <div class="sb-grid-2" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputHealthInsuranceHosp">นักเรียนมีประกันอุบัติเหตุหรือไม่ (ระบุ รพ. หรือ 'ไม่มี')</label>
+                <input type="text" id="inputHealthInsuranceHosp" class="sb-input health-field" placeholder="เช่น รพ.ธนบุรี หรือ 'ไม่มี'">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="selectHealthConsent">กรณีนักเรียนเกิดอุบัติเหตุ ผู้ปกครองยินดี</label>
+                <select id="selectHealthConsent" class="sb-select health-field">
+                  <option value="จะชำระค่ารักษาในรพ.ที่โรงเรียนพาไปรักษา">จะชำระค่ารักษาในรพ.ที่โรงเรียนพาไปรักษา</option>
+                  <option value="จะพานักเรียนไปรักษาด้วยตนเอง">จะพานักเรียนไปรักษาด้วยตนเอง</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 3.1: ประวัติการรับวัคซีนหลัก (Essential National Vaccines) -->
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:16px; margin-bottom:18px; box-shadow:0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="material-symbols-rounded" style="font-size:24px; color:#15803d;">verified</span>
+                <div>
+                  <h4 style="margin:0; color:#15803d; font-size:0.98rem; font-weight:700;">3.1 ประวัติการรับวัคซีนหลัก (วัคซีนมาตรฐานตามกระทรวงสาธารณสุข)</h4>
+                  <small style="color:#166534;">วัคซีนจำเป็นพื้นฐาน 6 ชนิด (สามารถแก้ไขชื่อวัคซีน หรือกรอกวันที่รับวัคซีนได้โดยตรง)</small>
+                </div>
+              </div>
+              <button type="button" id="btnAddVaccinePrimaryRow" class="sb-btn sb-btn-sm" style="background:#15803d; color:#fff; padding:6px 14px; font-size:0.82rem; border-radius:6px; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-weight:700; box-shadow:0 2px 6px rgba(15, 23, 42, 0.12);">
+                <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span>
+                <span>เพิ่มวัคซีนหลัก</span>
+              </button>
+            </div>
+            <div class="sb-table-responsive">
+              <table class="sb-table" style="font-size:0.85rem;" id="tableVaccinePrimaryDynamic">
+                <thead>
+                  <tr style="background:#dcfce7;">
+                    <th style="width:33%;">ชื่อวัคซีนหลัก / ตัวยา</th>
+                    <th style="width:11%;">ครั้งที่ 1</th>
+                    <th style="width:11%;">ครั้งที่ 2</th>
+                    <th style="width:11%;">ครั้งที่ 3</th>
+                    <th style="width:11%;">ครั้งที่ 4</th>
+                    <th style="width:11%;">ครั้งที่ 5</th>
+                    <th style="width:12%; text-align:center;">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyVaccinePrimary">
+                  <!-- Loaded dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 3.2: ประวัติการรับวัคซีนทางเลือก (Optional / Supplementary Vaccines) -->
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:16px; margin-bottom:18px; box-shadow:0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="material-symbols-rounded" style="font-size:24px; color:#1d4ed8;">medical_services</span>
+                <div>
+                  <h4 style="margin:0; color:#1d4ed8; font-size:0.98rem; font-weight:700;">3.2 ประวัติการรับวัคซีนทางเลือก (วัคซีนเสริมและวัคซีนพิเศษ)</h4>
+                  <small style="color:#1e40af;">วัคซีนเสริมภูมิคุ้มกันเพิ่มเติม 8 ชนิด (สามารถแก้ไขชื่อวัคซีน หรือกรอกวันที่รับวัคซีนได้โดยตรง)</small>
+                </div>
+              </div>
+              <button type="button" id="btnAddVaccineOptionalRow" class="sb-btn sb-btn-sm" style="background:#0369a1; color:#fff; padding:6px 14px; font-size:0.82rem; border-radius:6px; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-weight:700; box-shadow:0 2px 6px rgba(15, 23, 42, 0.12);">
+                <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span>
+                <span>เพิ่มวัคซีนทางเลือก</span>
+              </button>
+            </div>
+            <div class="sb-table-responsive">
+              <table class="sb-table" style="font-size:0.85rem;" id="tableVaccineOptionalDynamic">
+                <thead>
+                  <tr style="background:#dbeafe;">
+                    <th style="width:33%;">ชื่อวัคซีนทางเลือก / ตัวยา</th>
+                    <th style="width:11%;">ครั้งที่ 1</th>
+                    <th style="width:11%;">ครั้งที่ 2</th>
+                    <th style="width:11%;">ครั้งที่ 3</th>
+                    <th style="width:11%;">ครั้งที่ 4</th>
+                    <th style="width:11%;">ครั้งที่ 5</th>
+                    <th style="width:12%; text-align:center;">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyVaccineOptional">
+                  <!-- Loaded dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 4: ประวัติการตรวจฟันของนักเรียน (Dynamic List) -->
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:18px; box-shadow:0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="material-symbols-rounded" style="font-size:24px; color:#475569;">dentistry</span>
+                <div>
+                  <h4 style="margin:0; color:#334155; font-size:0.98rem; font-weight:700;">4. ประวัติการตรวจฟันของนักเรียน</h4>
+                  <small style="color:#64748b;">บันทึกผลการตรวจสุขภาพช่องปากและฟัน</small>
+                </div>
+              </div>
+              <button type="button" id="btnAddDentalRow" class="sb-btn sb-btn-sm" style="background:#475569; color:#fff; padding:6px 14px; font-size:0.82rem; border-radius:6px; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-weight:700; box-shadow:0 2px 6px rgba(15, 23, 42, 0.12);">
+                <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span>
+                <span>เพิ่มรายการตรวจฟัน</span>
+              </button>
+            </div>
+            <div class="sb-table-responsive">
+              <table class="sb-table" style="font-size:0.85rem;" id="tableDentalDynamic">
+                <thead>
+                  <tr style="background:#f1f5f9;">
+                    <th style="width:20%;">วันที่ได้รับการตรวจ</th>
+                    <th style="width:25%;">สถานที่ตรวจ</th>
+                    <th style="width:25%;">ผลการตรวจ</th>
+                    <th style="width:22%;">การรักษา (ถ้ามี)</th>
+                    <th style="width:8%; text-align:center;">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyDentalRows">
+                  <!-- Dynamic Dental Rows Loaded by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </form>
+
+        <!-- ตารางรายการแบบบันทึกสุขภาพนักเรียน & แถบพิมพ์รายงาน (รายห้อง / ทั้งโรงเรียน) -->
+        <div style="margin-top:32px; padding-top:20px; border-top:1px solid #e2e8f0;">
+          <div class="sb-card-header" style="padding-top:0; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h3 class="sb-card-title">
+                <span class="material-symbols-rounded" style="color:#6366f1;">list_alt</span>
+                <span>รายการแบบบันทึกสุขภาพนักเรียนในระบบ</span>
+              </h3>
+              <span id="txtHealthRecordTotalCount" class="sb-badge sb-badge-blue">0 รายการ</span>
+            </div>
+            
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="selectHealthReportGradeRoom" class="sb-select" style="min-height:36px; padding:4px 10px; font-size:0.85rem; width:auto; min-width:140px;">
+                <option value="ALL">ทุกห้องเรียน</option>
+              </select>
+              <button type="button" id="btnOpenHealthClassPdf" class="sb-btn sb-btn-pdf sb-btn-sm" title="พิมพ์รายงานสรุปสุขภาพประจำชั้นเรียน">
+                <span class="material-symbols-rounded" style="font-size:18px;">picture_as_pdf</span>
+                <span>พิมพ์รายงานรายห้อง</span>
+              </button>
+              <button type="button" id="btnOpenHealthSchoolPdf" class="sb-btn sb-btn-sm" style="background:#4338ca; color:#fff; padding:6px 12px; font-size:0.82rem; border-radius:6px; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-weight:600; box-shadow:0 2px 6px rgba(15, 23, 42, 0.12);" title="พิมพ์รายงานสรุปสุขภาพนักเรียนทั้งโรงเรียน">
+                <span class="material-symbols-rounded" style="font-size:18px;">domain</span>
+                <span>พิมพ์รายงานทั้งโรงเรียน</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sb-grid-2" style="margin-bottom:14px;">
+            <input type="text" id="inputHealthSearch" class="sb-input" placeholder="ค้นหาจากรหัส, ชื่อ-สกุล, วันที่บันทึก (เช่น 26/10/2569, ต.ค.), หรือชั้นเรียน...">
+          </div>
+
+          <div class="sb-table-responsive">
+            <table class="sb-table">
+              <thead>
+                <tr>
+                  <th>วันที่บันทึก</th>
+                  <th>รหัส / ชื่อ-สกุล</th>
+                  <th>ชั้นเรียน</th>
+                  <th>โรคประจำตัว</th>
+                  <th>แพ้ยา</th>
+                  <th>ประกันอุบัติเหตุ</th>
+                  <th>พิมพ์ PDF / จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyHealthRecordList">
+                <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--sb-text-muted);">กำลังโหลดรายการแบบบันทึกสุขภาพ...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- MODULE: แบบบันทึกสุขภาพบุคลากร (Personnel Health Records) -->
+    <section id="modulePersonnelHealth" class="sb-module">
+      <div class="sb-card">
+        <div class="sb-card-header" style="flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 class="sb-card-title">
+              <span class="material-symbols-rounded" style="color:#0f766e;">clinical_notes</span>
+              <span>แบบบันทึกสุขภาพบุคลากร โรงเรียนสีตบุตรบำรุง</span>
+            </h3>
+            <p style="color:#64748b; font-size:0.85rem; margin:4px 0 0 0;">
+              บันทึกประวัติสุขภาพ ข้อควรระวังทางการแพทย์ ผลตรวจสุขภาพประจำปี และประวัติวัคซีนของครูและบุคลากร
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnOpenPersonnelFormManager" class="sb-btn sb-btn-primary sb-btn-sm" style="background:linear-gradient(135deg, #0f766e 0%, #115e59 100%);">
+              <span class="material-symbols-rounded" style="font-size:18px;">qr_code_2</span>
+              <span>Google Form ครู/บุคลากร</span>
+            </button>
+            <button type="button" id="btnSyncPersonnelForm" class="sb-btn sb-btn-secondary sb-btn-sm" title="ซิงค์คำตอบจาก Google Form บุคลากร">
+              <span class="material-symbols-rounded" style="font-size:18px;">sync</span>
+              <span>ซิงค์คำตอบ</span>
+            </button>
+            <span id="txtPersonnelHealthAutoSaveStatus" style="font-size:0.85rem; color:#64748b; font-weight:600; display:inline-flex; align-items:center; gap:5px; background:#f8fafc; padding:6px 12px; border-radius:6px; border:1px solid #e2e8f0;">
+              <span class="material-symbols-rounded" id="iconPersonnelHealthAutoSave" style="font-size:16px; color:#10b981;">check_circle</span>
+              <span id="labelPersonnelHealthAutoSave">ระบบบันทึกอัตโนมัติ (Auto-Save) พร้อมใช้งาน</span>
+            </span>
+            <button type="button" id="btnNewPersonnelRecord" class="sb-btn sb-btn-primary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">add</span>
+              <span>บันทึกคนใหม่</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- หมายเหตุคำแนะนำการใช้งาน -->
+        <div class="sb-note-box sb-note-teal">
+          <span class="material-symbols-rounded note-icon">auto_awesome</span>
+          <div class="note-content">
+            <strong>ระบบบันทึกอัตโนมัติ & เชื่อมโยง Google Form:</strong> ข้อมูลที่บุคลากรส่งมาจาก Google Form จะซิงค์เข้าสู่ระบบอัตโนมัติ สามารถคลิกปุ่ม <strong>"แก้ไข (ไอคอนดินสอ)"</strong> ด้านล่างเพื่อเพิ่มเติมผลตรวจสุขภาพประจำปีได้ทันที โดยระบบจะบันทึกอัตโนมัติแบบเรียลไทม์ และคงเลข 0 นำหน้าเบอร์โทรศัพท์เสมอ
+          </div>
+        </div>
+
+        <!-- กล่องค้นหาและสแกนบัตรบุคลากรอัตโนมัติ (Unified Search & Scan) -->
+        <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:14px; margin-bottom:20px; box-shadow:0 1px 3px rgba(15, 23, 42, 0.04);">
+          <label class="sb-label" for="inputPersonnelHealthSearch" style="color:#0f766e; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+            <span class="material-symbols-rounded" style="font-size:20px;">credit_card</span>
+            <span>แตะบัตร MIFARE (13.56 MHz) / สแกน หรือพิมพ์รหัสบุคลากร (ดึงข้อมูลอัตโนมัติ)</span>
+          </label>
+          <div style="display:flex; gap:10px; max-width:680px;">
+            <div style="position:relative; flex:1;">
+              <input type="text" id="inputPersonnelHealthSearch" class="sb-input" placeholder="แตะบัตร MIFARE 13.56 MHz / พิมพ์รหัสประจำตัว หรือชื่อ-สกุล..." style="background:#ffffff; padding-right:42px; font-size:0.95rem;">
+              <button type="button" id="btnOpenScanPersonnelCardModal" title="เปิดกล้องสแกนบัตรบุคลากร" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:#0f766e; cursor:pointer; padding:4px; display:flex; align-items:center; border-radius:6px;">
+                <span class="material-symbols-rounded" style="font-size:22px;">qr_code_scanner</span>
+              </button>
+            </div>
+            <button type="button" id="btnPersonnelHealthSearch" class="sb-btn sb-btn-primary" style="background:#0f766e; flex-shrink:0; white-space:nowrap;">
+              <span class="material-symbols-rounded" style="font-size:18px;">search</span>
+              <span>ค้นหา</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="formPersonnelHealthRecord">
+          <input type="hidden" id="inputPersonnelHealthRowIndex">
+          <input type="hidden" id="inputPersonnelHealthRecordId">
+
+          <!-- ส่วนที่ 1: ข้อมูลทั่วไปของบุคลากร -->
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:14px; margin-bottom:16px;">
+            <h4 style="margin:0 0 10px 0; color:#0f766e; display:flex; align-items:center; gap:6px; font-size:0.95rem;">
+              <span class="material-symbols-rounded" style="font-size:20px;">badge</span>
+              <span>1. ข้อมูลทั่วไปของบุคลากร</span>
+            </h4>
+            <div class="sb-grid-4">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelCodeId">รหัสบุคลากร <span style="color:#dc2626;">*</span></label>
+                <input type="text" id="inputPersonnelCodeId" class="sb-input personnel-health-field" placeholder="เช่น T001" required>
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="selectPersonnelTitle">คำนำหน้า</label>
+                <select id="selectPersonnelTitle" class="sb-select personnel-health-field">
+                  <option value="นาย">นาย</option>
+                  <option value="นาง">นาง</option>
+                  <option value="นางสาว">นางสาว</option>
+                  <option value="ดร.">ดร.</option>
+                  <option value="ว่าที่ร้อยตรี">ว่าที่ร้อยตรี</option>
+                </select>
+              </div>
+              <div class="sb-form-group" style="grid-column: span 2;">
+                <label class="sb-label" for="inputPersonnelFullName">ชื่อ-นามสกุล <span style="color:#dc2626;">*</span></label>
+                <input type="text" id="inputPersonnelFullName" class="sb-input personnel-health-field" placeholder="ระบุชื่อ-นามสกุล (ไม่ต้องใส่คำนำหน้า)" required>
+              </div>
+            </div>
+
+            <div class="sb-grid-4" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelPosition">ตำแหน่ง</label>
+                <input type="text" id="inputPersonnelPosition" class="sb-input personnel-health-field" placeholder="เช่น ครูชำนาญการ">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelDepartment">กลุ่มสาระฯ / ฝ่าย</label>
+                <input type="text" id="inputPersonnelDepartment" class="sb-input personnel-health-field" list="listPersonnelFormDepartments" placeholder="เลือกหรือพิมพ์ฝ่ายงาน...">
+                <datalist id="listPersonnelFormDepartments"></datalist>
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="selectPersonnelGender">เพศ</label>
+                <select id="selectPersonnelGender" class="sb-select personnel-health-field">
+                  <option value="ชาย">ชาย</option>
+                  <option value="หญิง">หญิง</option>
+                </select>
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="selectPersonnelBloodType">กรุ๊ปเลือด</label>
+                <select id="selectPersonnelBloodType" class="sb-select personnel-health-field">
+                  <option value="">ไม่ระบุ</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="AB">AB</option>
+                  <option value="O">O</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sb-grid-4" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelBirthDate">วัน-เดือน-ปีเกิด</label>
+                <input type="text" id="inputPersonnelBirthDate" class="sb-input personnel-health-field date-picker" placeholder="เช่น 01/01/2525">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelAge">อายุ (ปี)</label>
+                <input type="text" id="inputPersonnelAge" class="sb-input personnel-health-field" placeholder="เช่น 35">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelPhone">เบอร์โทรศัพท์ส่วนตัว</label>
+                <input type="text" id="inputPersonnelPhone" class="sb-input personnel-health-field" placeholder="ระบุหมายเลขโทรศัพท์ 10 หลัก">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelEmergencyContact">ผู้ติดต่อฉุกเฉิน / เบอร์โทร</label>
+                <input type="text" id="inputPersonnelEmergencyContact" class="sb-input personnel-health-field" placeholder="ระบุชื่อผู้ติดต่อและเบอร์โทรศัพท์">
+              </div>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 2: ประวัติสุขภาพและข้อควรระวังทางการแพทย์ -->
+          <div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:8px; padding:14px; margin-bottom:16px;">
+            <h4 style="margin:0 0 10px 0; color:#92400e; display:flex; align-items:center; gap:6px; font-size:0.95rem;">
+              <span class="material-symbols-rounded" style="font-size:20px;">health_and_safety</span>
+              <span>2. ประวัติสุขภาพและข้อควรระวังทางการแพทย์</span>
+            </h4>
+            <div class="sb-grid-2">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelChronicDisease">โรคประจำตัว (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputPersonnelChronicDisease" class="sb-input personnel-health-field" value="ไม่มี">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelDrugAllergy">ประวัติการแพ้ยา (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputPersonnelDrugAllergy" class="sb-input personnel-health-field" value="ไม่มี">
+              </div>
+            </div>
+            <div class="sb-grid-2" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelFoodChemical">ประวัติแพ้อาหาร, สารเคมี (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputPersonnelFoodChemical" class="sb-input personnel-health-field" value="ไม่มี">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelDailyMed">ยาที่รับประทานประจำ (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputPersonnelDailyMed" class="sb-input personnel-health-field" value="ไม่มี">
+              </div>
+            </div>
+            <div class="sb-grid-2" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelEmergencyMed">ยาประจำตัวกรณีฉุกเฉิน (ระบุ หรือ 'ไม่มี')</label>
+                <input type="text" id="inputPersonnelEmergencyMed" class="sb-input personnel-health-field" value="ไม่มี">
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelEmergencyHosp">โรงพยาบาลที่ประสงค์ให้นำส่งกรณีฉุกเฉิน</label>
+                <input type="text" id="inputPersonnelEmergencyHosp" class="sb-input personnel-health-field" placeholder="เช่น รพ.หัวเฉียว หรือ 'ไม่มี'">
+              </div>
+            </div>
+            <div class="sb-grid-2" style="margin-top:10px;">
+              <div class="sb-form-group">
+                <label class="sb-label" for="selectPersonnelHealthInsurance">สิทธิการรักษาพยาบาล / ประกันสุขภาพ</label>
+                <select id="selectPersonnelHealthInsurance" class="sb-select personnel-health-field">
+                  <option value="ประกันสังคม">ประกันสังคม</option>
+                  <option value="ประกันกลุ่มโรงเรียน">ประกันกลุ่มโรงเรียน / ประกันอุบัติเหตุ</option>
+                  <option value="สิทธิข้าราชการ / บำนาญ">สิทธิข้าราชการ / บำนาญ</option>
+                  <option value="ประกันสุขภาพส่วนบุคคล">ประกันสุขภาพส่วนบุคคล</option>
+                  <option value="บัตรทอง 30 บาท">บัตรทอง 30 บาท</option>
+                </select>
+              </div>
+              <div class="sb-form-group">
+                <label class="sb-label" for="inputPersonnelInsuranceHosp">สถานพยาบาลตามสิทธิ / รพ.คู่สัญญา</label>
+                <input type="text" id="inputPersonnelInsuranceHosp" class="sb-input personnel-health-field" placeholder="เช่น รพ.ธนบุรี 1">
+              </div>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 3: ประวัติการตรวจสุขภาพประจำปี & ค่าแล็บ (Annual Health Checkup) -->
+          <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:16px; margin-bottom:18px; box-shadow:0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="material-symbols-rounded" style="font-size:24px; color:#15803d;">monitor_heart</span>
+                <div>
+                  <h4 style="margin:0; color:#15803d; font-size:0.98rem; font-weight:700;">3. ประวัติการตรวจสุขภาพประจำปี & ค่าแล็บ (Annual Health Checkup & Labs)</h4>
+                  <small style="color:#166534;">บันทึกผลการตรวจสุขภาพประจำปี ความดันโลหิต น้ำตาลในเลือด ไขมัน เอกซเรย์ และคำแนะนำแพทย์</small>
+                </div>
+              </div>
+              <button type="button" id="btnAddPersonnelCheckupRow" class="sb-btn sb-btn-sm" style="background:#15803d; color:#fff; padding:6px 14px; font-size:0.82rem; border-radius:6px; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-weight:700; box-shadow:0 2px 6px rgba(15, 23, 42, 0.12);">
+                <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span>
+                <span>เพิ่มการตรวจสุขภาพ & ค่าแล็บ</span>
+              </button>
+            </div>
+            <div class="sb-table-responsive">
+              <table class="sb-table" style="font-size:0.85rem;" id="tablePersonnelCheckupDynamic">
+                <thead>
+                  <tr style="background:#dcfce7;">
+                    <th style="width:11%; min-width:95px;">วันที่ตรวจ</th>
+                    <th style="width:14%; min-width:110px;">สถานพยาบาล / แล็บ</th>
+                    <th style="width:7%; min-width:65px; text-align:center;">ความดัน (BP)</th>
+                    <th style="width:7%; min-width:65px; text-align:center;">น้ำตาล (FBS)</th>
+                    <th style="width:7%; min-width:65px; text-align:center;">ไขมัน (Chol)</th>
+                    <th style="width:7%; min-width:65px; text-align:center;">เอกซเรย์ (CXR)</th>
+                    <th style="width:37%; min-width:180px;">คำแนะนำแพทย์</th>
+                    <th style="width:10%; min-width:85px; text-align:center;">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyPersonnelCheckup">
+                  <!-- Loaded dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 4: ประวัติการรับวัคซีนของบุคลากร -->
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:16px; margin-bottom:18px; box-shadow:0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="material-symbols-rounded" style="font-size:24px; color:#1d4ed8;">vaccines</span>
+                <div>
+                  <h4 style="margin:0; color:#1d4ed8; font-size:0.98rem; font-weight:700;">4. ประวัติการรับวัคซีนของบุคลากร (Immunization History)</h4>
+                  <small style="color:#1e40af;">วัคซีนไข้หวัดใหญ่ประจำปี ไวรัสตับอักเสบ บาดทะยัก งูสวัด โควิด-19 มะเร็งปากมดลูก ปอดอักเสบ ฯลฯ</small>
+                </div>
+              </div>
+              <button type="button" id="btnAddPersonnelVaccineRow" class="sb-btn sb-btn-sm" style="background:#2563eb; color:#fff; padding:6px 14px; font-size:0.82rem; border-radius:6px; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-weight:700; box-shadow:0 2px 6px rgba(15, 23, 42, 0.12);">
+                <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span>
+                <span>เพิ่มวัคซีนบุคลากร</span>
+              </button>
+            </div>
+            <div class="sb-table-responsive">
+              <table class="sb-table" style="font-size:0.85rem;" id="tablePersonnelVaccineDynamic">
+                <thead>
+                  <tr style="background:#dbeafe;">
+                    <th style="width:25%;">ชื่อวัคซีน / ตัวยา</th>
+                    <th style="width:11%;">เข็มที่ 1</th>
+                    <th style="width:11%;">เข็มที่ 2</th>
+                    <th style="width:11%;">เข็มที่ 3</th>
+                    <th style="width:12%;">กระตุ้น (Booster)</th>
+                    <th style="width:18%;">สถานพยาบาล</th>
+                    <th style="width:12%; text-align:center;">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyPersonnelVaccine">
+                  <!-- Loaded dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </form>
+
+        <!-- ตารางรายการแบบบันทึกสุขภาพบุคลากร & แถบพิมพ์รายงาน (รายฝ่าย / ทั้งโรงเรียน) -->
+        <div style="margin-top:32px; padding-top:20px; border-top:1px solid #e2e8f0;">
+          <div class="sb-card-header" style="padding-top:0; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h3 class="sb-card-title">
+                <span class="material-symbols-rounded" style="color:#0f766e;">list_alt</span>
+                <span>รายการแบบบันทึกสุขภาพบุคลากรในระบบ</span>
+              </h3>
+              <span id="txtPersonnelHealthRecordTotalCount" class="sb-badge sb-badge-blue">0 รายการ</span>
+            </div>
+            
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="selectPersonnelReportDept" class="sb-select" style="min-height:36px; padding:4px 10px; font-size:0.85rem; width:auto; min-width:160px;">
+                <option value="ALL">ทุกกลุ่มสาระฯ / ฝ่าย</option>
+              </select>
+              <button type="button" id="btnOpenPersonnelDeptPdf" class="sb-btn sb-btn-pdf sb-btn-sm" title="พิมพ์แบบบันทึกสุขภาพบุคลากรทั้งฝ่าย (1 คนต่อ 1 แผ่น)">
+                <span class="material-symbols-rounded" style="font-size:18px;">picture_as_pdf</span>
+                <span>พิมพ์รายงานรายฝ่าย</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sb-grid-2" style="margin-bottom:14px;">
+            <input type="text" id="inputPersonnelHealthTableSearch" class="sb-input" placeholder="ค้นหาจากรหัส, ชื่อ-สกุล, วันที่บันทึก (เช่น 26/10/2569, ต.ค.), หรือแผนก...">
+          </div>
+
+          <div class="sb-table-responsive">
+            <table class="sb-table">
+              <thead>
+                <tr>
+                  <th>วันที่บันทึก</th>
+                  <th>รหัส / ชื่อ-สกุล</th>
+                  <th>ตำแหน่ง / ฝ่าย</th>
+                  <th>โรคประจำตัว</th>
+                  <th>แพ้ยา</th>
+                  <th>สิทธิรักษาพยาบาล</th>
+                  <th>พิมพ์ PDF / จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPersonnelHealthRecordList">
+                <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--sb-text-muted);">กำลังโหลดรายการแบบบันทึกสุขภาพบุคลากร...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- MODULE 4: แดชบอร์ด & ภาวะโภชนาการ BMI -->
+    <section id="moduleBmi" class="sb-module">
+      <div class="sb-card">
+        <div class="sb-card-header">
+          <h3 class="sb-card-title">
+            <span class="material-symbols-rounded" style="color:#059669;">monitoring</span>
+            <span>ภาวะโภชนาการ & ดัชนีมวลกาย (BMI)</span>
+          </h3>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="btnOpenBmiPdf" class="sb-btn sb-btn-pdf sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">picture_as_pdf</span>
+              <span>พิมพ์รายงาน PDF สรุป BMI</span>
+            </button>
+            <button id="btnRefreshBmi" class="sb-btn sb-btn-secondary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">refresh</span>
+              <span>รีเฟรช</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sb-grid-3" style="margin-bottom: 20px;">
+          <div class="sb-kpi-card" style="padding:14px;">
+            <div class="sb-kpi-data">
+              <span id="kpiBmiNormalPercent" class="sb-kpi-num" style="color: #15803d;">0%</span>
+              <span class="sb-kpi-label">สมส่วน (เกณฑ์มาตรฐาน)</span>
+            </div>
+          </div>
+          <div class="sb-kpi-card" style="padding:14px;">
+            <div class="sb-kpi-data">
+              <span id="kpiBmiOverweightPercent" class="sb-kpi-num" style="color: #b45309;">0%</span>
+              <span class="sb-kpi-label">ท้วม / เริ่มอ้วน</span>
+            </div>
+          </div>
+          <div class="sb-kpi-card" style="padding:14px;">
+            <div class="sb-kpi-data">
+              <span id="kpiBmiUnderweightPercent" class="sb-kpi-num" style="color:#0369a1;">0%</span>
+              <span class="sb-kpi-label">ผอม (ต่ำกว่าเกณฑ์)</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid var(--sb-card-border); border-radius:var(--sb-radius-sm); padding:16px; margin-bottom:20px;">
+          <h4 style="font-size:0.95rem; color:var(--sb-primary); margin:0 0 10px 0; display:flex; align-items:center; gap:6px;">
+            <span class="material-symbols-rounded">pie_chart</span>
+            <span>สัดส่วนภาวะโภชนาการนักเรียน (เกณฑ์กรมอนามัย)</span>
+          </h4>
+          <div id="boxBmiDistribution">
+            <div style="color:var(--sb-text-muted); font-size:0.85rem;">กำลังโหลดการกระจายตัวของ BMI...</div>
+          </div>
+        </div>
+
+        <!-- หมายเหตุเกณฑ์การคำนวณ BMI -->
+        <div class="sb-note-box sb-note-emerald" style="display:block; padding:14px 16px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="material-symbols-rounded note-icon" style="font-size:22px; color:#059669; margin-top:0;">health_and_safety</span>
+            <strong style="font-size:0.95rem; color:#065f46;">เกณฑ์และสูตรมาตรฐานที่ระบบใช้ในการคำนวณ BMI (Body Mass Index)</strong>
+          </div>
+          <div style="color:#064e3b; font-size:0.85rem; line-height:1.6;">
+            <div style="margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+              <span class="material-symbols-rounded" style="font-size:18px; color:#059669;">calculate</span>
+              <div><strong>สูตรการคำนวณ:</strong> <code>BMI = น้ำหนัก (กิโลกรัม) ÷ [ส่วนสูง (เมตร)]²</code></div>
+            </div>
+            <div style="margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+              <span class="material-symbols-rounded" style="font-size:18px; color:#059669;">child_care</span>
+              <div><strong>เกณฑ์สำหรับนักเรียน (อายุ 2–19 ปี):</strong> ใช้เกณฑ์ <strong>BMI-for-Age (ดัชนีมวลกายตามเกณฑ์อายุและเพศ)</strong> ของ <strong>สำนักโภชนาการ กรมอนามัย กระทรวงสาธารณสุข ร่วมกับองค์การอนามัยโลก (WHO)</strong> โดยระบบจะนำวันเกิด/อายุและเพศมาเทียบตารางเปอร์เซ็นไทล์มาตรฐานให้อัตโนมัติ</div>
+            </div>
+            <div style="margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+              <span class="material-symbols-rounded" style="font-size:18px; color:#059669;">person</span>
+              <div><strong>เกณฑ์สำหรับผู้ใหญ่/ครู (อายุ 19 ปีขึ้นไป):</strong> อ้างอิงตาม <strong>มาตรฐานเอเชียแปซิฟิก (WHO Asia-Pacific Guidelines)</strong></div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; padding-top:8px; border-top:1px dashed #a7f3d0;">
+              <span class="sb-badge sb-badge-blue" style="font-size:0.75rem; display:inline-flex; align-items:center; gap:4px;"><span class="material-symbols-rounded" style="font-size:14px; color:#0284c7;">radio_button_checked</span> ผอม (ต่ำกว่าเกณฑ์)</span>
+              <span class="sb-badge sb-badge-green" style="font-size:0.75rem; display:inline-flex; align-items:center; gap:4px;"><span class="material-symbols-rounded" style="font-size:14px; color:#16a34a;">check_circle</span> สมส่วน (ตามเกณฑ์มาตรฐาน)</span>
+              <span class="sb-badge sb-badge-amber" style="font-size:0.75rem; display:inline-flex; align-items:center; gap:4px;"><span class="material-symbols-rounded" style="font-size:14px; color:#d97706;">warning</span> ท้วม (เริ่มมีน้ำหนักเกิน)</span>
+              <span class="sb-badge sb-badge-red" style="font-size:0.75rem; display:inline-flex; align-items:center; gap:4px;"><span class="material-symbols-rounded" style="font-size:14px; color:#dc2626;">error</span> อ้วน (สูงกว่าเกณฑ์มาตรฐาน)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BMI Form -->
+        <form id="formBmiRecord">
+          <div class="sb-grid-4">
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputBmiStudentId">รหัสนักเรียน <span style="color:red">*</span></label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="inputBmiStudentId" class="sb-input" placeholder="เช่น 54001" required>
+                <button type="button" id="btnBmiLookupStudent" class="sb-btn sb-btn-primary sb-btn-sm" style="padding:7px 12px;">
+                  <span class="material-symbols-rounded" style="font-size:18px;">download</span>
+                </button>
+              </div>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputBmiFullName">ชื่อ-นามสกุล <span style="color:red">*</span></label>
+              <input type="text" id="inputBmiFullName" class="sb-input" placeholder="ชื่อ-สกุล" required>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputBmiGradeRoom">ชั้นเรียน / ห้อง <span style="color:red">*</span></label>
+              <input type="text" id="inputBmiGradeRoom" class="sb-input" placeholder="เช่น ม.1/1" required>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="selectBmiGender">เพศ</label>
+              <select id="selectBmiGender" class="sb-select">
+                <option value="ชาย">ชาย</option>
+                <option value="หญิง">หญิง</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sb-grid-4">
+            <div class="sb-form-group">
+              <label class="sb-label" for="selectBmiMonth">ประจำเดือน</label>
+              <select id="selectBmiMonth" class="sb-select">
+                <option value="มกราคม 2569">มกราคม 2569</option>
+                <option value="กุมภาพันธ์ 2569">กุมภาพันธ์ 2569</option>
+                <option value="มีนาคม 2569">มีนาคม 2569</option>
+                <option value="พฤษภาคม 2569">พฤษภาคม 2569</option>
+                <option value="มิถุนายน 2569">มิถุนายน 2569</option>
+                <option value="กรกฎาคม 2569">กรกฎาคม 2569</option>
+                <option value="สิงหาคม 2569">สิงหาคม 2569</option>
+                <option value="กันยายน 2569" selected>กันยายน 2569</option>
+                <option value="ตุลาคม 2569">ตุลาคม 2569</option>
+                <option value="พฤศจิกายน 2569">พฤศจิกายน 2569</option>
+                <option value="ธันวาคม 2569">ธันวาคม 2569</option>
+              </select>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputBmiWeight">น้ำหนัก (กก.) <span style="color:red">*</span></label>
+              <input type="number" step="0.1" id="inputBmiWeight" class="sb-input" placeholder="เช่น 45.5" required>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="inputBmiHeight">ส่วนสูง (ซม.) <span style="color:red">*</span></label>
+              <input type="number" step="0.1" id="inputBmiHeight" class="sb-input" placeholder="เช่น 155.0" required>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label">ผลคำนวณ BMI อัตโนมัติ</label>
+              <div id="boxLiveBmiPreview" style="background:#f8fafc; border:1.5px solid #e2e8f0; padding:8px 12px; border-radius:6px; font-weight:700; color:#1e293b; min-height:44px; display:flex; align-items:center;">
+                -
+              </div>
+              <small style="color:#64748b; font-size:0.75rem; margin-top:3px; display:block;">คำนวณตามเกณฑ์อายุและเพศ (กรมอนามัย)</small>
+            </div>
+          </div>
+
+          <!-- แถบประวัติ นน.-สส. ย้อนหลังแบบกะทัดรัด (Compact History Bar) ป้องกันรกหน้าจอ -->
+          <div id="boxBmiStudentHistoryPills" style="display:none; margin-bottom:16px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.83rem; font-weight:600; color:#475569;">
+                  <span class="material-symbols-rounded" style="font-size:18px; color:#0284c7;">history</span>
+                  <span>ประวัติ นน.-สส. ในระบบ:</span>
+                </span>
+                <!-- ปุ่มลัดดึงค่าเดือนล่าสุด -->
+                <button type="button" id="btnBmiLatestQuickLoad" class="sb-btn sb-btn-sm" style="display:none; padding:3px 10px; font-size:0.8rem; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:6px; font-weight:600; cursor:pointer;" title="คลิกเพื่อนำค่าน้ำหนัก-ส่วนสูงล่าสุดมาใส่ในฟอร์ม">
+                  <span class="material-symbols-rounded" style="font-size:15px; color:#2563eb;">bolt</span>
+                  <span id="txtBmiLatestQuickLoad">-</span>
+                </button>
+                <!-- เมนูเลือกประวัติเดือนย้อนหลังอื่น ๆ (ประหยัดพื้นที่หน้าจอ 100%) -->
+                <div id="boxBmiHistoryDropdownWrap" style="display:none; align-items:center; gap:4px;">
+                  <select id="selectBmiHistoryQuickLoad" class="sb-select sb-select-sm" style="padding:3px 8px; font-size:0.8rem; height:28px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; cursor:pointer; max-width:240px;">
+                    <option value="">เลือกประวัติย้อนหลัง...</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <button type="button" id="btnToggleBmiHistoryDrawer" style="background:transparent; border:none; color:#0284c7; cursor:pointer; font-size:0.8rem; font-weight:600; display:inline-flex; align-items:center; gap:2px; padding:2px 4px;">
+                  <span id="txtBmiHistoryDrawerLabel">ดูทั้งหมด</span>
+                  <span id="iconBmiHistoryDrawer" class="material-symbols-rounded" style="font-size:16px;">expand_more</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- กล่องแสดงประวัติทั้งหมดแบบย่อ-ขยายได้ (Collapsible History List) -->
+            <div id="drawerBmiHistoryAll" style="display:none; margin-top:6px; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:10px; max-height:160px; overflow-y:auto;">
+              <div id="listBmiHistoryAllChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-bottom: 24px;">
+            <button type="submit" id="btnSubmitBmi" class="sb-btn sb-btn-primary">
+              <span class="material-symbols-rounded" style="font-size:18px;">save</span>
+              <span>บันทึกผลการประเมิน BMI</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- BMI Records Table -->
+        <div class="sb-card-header" style="padding-top:14px; border-top:1px solid #f1f5f9;">
+          <h4 class="sb-card-title" style="font-size:1.05rem;">
+            <span class="material-symbols-rounded" style="color:#0284c7;">history_edu</span>
+            <span>ทะเบียนประวัติน้ำหนัก ส่วนสูง BMI รายเดือน</span>
+          </h4>
+          <span id="txtBmiTotalCount" style="font-size:0.85rem; color:var(--sb-text-muted);">กำลังโหลด...</span>
+        </div>
+
+        <div class="sb-grid-3" style="margin-bottom:14px;">
+          <input type="text" id="inputBmiSearch" class="sb-input" placeholder="ค้นหาจากรหัส, ชื่อ-สกุล, วันที่ชั่ง, เดือน (เช่น กันยายน 2569), หรือชั้นเรียน...">
+          <select id="selectBmiFilterMonth" class="sb-select">
+            <option value="ALL">ทุกเดือน</option>
+            <option value="กันยายน 2569">กันยายน 2569</option>
+            <option value="สิงหาคม 2569">สิงหาคม 2569</option>
+            <option value="กรกฎาคม 2569">กรกฎาคม 2569</option>
+            <option value="มิถุนายน 2569">มิถุนายน 2569</option>
+            <option value="พฤษภาคม 2569">พฤษภาคม 2569</option>
+          </select>
+          <select id="selectBmiFilterGrade" class="sb-select">
+            <option value="ALL">ทุกระดับชั้น (แยกตามห้อง)</option>
+            <option value="ป.1">ชั้น ป.1 (รวม)</option>
+            <option value="ป.1/1">ชั้น ป.1/1</option>
+            <option value="ป.1/2">ชั้น ป.1/2</option>
+            <option value="ป.2">ชั้น ป.2</option>
+            <option value="ป.3">ชั้น ป.3 (รวม)</option>
+            <option value="ป.3/1">ชั้น ป.3/1</option>
+            <option value="ป.3/2">ชั้น ป.3/2</option>
+            <option value="ป.4">ชั้น ป.4 (รวม)</option>
+            <option value="ป.4/1">ชั้น ป.4/1</option>
+            <option value="ป.4/2">ชั้น ป.4/2</option>
+            <option value="ป.5">ชั้น ป.5 (รวม)</option>
+            <option value="ป.5/1">ชั้น ป.5/1</option>
+            <option value="ป.5/2">ชั้น ป.5/2</option>
+            <option value="ป.6">ชั้น ป.6 (รวม)</option>
+            <option value="ป.6/1">ชั้น ป.6/1</option>
+            <option value="ป.6/2">ชั้น ป.6/2</option>
+            <option value="ม.1">ชั้น ม.1</option>
+            <option value="ม.2">ชั้น ม.2</option>
+            <option value="ม.4">ชั้น ม.4</option>
+          </select>
+        </div>
+
+        <div class="sb-table-responsive">
+          <table class="sb-table">
+            <thead>
+              <tr>
+                <th>วันเวลา</th>
+                <th>รหัสนักเรียน</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ชั้น/ห้อง</th>
+                <th>เดือน</th>
+                <th>น้ำหนัก (กก.)</th>
+                <th>ส่วนสูง (ซม.)</th>
+                <th>BMI</th>
+                <th>การแปลผล</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyBmiList">
+              <tr><td colspan="10" style="text-align:center; padding:24px; color:var(--sb-text-muted);">กำลังโหลดข้อมูล BMI...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: ระบบรายงานสุขภาพและประวัติการรักษาพยาบาลนักเรียน (Comprehensive Report) -->
+    <section id="moduleReports" class="sb-module">
+      <div class="sb-card">
+        <div class="sb-card-header" style="flex-wrap:wrap; gap:12px;">
+          <h3 class="sb-card-title">
+            <span class="material-symbols-rounded" style="color:#0284c7;">assignment_turned_in</span>
+            <span>ระบบรายงานสุขภาพและประวัติการรักษาพยาบาลนักเรียน</span>
+          </h3>
+          <!-- โหมดเลือกรายงาน: รายบุคคล / รายห้อง -->
+          <div style="display:flex; gap:6px; background:#f1f5f9; padding:4px; border-radius:8px;">
+            <button type="button" id="btnTabReportIndividual" class="sb-btn sb-btn-sm sb-btn-primary" style="font-weight:700;">
+              <span class="material-symbols-rounded" style="font-size:16px;">person</span>
+              <span>รายงานรายบุคคล</span>
+            </button>
+            <button type="button" id="btnTabReportClassroom" class="sb-btn sb-btn-sm sb-btn-secondary" style="font-weight:700;">
+              <span class="material-symbols-rounded" style="font-size:16px;">groups</span>
+              <span>รายงานสรุปรายห้อง</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ============================================================
+             VIEW 1: รายงานรายบุคคล (INDIVIDUAL STUDENT VIEW)
+             ============================================================ -->
+        <div id="viewReportIndividual" style="display:block;">
+          <!-- หมายเหตุคำแนะนำการใช้งาน -->
+          <div class="sb-note-box sb-note-blue">
+            <span class="material-symbols-rounded note-icon">description</span>
+            <div class="note-content">
+              <strong>รายงานสุขภาพรายบุคคล:</strong> แตะบัตรหรือพิมพ์รหัสนักเรียน ระบบจะรวบรวมประวัติสุขภาพ การแพ้ยา ประวัติวัคซีน และสถิติการรักษาทั้งหมดไว้ในที่เดียว พร้อมบันทึกคำแนะนำและสั่งพิมพ์เอกสาร PDF รายบุคคลได้ทันที
+            </div>
+          </div>
+
+          <!-- แถบค้นหาและสแกนบัตรนักเรียน (Unified Search & Card Barcode Scanner) -->
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:16px;">
+            <label class="sb-label" for="inputReportStudentSearch" style="color:#0369a1; display:flex; align-items:center; gap:6px;">
+              <span class="material-symbols-rounded" style="font-size:20px;">credit_card</span>
+              <span>แตะบัตร MIFARE (13.56 MHz) / สแกน หรือกรอกรหัสนักเรียน (ดึงข้อมูลอัตโนมัติ)</span>
+            </label>
+            <div style="display:flex; gap:8px; max-width:680px;">
+              <div style="position:relative; flex:1;">
+                <input type="text" id="inputReportStudentSearch" class="sb-input" placeholder="แตะบัตร MIFARE 13.56 MHz / พิมพ์รหัสประจำตัวนักเรียน (เช่น 31556)..." autocomplete="off" style="padding-right:42px; font-size:0.95rem;">
+                <button type="button" id="btnOpenScanCardModal" title="เปิดกล้องสแกนบาร์โค้ดบัตร" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:#0284c7; cursor:pointer; padding:4px; display:flex; align-items:center; border-radius:6px;">
+                  <span class="material-symbols-rounded" style="font-size:22px;">qr_code_scanner</span>
+                </button>
+              </div>
+              <button type="button" id="btnSearchReportStudent" class="sb-btn sb-btn-primary" style="white-space:nowrap;">
+                <span class="material-symbols-rounded">search</span> ค้นหา
+              </button>
+            </div>
+          </div>
+
+          <!-- กล่องข้อมูลส่วนตัวนักเรียนที่เลือก -->
+          <div id="boxReportStudentBanner" style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:14px 18px; margin-bottom:16px; display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div style="font-size:1.15rem; font-weight:700; color:#1e3a8a;" id="txtReportStudentFullName">-</div>
+                <div style="font-size:0.85rem; color:#475569; margin-top:2px;">
+                  <span><b>รหัสประจำตัว:</b> <code id="txtReportStudentCode">-</code></span> | 
+                  <span><b>ระดับชั้น:</b> <span id="txtReportStudentGrade">-</span></span> | 
+                  <span><b>เลขที่:</b> <span id="txtReportStudentNumber">-</span></span> | 
+                  <span><b>เพศ:</b> <span id="txtReportStudentGender">-</span></span>
+                </div>
+                <div style="font-size:0.85rem; color:#1e293b; margin-top:4px;">
+                  <span style="display:inline-flex; align-items:center; gap:4px;"><span class="material-symbols-rounded" style="font-size:16px; color:#ef4444;">location_on</span> <b>ที่อยู่ตามทะเบียนบ้าน:</b> <span id="txtReportStudentAddress" style="font-weight:600; color:#0f172a;">-</span></span>
+                </div>
+              </div>
+              <div>
+                <button type="button" id="btnPrintStudentComprehensivePdf" class="sb-btn sb-btn-pdf" style="font-weight:700; box-shadow:0 2px 6px rgba(15,23,42,0.10);">
+                  <span class="material-symbols-rounded">picture_as_pdf</span>
+                  <span>พิมพ์/ดูรายงาน PDF รายบุคคล</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- รายละเอียดรายงานร่วม 2 ส่วน -->
+          <div id="boxReportIndividualContent" style="display:none;">
+            <!-- ส่วนที่ 1: รายงานน้ำหนัก ส่วนสูง ผลประเมิน BMI + คำแนะนำสำหรับผู้ปกครอง -->
+            <div class="sb-card" style="border:1.5px solid #e2e8f0; margin-bottom:18px; box-shadow:none;">
+              <div class="sb-card-header" style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+                <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:#1e3a8a; display:flex; align-items:center; gap:6px;">
+                  <span class="material-symbols-rounded" style="color: #15803d; font-size:20px;">monitor_weight</span>
+                  <span>ส่วนที่ 1: รายงานน้ำหนัก ส่วนสูง และผลการประเมิน BMI</span>
+                </h4>
+                <span id="badgeReportBmiStatus" class="sb-badge sb-badge-green" style="font-size:0.85rem; padding:4px 10px;">-</span>
+              </div>
+              <div style="padding:16px;">
+                <div class="sb-grid-4" style="gap:12px; margin-bottom:14px;">
+                  <div style="background:#f1f5f9; padding:10px 14px; border-radius:8px; text-align:center;">
+                    <div style="font-size:0.75rem; color:#475569; font-weight:700;">น้ำหนักล่าสุด</div>
+                    <div style="font-size:1.25rem; font-weight:800; color:#1e293b;"><span id="txtReportWeight">-</span> <span style="font-size:0.85rem; font-weight:500;">กก.</span></div>
+                  </div>
+                  <div style="background:#f1f5f9; padding:10px 14px; border-radius:8px; text-align:center;">
+                    <div style="font-size:0.75rem; color:#475569; font-weight:700;">ส่วนสูงล่าสุด</div>
+                    <div style="font-size:1.25rem; font-weight:800; color:#1e293b;"><span id="txtReportHeight">-</span> <span style="font-size:0.85rem; font-weight:500;">ซม.</span></div>
+                  </div>
+                  <div style="background:#f1f5f9; padding:10px 14px; border-radius:8px; text-align:center;">
+                    <div style="font-size:0.75rem; color:#475569; font-weight:700;">ดัชนีมวลกาย (BMI)</div>
+                    <div style="font-size:1.25rem; font-weight:800; color:#0369a1;" id="txtReportBmiVal">-</div>
+                  </div>
+                  <div style="background:#f1f5f9; padding:10px 14px; border-radius:8px; text-align:center;">
+                    <div style="font-size:0.75rem; color:#475569; font-weight:700;">รอบการประเมิน</div>
+                    <div style="font-size:0.9rem; font-weight:700; color:#475569;" id="txtReportBmiMonth">-</div>
+                  </div>
+                </div>
+
+                <!-- กล่องสำหรับให้เจ้าหน้าที่กรอก "คำแนะนำสำหรับผู้ปกครอง" -->
+                <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:8px; padding:14px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <label class="sb-label" for="txtReportParentAdvice" style="margin:0; font-size:0.88rem; font-weight:700; color:#166534; display:flex; align-items:center; gap:6px;">
+                      <span class="material-symbols-rounded" style="font-size:18px;">tips_and_updates</span>
+                      <span>คำแนะนำสำหรับผู้ปกครอง (สำหรับเจ้าหน้าที่กรอกเพื่อให้ปรากฏในรายงาน PDF)</span>
+                    </label>
+                    <button type="button" id="btnSaveReportAdvice" class="sb-btn sb-btn-sm" style="background:#15803d; color:#fff; font-weight:700;">
+                      <span class="material-symbols-rounded" style="font-size:16px;">save</span>
+                      <span>บันทึกคำแนะนำ</span>
+                    </button>
+                  </div>
+                  <textarea id="txtReportParentAdvice" class="sb-input" rows="3" placeholder="ระบุคำแนะนำด้านโภชนาการ การออกกำลังกาย หรือการดูแลสุขภาพสำหรับผู้ปกครอง..." style="background:#ffffff; font-size:0.9rem; line-height:1.4; resize:vertical;"></textarea>
+                  
+                  <!-- ปุ่มตัวช่วยข้อความด่วน -->
+                  <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                    <span style="font-size:0.75rem; color:#166534; font-weight:600; display:inline-flex; align-items:center; gap:3px;"><span class="material-symbols-rounded" style="font-size:15px; color:#eab308;">bolt</span> ข้อความแนะนำด่วน:</span>
+                    <button type="button" class="sb-badge sb-badge-green btn-quick-advice" data-advice="โภชนาการสมส่วน: ควรออกกำลังกายสม่ำเสมอและรับประทานอาหารให้ครบ 5 หมู่" style="cursor:pointer; border:1px solid #86efac;">สมส่วน/มาตรฐาน</button>
+                    <button type="button" class="sb-badge sb-badge-yellow btn-quick-advice" data-advice="น้ำหนักเกินเกณฑ์: ควรควบคุมอาหารหวาน มัน เค็ม เพิ่มการรับประทานผักผลไม้ และออกกำลังกายอย่างน้อย 30 นาที/วัน" style="cursor:pointer; border:1px solid #fde047;">เริ่มอ้วน/ท้วม</button>
+                    <button type="button" class="sb-badge sb-badge-red btn-quick-advice" data-advice="น้ำหนักเกินเกณฑ์มาก: ควรปรับพฤติกรรมการรับประทานอาหาร หลีกเลี่ยงน้ำอัดลม/ขนมขบเคี้ยว และปรึกษาแพทย์หรือนักโภชนาการ" style="cursor:pointer; border:1px solid #fca5a5;">อ้วนมาก</button>
+                    <button type="button" class="sb-badge sb-badge-blue btn-quick-advice" data-advice="น้ำหนักต่ำกว่าเกณฑ์: ควรเพิ่มปริมาณอาหารที่มีโปรตีนสูง ดื่มนมวันละ 2-3 กล่อง และรับประทานอาหารให้ตรงเวลา" style="cursor:pointer; border:1px solid #93c5fd;">ผอม/ต่ำกว่าเกณฑ์</button>
+                    <button type="button" class="sb-badge sb-badge-purple btn-quick-advice" data-advice="มีประวัติเข้ารับบริการห้องพยาบาลบ่อยครั้ง: ผู้ปกครองควรสังเกตอาการอย่างใกล้ชิด และพาไปตรวจสุขภาพเพิ่มเติมกับแพทย์ผู้เชี่ยวชาญ" style="cursor:pointer; border:1px solid #d8b4fe;">ป่วยบ่อย</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ส่วนที่ 2: รายงานประวัติการรักษาห้องพยาบาลโรงเรียน (4 คอลัมน์) -->
+            <div class="sb-card" style="border:1.5px solid #e2e8f0; box-shadow:none;">
+              <div class="sb-card-header" style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+                <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:#1e3a8a; display:flex; align-items:center; gap:6px;">
+                  <span class="material-symbols-rounded" style="color:#0284c7; font-size:20px;">medical_services</span>
+                  <span>ส่วนที่ 2: รายงานประวัติการรักษาห้องพยาบาลโรงเรียน (<span id="txtReportTotalVisits">0</span> ครั้ง)</span>
+                </h4>
+              </div>
+              <div class="sb-table-responsive">
+                <table class="sb-table">
+                  <thead>
+                    <tr>
+                      <th style="width:20%;">2.1 วันเดือนปี ที่ทำการรักษา</th>
+                      <th style="width:30%;">2.2 อาการที่ตรวจพบ</th>
+                      <th style="width:25%;">2.3 การปฐมพยาบาล</th>
+                      <th style="width:25%;">2.4 ยา/เวชภัณฑ์ที่ใช้</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyReportStudentVisits">
+                    <tr><td colspan="4" style="text-align:center; padding:20px; color:#64748b;">กำลังโหลดประวัติการรักษา...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- กล่องเมื่อยังไม่ได้เลือกนักเรียน -->
+          <div id="boxReportIndividualEmpty" style="text-align:center; padding:40px 20px; color:#64748b; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px;">
+            <span class="material-symbols-rounded" style="font-size:48px; color:#94a3b8; margin-bottom:8px;">badge</span>
+            <div style="font-weight:600; font-size:1rem; color:#475569;">กรุณาพิมพ์ค้นหารหัสนักเรียน หรือชื่อ-นามสกุลด้านบน</div>
+            <div style="font-size:0.85rem; color:#64748b; margin-top:4px;">ระบบจะรวบรวมรายงานน้ำหนัก-ส่วนสูง BMI และประวัติการรักษาห้องพยาบาลในเอกสารชุดเดียวกัน</div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+             VIEW 2: รายงานสรุปรายห้อง (CLASSROOM SUMMARY VIEW)
+             ============================================================ -->
+        <div id="viewReportClassroom" style="display:none;">
+          <!-- หมายเหตุคำแนะนำการใช้งาน -->
+          <div class="sb-note-box sb-note-amber">
+            <span class="material-symbols-rounded note-icon">groups</span>
+            <div class="note-content">
+              <strong>รายงานสรุปรายห้องเรียน:</strong> เลือกระดับชั้น/ห้องเรียนที่ต้องการ สามารถคลิก <strong>"พิมพ์รายงานบุคคลทั้งห้อง"</strong> (จัดพิมพ์ 1 คนต่อ 1 หน้าสำหรับแจกครูประจำชั้นหรือผู้ปกครอง) หรือ <strong>"พิมพ์ตารางสรุปทั้งห้อง"</strong> (ตารางสรุปภาพรวมในหน้าเดียว)
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:16px;">
+            <div class="sb-grid-3" style="gap:12px; align-items:flex-end;">
+              <div>
+                <label class="sb-label" for="selectReportClassGrade" style="display:inline-flex; align-items:center; gap:4px;">
+                  <span class="material-symbols-rounded" style="font-size:16px; color:#0284c7;">school</span>
+                  <span>เลือกระดับชั้น / ห้องเรียน</span>
+                </label>
+                <select id="selectReportClassGrade" class="sb-select">
+                  <optgroup label="ระดับเตรียมอนุบาล">
+                    <option value="เตรียมอนุบาล/1">เตรียมอนุบาล/1 (เตรียม/1)</option>
+                    <option value="เตรียมอนุบาล/2">เตรียมอนุบาล/2 (เตรียม/2)</option>
+                  </optgroup>
+                  <optgroup label="ระดับอนุบาลศึกษา">
+                    <option value="อ.1/1">อนุบาล 1/1 (อ.1/1)</option>
+                    <option value="อ.1/2">อนุบาล 1/2 (อ.1/2)</option>
+                    <option value="อ.2/1">อนุบาล 2/1 (อ.2/1)</option>
+                    <option value="อ.2/2">อนุบาล 2/2 (อ.2/2)</option>
+                    <option value="อ.3/1">อนุบาล 3/1 (อ.3/1)</option>
+                    <option value="อ.3/2">อนุบาล 3/2 (อ.3/2)</option>
+                  </optgroup>
+                  <optgroup label="ระดับประถมศึกษา">
+                    <option value="ป.1/1" selected>ประถมศึกษาปีที่ 1/1 (ป.1/1)</option>
+                    <option value="ป.1/2">ประถมศึกษาปีที่ 1/2 (ป.1/2)</option>
+                    <option value="ป.2/1">ประถมศึกษาปีที่ 2/1 (ป.2/1)</option>
+                    <option value="ป.2/2">ประถมศึกษาปีที่ 2/2 (ป.2/2)</option>
+                    <option value="ป.3/1">ประถมศึกษาปีที่ 3/1 (ป.3/1)</option>
+                    <option value="ป.3/2">ประถมศึกษาปีที่ 3/2 (ป.3/2)</option>
+                    <option value="ป.4/1">ประถมศึกษาปีที่ 4/1 (ป.4/1)</option>
+                    <option value="ป.4/2">ประถมศึกษาปีที่ 4/2 (ป.4/2)</option>
+                    <option value="ป.5/1">ประถมศึกษาปีที่ 5/1 (ป.5/1)</option>
+                    <option value="ป.5/2">ประถมศึกษาปีที่ 5/2 (ป.5/2)</option>
+                    <option value="ป.6/1">ประถมศึกษาปีที่ 6/1 (ป.6/1)</option>
+                    <option value="ป.6/2">ประถมศึกษาปีที่ 6/2 (ป.6/2)</option>
+                  </optgroup>
+                  <optgroup label="ระดับมัธยมศึกษา">
+                    <option value="ม.1/1">มัธยมศึกษาปีที่ 1/1 (ม.1/1)</option>
+                    <option value="ม.1/2">มัธยมศึกษาปีที่ 1/2 (ม.1/2)</option>
+                    <option value="ม.2/1">มัธยมศึกษาปีที่ 2/1 (ม.2/1)</option>
+                    <option value="ม.2/2">มัธยมศึกษาปีที่ 2/2 (ม.2/2)</option>
+                    <option value="ม.3/1">มัธยมศึกษาปีที่ 3/1 (ม.3/1)</option>
+                    <option value="ม.3/2">มัธยมศึกษาปีที่ 3/2 (ม.3/2)</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div>
+                <label class="sb-label" for="inputReportClassSearch" style="display:inline-flex; align-items:center; gap:4px;">
+                  <span class="material-symbols-rounded" style="font-size:16px; color:#0284c7;">search</span>
+                  <span>กรองชื่อ/รหัสในห้อง</span>
+                </label>
+                <input type="text" id="inputReportClassSearch" class="sb-input" placeholder="พิมพ์ชื่อเพื่อกรอง...">
+              </div>
+              <div style="display:flex; gap:8px; align-items:flex-end;">
+                <button type="button" id="btnPrintClassroomBatchIndividualPdf" class="sb-btn sb-btn-primary" style="font-weight:700; box-shadow:0 2px 6px rgba(15,23,42,0.12); white-space:nowrap;">
+                  <span class="material-symbols-rounded">print</span>
+                  <span>พิมพ์รายงานบุคคลทั้งห้อง</span>
+                </button>
+                <button type="button" id="btnPrintClassroomComprehensivePdf" class="sb-btn sb-btn-pdf" style="font-weight:700; white-space:nowrap;">
+                  <span class="material-symbols-rounded">picture_as_pdf</span>
+                  <span>พิมพ์ตารางสรุปทั้งห้อง</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sb-table-responsive">
+            <table class="sb-table">
+              <thead>
+                <tr>
+                  <th style="width:5%;">เลขที่</th>
+                  <th style="width:10%;">รหัส</th>
+                  <th style="width:18%;">ชื่อ-นามสกุล</th>
+                  <th style="width:8%;">น้ำหนัก (กก.)</th>
+                  <th style="width:8%;">ส่วนสูง (ซม.)</th>
+                  <th style="width:8%;">BMI</th>
+                  <th style="width:12%;">ผลประเมิน</th>
+                  <th style="width:10%;">เข้าห้องพยาบาล</th>
+                  <th style="width:15%;">คำแนะนำผู้ปกครอง</th>
+                  <th style="width:6%;">ดูรายงาน</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyReportClassroomList">
+                <tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูลห้องเรียน...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compatibility fallback elements for legacy background automation -->
+      <div style="display:none;">
+        <tbody id="tbodyMedicineList"></tbody>
+        <button id="btnOpenMedicinePdf"></button>
+        <button id="btnRefreshMedicine"></button>
+        <button id="navMedicine" data-target="moduleReports"></button>
+      </div>
+    </section>
+
+    <!-- MODULE 5: ค้นหาฐานข้อมูลโรงเรียน (ซ่อนจากหน้าจอหลักตามความต้องการ) -->
+    <section id="moduleDatabase" class="sb-module" style="display:none;">
+      <div class="sb-card">
+        <div class="sb-card-header">
+          <h3 class="sb-card-title">
+            <span class="material-symbols-rounded" style="color:#4f46e5;">contacts</span>
+            <span>ค้นหาและเชื่อมโยงฐานข้อมูลโรงเรียน (นักเรียน & บุคลากร)</span>
+          </h3>
+          <span class="sb-badge sb-badge-blue">
+            <span class="material-symbols-rounded" style="font-size:16px;">sync_saved_locally</span>
+            Live Google Sheets Sync
+          </span>
+        </div>
+
+        <div class="sb-grid-2" style="margin-bottom: 16px;">
+          <input type="text" id="inputDbSearch" class="sb-input" placeholder="พิมพ์ชื่อ, รหัส หรือชั้นเรียนเพื่อค้นหา...">
+          <button id="btnSearchDb" class="sb-btn sb-btn-primary">
+            <span class="material-symbols-rounded" style="font-size:18px;">search</span>
+            <span>ค้นหาในฐานข้อมูล</span>
+          </button>
+        </div>
+
+        <div class="sb-table-responsive">
+          <table class="sb-table">
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ชั้นเรียน / ตำแหน่ง</th>
+                <th>โรคประจำตัว</th>
+                <th>ประวัติแพ้ยา</th>
+                <th>เบอร์ติดต่อ</th>
+                <th>เลือก</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDbList">
+              <tr><td colspan="7" style="text-align: center; color: var(--sb-text-muted); padding: 30px;">พิมพ์คำค้นหาเพื่อดึงข้อมูลจากชีต</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 6 (BACKGROUND MANAGED CAPACITY & WORKER) -->
+    <section id="moduleBatch" class="sb-module" style="display:none;">
+      <div id="boxShardsContainer"></div>
+      <button id="btnStartBatchDemo" style="display:none;"></button>
+      <span id="txtBatchStatusText" style="display:none;"></span>
+      <div id="boxBatchProgress" style="display:none;">
+        <div id="barBatchProgress"></div>
+        <span id="txtBatchProgressCount"></span>
+        <span id="txtBatchProgressPercent"></span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ========================================================================
+       MODAL & POPUP SYSTEM (100% RELIABLE MATERIAL SYMBOLS)
+       ======================================================================== -->
+  <div id="sbModalOverlay" class="sb-modal-overlay">
+    <div class="sb-modal-box">
+      <div id="sbModalIcon" class="sb-modal-icon success">
+        <span id="txtModalMaterialIcon" class="material-symbols-rounded" style="font-size:36px;">check_circle</span>
+      </div>
+      <h3 id="sbModalTitle" class="sb-modal-title">แจ้งเตือน</h3>
+      <p id="sbModalMessage" class="sb-modal-message">ข้อความแจ้งเตือน</p>
+      <div class="sb-modal-actions">
+        <button id="sbModalBtnCancel" class="sb-btn sb-btn-secondary" style="display: none;">ยกเลิก</button>
+        <button id="sbModalBtnConfirm" class="sb-btn sb-btn-primary">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sbLoadingOverlay" class="sb-modal-overlay">
+    <div class="sb-modal-box" style="max-width: 320px; background: rgba(30, 58, 138, 0.95); color: #ffffff;">
+      <div class="sb-spinner"></div>
+      <h3 id="sbLoadingTitle" class="sb-modal-title" style="color: #ffffff;">กำลังประมวลผล...</h3>
+      <p id="sbLoadingMessage" class="sb-modal-message" style="color: #bfdbfe; margin-bottom: 0;">กรุณารอสักครู่</p>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับเลือกช่วงเวลาออกรายงาน PDF ห้องพยาบาล (รายวัน / รายเดือน / รายปี) -->
+  <div id="sbVisitPdfScopeModal" class="sb-modal-overlay">
+    <div class="sb-modal-box" style="max-width: 480px;">
+      <div class="sb-modal-header">
+        <h3 class="sb-modal-title" style="display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-rounded" style="color:#0284c7;">picture_as_pdf</span>
+          <span>ออกรายงาน PDF การเข้ารับบริการ</span>
+        </h3>
+        <button type="button" id="btnCloseVisitPdfScope" class="sb-btn sb-btn-secondary sb-btn-sm" style="padding:4px 8px; display:inline-flex; align-items:center; justify-content:center;"><span class="material-symbols-rounded" style="font-size:18px;">close</span></button>
+      </div>
+      <div class="sb-modal-body" style="padding: 16px 20px;">
+        <div class="sb-form-group" style="margin-bottom: 14px;">
+          <label class="sb-label" for="selectVisitPdfTimeScope">เลือกรูปแบบช่วงเวลาออกรายงาน</label>
+          <select id="selectVisitPdfTimeScope" class="sb-select">
+            <option value="DAILY">รายงานรายวัน (Daily Report)</option>
+            <option value="MONTHLY" selected>รายงานรายเดือน (Monthly Report)</option>
+            <option value="YEARLY">รายงานรายปีการศึกษา (Yearly Report)</option>
+            <option value="ALL">รายงานประวัติทั้งหมด (All History)</option>
+          </select>
+        </div>
+
+        <!-- รายวัน -->
+        <div id="boxScopeDaily" class="sb-form-group" style="display:none; margin-bottom: 14px;">
+          <label class="sb-label" for="inputVisitPdfDate">เลือกวันที่</label>
+          <input type="date" id="inputVisitPdfDate" class="sb-input">
+        </div>
+
+        <!-- รายเดือน -->
+        <div id="boxScopeMonthly" class="sb-form-group" style="margin-bottom: 14px;">
+          <label class="sb-label" for="selectVisitPdfMonth">เลือกเดือนและปี</label>
+          <select id="selectVisitPdfMonth" class="sb-select">
+            <option value="กันยายน 2569" selected>กันยายน 2569</option>
+            <option value="สิงหาคม 2569">สิงหาคม 2569</option>
+            <option value="กรกฎาคม 2569">กรกฎาคม 2569</option>
+            <option value="มิถุนายน 2569">มิถุนายน 2569</option>
+            <option value="พฤษภาคม 2569">พฤษภาคม 2569</option>
+            <option value="มีนาคม 2569">มีนาคม 2569</option>
+            <option value="กุมภาพันธ์ 2569">กุมภาพันธ์ 2569</option>
+            <option value="มกราคม 2569">มกราคม 2569</option>
+          </select>
+        </div>
+
+        <!-- รายปี -->
+        <div id="boxScopeYearly" class="sb-form-group" style="display:none; margin-bottom: 14px;">
+          <label class="sb-label" for="selectVisitPdfYear">เลือกปีการศึกษา</label>
+          <select id="selectVisitPdfYear" class="sb-select">
+            <option value="2569" selected>ปีการศึกษา 2569 (2026)</option>
+            <option value="2568">ปีการศึกษา 2568 (2025)</option>
+          </select>
+        </div>
+
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:6px; padding:10px; font-size:0.85rem; color:#0369a1; display:flex; align-items:flex-start; gap:8px;">
+          <span class="material-symbols-rounded" style="font-size:20px; flex-shrink:0;">info</span>
+          <span>รายงาน PDF จะมีตราสัญลักษณ์โรงเรียนสีตบุตรบำรุง หัวเอกสารทางการ ตารางข้อมูลพร้อมลายเซ็นผู้รับผิดชอบ และเปิดในหน้าต่าง PDF Viewer ทันที</span>
+        </div>
+      </div>
+      <div class="sb-modal-footer">
+        <button type="button" id="btnCancelVisitPdfScope" class="sb-btn sb-btn-secondary">ยกเลิก</button>
+        <button type="button" id="btnConfirmGenerateVisitPdf" class="sb-btn sb-btn-primary">
+          <span class="material-symbols-rounded" style="font-size:18px;">picture_as_pdf</span>
+          <span>สร้างรายงาน PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับเลือกช่วงเวลาและระดับชั้นออกรายงาน PDF สรุป BMI -->
+  <div id="sbBmiPdfScopeModal" class="sb-modal-overlay">
+    <div class="sb-modal-box" style="max-width: 480px;">
+      <div class="sb-modal-header">
+        <h3 class="sb-modal-title" style="display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-rounded" style="color:#0284c7;">picture_as_pdf</span>
+          <span>ออกรายงาน PDF สรุปภาวะโภชนาการและ BMI</span>
+        </h3>
+        <button type="button" id="btnCloseBmiPdfScope" class="sb-btn sb-btn-secondary sb-btn-sm" style="padding:4px 8px; display:inline-flex; align-items:center; justify-content:center;"><span class="material-symbols-rounded" style="font-size:18px;">close</span></button>
+      </div>
+      <div class="sb-modal-body" style="padding: 16px 20px;">
+        <div class="sb-form-group" style="margin-bottom: 14px;">
+          <label class="sb-label" for="selectBmiPdfScopeGrade">เลือกระดับชั้น / ห้องเรียน ที่ต้องการออกรายงาน</label>
+          <select id="selectBmiPdfScopeGrade" class="sb-select">
+            <option value="ALL">ทุกระดับชั้น (แยกสรุปตามห้อง)</option>
+            <option value="ป.1">ชั้น ป.1 (รวมทุกห้อง)</option>
+            <option value="ป.1/1">ห้อง ป.1/1</option>
+            <option value="ป.1/2">ห้อง ป.1/2</option>
+            <option value="ป.2">ห้อง ป.2</option>
+            <option value="ป.3">ชั้น ป.3 (รวมทุกห้อง)</option>
+            <option value="ป.3/1">ห้อง ป.3/1</option>
+            <option value="ป.3/2">ห้อง ป.3/2</option>
+            <option value="ป.4">ชั้น ป.4 (รวมทุกห้อง)</option>
+            <option value="ป.4/1">ห้อง ป.4/1</option>
+            <option value="ป.4/2">ห้อง ป.4/2</option>
+            <option value="ป.5">ชั้น ป.5 (รวมทุกห้อง)</option>
+            <option value="ป.5/1">ห้อง ป.5/1</option>
+            <option value="ป.5/2">ห้อง ป.5/2</option>
+            <option value="ป.6">ชั้น ป.6 (รวมทุกห้อง)</option>
+            <option value="ป.6/1">ห้อง ป.6/1</option>
+            <option value="ป.6/2">ห้อง ป.6/2</option>
+            <option value="ม.1">ห้อง ม.1</option>
+            <option value="ม.2">ห้อง ม.2</option>
+            <option value="ม.4">ห้อง ม.4</option>
+          </select>
+        </div>
+
+        <div class="sb-form-group" style="margin-bottom: 14px;">
+          <label class="sb-label" for="selectBmiPdfScopeMonth">เลือกเดือนที่บันทึกข้อมูล</label>
+          <select id="selectBmiPdfScopeMonth" class="sb-select">
+            <option value="ALL">ทุกเดือน (รวมประวัติทั้งหมด)</option>
+            <option value="กันยายน 2569" selected>กันยายน 2569</option>
+            <option value="สิงหาคม 2569">สิงหาคม 2569</option>
+            <option value="กรกฎาคม 2569">กรกฎาคม 2569</option>
+            <option value="มิถุนายน 2569">มิถุนายน 2569</option>
+            <option value="พฤษภาคม 2569">พฤษภาคม 2569</option>
+          </select>
+        </div>
+
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:6px; padding:10px; font-size:0.85rem; color:#0369a1; display:flex; align-items:flex-start; gap:8px;">
+          <span class="material-symbols-rounded" style="font-size:20px; flex-shrink:0;">info</span>
+          <span>ระบบจะประมวลผลสถิติและตารางรายชื่อนักเรียนเฉพาะระดับชั้นและเดือนที่เลือก โดยแปลผลตามเกณฑ์มาตรฐาน BMI-for-Age กรมอนามัย กระทรวงสาธารณสุข</span>
+        </div>
+      </div>
+      <div class="sb-modal-footer">
+        <button type="button" id="btnCancelBmiPdfScope" class="sb-btn sb-btn-secondary">ยกเลิก</button>
+        <button type="button" id="btnConfirmGenerateBmiPdf" class="sb-btn sb-btn-primary">
+          <span class="material-symbols-rounded" style="font-size:18px;">picture_as_pdf</span>
+          <span>สร้างรายงาน PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับแก้ไขข้อมูลการเข้ารับบริการห้องพยาบาล -->
+  <div id="sbEditVisitModal" class="sb-modal-overlay">
+    <div class="sb-modal-box" style="max-width: 640px; text-align: left;">
+      <div class="sb-modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px;">
+        <h3 class="sb-modal-title" style="display:flex; align-items:center; gap:8px; margin:0; font-size:1.15rem; color:#0284c7;">
+          <span class="material-symbols-rounded" style="color:#0284c7;">edit_note</span>
+          <span>แก้ไขข้อมูลการเข้ารับบริการห้องพยาบาล</span>
+        </h3>
+        <button type="button" id="btnCloseEditVisitModal" class="sb-btn sb-btn-secondary sb-btn-sm" style="padding:4px 8px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+          <span class="material-symbols-rounded" style="font-size:18px;">close</span>
+        </button>
+      </div>
+
+      <form id="formEditInfirmaryVisit">
+        <div class="sb-modal-body" style="padding: 0 4px; max-height: calc(85vh - 140px); overflow-y: auto;">
+          <input type="hidden" id="editVisitTabName">
+          <input type="hidden" id="editVisitRowIndex">
+          <input type="hidden" id="editVisitId">
+
+          <div class="sb-grid-2" style="gap:12px; margin-bottom:12px;">
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitPersonType">ประเภทบุคคล <span style="color:red">*</span></label>
+              <select id="editVisitPersonType" class="sb-select" required>
+                <option value="นักเรียน">นักเรียน</option>
+                <option value="ครู/บุคลากร">ครู/บุคลากร</option>
+              </select>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitCodeId">รหัสประจำตัว <span style="color:red">*</span></label>
+              <input type="text" id="editVisitCodeId" class="sb-input" required>
+            </div>
+          </div>
+
+          <div class="sb-grid-2" style="gap:12px; margin-bottom:12px;">
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitFullName">ชื่อ - นามสกุล <span style="color:red">*</span></label>
+              <input type="text" id="editVisitFullName" class="sb-input" required>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitClassDept">ชั้นเรียน / แผนก <span style="color:red">*</span></label>
+              <input type="text" id="editVisitClassDept" class="sb-input" required>
+            </div>
+          </div>
+
+          <div class="sb-grid-2" style="gap:12px; margin-bottom:12px;">
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitSymptoms">อาการสำคัญ <span style="color:red">*</span></label>
+              <textarea id="editVisitSymptoms" class="sb-textarea" rows="2" required></textarea>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitTreatment">การปฐมพยาบาล / การดูแล</label>
+              <textarea id="editVisitTreatment" class="sb-textarea" rows="2"></textarea>
+            </div>
+          </div>
+
+          <div class="sb-grid-2" style="gap:12px; margin-bottom:12px;">
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitMedicineGiven">ยาที่จ่าย</label>
+              <input type="text" id="editVisitMedicineGiven" class="sb-input" placeholder="เช่น พาราเซตามอล 500 มก. หรือ -">
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitQuantity">จำนวนยาที่จ่าย</label>
+              <input type="number" id="editVisitQuantity" class="sb-input" min="0" value="0">
+            </div>
+          </div>
+
+          <div class="sb-grid-2" style="gap:12px; margin-bottom:12px;">
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitBedNumber">เตียงนอนพัก</label>
+              <select id="editVisitBedNumber" class="sb-select">
+                <option value="-">ไม่ได้นอนพัก</option>
+                <option value="เตียง 1">เตียง 1 (ชาย)</option>
+                <option value="เตียง 2">เตียง 2 (ชาย)</option>
+                <option value="เตียง 3">เตียง 3 (หญิง)</option>
+                <option value="เตียง 4">เตียง 4 (หญิง)</option>
+              </select>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitStatus">สถานะการรักษา</label>
+              <select id="editVisitStatus" class="sb-select">
+                <option value="เสร็จสิ้น">เสร็จสิ้น (กลับห้องเรียน)</option>
+                <option value="กำลังนอนพัก">กำลังนอนพัก</option>
+                <option value="ส่งต่อผู้ปกครอง/รพ.">ส่งต่อผู้ปกครอง/รพ.</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sb-grid-2" style="gap:12px; margin-bottom:12px;">
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitDate">วัน-เวลาที่รับบริการ <span style="color:red">*</span></label>
+              <input type="text" id="editVisitDate" class="sb-input input-thai-datetime" required>
+            </div>
+            <div class="sb-form-group">
+              <label class="sb-label" for="editVisitRecorder">ชื่อผู้ทำการรักษา / ผู้บันทึก <span style="color:red">*</span></label>
+              <input type="text" id="editVisitRecorder" class="sb-input" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-modal-footer" style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #e2e8f0; padding-top:14px; margin-top:12px;">
+          <button type="button" id="btnCancelEditVisit" class="sb-btn sb-btn-secondary">ยกเลิก</button>
+          <button type="submit" id="btnSaveEditVisit" class="sb-btn sb-btn-primary" style="background:#0284c7;">
+            <span class="material-symbols-rounded" style="font-size:18px;">save</span>
+            <span>บันทึกการแก้ไข</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับแก้ไขข้อมูลการประเมิน BMI -->
+  <div id="sbEditBmiModal" class="sb-modal-overlay">
+    <div class="sb-modal-box" style="max-width: 540px; text-align: left;">
+      <div class="sb-modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px;">
+        <h3 class="sb-modal-title" style="display:flex; align-items:center; gap:8px; margin:0; font-size:1.15rem; color:#1e3a8a;">
+          <span class="material-symbols-rounded" style="color:#0284c7;">edit_note</span>
+          <span>แก้ไขข้อมูลการประเมิน BMI</span>
+        </h3>
+        <button type="button" id="btnCloseEditBmiModal" class="sb-btn sb-btn-secondary sb-btn-sm" style="padding:4px 8px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;"><span class="material-symbols-rounded" style="font-size:18px;">close</span></button>
+      </div>
+
+      <div class="sb-modal-body" style="padding: 0 4px;">
+        <input type="hidden" id="editBmiRowIndex">
+        <input type="hidden" id="editBmiRecordId">
+        
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div class="sb-form-group">
+            <label class="sb-label" for="editBmiStudentId">รหัสนักเรียน</label>
+            <input type="text" id="editBmiStudentId" class="sb-input" readonly style="background:#f1f5f9; cursor:not-allowed;">
+          </div>
+          <div class="sb-form-group">
+            <label class="sb-label" for="editBmiFullName">ชื่อ-นามสกุล <span style="color:red">*</span></label>
+            <input type="text" id="editBmiFullName" class="sb-input" required>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div class="sb-form-group">
+            <label class="sb-label" for="editBmiGradeRoom">ชั้นเรียน / ห้อง <span style="color:red">*</span></label>
+            <input type="text" id="editBmiGradeRoom" class="sb-input" required>
+          </div>
+          <div class="sb-form-group">
+            <label class="sb-label" for="editBmiGender">เพศ</label>
+            <select id="editBmiGender" class="sb-select">
+              <option value="ชาย">ชาย</option>
+              <option value="หญิง">หญิง</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.2fr 1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div class="sb-form-group">
+            <label class="sb-label" for="editBmiMonth">ประจำเดือน</label>
+            <select id="editBmiMonth" class="sb-select">
+              <option value="มกราคม 2569">มกราคม 2569</option>
+              <option value="กุมภาพันธ์ 2569">กุมภาพันธ์ 2569</option>
+              <option value="มีนาคม 2569">มีนาคม 2569</option>
+              <option value="พฤษภาคม 2569">พฤษภาคม 2569</option>
+              <option value="มิถุนายน 2569">มิถุนายน 2569</option>
+              <option value="กรกฎาคม 2569">กรกฎาคม 2569</option>
+              <option value="สิงหาคม 2569">สิงหาคม 2569</option>
+              <option value="กันยายน 2569">กันยายน 2569</option>
+              <option value="ตุลาคม 2569">ตุลาคม 2569</option>
+              <option value="พฤศจิกายน 2569">พฤศจิกายน 2569</option>
+              <option value="ธันวาคม 2569">ธันวาคม 2569</option>
+            </select>
+          </div>
+          <div class="sb-form-group">
+            <label class="sb-label" for="editBmiWeight">น้ำหนัก (กก.) <span style="color:red">*</span></label>
+            <input type="number" step="0.1" id="editBmiWeight" class="sb-input" required>
+          </div>
+          <div class="sb-form-group">
+            <label class="sb-label" for="editBmiHeight">ส่วนสูง (ซม.) <span style="color:red">*</span></label>
+            <input type="number" step="0.1" id="editBmiHeight" class="sb-input" required>
+          </div>
+        </div>
+
+        <div class="sb-form-group" style="margin-bottom:12px;">
+          <label class="sb-label">ผลการคำนวณและแปลผล BMI ใหม่</label>
+          <div id="boxEditLiveBmiPreview" style="background:#f8fafc; border:1.5px solid #e2e8f0; padding:10px 14px; border-radius:8px; font-weight:700; color:#1e293b; min-height:44px; display:flex; align-items:center;">
+            -
+          </div>
+        </div>
+
+        <div class="sb-form-group" style="margin-bottom:16px;">
+          <label class="sb-label" for="editBmiNote">หมายเหตุ</label>
+          <input type="text" id="editBmiNote" class="sb-input" placeholder="ระบุหมายเหตุเพิ่มเติม (ถ้ามี)">
+        </div>
+      </div>
+
+      <div class="sb-modal-footer" style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #e2e8f0; padding-top:14px;">
+        <button type="button" id="btnCancelEditBmi" class="sb-btn sb-btn-secondary">ยกเลิก</button>
+        <button type="button" id="btnSaveEditBmi" class="sb-btn sb-btn-primary" style="background:#1e3a8a;">
+          <span class="material-symbols-rounded" style="font-size:18px;">save</span>
+          <span>บันทึกการแก้ไข</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sbPdfModalOverlay" class="sb-modal-overlay">
+    <div class="sb-pdf-modal-box">
+      <div class="sb-pdf-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+            <span class="material-symbols-rounded" style="font-size:26px; color:#ffffff;">picture_as_pdf</span>
+          </div>
+          <div>
+            <h3 id="txtPdfModalTitle" style="margin:0; font-size:1.12rem; font-weight:700; color:#ffffff; letter-spacing:-0.2px;">เอกสารรายงานทางการ (PDF Viewer)</h3>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+              <small id="txtPdfModalSub" style="color:#bfdbfe; font-size:0.82rem; font-weight:500;">โรงเรียนสีตบุตรบำรุง</small>
+              <span class="sb-badge" style="background:rgba(255,255,255,0.18); color:#ffffff; font-size:0.72rem; padding:1px 6px; border-radius:4px;">พร้อมพิมพ์</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" id="btnPrintPdfDirect" class="sb-btn sb-btn-sm" title="สั่งพิมพ์เอกสาร PDF ออกทางเครื่องพิมพ์ทันที (Ctrl + P)" style="background:#15803d; color:#ffffff; border:none; font-weight:700; padding:8px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(15,23,42,0.18); cursor:pointer;">
+            <span class="material-symbols-rounded" style="font-size:20px;">print</span>
+            <span>พิมพ์เอกสาร (Print)</span>
+          </button>
+          <button type="button" id="btnOpenPdfNewTab" class="sb-btn sb-btn-sm" title="เปิดดูในแท็บใหม่ / ขยายเต็มหน้าจอ" style="background:#ffffff; color:#1e3a8a; border:none; font-weight:700; padding:8px 14px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            <span class="material-symbols-rounded" style="font-size:18px;">open_in_new</span>
+            <span>เปิดแท็บใหม่</span>
+          </button>
+          <a id="btnDownloadPdf" class="sb-btn sb-btn-sm" download="report.pdf" target="_blank" title="ดาวน์โหลดไฟล์ PDF เก็บไว้ในเครื่อง" style="background:rgba(255,255,255,0.15); color:#ffffff; border:1px solid rgba(255,255,255,0.3); font-weight:600; padding:8px 14px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; text-decoration:none; cursor:pointer;">
+            <span class="material-symbols-rounded" style="font-size:18px;">download</span>
+            <span>ดาวน์โหลด</span>
+          </a>
+          <button type="button" id="btnClosePdfModal" class="sb-btn sb-btn-danger sb-btn-sm" title="ปิดหน้าต่าง PDF (Esc)" style="font-weight:700; padding:8px 14px; border-radius:8px; cursor:pointer;">
+            <span class="material-symbols-rounded" style="font-size:18px;">close</span>
+            <span>ปิด</span>
+          </button>
+        </div>
+      </div>
+      <div id="boxPdfNoticeBanner" style="background:#f0f9ff; border-bottom:1px solid #bae6fd; padding:8px 18px; font-size:0.83rem; color:#0369a1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-rounded" style="font-size:19px; color:#0284c7;">print</span>
+          <span>เอกสารพร้อมพิมพ์ทันที: กดปุ่ม <b>"พิมพ์เอกสาร (Print)"</b> หรือกดคีย์ลัด <b>Ctrl + P</b> เพื่อส่งคำสั่งพิมพ์</span>
+        </div>
+        <div style="font-size:0.78rem; color:#64748b;">(กด Esc หรือคลิกพื้นหลังเพื่อปิด)</div>
+      </div>
+      <div class="sb-pdf-body">
+        <div id="pdfPagesContainer" style="width:100%; height:100%; overflow-y:auto; padding:20px 10px; display:flex; flex-direction:column; align-items:center; gap:16px; background:#1e293b;">
+          <div id="pdfLoadingSpinner" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 20px; color:#ffffff; gap:14px;">
+            <div style="width:40px; height:40px; border:4px solid rgba(255,255,255,0.2); border-top-color:#38bdf8; border-radius:50%; animation:sbSpin 0.8s linear infinite;"></div>
+            <div style="font-size:0.95rem; font-weight:600; color:#bfdbfe;">กำลังเรนเดอร์เอกสาร PDF...</div>
+          </div>
+        </div>
+        <iframe id="iframePdfViewer" class="sb-pdf-frame" title="PDF Document Viewer" style="display:none;" aria-hidden="true"></iframe>
+        <iframe id="sbHiddenPrintIframe" style="position:fixed; right:0; bottom:0; width:0; height:0; border:none; visibility:hidden;" aria-hidden="true"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal จัดการ Google Form ผู้ปกครอง (Parent Health Google Form) -->
+  <div id="sbParentFormModalOverlay" class="sb-modal-overlay">
+    <div class="sb-modal-box" style="max-width: 580px;">
+      <div class="sb-modal-header" style="background: linear-gradient(135deg, #3730a3 0%, #1e40af 100%); color: white;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-rounded" style="font-size:24px;">qr_code_2</span>
+          <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Google Form สำหรับผู้ปกครอง</h3>
+        </div>
+        <button type="button" id="btnCloseParentFormModal" style="background:transparent; border:none; color:white; cursor:pointer;">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <div class="sb-modal-body" style="padding: 20px;">
+        <div id="boxParentFormNotCreated" style="display:none; text-align:center; padding: 20px 10px;">
+          <div style="width:64px; height:64px; border-radius:50%; background:#eff6ff; color:#1e40af; display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto;">
+            <span class="material-symbols-rounded" style="font-size:36px;">edit_note</span>
+          </div>
+          <h4 style="margin:0 0 8px 0; color:#1e293b; font-size:1.02rem; font-weight:700;">ยังไม่ได้สร้าง Google Form ในระบบ</h4>
+          <p style="margin:0 0 20px 0; color:#64748b; font-size:0.9rem; line-height:1.5;">
+            กดปุ่มด้านล่างเพื่อให้ระบบสร้าง Google Form อัตโนมัติ พร้อมหัวข้อคำถามสุขภาพ 14 รายการ และเชื่อมต่อเข้ากับฐานข้อมูลห้องพยาบาล
+          </p>
+          <button type="button" id="btnCreateParentForm" class="sb-btn sb-btn-primary" style="margin: 0 auto;">
+            <span class="material-symbols-rounded" style="font-size:20px;">rocket_launch</span>
+            <span>สร้าง Google Form ผู้ปกครองทันที (1-Click)</span>
+          </button>
+        </div>
+
+        <div id="boxParentFormActive" style="display:none;">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
+            <span class="material-symbols-rounded" style="color: #15803d; font-size:24px;">check_circle</span>
+            <div>
+              <strong style="color:#166534; font-size:0.9rem;">Google Form พร้อมใช้งาน & เชื่อมโยงระบบแล้ว</strong><br>
+              <small style="color:#15803d;">ผู้ปกครองสามารถสแกน QR Code หรือคลิกลิงก์เพื่อกรอกข้อมูลสุขภาพได้ทันที</small>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:center; margin-bottom:16px;">
+            <div style="background:white; padding:10px; border:2px solid #e2e8f0; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.05); margin-bottom:10px;">
+              <img id="imgParentFormQr" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23f8fafc' rx='8'/%3E%3Cpath d='M70 60h40v40H70z' fill='%23cbd5e1'/%3E%3C/svg%3E" alt="QR Code" style="width:180px; height:180px; display:block;">
+            </div>
+            <span style="font-size:0.8rem; color:#64748b; font-weight:600; display:inline-flex; align-items:center; gap:4px;"><span class="material-symbols-rounded" style="font-size:16px; color:#0284c7;">smartphone</span> สแกน QR Code บนมือถือเพื่อกรอกข้อมูล</span>
+          </div>
+
+          <div class="sb-form-group" style="margin-bottom:14px;">
+            <label class="sb-label">ลิงก์ส่งให้ผู้ปกครอง (Form Link)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="inputParentFormUrl" class="sb-input" readonly style="background:#f8fafc; font-size:0.85rem;">
+              <button type="button" id="btnCopyParentFormUrl" class="sb-btn sb-btn-secondary" style="flex-shrink:0;">
+                <span class="material-symbols-rounded" style="font-size:18px;">content_copy</span>
+                <span>คัดลอก</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+            <a id="linkOpenParentForm" href="#" target="_blank" class="sb-btn sb-btn-secondary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">open_in_new</span>
+              <span>เปิดดูฟอร์ม</span>
+            </a>
+            <a id="linkEditParentForm" href="#" target="_blank" class="sb-btn sb-btn-secondary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">settings</span>
+              <span>แก้ไขคำถามฟอร์ม</span>
+            </a>
+            <button type="button" id="btnSyncParentFormModal" class="sb-btn sb-btn-primary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">sync</span>
+              <span>ดึงและซิงค์คำตอบล่าสุด</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="sb-modal-footer">
+        <button type="button" id="btnCancelParentFormModal" class="sb-btn sb-btn-secondary">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal จัดการ Google Form ครูและบุคลากร (Personnel Health Google Form) -->
+  <div id="sbPersonnelFormModalOverlay" class="sb-modal-overlay">
+    <div class="sb-modal-box" style="max-width: 580px;">
+      <div class="sb-modal-header" style="background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); color: white;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-rounded" style="font-size:24px;">qr_code_2</span>
+          <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Google Form สุขภาพสำหรับครูและบุคลากร</h3>
+        </div>
+        <button type="button" id="btnClosePersonnelFormModal" style="background:transparent; border:none; color:white; cursor:pointer;">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <div class="sb-modal-body" style="padding: 20px;">
+        <div id="boxPersonnelFormNotCreated" style="display:none; text-align:center; padding: 20px 10px;">
+          <div style="width:64px; height:64px; border-radius:50%; background:#f0fdfa; color:#0f766e; display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto;">
+            <span class="material-symbols-rounded" style="font-size:36px;">clinical_notes</span>
+          </div>
+          <h4 style="margin:0 0 8px 0; color:#1e293b; font-size:1.02rem; font-weight:700;">ยังไม่ได้สร้าง Google Form บุคลากรในระบบ</h4>
+          <p style="margin:0 0 20px 0; color:#64748b; font-size:0.9rem; line-height:1.5;">
+            กดปุ่มด้านล่างเพื่อให้ระบบสร้าง Google Form อัตโนมัติ พร้อมหัวข้อคำถามสุขภาพ ประวัติการแพ้ และผู้ติดต่อฉุกเฉิน และเชื่อมต่อเข้ากับฐานข้อมูลห้องพยาบาล
+          </p>
+          <button type="button" id="btnCreatePersonnelForm" class="sb-btn sb-btn-primary" style="margin: 0 auto; background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);">
+            <span class="material-symbols-rounded" style="font-size:20px;">rocket_launch</span>
+            <span>สร้าง Google Form บุคลากรทันที (1-Click)</span>
+          </button>
+        </div>
+
+        <div id="boxPersonnelFormActive" style="display:none;">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
+            <span class="material-symbols-rounded" style="color: #15803d; font-size:24px;">check_circle</span>
+            <div>
+              <strong style="color:#166534; font-size:0.9rem;">Google Form พร้อมใช้งาน & เชื่อมโยงระบบแล้ว</strong><br>
+              <small style="color:#15803d;">ครูและบุคลากรสามารถสแกน QR Code หรือคลิกลิงก์เพื่อกรอกข้อมูลสุขภาพได้ทันที</small>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:center; margin-bottom:16px;">
+            <div style="background:white; padding:10px; border:2px solid #e2e8f0; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.05); margin-bottom:10px;">
+              <img id="imgPersonnelFormQr" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23f8fafc' rx='8'/%3E%3Cpath d='M70 60h40v40H70z' fill='%23cbd5e1'/%3E%3C/svg%3E" alt="QR Code" style="width:180px; height:180px; display:block;">
+            </div>
+            <span style="font-size:0.8rem; color:#64748b; font-weight:600; display:inline-flex; align-items:center; gap:4px;"><span class="material-symbols-rounded" style="font-size:16px; color:#0284c7;">smartphone</span> สแกน QR Code บนมือถือเพื่อกรอกข้อมูล</span>
+          </div>
+
+          <div class="sb-form-group" style="margin-bottom:14px;">
+            <label class="sb-label">ลิงก์ส่งให้ครูและบุคลากร (Form Link)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="inputPersonnelFormUrl" class="sb-input" readonly style="background:#f8fafc; font-size:0.85rem;">
+              <button type="button" id="btnCopyPersonnelFormUrl" class="sb-btn sb-btn-secondary" style="flex-shrink:0;">
+                <span class="material-symbols-rounded" style="font-size:18px;">content_copy</span>
+                <span>คัดลอก</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+            <a id="linkOpenPersonnelForm" href="#" target="_blank" class="sb-btn sb-btn-secondary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">open_in_new</span>
+              <span>เปิดดูฟอร์ม</span>
+            </a>
+            <a id="linkEditPersonnelForm" href="#" target="_blank" class="sb-btn sb-btn-secondary sb-btn-sm">
+              <span class="material-symbols-rounded" style="font-size:18px;">settings</span>
+              <span>แก้ไขคำถามฟอร์ม</span>
+            </a>
+            <button type="button" id="btnSyncPersonnelFormModal" class="sb-btn sb-btn-primary sb-btn-sm" style="background:#0f766e;">
+              <span class="material-symbols-rounded" style="font-size:18px;">sync</span>
+              <span>ดึงและซิงค์คำตอบล่าสุด</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="sb-modal-footer">
+        <button type="button" id="btnCancelPersonnelFormModal" class="sb-btn sb-btn-secondary">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับสแกนบาร์โค้ด / QR Code บัตรนักเรียน -->
+  <div id="modalScanCard" class="sb-modal-overlay" style="display:none; z-index:9999;">
+    <div class="sb-modal" style="max-width:480px;">
+      <div class="sb-modal-header" style="background:#f0f9ff; border-bottom:1px solid #bae6fd;">
+        <h3 class="sb-modal-title" style="color:#0369a1; display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-rounded">qr_code_scanner</span>
+          <span>สแกนบัตรนักเรียน</span>
+        </h3>
+        <button type="button" id="btnCloseScanCardModal" class="sb-modal-close">&times;</button>
+      </div>
+      <div class="sb-modal-body" style="text-align:center; padding:16px;">
+        <div style="font-size:0.85rem; color:#475569; margin-bottom:12px;">
+          หันบาร์โค้ดหรือ QR Code ด้านหลังบัตรเข้าหากล้อง (หรือใช้เครื่องอ่านบัตรแตะที่ช่องค้นหาได้โดยตรง)
+        </div>
+        <div id="readerStudentCard" style="width:100%; min-height:240px; background:#0f172a; border-radius:12px; overflow:hidden; margin:0 auto;"></div>
+        <div id="txtScanCardStatus" style="font-size:0.85rem; color:#0369a1; font-weight:600; margin-top:10px;">กำลังเตรียมกล้องสแกน...</div>
+      </div>
+      <div class="sb-modal-footer">
+        <button type="button" id="btnCancelScanCardModal" class="sb-btn sb-btn-secondary">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sbToastContainer" class="sb-toast-container"></div>
+
+  <!-- ========================================================================
+       FRONTEND JAVASCRIPT CONTROLLER
+       ======================================================================== -->
+    <script src="../../shared/sb-client.js"></script>
+    <script src="./api.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
