@@ -115,20 +115,31 @@ function mapAppRow(a: Record<string, unknown>, idx: number) {
   };
 }
 
-async function generateNextStaffId(sb: ReturnType<typeof getSupabase>): Promise<string> {
+function staffIdPrefixFor(department: string): { prefix: string; width: number } {
+  const d = String(department || "").trim();
+  if (d === "Oriental Culture Academy") return { prefix: "OCA", width: 5 };
+  if (d === "ชมรมนักร้องส่งเสริมศิลปิน") return { prefix: "K", width: 5 };
+  if (d.startsWith("มูลนิธิไทย-จีน")) return { prefix: "FD", width: 3 };
+  return { prefix: "SB", width: 3 };
+}
+
+async function generateNextStaffId(sb: ReturnType<typeof getSupabase>, department = ""): Promise<string> {
+  const { prefix, width } = staffIdPrefixFor(department);
   const { data } = await sb.from("teachers").select("teacher_id");
   const existing = new Set((data || []).map((r) => String(r.teacher_id || "").trim().toUpperCase()));
+  const re = new RegExp(`^${prefix}(\\d+)$`);
   let maxNum = 0;
   for (const id of existing) {
-    const m = id.match(/^SB(\d+)$/);
+    const m = id.match(re);
     if (m) {
       const n = parseInt(m[1], 10);
-      if (n > maxNum) maxNum = n;
+      // ignore out-of-range legacy outliers (e.g. SB1111) so new codes stay compact
+      if (n > maxNum && String(m[1]).length <= width) maxNum = n;
     }
   }
   let next = maxNum + 1;
-  while (existing.has(`SB${String(next).padStart(3, "0")}`)) next++;
-  return `SB${String(next).padStart(3, "0")}`;
+  while (existing.has(`${prefix}${String(next).padStart(width, "0")}`)) next++;
+  return `${prefix}${String(next).padStart(width, "0")}`;
 }
 
 Deno.serve(async (req) => {
@@ -283,7 +294,7 @@ Deno.serve(async (req) => {
       case "saveStaffBatch": {
         const item = (args[0] || {}) as Record<string, unknown>;
         const rawSid = String(item.staffId || "").trim();
-        const sid = rawSid || (await generateNextStaffId(sb));
+        const sid = rawSid || (await generateNextStaffId(sb, String(item.department || "")));
         if (sid.startsWith("APP-")) {
           const { error } = await sb
             .from("hr_job_applications")
@@ -350,7 +361,7 @@ Deno.serve(async (req) => {
         if (fetchErr) throw fetchErr;
         if (!appRow) return respond({ success: false, message: "ไม่พบข้อมูลใบสมัครงานในระบบ" });
         const raw = (appRow.raw_json || {}) as Record<string, unknown>;
-        const newSid = customStaffId || (await generateNextStaffId(sb));
+        const newSid = customStaffId || (await generateNextStaffId(sb, assignedDept || String(raw.department || "")));
         const deptFinal = assignedDept || String(raw.department || "ครูและบุคลากรทางการศึกษา").trim();
         const firstName = String(raw.firstName || appRow.applicant_name || "").trim();
         const lastName = String(raw.lastName || "").trim();
