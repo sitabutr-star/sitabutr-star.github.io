@@ -1,10 +1,11 @@
-const CACHE_NAME = 'sitabutr-star-v3';
+const CACHE_NAME = 'sitabutr-star-v4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './shared/sb-client.js',
   './shared/security.js',
+  './shared/theme-sky.css',
   './assets/campus-bg.webp',
   './assets/school-logo.png'
 ];

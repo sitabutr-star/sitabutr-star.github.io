@@ -1,0 +1,164 @@
+/* ============================================================================
+   Sitabutr Bamrung Unified Theme A: Royal Sky & Sunny Gold (60-30-10 + WCAG AA)
+   Shared across all 20 sub-apps without altering JS logic or DOM IDs.
+   ============================================================================ */
+
+:root {
+  --sita-bg: #f0f9ff;
+  --sita-surface: #ffffff;
+  --sita-border: #bae6fd;
+  --sita-border-soft: #e0f2fe;
+  --sita-royal: #1d4ed8;
+  --sita-royal-dark: #1e3a8a;
+  --sita-sky: #0284c7;
+  --sita-sky-light: #e0f2fe;
+  --sita-gold: #facc15;
+  --sita-text: #0f172a;
+  --sita-muted: #475569;
+}
+
+/* 60% Clean Sky Base */
+html,
+body {
+  background-color: var(--sita-bg) !important;
+  color: var(--sita-text);
+  overflow-x: hidden;
+}
+
+/* Harmonized Light-Sky Sub-Sidebars (Contrasts cleanly with Portal Royal Blue Sidebar) */
+.sidebar,
+.app-sidebar,
+aside.sidebar,
+aside.app-sidebar {
+  background: var(--sita-surface) !important;
+  background-image: none !important;
+  color: var(--sita-text) !important;
+  border-right: 1px solid var(--sita-border) !important;
+  box-shadow: 2px 0 12px rgba(2, 132, 199, 0.06) !important;
+}
+
+.sidebar .sidebar-header,
+.app-sidebar .sidebar-header,
+.sidebar .brand,
+.app-sidebar .brand {
+  border-bottom: 1px solid var(--sita-border-soft) !important;
+  color: var(--sita-royal-dark) !important;
+}
+
+.sidebar .nav-item,
+.sidebar .menu-item,
+.sidebar-menu a,
+.sidebar-menu button,
+.app-sidebar .menu-item,
+.app-sidebar .nav-link,
+.sita-nav .sita-nav-btn {
+  color: var(--sita-text) !important;
+  border-radius: 10px !important;
+}
+
+.sidebar .nav-item:hover,
+.sidebar .menu-item:hover,
+.sidebar-menu a:hover,
+.sidebar-menu button:hover,
+.app-sidebar .menu-item:hover,
+.app-sidebar .nav-link:hover,
+.sita-nav .sita-nav-btn:hover {
+  background: var(--sita-bg) !important;
+  color: var(--sita-royal) !important;
+}
+
+.sidebar .nav-item.active,
+.sidebar .menu-item.active,
+.sidebar-menu a.active,
+.sidebar-menu button.active,
+.app-sidebar .menu-item.active,
+.app-sidebar .nav-link.active,
+.sita-nav .sita-nav-btn.active {
+  background: var(--sita-sky-light) !important;
+  color: var(--sita-royal) !important;
+  font-weight: 700 !important;
+  border-left: 3px solid var(--sita-royal) !important;
+}
+
+/* Sub-app Top Headers (30% Secondary Structure — Royal Sky) */
+.app-header,
+.duty-top-navbar,
+.app-topbar,
+.sita-wall-header,
+.sita-header,
+.main-header,
+.sbt-main-header,
+.ui-top-header {
+  background: linear-gradient(135deg, var(--sita-royal-dark) 0%, var(--sita-royal) 55%, var(--sita-sky) 100%) !important;
+  color: #ffffff !important;
+  border-bottom: 2px solid var(--sita-gold) !important;
+}
+
+.app-header *,
+.duty-top-navbar *,
+.app-topbar *,
+.sita-wall-header *,
+.sita-header *,
+.main-header *,
+.sbt-main-header *,
+.ui-top-header * {
+  color: inherit;
+}
+
+/* Keep light/gold badges inside dark headers strictly high-contrast */
+.app-header .badge,
+.duty-top-navbar .badge,
+.app-topbar .badge,
+.sita-wall-header .badge,
+.main-header .badge {
+  color: var(--sita-text);
+}
+
+/* Cards & Surface Panels */
+.card,
+.panel,
+.panel-card,
+.sb-card,
+.stat-card,
+.kpi-card,
+.sb-kpi-card {
+  border-color: var(--sita-border) !important;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.06);
+}
+
+/* Primary Buttons & Active Pills (Royal -> Sky Blue + White Text) */
+.btn-primary,
+.sb-btn-primary,
+.sita-btn-primary,
+.tab-btn.active,
+.nav-tab.active,
+.sb-action-btn.active {
+  background: linear-gradient(135deg, var(--sita-royal) 0%, var(--sita-sky) 100%) !important;
+  border-color: var(--sita-royal) !important;
+  color: #ffffff !important;
+}
+
+/* Sunny Gold Accent Badges (WCAG Dark Text Lock) */
+.badge-gold,
+.sb-badge-amber,
+.sb-badge-yellow {
+  background-color: #fef08a !important;
+  color: #0f172a !important;
+  border-color: #facc15 !important;
+}
+
+/* Unified Table Header & Mobile Overflow Safety */
+table thead th {
+  background-color: var(--sita-bg) !important;
+  color: var(--sita-text) !important;
+  border-bottom-color: var(--sita-border) !important;
+}
+
+.table-responsive,
+.sb-table-responsive,
+.table-wrap,
+.table-container {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
