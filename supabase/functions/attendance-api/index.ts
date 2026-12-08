@@ -1,0 +1,858 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+function getSupabase() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } },
+  );
+}
+
+function normalizeStudentId(v: unknown): string {
+  let s = String(v ?? "").trim();
+  if (s.startsWith("'")) s = s.slice(1).trim();
+  if (/^\d+$/.test(s) && s.length < 5) s = s.padStart(5, "0");
+  return s;
+}
+
+function normalizeRoomName(str: unknown): string {
+  let s = String(str ?? "").trim();
+  s = s
+    .replace(/ประถมศึกษาปีที่\s*/g, "ป.")
+    .replace(/มัธยมศึกษาปีที่\s*/g, "ม.")
+    .replace(/อนุบาลปีที่\s*/g, "อ.")
+    .replace(/เตรียมอนุบาล/g, "เตรียมอนุบาล")
+    .replace(/\s+/g, "");
+  return s;
+}
+
+function normalizeTermName(str: unknown): string {
+  const s = String(str ?? "").trim();
+  if (!s) return "";
+  const m = s.match(/([12])/);
+  return m ? m[1] : s;
+}
+
+function formatToThaiDateString(isoDateStr: string): string {
+  if (!isoDateStr) return "";
+  if (isoDateStr.includes("/")) return isoDateStr;
+  const parts = isoDateStr.split("-");
+  if (parts.length !== 3) return isoDateStr;
+  const year = parseInt(parts[0], 10) + 543;
+  return `${parts[2]}/${parts[1]}/${year}`;
+}
+
+function parseIsoDate(dateStr: string): string {
+  if (!dateStr) return new Date().toISOString().slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) {
+    const [d, m, y] = dateStr.split("/");
+    let yr = parseInt(y, 10);
+    if (yr > 2400) yr -= 543;
+    return `${yr}-${m}-${d}`;
+  }
+  return dateStr;
+}
+
+function getRoomSortKey(roomName: string): number {
+  const s = String(roomName || "").trim();
+  let base = 900;
+  if (s.includes("เตรียม")) base = 100;
+  else if (s.startsWith("อ.")) base = 200;
+  else if (s.startsWith("ป.")) base = 300;
+  else if (s.startsWith("ม.")) base = 400;
+  const nums = s.match(/\d+/g) || ["0", "0"];
+  const grade = parseInt(nums[0] || "0", 10);
+  const roomNo = parseInt(nums[1] || "0", 10);
+  return base * 1000 + grade * 100 + roomNo;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  try {
+    const body = await req.json();
+    const action = String(body?.action || "");
+    const args = Array.isArray(body?.args) ? body.args : [];
+    const sb = getSupabase();
+
+    const getRoomsList = async (): Promise<string[]> => {
+      const { data, error } = await sb.from("students").select("room");
+      if (error) throw error;
+      const set = new Set<string>();
+      for (const r of data || []) {
+        const rm = String(r.room || "").trim();
+        if (rm) set.add(rm);
+      }
+      return Array.from(set).sort((a, b) => getRoomSortKey(a) - getRoomSortKey(b));
+    };
+
+    const getStudentsByRoom = async (roomName: string) => {
+      const { data, error } = await sb
+        .from("students")
+        .select("student_id, seat_no, prefix, first_name, last_name")
+        .eq("room", String(roomName || "").trim())
+        .order("seat_no", { ascending: true });
+      if (error) throw error;
+      return (data || []).map((s) => ({
+        id: normalizeStudentId(s.student_id),
+        number: Number(s.seat_no) || 0,
+        name: `${s.prefix || ""}${s.first_name || ""} ${s.last_name || ""}`.trim(),
+        curriculumId: "",
+      }));
+    };
+
+    const getSubjectsList = async (): Promise<string[]> => {
+      const { data, error } = await sb.from("room_subjects").select("subject_name");
+      if (error) throw error;
+      const set = new Set<string>();
+      for (const r of data || []) {
+        const n = String(r.subject_name || "").trim();
+        if (n) set.add(n);
+      }
+      return Array.from(set).sort((a, b) => a.localeCompare(b, "th"));
+    };
+
+    const getTeachersList = async (): Promise<string[]> => {
+      const { data: rsData } = await sb.from("room_subjects").select("teacher_name");
+      const set = new Set<string>();
+      for (const r of rsData || []) {
+        const raw = String(r.teacher_name || "");
+        for (const part of raw.split(",")) {
+          const t = part.trim();
+          if (t) set.add(t);
+        }
+      }
+      if (set.size === 0) {
+        const { data: tData } = await sb.from("teachers").select("full_name");
+        for (const t of tData || []) {
+          const n = String(t.full_name || "").trim();
+          if (n) set.add(n);
+        }
+      }
+      return Array.from(set).sort((a, b) => a.localeCompare(b, "th"));
+    };
+
+    const getSubjectsByRoom = async (roomName: string) => {
+      const rm = String(roomName || "").trim();
+      if (!rm) return [];
+      const { data, error } = await sb
+        .from("room_subjects")
+        .select("subject_code, subject_name, category")
+        .eq("room", rm);
+      if (error) throw error;
+      const seen = new Set<string>();
+      const out: { code: string; label: string; category: string }[] = [];
+      for (const r of data || []) {
+        const code = String(r.subject_code || "").trim();
+        const name = String(r.subject_name || "").trim();
+        const key = (code || name).toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        const label = code && name && code !== name ? `${code} ${name}` : name || code;
+        out.push({
+          code: code || name,
+          label,
+          category: String(r.category || "พื้นฐาน"),
+        });
+      }
+      return out;
+    };
+
+    const getStudentsAndAttendance = async (
+      roomName: string,
+      dateStr: string,
+      mode: string,
+      subject: string,
+      teacher: string,
+      period: string,
+    ) => {
+      const students = await getStudentsByRoom(roomName);
+      const isoDate = parseIsoDate(dateStr);
+      const m = mode === "subject" ? "subject" : "homeroom";
+      let q = sb
+        .from("attendance_records")
+        .select("student_id, status, note, lesson_topic, period")
+        .eq("room", String(roomName || "").trim())
+        .eq("record_date", isoDate)
+        .eq("mode", m);
+      if (m === "subject") {
+        if (subject) q = q.eq("subject", String(subject).trim());
+        if (teacher) q = q.eq("teacher", String(teacher).trim());
+        if (period !== undefined && period !== null) q = q.eq("period", String(period).trim());
+      }
+      const { data, error } = await q;
+      if (error) throw error;
+      const attendanceRecords: Record<string, { status: string; remark: string }> = {};
+      let content = "";
+      for (const row of data || []) {
+        attendanceRecords[normalizeStudentId(row.student_id)] = {
+          status: String(row.status || ""),
+          remark: String(row.note || ""),
+        };
+        if (row.lesson_topic) content = String(row.lesson_topic);
+      }
+      return {
+        students,
+        attendanceRecords,
+        period: period || "",
+        content,
+      };
+    };
+
+    switch (action) {
+      case "getInitialData": {
+        const [rooms, subjects, teachers] = await Promise.all([
+          getRoomsList(),
+          getSubjectsList(),
+          getTeachersList(),
+        ]);
+        return json({
+          ok: true,
+          result: {
+            rooms,
+            subjects,
+            teachers,
+            webAppUrl: "./teacher-grades.html",
+          },
+        });
+      }
+
+      case "getRoomsList":
+        return json({ ok: true, result: await getRoomsList() });
+
+      case "getStudentsList":
+      case "getStudentsByRoom":
+        return json({ ok: true, result: await getStudentsByRoom(String(args[0] || "")) });
+
+      case "getSubjectsList":
+        return json({ ok: true, result: await getSubjectsList() });
+
+      case "getSubjectsByRoom":
+        return json({ ok: true, result: await getSubjectsByRoom(String(args[0] || "")) });
+
+      case "getTeachersList":
+        return json({ ok: true, result: await getTeachersList() });
+
+      case "getStudentsAndAttendance":
+        return json({
+          ok: true,
+          result: await getStudentsAndAttendance(
+            String(args[0] || ""),
+            String(args[1] || ""),
+            String(args[2] || "homeroom"),
+            String(args[3] || ""),
+            String(args[4] || ""),
+            String(args[5] || ""),
+          ),
+        });
+
+      case "submitAttendance":
+      case "saveAttendanceData": {
+        const list = Array.isArray(args[0]) ? args[0] : [];
+        if (list.length === 0) return json({ ok: true, result: { status: "success" } });
+        const first = list[0];
+        const isoDate = parseIsoDate(String(first.date || ""));
+        const thaiDate = formatToThaiDateString(isoDate);
+        const mode = first.mode === "subject" ? "subject" : "homeroom";
+        const room = String(first.roomId || "").trim();
+        const subject = String(first.subject || (mode === "subject" ? "" : "โฮมรูม")).trim();
+        const teacher = String(first.teacher || "").trim();
+        const period = mode === "subject" ? String(first.period || "").trim() : "";
+
+        // Delete existing matching batch so re-saving updates cleanly
+        let del = sb
+          .from("attendance_records")
+          .delete()
+          .eq("record_date", isoDate)
+          .eq("mode", mode)
+          .eq("room", room)
+          .eq("subject", subject)
+          .eq("teacher", teacher);
+        if (mode === "subject") del = del.eq("period", period);
+        await del;
+
+        const rows = list.map((item: Record<string, unknown>) => ({
+          record_date: isoDate,
+          record_time: thaiDate,
+          mode,
+          subject: String(item.subject || subject),
+          teacher: String(item.teacher || teacher),
+          room: String(item.roomId || room),
+          student_id: normalizeStudentId(item.studentId),
+          student_no: Number(item.studentNumber) || 0,
+          student_name: String(item.studentName || ""),
+          status: String(item.status || "มา"),
+          note: String(item.remark || ""),
+          period: mode === "subject" ? String(item.period || period) : "",
+          lesson_topic: mode === "subject" ? String(item.content || "") : "",
+        }));
+
+        const { error } = await sb.from("attendance_records").insert(rows);
+        if (error) throw error;
+
+        await sb.from("activity_logs").insert({
+          role: "Attendance",
+          user_id: teacher || "attendance",
+          user_name: teacher || "เช็คชื่อนักเรียน",
+          action: "submitAttendance",
+          detail: `${room} | ${mode} | ${subject} | ${rows.length} คน`,
+        });
+
+        return json({ ok: true, result: { status: "success" } });
+      }
+
+      case "getDailyReportData": {
+        const roomId = String(args[0] || "");
+        const dateStr = String(args[1] || "");
+        const subject = String(args[2] || "");
+        const teacher = String(args[3] || "");
+        const res = await getStudentsAndAttendance(roomId, dateStr, "subject", subject, teacher, "");
+        return json({
+          ok: true,
+          result: {
+            roomId,
+            dateStr: formatToThaiDateString(dateStr),
+            subject,
+            teacher,
+            period: res.period,
+            content: res.content,
+            attendance: res.attendanceRecords,
+            students: res.students,
+          },
+        });
+      }
+
+      case "getAcademicYearReportData": {
+        const roomId = String(args[0] || "").trim();
+        const students = await getStudentsByRoom(roomId);
+        const { data, error } = await sb
+          .from("attendance_records")
+          .select("*")
+          .eq("room", roomId)
+          .eq("mode", "subject")
+          .order("record_date", { ascending: true });
+        if (error) throw error;
+
+        const lessonsMap: Record<string, {
+          date: string;
+          period: string;
+          subject: string;
+          teacher: string;
+          content: string;
+          total: number;
+          absentCount: number;
+          absentees: { number: string; name: string }[];
+        }> = {};
+
+        for (const row of data || []) {
+          const dStr = formatToThaiDateString(String(row.record_date));
+          const key = `${dStr}|||${row.period || ""}|||${row.subject || ""}|||${row.teacher || ""}|||${row.lesson_topic || ""}`;
+          if (!lessonsMap[key]) {
+            lessonsMap[key] = {
+              date: dStr,
+              period: String(row.period || ""),
+              subject: String(row.subject || ""),
+              teacher: String(row.teacher || ""),
+              content: String(row.lesson_topic || ""),
+              total: 0,
+              absentCount: 0,
+              absentees: [],
+            };
+          }
+          lessonsMap[key].total++;
+          if (row.status === "ขาด") {
+            lessonsMap[key].absentCount++;
+            lessonsMap[key].absentees.push({
+              number: String(row.student_no || ""),
+              name: String(row.student_name || ""),
+            });
+          }
+        }
+        return json({
+          ok: true,
+          result: {
+            roomName: roomId,
+            totalStudents: students.length,
+            lessons: Object.values(lessonsMap),
+          },
+        });
+      }
+
+      case "getDailySummaryReportData": {
+        const roomName = String(args[0] || "").trim();
+        const dateStr = String(args[1] || "");
+        const isoDate = parseIsoDate(dateStr);
+        const targetDateStr = formatToThaiDateString(isoDate);
+        const students = await getStudentsByRoom(roomName);
+        const { data, error } = await sb
+          .from("attendance_records")
+          .select("*")
+          .eq("room", roomName)
+          .eq("record_date", isoDate)
+          .eq("mode", "subject");
+        if (error) throw error;
+
+        const lessonsMap: Record<string, {
+          period: string;
+          subject: string;
+          teacher: string;
+          content: string;
+          total: number;
+          absentCount: number;
+          absentees: { number: string; name: string }[];
+        }> = {};
+        const debugRows: unknown[] = [];
+
+        for (const row of data || []) {
+          debugRows.push({
+            date: targetDateStr,
+            mode: "รายวิชา",
+            subject: row.subject,
+            teacher: row.teacher,
+            room: row.room,
+            status: row.status,
+            period: row.period,
+            content: row.lesson_topic,
+          });
+          const key = `${row.period || ""}|||${row.subject || ""}|||${row.teacher || ""}|||${row.lesson_topic || ""}`;
+          if (!lessonsMap[key]) {
+            lessonsMap[key] = {
+              period: String(row.period || ""),
+              subject: String(row.subject || ""),
+              teacher: String(row.teacher || ""),
+              content: String(row.lesson_topic || ""),
+              total: 0,
+              absentCount: 0,
+              absentees: [],
+            };
+          }
+          lessonsMap[key].total++;
+          if (row.status === "ขาด") {
+            lessonsMap[key].absentCount++;
+            lessonsMap[key].absentees.push({
+              number: String(row.student_no || ""),
+              name: String(row.student_name || ""),
+            });
+          }
+        }
+
+        const lessons = Object.values(lessonsMap).sort((a, b) => {
+          const n = (s: string) => {
+            const m = s.match(/\d+/);
+            return m ? parseInt(m[0], 10) : 999;
+          };
+          return n(a.period) - n(b.period);
+        });
+
+        return json({
+          ok: true,
+          result: {
+            roomName,
+            dateStr: targetDateStr,
+            totalStudents: students.length,
+            lessons,
+            debugRows,
+          },
+        });
+      }
+
+      case "getGradeInitData": {
+        const rooms = await getRoomsList();
+        const currentYear = new Date().getFullYear() + 543;
+        const { data, error } = await sb
+          .from("room_subjects")
+          .select("room, subject_code, subject_name, category");
+        if (error) throw error;
+        const seen = new Set<string>();
+        const subjects: {
+          code: string;
+          name: string;
+          category: string;
+          curriculumId: string;
+          gradeLevel: string;
+          programName: string;
+        }[] = [];
+        for (const r of data || []) {
+          const code = String(r.subject_code || r.subject_name || "").trim();
+          const name = String(r.subject_name || code).trim();
+          if (!code || seen.has(code)) continue;
+          seen.add(code);
+          subjects.push({
+            code,
+            name,
+            category: String(r.category || "พื้นฐาน"),
+            curriculumId: "",
+            gradeLevel: String(r.room || ""),
+            programName: "",
+          });
+        }
+        return json({ ok: true, result: { rooms, subjects, currentYear } });
+      }
+
+      case "getStudentGrades": {
+        const roomName = String(args[0] || "").trim();
+        const subjectCode = String(args[1] || "").trim();
+        const academicYear = String(args[2] || "").trim();
+        const students = await getStudentsByRoom(roomName);
+        const { data, error } = await sb
+          .from("student_grades")
+          .select("*")
+          .eq("academic_year", academicYear)
+          .eq("room", roomName)
+          .eq("subject_code", subjectCode);
+        if (error) throw error;
+        const gradesMap: Record<string, unknown> = {};
+        for (const row of data || []) {
+          const sc = (row.scores || {}) as Record<string, unknown>;
+          gradesMap[normalizeStudentId(row.student_id)] = {
+            category: row.category || "พื้นฐาน",
+            t1_collect: sc.t1_collect ?? "",
+            t1_exam: sc.t1_exam ?? "",
+            t2_collect: sc.t2_collect ?? "",
+            t2_exam: sc.t2_exam ?? "",
+            remedial_result: row.grade_result || "",
+          };
+        }
+        return json({
+          ok: true,
+          result: {
+            students,
+            gradesMap,
+            curriculumMap: {},
+            studentSubjectMap: {},
+          },
+        });
+      }
+
+      case "saveStudentGrades": {
+        const roomName = String(args[0] || "").trim();
+        const subjectCode = String(args[1] || "").trim();
+        const academicYear = String(args[2] || "").trim();
+        const gradeLevel = String(args[3] || "").trim();
+        const category = String(args[4] || "พื้นฐาน").trim();
+        const records = Array.isArray(args[5]) ? args[5] : [];
+        if (!roomName || !subjectCode || !academicYear || records.length === 0) {
+          return json({ ok: false, error: "ข้อมูลไม่ครบถ้วน" }, 400);
+        }
+        const rows = records.map((r: Record<string, unknown>) => {
+          const t1c = r.t1_collect !== "" && r.t1_collect !== undefined ? Number(r.t1_collect) : 0;
+          const t1e = r.t1_exam !== "" && r.t1_exam !== undefined ? Number(r.t1_exam) : 0;
+          const t2c = r.t2_collect !== "" && r.t2_collect !== undefined ? Number(r.t2_collect) : 0;
+          const t2e = r.t2_exam !== "" && r.t2_exam !== undefined ? Number(r.t2_exam) : 0;
+          return {
+            academic_year: academicYear,
+            room: roomName,
+            subject_code: subjectCode,
+            grade_level: gradeLevel,
+            category,
+            student_id: normalizeStudentId(r.studentId),
+            scores: {
+              t1_collect: r.t1_collect ?? "",
+              t1_exam: r.t1_exam ?? "",
+              t2_collect: r.t2_collect ?? "",
+              t2_exam: r.t2_exam ?? "",
+            },
+            total_score: t1c + t1e + t2c + t2e,
+            grade_result: String(r.remedial_result || ""),
+            updated_at: new Date().toISOString(),
+          };
+        });
+        const { error } = await sb
+          .from("student_grades")
+          .upsert(rows, { onConflict: "academic_year,room,subject_code,category,student_id" });
+        if (error) throw error;
+        return json({ ok: true, result: { status: "success", saved: rows.length } });
+      }
+
+      case "getCurriculumByGrade": {
+        const gradeName = String(args[0] || "").trim();
+        const list = await getSubjectsByRoom(gradeName);
+        if (list.length === 0) {
+          return json({
+            ok: true,
+            result: { status: "empty", message: "ไม่พบรายวิชาสำหรับห้องเรียนนี้" },
+          });
+        }
+        const subjects = list.map((s, idx) => ({
+          itemId: `RS_${idx + 1}`,
+          curriculumId: gradeName,
+          category: s.category,
+          subjectCodeS1: s.code,
+          subjectNameS1: s.label,
+          sortOrder: idx + 1,
+        }));
+        return json({ ok: true, result: { status: "success", subjects } });
+      }
+
+      case "getPP5DataWithGrades": {
+        const roomName = String(args[0] || "").trim();
+        const subjectCode = String(args[1] || "").trim();
+        const term = String(args[2] || "").trim();
+        const students = await getStudentsByRoom(roomName);
+        const [{ data: gradesData }, { data: evalData }] = await Promise.all([
+          sb.from("student_grades").select("*").eq("room", roomName).eq("subject_code", subjectCode),
+          sb
+            .from("pp5_evaluations")
+            .select("*")
+            .eq("room", roomName)
+            .eq("subject_code", subjectCode)
+            .eq("term", term),
+        ]);
+        const gMap: Record<string, Record<string, unknown>> = {};
+        for (const g of gradesData || []) gMap[normalizeStudentId(g.student_id)] = g;
+        const eMap: Record<string, Record<string, unknown>> = {};
+        for (const ev of evalData || []) {
+          eMap[normalizeStudentId(ev.student_id)] = (ev.eval_data || {}) as Record<string, unknown>;
+        }
+        const mapped = students.map((stu) => {
+          const g = gMap[stu.id];
+          const sc = (g?.scores || {}) as Record<string, unknown>;
+          const mid = sc.t1_collect ?? "";
+          const fin = sc.t2_collect ?? "";
+          const tot =
+            mid !== "" || fin !== ""
+              ? (Number(mid) || 0) + (Number(fin) || 0)
+              : "";
+          return {
+            id: stu.id,
+            number: stu.number,
+            name: stu.name,
+            grades: {
+              midterm: mid,
+              midexam: sc.t1_exam ?? "",
+              final: fin,
+              total: tot,
+              grade: String(g?.grade_result || ""),
+            },
+            evals: eMap[stu.id] || {},
+          };
+        });
+        return json({ ok: true, result: { status: "success", students: mapped } });
+      }
+
+      case "savePP5EvaluationSingle": {
+        const roomName = String(args[0] || "").trim();
+        const subjectCode = String(args[1] || "").trim();
+        const term = String(args[2] || "").trim();
+        const evalType = String(args[3] || "all").trim();
+        const evalsData = (args[4] || {}) as Record<string, unknown>;
+
+        const { data: existing } = await sb
+          .from("pp5_evaluations")
+          .select("student_id, eval_data")
+          .eq("room", roomName)
+          .eq("subject_code", subjectCode)
+          .eq("term", term)
+          .eq("eval_type", "all");
+        const exMap: Record<string, Record<string, unknown>> = {};
+        for (const row of existing || []) {
+          exMap[normalizeStudentId(row.student_id)] = (row.eval_data || {}) as Record<string, unknown>;
+        }
+
+        const upserts = Object.entries(evalsData).map(([sid, val]) => {
+          const id = normalizeStudentId(sid);
+          const merged = { ...(exMap[id] || {}), [evalType]: val };
+          return {
+            room: roomName,
+            subject_code: subjectCode,
+            term,
+            eval_type: "all",
+            student_id: id,
+            eval_data: merged,
+            updated_at: new Date().toISOString(),
+          };
+        });
+        if (upserts.length > 0) {
+          const { error } = await sb
+            .from("pp5_evaluations")
+            .upsert(upserts, { onConflict: "room,subject_code,term,eval_type,student_id" });
+          if (error) throw error;
+        }
+        return json({ ok: true, result: { status: "success" } });
+      }
+
+      case "getStudentCommentsData": {
+        const roomName = String(args[0] || "").trim();
+        const term = normalizeTermName(args[1]);
+        const cleanRoom = normalizeRoomName(roomName);
+        const students = await getStudentsByRoom(roomName);
+        const { data, error } = await sb
+          .from("student_comments")
+          .select("*")
+          .eq("room", cleanRoom);
+        if (error) throw error;
+
+        const teacherMap: Record<string, unknown> = {};
+        const allTeacherMap: Record<string, Record<string, unknown>> = {};
+        const parentMap: Record<string, unknown> = {};
+        const allParentMap: Record<string, Record<string, unknown>> = {};
+
+        for (const row of data || []) {
+          const sId = normalizeStudentId(row.student_id);
+          const rTerm = normalizeTermName(row.term);
+          if (row.teacher_comment && Object.keys(row.teacher_comment).length > 0) {
+            if (!allTeacherMap[sId]) allTeacherMap[sId] = {};
+            allTeacherMap[sId][rTerm] = row.teacher_comment;
+            if (!term || rTerm === term) teacherMap[sId] = row.teacher_comment;
+          }
+          if (row.parent_comment && Object.keys(row.parent_comment).length > 0) {
+            if (!allParentMap[sId]) allParentMap[sId] = {};
+            allParentMap[sId][rTerm] = row.parent_comment;
+            if (!term || rTerm === term) parentMap[sId] = row.parent_comment;
+          }
+        }
+        return json({
+          ok: true,
+          result: {
+            status: "success",
+            students,
+            teacherComments: teacherMap,
+            allTeacherComments: allTeacherMap,
+            parentComments: parentMap,
+            allParentComments: allParentMap,
+          },
+        });
+      }
+
+      case "saveTeacherComments": {
+        const roomName = String(args[0] || "").trim();
+        const cleanRoom = normalizeRoomName(roomName);
+        const termStr = normalizeTermName(args[1]);
+        const records = Array.isArray(args[2]) ? args[2] : [];
+        const now = new Date().toLocaleString("th-TH");
+
+        const { data: existing } = await sb
+          .from("student_comments")
+          .select("student_id, parent_comment")
+          .eq("room", cleanRoom)
+          .eq("term", termStr);
+        const pMap: Record<string, unknown> = {};
+        for (const r of existing || []) pMap[normalizeStudentId(r.student_id)] = r.parent_comment || {};
+
+        const upserts = records.map((rec: Record<string, unknown>) => {
+          const sId = normalizeStudentId(rec.studentId);
+          return {
+            room: cleanRoom,
+            term: termStr,
+            student_id: sId,
+            teacher_comment: { ...rec, studentId: sId, room: roomName, term: termStr, lastUpdated: now },
+            parent_comment: pMap[sId] || {},
+            updated_at: new Date().toISOString(),
+          };
+        });
+        if (upserts.length > 0) {
+          const { error } = await sb
+            .from("student_comments")
+            .upsert(upserts, { onConflict: "room,term,student_id" });
+          if (error) throw error;
+        }
+        return json({ ok: true, result: { status: "success", savedCount: records.length } });
+      }
+
+      case "saveParentComment": {
+        const sId = normalizeStudentId(args[0]);
+        const roomName = String(args[1] || "").trim();
+        const cleanRoom = normalizeRoomName(roomName);
+        const termStr = normalizeTermName(args[2]);
+        const parentData = (args[3] || {}) as Record<string, unknown>;
+        const now = new Date().toLocaleString("th-TH");
+
+        const { data: existing } = await sb
+          .from("student_comments")
+          .select("teacher_comment")
+          .eq("room", cleanRoom)
+          .eq("term", termStr)
+          .eq("student_id", sId)
+          .maybeSingle();
+
+        const { error } = await sb.from("student_comments").upsert(
+          {
+            room: cleanRoom,
+            term: termStr,
+            student_id: sId,
+            teacher_comment: existing?.teacher_comment || {},
+            parent_comment: {
+              ...parentData,
+              studentId: sId,
+              room: roomName,
+              term: termStr,
+              timestamp: now,
+            },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "room,term,student_id" },
+        );
+        if (error) throw error;
+        return json({ ok: true, result: { status: "success" } });
+      }
+
+      case "getParentFormSettings": {
+        const { data } = await sb
+          .from("attendance_settings")
+          .select("value")
+          .eq("key", "PARENT_FORM_URL")
+          .maybeSingle();
+        const formUrl = data?.value || "";
+        return json({
+          ok: true,
+          result: {
+            status: "success",
+            hasForm: Boolean(formUrl && formUrl.startsWith("http")),
+            formUrl,
+            formId: "",
+          },
+        });
+      }
+
+      case "saveParentFormUrl": {
+        const cleanUrl = String(args[0] || "").trim();
+        const { error } = await sb
+          .from("attendance_settings")
+          .upsert({ key: "PARENT_FORM_URL", value: cleanUrl, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        return json({ ok: true, result: { status: "success", formUrl: cleanUrl } });
+      }
+
+      case "setupParentGoogleForm": {
+        const { data } = await sb
+          .from("attendance_settings")
+          .select("value")
+          .eq("key", "PARENT_FORM_URL")
+          .maybeSingle();
+        return json({
+          ok: true,
+          result: {
+            success: true,
+            status: "success",
+            url: data?.value || "",
+            formUrl: data?.value || "",
+            message: "ระบบบันทึกข้อมูลลงฐานข้อมูลกลาง Supabase โดยตรงแล้ว",
+          },
+        });
+      }
+
+      default:
+        return json({ ok: false, error: `Unknown action: ${action}` }, 400);
+    }
+  } catch (err) {
+    const msg = err && typeof err === "object" && "message" in err
+      ? String((err as { message: unknown }).message)
+      : JSON.stringify(err);
+    return json({ ok: false, error: msg }, 500);
+  }
+});

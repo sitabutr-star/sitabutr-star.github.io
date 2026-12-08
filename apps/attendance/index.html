@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ระบบเช็คชื่อนักเรียน - โรงเรียนสีตบุตรบำรุง</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/th.js"></script>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation Menu -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="school-logo-container">
+                    <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียนสีตบุตรบำรุง" class="school-logo">
+                </div>
+                <div>
+                    <h2 class="app-title-main">ระบบเช็คชื่อนักเรียน</h2>
+                    <p class="school-subtitle">โรงเรียนสีตบุตรบำรุง</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="menu-item active" id="nav-mode-link">
+                    <i class="fa-solid fa-house"></i>
+                    <span>หน้าแรก (เลือกโหมด)</span>
+                </div>
+                <div class="menu-item" id="nav-homeroom-link">
+                    <i class="fa-solid fa-users-rays"></i>
+                    <span>เช็คชื่อโฮมรูม</span>
+                </div>
+                <div class="menu-item" id="nav-subject-link">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>เช็คชื่อรายวิชา</span>
+                </div>
+                <div class="menu-item" id="nav-pp5-c1-link">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>คุณลักษณะอันพึงประสงค์</span>
+                </div>
+                <div class="menu-item" id="nav-pp5-c2-link">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>อ่าน คิดวิเคราะห์ เขียน</span>
+                </div>
+                <div class="menu-item" id="nav-pp5-c3-link">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>สมรรถนะสำคัญของผู้เรียน</span>
+                </div>
+                <div class="menu-item" id="nav-student-comments-link">
+                    <i class="fa-solid fa-comment-dots"></i>
+                    <span>ความคิดเห็นเกี่ยวกับนักเรียน</span>
+                </div>
+                <div class="menu-item" id="nav-grades-link" onclick="openGradesPortal()" style="border-top: 1px solid rgba(255,255,255,0.15); margin-top: 8px; padding-top: 14px;">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>กรอกคะแนน</span>
+                </div>
+            </nav>
+
+
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-workspace">
+            <!-- Header section inside Main content -->
+            <section class="workspace-header">
+                <div class="page-info">
+                    <h1 id="main-heading-text"><i class="fa-solid fa-chart-line"></i> แผงควบคุมระบบเช็คชื่อ</h1>
+                    <p id="main-subheading-text">ยินดีต้อนรับสู่ระบบเช็คชื่อนักเรียน โรงเรียนสีตบุตรบำรุง</p>
+                </div>
+                <div class="header-actions">
+                    <div class="date-badge">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span id="currentDate"></span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btnHomeHeader" style="display: none;">
+                        <i class="fa-solid fa-house"></i> กลับหน้าแรก
+                    </button>
+                </div>
+            </section>
+
+            <!-- Dashboard Stats Cards row (ซ่อนตามความต้องการของผู้ใช้) -->
+            <section class="dashboard-stats" style="display: none;">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" style="color: var(--status-present);">Active</span>
+                        <span class="stat-label">สถานะฐานข้อมูล Sheets</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-school"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value">ม.1 - ม.6</span>
+                        <span class="stat-label">ระดับชั้นเรียนทั้งหมด</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-database"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" style="color: var(--primary-blue);">Connected</span>
+                        <span class="stat-label">การซิงค์ฐานข้อมูล Sheets</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Card panels container -->
+            <div id="content-container" style="width: 100%;">
+                
+                <!-- Loading Screen -->
+                <div id="loading" class="glass-panel" style="display: none;">
+                    <div class="loading-wrapper">
+                        <div class="spinner"></div>
+                        <p style="font-weight: 500; color: var(--primary-navy);">กำลังโหลดข้อมูลจาก Google Sheets...</p>
+                    </div>
+                </div>
+                
+                <!-- Select Mode Section -->
+                <div id="mode-section" class="glass-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-clipboard-user"></i> กรุณาเลือกโหมดการเช็คชื่อเข้าเรียน</h2>
+                    </div>
+                    <div class="mode-selection-container">
+                        <button id="btn-mode-homeroom" class="btn-glass-mode mode-homeroom">
+                            <div class="mode-icon-circle"><i class="fa-solid fa-users-rays"></i></div>
+                            <h3>เช็คชื่อโฮมรูม (ครูประจำชั้น)</h3>
+                            <p>เช็คชื่อนักเรียน in the morning, has custom holiday option for room.</p>
+                        </button>
+                        <button id="btn-mode-subject" class="btn-glass-mode mode-subject">
+                            <div class="mode-icon-circle"><i class="fa-solid fa-book-open"></i></div>
+                            <h3>เช็คชื่อรายวิชา (ครูผู้สอน)</h3>
+                            <p>บันทึกชื่อวิชา คาบเรียนที่สอน และพิมพ์รายงานประจำวัน/รายงานสะสมปีการศึกษา</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Setup Form -->
+                <div id="setup-section" class="glass-panel" style="display: none;">
+                    <div class="panel-header">
+                        <h2 id="setup-title"><i class="fa-solid fa-sliders"></i> ตั้งค่าการเช็คชื่อ</h2>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="attendanceDate">วันที่ทำการเช็คชื่อ:</label>
+                            <input type="text" id="attendanceDate" class="form-control" placeholder="เลือกวันที่">
+                        </div>
+                        <div class="form-group">
+                            <label for="roomSelect">ระดับชั้น / ห้องเรียน:</label>
+                            <select id="roomSelect" class="form-control">
+                                <option value="">-- กรุณาเลือกห้องเรียน --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Extra fields for subject mode -->
+                    <div id="subject-fields" style="display: none; margin-bottom: 20px; display: flex; flex-direction: column; gap: 20px;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="subjectSelect">รายวิชา:</label>
+                                <select id="subjectSelect" class="form-control">
+                                    <option value="">-- กรุณาเลือกรายวิชา --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="teacherSelect">ครูผู้สอน:</label>
+                                <select id="teacherSelect" class="form-control">
+                                    <option value="">-- กรุณาเลือกครูผู้สอน --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>คาบเรียนที่สอน (เลือกได้มากกว่า 1 คาบ):</label>
+                            <div class="period-chips-grid">
+                                <div class="period-chip" data-period="1">คาบ 1</div>
+                                <div class="period-chip" data-period="2">คาบ 2</div>
+                                <div class="period-chip" data-period="3">คาบ 3</div>
+                                <div class="period-chip" data-period="4">คาบ 4</div>
+                                <div class="period-chip" data-period="5">คาบ 5</div>
+                                <div class="period-chip" data-period="6">คาบ 6</div>
+                                <div class="period-chip" data-period="7">คาบ 7</div>
+                                <div class="period-chip" data-period="8">คาบ 8</div>
+                                <div class="period-chip" data-period="9">คาบ 9</div>
+                                <div class="period-chip" data-period="10">คาบ 10</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="teachingContent">เนื้อหาการสอน / หัวข้อการเรียนรู้:</label>
+                            <input type="text" id="teachingContent" class="form-control" placeholder="ระบุเนื้อหาการสอน เช่น บทที่ 1 การเขียนโปรแกรมเบื้องต้น">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                        <button id="loadStudentsBtn" class="btn btn-primary" style="width: 100%; height: 48px;">
+                            <i class="fa-solid fa-users"></i> ดึงรายชื่อนักเรียนเพื่อเช็คชื่อ
+                        </button>
+                        
+                        <div id="subject-print-actions" class="print-actions-box" style="display: none;">
+                            <button id="btnPrintDailyReport" class="btn btn-success" style="width: 100%;">
+                                <i class="fa-solid fa-print"></i> พิมพ์รายงานประจำวัน (สรุปทั้งวัน)
+                            </button>
+                            <button id="btnPrintTermReport" class="btn btn-accent" style="width: 100%;">
+                                <i class="fa-solid fa-file-invoice"></i> พิมพ์รายงานสะสมทั้งปีการศึกษา
+                            </button>
+                        </div>
+                        
+                        <button id="backToModeBtn" class="btn btn-secondary" style="width: 100%;">
+                            ย้อนกลับหน้าแรก
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Attendance List -->
+                <div id="attendance-section" class="glass-panel" style="display: none;">
+                    <div class="panel-header">
+                        <h2 id="class-title"><i class="fa-solid fa-list-check"></i> รายชื่อนักเรียนห้อง ...</h2>
+                        <div>
+                            <button id="markAllPresent" class="btn btn-success-outline btn-sm" style="border-radius: 20px; padding: 6px 16px;">
+                                <i class="fa-solid fa-check-double"></i> มาทุกคน
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Holiday option (only in Homeroom mode) -->
+                    <div id="holiday-section" class="holiday-banner" style="display: none;">
+                        <label class="holiday-checkbox-wrapper">
+                            <input type="checkbox" id="isHolidayCheckbox">
+                            <span>วันนี้เป็นวันหยุดพิเศษ (กำหนดให้นักเรียนทุกคนเป็น "วันหยุด")</span>
+                        </label>
+                        <div id="holiday-remark-group" class="form-group" style="display: none; margin-top: 10px;">
+                            <label for="holidayRemark">ระบุหมายเหตุวันหยุด (เช่น วันเฉลิมพระชนมพรรษา, วันหยุดชดเชย):</label>
+                            <input type="text" id="holidayRemark" class="form-control" placeholder="ระบุชื่อวันหยุด">
+                        </div>
+                    </div>
+
+                    <!-- Responsive Table -->
+                    <div class="table-responsive-wrapper">
+                        <table class="attendance-table">
+                            <thead id="pp5-thead"></thead>
+                            <tbody id="student-list">
+                                <!-- JS will populate this -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="action-footer">
+                        <button id="backBtn" class="btn btn-secondary">ย้อนกลับ</button>
+                        <button id="submitBtn" class="btn btn-accent">
+                            <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูลการเช็คชื่อ
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        
+            <!-- PP5 Evaluation Container -->
+            <div id="pp5Container" style="display: none;">
+                <!-- PP5 Setup Section -->
+                <div id="pp5-setup-section" class="card" style="padding: 20px; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border-radius: var(--radius-lg); box-shadow: var(--soft-shadow); border: 1px solid var(--glass-border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 style="color: var(--primary-navy);"><i class="fa-solid fa-list-check"></i> <span id="pp5MainTitle">ประเมิน</span></h2>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-calendar"></i> ภาคเรียน/ปีการศึกษา:</label>
+                            <select id="pp5TermSelect" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none;">
+                                <option value="1/2568">1/2568</option>
+                                <option value="2/2568">2/2568</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-door-open"></i> ห้องเรียน:</label>
+                            <select id="pp5RoomSelect" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none;">
+                                <option value="">-- กำลังโหลดห้องเรียน --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-book"></i> รายวิชา:</label>
+                            <select id="pp5SubjectSelect" disabled style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none;">
+                                <option value="">-- เลือกรหัสวิชา --</option>
+                            </select>
+                        </div>
+
+                    </div>
+                    <button id="pp5OpenPanelBtn" disabled style="width: 100%; padding: 12px; background: var(--primary-blue); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-table"></i> เปิดตารางบันทึกผล</button>
+                </div>
+
+                <!-- PP5 Data Entry Section -->
+                <div id="pp5-grade-eval-section" style="display: none; margin-top: 20px;">
+                    <div style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border-radius: var(--radius-lg); padding: 15px 20px; box-shadow: var(--soft-shadow); border: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <button id="pp5BackToSetupBtn" style="padding: 8px 18px; border-radius: 20px; border: 1px solid #cbd5e1; background: white; cursor: pointer;"><i class="fa-solid fa-arrow-left"></i> ย้อนกลับ</button>
+                            <div>
+                                <h3 style="margin: 0; color: var(--primary-navy); font-size: 18px;" id="pp5SubjectTitle">วิชา...</h3>
+                                <div style="font-size: 13px; color: var(--text-muted);" id="pp5RoomTitle">ชั้น... ภาคเรียนที่...</div>
+                            </div>
+                        </div>
+                        <div>
+                            <button id="btnSavePP5Evaluations" style="padding: 10px 24px; border-radius: 25px; background: #10b981; color: white; border: none; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);"><i class="fa-solid fa-save"></i> บันทึกข้อมูล</button>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); padding: 20px; border-radius: var(--radius-lg); box-shadow: var(--soft-shadow); border: 1px solid var(--glass-border); overflow-x: auto;">
+                        
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center;">
+                            <div style="font-size: 13px; color: #065f46; background: #d1fae5; padding: 10px; border-radius: 6px; border-left: 4px solid #059669; max-width: 70%;">
+                                <i class="fa-solid fa-circle-info" style="color: #059669;"></i>
+                                <strong>เกณฑ์การประเมิน:</strong>
+                                3 = ดีเยี่ยม &nbsp;|&nbsp;
+                                2 = ดี &nbsp;|&nbsp;
+                                1 = ผ่าน &nbsp;|&nbsp;
+                                0 = ไม่ผ่าน / ควรปรับปรุง
+                            </div>
+                            
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <span style="font-size: 13px; font-weight: bold; color: var(--primary-navy);">ให้คะแนนทั้งห้อง:</span>
+                                <button class="autofill-btn" data-val="3" style="padding: 5px 14px; border-radius: 20px; background: #10b981; color: white; border: none; cursor: pointer; font-weight: 600;">ให้ 3</button>
+                                <button class="autofill-btn" data-val="2" style="padding: 5px 14px; border-radius: 20px; background: #3b82f6; color: white; border: none; cursor: pointer; font-weight: 600;">ให้ 2</button>
+                                <button class="autofill-btn" data-val="1" style="padding: 5px 14px; border-radius: 20px; background: #f59e0b; color: white; border: none; cursor: pointer; font-weight: 600;">ให้ 1</button>
+                                <button class="autofill-btn" data-val="0" style="padding: 5px 14px; border-radius: 20px; background: #ef4444; color: white; border: none; cursor: pointer; font-weight: 600;">ให้ 0</button>
+                            </div>
+                        </div>
+
+                        <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: center; border: 1px solid #cbd5e1; background: white;">
+                            <thead id="pp5-thead">
+                                <tr style="background: var(--primary-navy); color: white;">
+                                    <th style="padding: 8px; border: 1px solid #cbd5e1; width: 5%; text-align: center;">เลขที่</th>
+                                    <th style="padding: 8px; border: 1px solid #cbd5e1; width: 10%; text-align: center;">รหัส</th>
+                                    <th style="padding: 8px; border: 1px solid #cbd5e1; text-align: left; width: 30%;">ชื่อ-นามสกุล</th>
+                                    <th style="padding: 8px; border: 1px solid #cbd5e1; width: 20%; text-align: center;">ประเมินแบบย่อย</th>
+                                    <th style="padding: 8px; border: 1px solid #cbd5e1; width: 15%; text-align: center;">สถานะ</th>
+                                    <th style="padding: 8px; border: 1px solid #cbd5e1; background: #0f766e; width: 20%; text-align: center;">สรุปผล</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pp5-eval-tbody">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Comments Container -->
+            <div id="studentCommentsContainer" style="display: none; width: 100%;">
+                
+                <!-- Filter & Setup Card -->
+                <div class="glass-panel" style="margin-bottom: 25px; padding: 25px; border-radius: var(--radius-lg);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                        <div>
+                            <h2 style="color: var(--primary-navy); margin: 0; font-size: 20px;">
+                                <i class="fa-solid fa-comment-dots" style="color: var(--primary-blue);"></i> บันทึกความคิดเห็นเกี่ยวกับนักเรียน (ครูประจำชั้น & ผู้ปกครอง)
+                            </h2>
+                            <p style="color: var(--text-muted); font-size: 13.5px; margin: 4px 0 0 0;">
+                                บันทึกความคิดเห็นตามแบบรายงานพัฒนาคุณภาพผู้เรียน (ตารางที่ 1 ครูประจำชั้น / ตารางที่ 2 ผู้ปกครอง)
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button id="btnOpenParentFormModal" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 8px;">
+                                <i class="fa-brands fa-google" style="color: #ea4335;"></i> Google Form ผู้ปกครอง
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Row: Grade Level, Room, Term, Year -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; align-items: flex-end;">
+                        <div class="form-group" style="margin: 0;">
+                            <label style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">
+                                <i class="fa-solid fa-layer-group"></i> เลือกระดับชั้น:
+                            </label>
+                            <select id="commentsGradeSelect" class="form-control" style="width: 100%; border-radius: 8px; padding: 10px 14px;">
+                                <option value="">-- แสดงทุกระดับชั้น --</option>
+                                <option value="เตรียมอนุบาล">เตรียมอนุบาล</option>
+                                <option value="อ.1">อนุบาล 1</option>
+                                <option value="อ.2">อนุบาล 2</option>
+                                <option value="อ.3">อนุบาล 3</option>
+                                <option value="ป.1">ประถมศึกษาปีที่ 1</option>
+                                <option value="ป.2">ประถมศึกษาปีที่ 2</option>
+                                <option value="ป.3">ประถมศึกษาปีที่ 3</option>
+                                <option value="ป.4">ประถมศึกษาปีที่ 4</option>
+                                <option value="ป.5">ประถมศึกษาปีที่ 5</option>
+                                <option value="ป.6">ประถมศึกษาปีที่ 6</option>
+                                <option value="ม.1">มัธยมศึกษาปีที่ 1</option>
+                                <option value="ม.2">มัธยมศึกษาปีที่ 2</option>
+                                <option value="ม.4">มัธยมศึกษาปีที่ 4</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">
+                                <i class="fa-solid fa-door-open"></i> เลือกห้องเรียน:
+                            </label>
+                            <select id="commentsRoomSelect" class="form-control" style="width: 100%; border-radius: 8px; padding: 10px 14px;">
+                                <option value="">-- กรุณาเลือกห้องเรียน --</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">
+                                <i class="fa-solid fa-calendar-week"></i> ภาคเรียน:
+                            </label>
+                            <select id="commentsTermSelect" class="form-control" style="width: 100%; border-radius: 8px; padding: 10px 14px;">
+                                <option value="ภาคเรียนที่ 1" selected>ภาคเรียนที่ 1</option>
+                                <option value="ภาคเรียนที่ 2">ภาคเรียนที่ 2</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">
+                                <i class="fa-solid fa-calendar-check"></i> ปีการศึกษา:
+                            </label>
+                            <input type="number" id="commentsYearInput" class="form-control" value="2569" style="width: 100%; border-radius: 8px; padding: 10px 14px;">
+                        </div>
+                        <div>
+                            <button id="btnLoadStudentComments" class="btn btn-primary" style="width: 100%; padding: 11px 16px; border-radius: 8px; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-magnifying-glass"></i> เปิดรายการนักเรียน
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Comments Workspace (Student Navigation + Dual Table Editor) -->
+                <div id="commentsWorkspace" style="display: none;">
+                    <div class="comments-workspace-grid">
+                        
+                        <!-- Left Student Navigator -->
+                        <div class="glass-panel comments-student-navigator" style="padding: 20px; border-radius: var(--radius-lg); display: flex; flex-direction: column;">
+                            <div style="margin-bottom: 12px;">
+                                <h3 style="font-size: 16px; color: var(--primary-navy); margin: 0 0 8px 0; display: flex; justify-content: space-between; align-items: center;">
+                                    <span><i class="fa-solid fa-users"></i> รายชื่อนักเรียน</span>
+                                    <span id="commentsStudentCountBadge" class="badge" style="background: var(--primary-blue); color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px;">0 คน</span>
+                                </h3>
+                                <input type="text" id="commentsStudentSearch" placeholder="ค้นหาชื่อ หรือ เลขที่..." class="form-control" style="padding: 8px 12px; font-size: 13.5px; border-radius: 8px; width: 100%;">
+                            </div>
+                            
+                            <div id="commentsStudentListContainer" style="overflow-y: auto; flex-grow: 1; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; max-height: 65vh;">
+                                <!-- Student list items injected via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right Detail Editor (Tables 1 & 2) -->
+                        <div id="commentsEditorArea" class="glass-panel" style="padding: 25px; border-radius: var(--radius-lg);">
+                            
+                            <!-- Student Header Info Bar -->
+                            <div style="background: white; border-radius: var(--radius-md); padding: 18px 20px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 5px solid var(--primary-blue); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                                <div>
+                                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                        <span id="activeStudentNumberBadge" style="background: var(--primary-navy); color: white; border-radius: 20px; padding: 4px 14px; font-weight: bold; font-size: 14px;">เลขที่ -</span>
+                                        <h2 id="activeStudentFullName" style="margin: 0; color: var(--primary-navy); font-size: 20px;">กรุณาเลือกนักเรียน</h2>
+                                        <span id="activeStudentTermBadge" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; border-radius: 20px; padding: 4px 14px; font-weight: 600; font-size: 13px;">
+                                            <i class="fa-solid fa-calendar-check"></i> ภาคเรียนที่ 1 / 2569
+                                        </span>
+                                    </div>
+                                    <p id="activeStudentMetaInfo" style="margin: 5px 0 0 0; color: var(--text-muted); font-size: 13.5px;">
+                                        รหัส: - • ชั้น: - • ภาคเรียนที่: -
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- TAB NAVIGATION: Table 1 (Teacher) vs Table 2 (Parent) -->
+                            <div style="margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; display: flex; gap: 10px;">
+                                <button id="tabBtnTeacher" class="tab-comment-btn active" style="padding: 10px 20px; font-weight: 600; border: none; background: none; border-bottom: 3px solid var(--primary-blue); color: var(--primary-blue); cursor: pointer; font-size: 15px;">
+                                    <i class="fa-solid fa-chalkboard-user"></i> ตารางที่ 1: ความคิดเห็นครูประจำชั้น
+                                </button>
+                                <button id="tabBtnParent" class="tab-comment-btn" style="padding: 10px 20px; font-weight: 600; border: none; background: none; border-bottom: 3px solid transparent; color: var(--text-muted); cursor: pointer; font-size: 15px;">
+                                    <i class="fa-solid fa-hands-holding-child"></i> ตารางที่ 2: ความคิดเห็นผู้ปกครอง (Google Form)
+                                </button>
+                            </div>
+
+                            <!-- Alert Banner if student has data in other term -->
+                            <div id="termSwitchAlertBox" style="display: none; background: #eff6ff; border: 1.5px solid #3b82f6; border-radius: 10px; padding: 12px 18px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.08);">
+                                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                                    <div style="display: flex; align-items: center; gap: 10px; color: #1e40af; font-size: 14px;">
+                                        <i class="fa-solid fa-circle-info" style="font-size: 20px; color: #2563eb;"></i>
+                                        <span id="termSwitchAlertText">พบข้อมูลความคิดเห็นที่บันทึกไว้ใน <strong>ภาคเรียนที่ 1</strong></span>
+                                    </div>
+                                    <button type="button" id="btnSwitchToOtherTerm" class="btn btn-sm btn-primary" style="font-size: 13px; padding: 6px 16px; border-radius: 20px;">
+                                        <i class="fa-solid fa-arrow-right-arrow-left"></i> สลับไปดูข้อมูลเทอมนั้นทันที
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- TAB CONTENT 1: Teacher Comments (7 topics) -->
+                            <div id="tabContentTeacher">
+                                <div style="background: #f0f9ff; border-left: 4px solid var(--primary-blue); padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13.5px; color: #0369a1;">
+                                    <i class="fa-solid fa-info-circle"></i> คุณครูกรอกความคิดเห็นทั้ง 7 หัวข้อด้านล่างนี้ได้โดยตรง โดยสามารถคลิกที่ <strong>ข้อความแนะนำด่วน</strong> เพื่อเติมข้อความได้รวดเร็ว หรือพิมพ์ข้อความเพิ่มเติมตามต้องการ
+                                </div>
+
+                                <div class="comment-topics-grid" style="display: flex; flex-direction: column; gap: 20px;">
+                                    <!-- Topic 1 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: var(--primary-navy); display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            1. ความเอาใจใส่การเรียนและผลสัมฤทธิ์ทางการเรียน
+                                        </label>
+                                        <div class="quick-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                            <button type="button" class="quick-chip" data-target="tc_topic_1" data-text="สนใจและตั้งใจเรียนดีขึ้น เรียนรู้ช้าแต่มีความพยายามดี ผลการเรียนปานกลาง">สนใจและตั้งใจเรียนดีขึ้น ผลการเรียนปานกลาง</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_1" data-text="มีความตั้งใจและมุ่งมั่นในการเรียน ผลการเรียนดีมาก">ผลการเรียนดีมาก มุ่งมั่นในการเรียน</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_1" data-text="ควรเอาใจใส่ในการเรียนและฝึกทบทวนบทเรียนเพิ่มเติม">ควรเอาใจใส่และทบทวนบทเรียนเพิ่มเติม</button>
+                                        </div>
+                                        <textarea id="tc_topic_1" rows="2" class="form-control" placeholder="กรอกความคิดเห็นเรื่องความเอาใจใส่และผลสัมฤทธิ์..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Topic 2 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: var(--primary-navy); display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            2. หน้าที่รับผิดชอบทางโรงเรียน
+                                        </label>
+                                        <div class="quick-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                            <button type="button" class="quick-chip" data-target="tc_topic_2" data-text="มาโรงเรียนสม่ำเสมอ มีความรับผิดชอบในการทำงาน">มาโรงเรียนสม่ำเสมอ มีความรับผิดชอบ</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_2" data-text="ปฏิบัติหน้าที่เวรประจำวันและงานที่ได้รับมอบหมายได้เรียบร้อยดี">ปฏิบัติหน้าที่เวรประจำวันเรียบร้อยดี</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_2" data-text="ส่งงานตรงเวลาและมีความรับผิดชอบต่อตนเอง">ส่งงานตรงเวลาและรับผิดชอบต่อตนเอง</button>
+                                        </div>
+                                        <textarea id="tc_topic_2" rows="2" class="form-control" placeholder="กรอกความคิดเห็นเรื่องหน้าที่รับผิดชอบทางโรงเรียน..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Topic 3 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: var(--primary-navy); display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            3. การใช้เวลาว่าง
+                                        </label>
+                                        <div class="quick-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                            <button type="button" class="quick-chip" data-target="tc_topic_3" data-text="อ่านหนังสือ ทำการบ้าน กวาดบ้าน เล่นโทรศัพท์">อ่านหนังสือ ทำการบ้าน</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_3" data-text="ชอบอ่านหนังสือในห้องสมุดและฝึกวาดภาพ">ชอบอ่านหนังสือในห้องสมุด</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_3" data-text="เล่นกีฬาและทำกิจกรรมร่วมกับเพื่อนๆ อย่างสร้างสรรค์">เล่นกีฬาและทำกิจกรรมกับเพื่อน</button>
+                                        </div>
+                                        <textarea id="tc_topic_3" rows="2" class="form-control" placeholder="กรอกความคิดเห็นเรื่องการใช้เวลาว่าง..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Topic 4 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: var(--primary-navy); display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            4. ความสัมพันธ์กับครูและเพื่อน
+                                        </label>
+                                        <div class="quick-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                            <button type="button" class="quick-chip" data-target="tc_topic_4" data-text="มีความสัมพันธ์ที่ดีกับคุณครูและเพื่อนๆ">มีความสัมพันธ์ที่ดีกับครูและเพื่อนๆ</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_4" data-text="มีสัมมาคารวะ อ่อนน้อมถ่อมตน เป็นที่รักของเพื่อน">มีสัมมาคารวะ เป็นที่รักของเพื่อน</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_4" data-text="มีน้ำใจ เอื้อเฟื้อเผื่อแผ่ ชอบช่วยเหลือผู้อื่น">มีน้ำใจ ชอบช่วยเหลือผู้อื่น</button>
+                                        </div>
+                                        <textarea id="tc_topic_4" rows="2" class="form-control" placeholder="กรอกความคิดเห็นเรื่องความสัมพันธ์กับครูและเพื่อน..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Topic 5 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: var(--primary-navy); display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            5. อุปนิสัย-บุคลิกภาพ
+                                        </label>
+                                        <div class="quick-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                            <button type="button" class="quick-chip" data-target="tc_topic_5" data-text="ร่าเริง แจ่มใส พูดเก่ง คุยเก่ง กล้าแสดงออก">ร่าเริง แจ่มใส กล้าแสดงออก</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_5" data-text="เรียบร้อย มีระเบียบวินัย ปฏิบัติตามกฎของห้องเรียน">เรียบร้อย มีระเบียบวินัย</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_5" data-text="มีความมั่นใจในตนเองและเป็นผู้นำที่ดี">มีความมั่นใจ เป็นผู้นำที่ดี</button>
+                                        </div>
+                                        <textarea id="tc_topic_5" rows="2" class="form-control" placeholder="กรอกความคิดเห็นเรื่องอุปนิสัยและบุคลิกภาพ..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Topic 6 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: var(--primary-navy); display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            6. สุขภาพ
+                                        </label>
+                                        <div class="quick-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                            <button type="button" class="quick-chip" data-target="tc_topic_6" data-text="สมบูรณ์ แข็งแรง">สมบูรณ์ แข็งแรง</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_6" data-text="สุขภาพร่างกายแข็งแรง เจริญเติบโตสมวัย">สุขภาพร่างกายแข็งแรง สมวัย</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_6" data-text="ควรรับประทานอาหารที่มีประโยชน์และพักผ่อนให้เพียงพอ">ควรพักผ่อนและทานอาหารมีประโยชน์</button>
+                                        </div>
+                                        <textarea id="tc_topic_6" rows="2" class="form-control" placeholder="กรอกความคิดเห็นเรื่องสุขภาพ..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Topic 7 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: var(--primary-navy); display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            7. อื่น ๆ
+                                        </label>
+                                        <div class="quick-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                            <button type="button" class="quick-chip" data-target="tc_topic_7" data-text="ว่ายน้ำ นักเรียนปฏิบัติกรรเชียงและท่าฟรีสไตล์ เทควันโด สามารถทำท่าชก ท่าเตะ และทำท่ารำได้">ว่ายน้ำและเทควันโดปฏิบัติได้ดี</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_7" data-text="มีความสามารถพิเศษด้านศิลปะและการร้องเพลง">ความสามารถพิเศษด้านศิลปะ/ดนตรี</button>
+                                            <button type="button" class="quick-chip" data-target="tc_topic_7" data-text="-">- (ไม่มีข้อความเพิ่มเติม)</button>
+                                        </div>
+                                        <textarea id="tc_topic_7" rows="2" class="form-control" placeholder="กรอกข้อมูลอื่นๆ หรือความสามารถพิเศษ..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Teacher Name -->
+                                    <div style="background: white; padding: 15px 18px; border-radius: 10px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 15px;">
+                                        <label style="font-weight: 600; color: var(--primary-navy); min-width: 120px;">ชื่อครูประจำชั้น:</label>
+                                        <input type="text" id="tc_teacher_name" class="form-control" placeholder="ระบุชื่อครูประจำชั้นผู้ประเมิน" style="flex-grow: 1; border-radius: 8px;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB CONTENT 2: Parent Comments (from Google Form or Manual) -->
+                            <div id="tabContentParent" style="display: none;">
+                                <div style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 6px; margin-bottom: 20px; font-size: 13.5px; color: #065f46; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                    <div>
+                                        <i class="fa-solid fa-circle-check"></i> ข้อมูลในตารางนี้ดึงมาจาก <strong>Google Form</strong> ของผู้ปกครองที่บันทึกเข้าชีต <code>ParentComments</code> อัตโนมัติ (หรือคุณครูสามารถพิมพ์บันทึกแทนได้กรณีผู้ปกครองส่งเอกสารแบบกระดาษ)
+                                    </div>
+                                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                        <button id="btnQuickOpenQrModal" class="btn btn-sm" style="background: #059669; color: white; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; border-radius: 20px; padding: 6px 16px; font-weight: 600; cursor: pointer; border: none;">
+                                            <i class="fa-solid fa-qrcode"></i> QR Code แบบฟอร์ม
+                                        </button>
+                                        <span id="parentResponseStatusBadge" class="badge" style="background: #d1fae5; color: #065f46; padding: 6px 14px; border-radius: 20px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                            <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span> สถานะ: รอการตอบกลับ
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="comment-topics-grid" style="display: flex; flex-direction: column; gap: 20px;">
+                                    <!-- Parent Topic 1 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: #047857; display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            1. ความเอาใจใส่การเรียนและผลสัมฤทธิ์ทางการเรียน
+                                        </label>
+                                        <textarea id="pc_topic_1" rows="2" class="form-control" placeholder="ความคิดเห็นจากผู้ปกครอง..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Parent Topic 2 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: #047857; display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            2. หน้าที่รับผิดชอบทางบ้าน
+                                        </label>
+                                        <textarea id="pc_topic_2" rows="2" class="form-control" placeholder="ความคิดเห็นจากผู้ปกครองเรื่องหน้าที่รับผิดชอบทางบ้าน..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Parent Topic 3 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: #047857; display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            3. การใช้เวลาว่าง
+                                        </label>
+                                        <textarea id="pc_topic_3" rows="2" class="form-control" placeholder="ความคิดเห็นจากผู้ปกครองเรื่องการใช้เวลาว่าง..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Parent Topic 4 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: #047857; display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            4. ความสัมพันธ์กับผู้ปกครอง
+                                        </label>
+                                        <textarea id="pc_topic_4" rows="2" class="form-control" placeholder="ความคิดเห็นจากผู้ปกครองเรื่องความสัมพันธ์กับผู้ปกครอง..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Parent Topic 5 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: #047857; display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            5. อุปนิสัย-บุคลิกภาพ
+                                        </label>
+                                        <textarea id="pc_topic_5" rows="2" class="form-control" placeholder="ความคิดเห็นจากผู้ปกครองเรื่องอุปนิสัย-บุคลิกภาพ..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Parent Topic 6 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: #047857; display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            6. สุขภาพ
+                                        </label>
+                                        <textarea id="pc_topic_6" rows="2" class="form-control" placeholder="ความคิดเห็นจากผู้ปกครองเรื่องสุขภาพ..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Parent Topic 7 -->
+                                    <div class="topic-box" style="background: white; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <label style="font-weight: bold; color: #047857; display: block; margin-bottom: 8px; font-size: 14.5px;">
+                                            7. อื่น ๆ
+                                        </label>
+                                        <textarea id="pc_topic_7" rows="2" class="form-control" placeholder="ความคิดเห็นอื่นๆ จากผู้ปกครอง..." style="width: 100%; border-radius: 8px;"></textarea>
+                                    </div>
+
+                                    <!-- Parent Info & Relation -->
+                                    <div style="background: white; padding: 15px 18px; border-radius: 10px; border: 1px solid #e2e8f0; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                        <div>
+                                            <label style="font-weight: 600; color: #047857; display: block; margin-bottom: 5px;">ชื่อผู้ปกครอง:</label>
+                                            <input type="text" id="pc_parent_name" class="form-control" placeholder="ระบุชื่อ-สกุลผู้ปกครอง" style="width: 100%; border-radius: 8px;">
+                                        </div>
+                                        <div>
+                                            <label style="font-weight: 600; color: #047857; display: block; margin-bottom: 5px;">ความสัมพันธ์:</label>
+                                            <select id="pc_parent_relation" class="form-control" style="width: 100%; border-radius: 8px;">
+                                                <option value="บิดา">บิดา</option>
+                                                <option value="มารดา">มารดา</option>
+                                                <option value="ผู้ปกครอง" selected>ผู้ปกครอง</option>
+                                                <option value="อื่นๆ">อื่นๆ</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Action Bar -->
+                            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                                <div id="commentSaveTimestampText" style="font-size: 13px; color: var(--text-muted);">
+                                    ยังไม่มีการบันทึก
+                                </div>
+                                <div>
+                                    <button id="btnSaveCurrentStudent" class="btn btn-primary" style="padding: 10px 28px; border-radius: 25px; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px rgba(2, 132, 199, 0.25);">
+                                        <i class="fa-solid fa-save"></i> บันทึกข้อมูล
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal for Google Form Management -->
+            <div class="modal" id="parentFormModal" style="display: none;">
+                <div class="modal-content" style="max-width: 600px; text-align: left; padding: 30px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="margin: 0; color: var(--primary-navy); font-size: 20px;">
+                            <i class="fa-brands fa-google" style="color: #ea4335;"></i> Google Form สำหรับผู้ปกครอง (ตารางที่ 2)
+                        </h3>
+                        <button id="btnCloseParentFormModal" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);">&times;</button>
+                    </div>
+
+                    <!-- Dynamic Form Status Alert Banner -->
+                    <div id="parentFormStatusAlert" style="display: none; padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; font-size: 13.5px; line-height: 1.5;"></div>
+
+                    <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px;">
+                        ผู้ปกครองสามารถกรอกความคิดเห็นเกี่ยวกับนักเรียน 7 หัวข้อผ่าน Google Form จากโทรศัพท์มือถือได้สะดวกรวดเร็ว เมื่อส่งแล้วข้อมูลจะถูกบันทึกลงในสเปรดชีตเป้าหมายชีต <code>ParentComments</code> และเชื่อมโยงเข้าสู่ระบบนี้โดยอัตโนมัติ
+                    </p>
+
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                        <label style="font-weight: 600; font-size: 13px; color: var(--primary-navy); display: block; margin-bottom: 5px;">
+                            ลิงก์แบบฟอร์มสำหรับส่งให้ผู้ปกครอง:
+                        </label>
+                        <div class="url-input-group" style="display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                            <input type="text" id="parentFormUrlInput" placeholder="วางลิงก์ Google Form ที่นี่..." class="form-control" style="font-size: 13px; background: white;">
+                            <button id="btnSaveParentFormUrl" class="btn btn-primary btn-sm" style="white-space: nowrap;"><i class="fa-solid fa-save"></i> บันทึกลิงก์</button>
+                            <button id="btnCopyParentFormUrl" class="btn btn-secondary btn-sm" style="white-space: nowrap;"><i class="fa-regular fa-copy"></i> คัดลอก</button>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Section -->
+                    <div id="parentFormQrContainer" style="display: none; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                        <div style="font-weight: 600; font-size: 15px; color: var(--primary-navy); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-solid fa-qrcode" style="color: var(--primary-blue); font-size: 18px;"></i> QR Code สำหรับผู้ปกครองสแกนตอบแบบฟอร์ม
+                        </div>
+                        <div style="display: inline-block; padding: 12px; background: #f8fafc; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 12px;">
+                            <img id="parentFormQrImg" src="" alt="Google Form QR Code" style="width: 200px; height: 200px; display: block; margin: 0 auto; border-radius: 6px;">
+                        </div>
+                        <p style="font-size: 12.5px; color: var(--text-muted); margin: 0 0 14px 0;">
+                            ผู้ปกครองสามารถเปิดกล้องมือถือหรือ LINE สแกน QR Code นี้เพื่อเข้าทำแบบฟอร์มได้ทันที
+                        </p>
+                        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                            <a id="btnDownloadQrCode" href="#" download="Parent_Google_Form_QRCode.png" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+                                <i class="fa-solid fa-download"></i> ดาวน์โหลดรูป QR Code
+                            </a>
+                            <button id="btnPrintQrCode" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-print"></i> พิมพ์ใบประกาศ QR Code
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: #166534; line-height: 1.5;">
+                        <i class="fa-solid fa-circle-check"></i> <strong>ระบบรวมข้อมูลในชีตเดียว:</strong> ใช้แบบฟอร์มและ QR Code กลางของโรงเรียนร่วมกันทุกห้องเรียน โดยข้อมูลคำตอบของผู้ปกครองทั้งหมดจะถูกบันทึกรวบรวมไว้ที่ชีต <code>ParentComments</code> ในที่เดียวกัน และเรียงลำดับตามห้องเรียนและตามเลขที่ให้อัตโนมัติ (ไม่สร้างชีตหรือฟอร์มใหม่ซ้ำซ้อน)
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+                        <span style="font-size: 12px; color: #64748b;">
+                            <i class="fa-solid fa-info-circle"></i> ปรับปรุงรายชื่อห้องในฟอร์ม และจัดเรียงข้อมูลในชีต
+                        </span>
+                        <button id="btnCreateParentGoogleForm" class="btn btn-primary btn-sm" style="display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 8px 18px; border-radius: 20px;">
+                            <i class="fa-solid fa-sync"></i> อัปเดตแบบฟอร์มเดิม & จัดเรียงชีต
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Popups -->
+    <div class="modal" id="statusModal">
+        <div class="modal-content">
+            <div class="modal-icon success" id="modalIcon">
+                <i class="fa-regular fa-circle-check"></i>
+            </div>
+            <h3 id="modalTitle">บันทึกสำเร็จ</h3>
+            <p id="modalMessage">ข้อมูลได้ถูกบันทึกเรียบร้อยแล้ว</p>
+            <button id="closeModalBtn" class="btn btn-primary">ตกลง</button>
+        </div>
+    </div>
+
+    <script src="../../shared/sb-client.js"></script>
+    <script src="./api.js"></script>
+    <script src="./app.js"></script>
+
+    <!-- Rubric Modal for detailed sub-indicator assessment -->
+    <div id="rubricModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; justify-content:center; align-items:center;">
+        <div style="background:white; width:95%; max-width:900px; max-height:90vh; border-radius:12px; display:flex; flex-direction:column; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+            <div style="padding:15px 20px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border-radius:12px 12px 0 0;">
+                <h3 style="margin:0; color:#0f2d59; font-size:18px;" id="rubricModalTitle">ประเมินรายบุคคล</h3>
+                <button onclick="document.getElementById('rubricModal').style.display='none'" style="background:none; border:none; font-size:22px; cursor:pointer; color:#64748b;">&times;</button>
+            </div>
+            <div style="padding:20px; overflow-y:auto; flex-grow:1;" id="rubricModalBody"></div>
+            <div style="padding:15px 20px; border-top:1px solid #e2e8f0; background:#f8fafc; border-radius:0 0 12px 12px; display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:14px; font-weight:bold; color:#0f766e;">
+                    สรุปคะแนน: <span id="rubricModalSummary" style="font-size:20px;">-</span>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button id="btnRubricSaveClose" style="padding:8px 18px; border-radius:20px; background:white; border:1px solid #cbd5e1; cursor:pointer; font-family:inherit; font-weight:600;">บันทึก &amp; ปิด</button>
+                    <button id="btnRubricSaveNext" style="padding:8px 18px; border-radius:20px; background:#0284c7; color:white; border:none; cursor:pointer; font-family:inherit; font-weight:600;">บันทึก &amp; ถัดไป &#x2192;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="toastNotificationContainer" class="toast-notification-container"></div>
+</body>
+</html>
