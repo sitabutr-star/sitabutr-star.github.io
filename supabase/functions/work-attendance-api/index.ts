@@ -1,0 +1,348 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+function getSupabase() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } },
+  );
+}
+
+function getThaiTime() {
+  const bkk = new Date(Date.now() + 7 * 3600 * 1000);
+  const dd = String(bkk.getUTCDate()).padStart(2, "0");
+  const mm = String(bkk.getUTCMonth() + 1).padStart(2, "0");
+  const yyyy = bkk.getUTCFullYear();
+  const thaiY = yyyy + 543;
+  const isoDate = `${yyyy}-${mm}-${dd}`;
+  const timeStr = bkk.toISOString().slice(11, 19);
+  return {
+    timestamp: Date.now(),
+    dateStr: `${dd}/${mm}/${yyyy}`,
+    thaiDateStr: `${dd}/${mm}/${thaiY}`,
+    isoDate,
+    timeStr,
+    isoStr: `${isoDate}T${timeStr}.000+07:00`,
+    source: "เวลามาตรฐานประเทศไทย (Supabase GMT+7)",
+  };
+}
+
+function toIsoDate(s: string): string {
+  const str = String(s || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const m = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (m) {
+    let y = parseInt(m[3], 10);
+    if (y > 2400) y -= 543;
+    return `${y}-${m[2]}-${m[1]}`;
+  }
+  return getThaiTime().isoDate;
+}
+
+const DEFAULT_SCHEDULE = {
+  global: {
+    workDays: ["MON", "TUE", "WED", "THU", "FRI"],
+    workInStart: "07:00",
+    workInEnd: "08:00",
+    workOutStart: "16:30",
+    lateTime: "08:15",
+  },
+  individuals: {},
+  customHolidays: [],
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  try {
+    const body = await req.json();
+    const action = String(body?.action || "");
+    const args = Array.isArray(body?.args) ? body.args : [];
+    const sb = getSupabase();
+    const respond = (result: unknown) => json({ ok: true, result });
+
+    switch (action) {
+      case "testConnection":
+        return respond("Connected to Supabase Edge Function work-attendance-api");
+
+      case "getWebAppUrl":
+        return respond("./index.html");
+
+      case "getThaiNavyStandardTime":
+        return respond(getThaiTime());
+
+      case "getThaiPublicHolidays":
+        return respond([]);
+
+      case "getWorkScheduleSettings": {
+        const { data } = await sb
+          .from("work_schedule_settings")
+          .select("value_json")
+          .eq("key", "WORK_SCHEDULE_SETTINGS")
+          .maybeSingle();
+        return respond(data?.value_json || DEFAULT_SCHEDULE);
+      }
+
+      case "saveWorkScheduleSettings": {
+        const settings = (args[0] || DEFAULT_SCHEDULE) as Record<string, unknown>;
+        const { error } = await sb
+          .from("work_schedule_settings")
+          .upsert({ key: "WORK_SCHEDULE_SETTINGS", value_json: settings, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        return respond({ success: true });
+      }
+
+      case "getPersonnelList": {
+        const { data, error } = await sb.from("teachers").select("*").order("seq_no");
+        if (error) throw error;
+        return respond(
+          (data || []).map((t) => ({
+            studentId: String(t.teacher_id || ""),
+            fullName: `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim(),
+            classRoom: String(t.position || t.staff_type || "บุคลากร"),
+            rfidUid: String(t.card_id || ""),
+          })),
+        );
+      }
+
+      case "getAllStudentsWithFaceStatus": {
+        const [{ data: students }, { data: teachers }, { data: faces }] = await Promise.all([
+          sb.from("students").select("student_id, prefix, first_name, last_name, room, card_number").order("room").order("seat_no"),
+          sb.from("teachers").select("teacher_id, prefix, first_name, last_name, position, card_id").order("seq_no"),
+          sb.from("face_vectors").select("person_id, descriptor_json, photo_url, updated_at"),
+        ]);
+        const fMap: Record<string, Record<string, unknown>> = {};
+        for (const f of faces || []) fMap[String(f.person_id)] = f;
+        const out: unknown[] = [];
+        for (const s of students || []) {
+          const id = String(s.student_id || "").trim();
+          const f = fMap[id];
+          out.push({
+            studentId: id,
+            fullName: `${s.prefix || ""}${s.first_name || ""} ${s.last_name || ""}`.trim(),
+            firstName: s.first_name || "",
+            lastName: s.last_name || "",
+            classRoom: s.room || "",
+            rfidUid: s.card_number || "",
+            hasFace: Boolean(f && Array.isArray(f.descriptor_json) && (f.descriptor_json as unknown[]).length > 0),
+            photoUrl: String(f?.photo_url || ""),
+            faceRegDate: f?.updated_at ? String(f.updated_at).slice(0, 10) : "",
+            userType: "STUDENT",
+          });
+        }
+        for (const t of teachers || []) {
+          const id = String(t.teacher_id || "").trim();
+          const f = fMap[id];
+          out.push({
+            studentId: id,
+            fullName: `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim(),
+            firstName: t.first_name || "",
+            lastName: t.last_name || "",
+            classRoom: t.position || "บุคลากร",
+            rfidUid: t.card_id || "",
+            hasFace: Boolean(f && Array.isArray(f.descriptor_json) && (f.descriptor_json as unknown[]).length > 0),
+            photoUrl: String(f?.photo_url || ""),
+            faceRegDate: f?.updated_at ? String(f.updated_at).slice(0, 10) : "",
+            userType: "PERSONNEL",
+          });
+        }
+        return respond(out);
+      }
+
+      case "getRegisteredFaceVectors": {
+        const { data, error } = await sb.from("face_vectors").select("*");
+        if (error) throw error;
+        return respond(
+          (data || []).map((f) => ({
+            studentId: f.person_id,
+            fullName: f.person_name,
+            classRoom: f.room_or_dept,
+            descriptor: f.descriptor_json,
+            photoUrl: f.photo_url,
+            userType: f.person_type,
+          })),
+        );
+      }
+
+      case "getStudentByRfid": {
+        const uid = String(args[0] || "").trim();
+        if (!uid) return respond(null);
+        const [{ data: stu }, { data: tea }] = await Promise.all([
+          sb.from("students").select("*").or(`card_number.eq.${uid},student_id.eq.${uid}`).maybeSingle(),
+          sb.from("teachers").select("*").or(`card_id.eq.${uid},teacher_id.eq.${uid}`).maybeSingle(),
+        ]);
+        if (stu) {
+          return respond({
+            studentId: stu.student_id,
+            fullName: `${stu.prefix || ""}${stu.first_name || ""} ${stu.last_name || ""}`.trim(),
+            classRoom: stu.room || "",
+            rfidUid: stu.card_number || "",
+            userType: "STUDENT",
+          });
+        }
+        if (tea) {
+          return respond({
+            studentId: tea.teacher_id,
+            fullName: `${tea.prefix || ""}${tea.first_name || ""} ${tea.last_name || ""}`.trim(),
+            classRoom: tea.position || "บุคลากร",
+            rfidUid: tea.card_id || "",
+            userType: "PERSONNEL",
+          });
+        }
+        return respond(null);
+      }
+
+      case "saveStudentFaceData": {
+        const d = (args[0] || {}) as Record<string, unknown>;
+        const id = String(d.studentId || d.personId || "").trim();
+        if (!id) return respond({ success: false, error: "ไม่พบรหัส" });
+        const { error } = await sb.from("face_vectors").upsert({
+          person_id: id,
+          person_name: String(d.fullName || ""),
+          person_type: String(d.userType || "STUDENT"),
+          room_or_dept: String(d.classRoom || ""),
+          descriptor_json: d.descriptor || d.faceVector || [],
+          photo_url: String(d.photoUrl || ""),
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+        return respond({ success: true });
+      }
+
+      case "saveBatchFaceData": {
+        const arr = Array.isArray(args[0]) ? args[0] : [];
+        const rows = arr.map((d: Record<string, unknown>) => ({
+          person_id: String(d.studentId || d.personId || "").trim(),
+          person_name: String(d.fullName || ""),
+          person_type: String(d.userType || "STUDENT"),
+          room_or_dept: String(d.classRoom || ""),
+          descriptor_json: d.descriptor || d.faceVector || [],
+          photo_url: String(d.photoUrl || ""),
+          updated_at: new Date().toISOString(),
+        }));
+        if (rows.length > 0) {
+          const { error } = await sb.from("face_vectors").upsert(rows);
+          if (error) throw error;
+        }
+        return respond({ success: true, saved: rows.length });
+      }
+
+      case "logAttendanceBatch": {
+        const entries = Array.isArray(args[0]) ? args[0] : [];
+        const t = getThaiTime();
+        const rows = entries.map((e: Record<string, unknown>, idx: number) => ({
+          id: String(e.id || `WA-${Date.now()}-${idx}`),
+          log_date: e.date ? toIsoDate(String(e.date)) : t.isoDate,
+          log_time: String(e.time || t.timeStr),
+          person_id: String(e.userId || e.studentId || ""),
+          person_name: String(e.fullName || `${e.firstName || ""} ${e.lastName || ""}`.trim()),
+          person_type: String(e.role || e.userType || "บุคลากร"),
+          room_or_dept: String(e.classRoom || e.department || ""),
+          direction: String(e.direction || "IN"),
+          method: String(e.method || "Face Recognition"),
+          status: String(e.status || "ตรงเวลา"),
+          photo_url: String(e.photoUrl || ""),
+          raw_json: e,
+        }));
+        if (rows.length > 0) {
+          const { error } = await sb.from("work_attendance_logs").insert(rows);
+          if (error) throw error;
+        }
+        return respond({ success: true, count: rows.length });
+      }
+
+      case "getRecentAttendanceLogs": {
+        const { data, error } = await sb
+          .from("work_attendance_logs")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (error) throw error;
+        return respond(
+          (data || []).map((r) => {
+            const raw = (r.raw_json || {}) as Record<string, unknown>;
+            const [y, m, d] = String(r.log_date).split("-");
+            return {
+              id: r.id,
+              date: `${d}/${m}/${parseInt(y, 10) + 543}`,
+              time: r.log_time,
+              rfidUid: String(raw.rfidUid || "-"),
+              userId: r.person_id,
+              fullName: r.person_name,
+              role: r.person_type,
+              method: r.method,
+              status: r.status,
+            };
+          }),
+        );
+      }
+
+      case "getAttendanceLogsByDate": {
+        const target = toIsoDate(String(args[0] || ""));
+        const { data, error } = await sb
+          .from("work_attendance_logs")
+          .select("*")
+          .eq("log_date", target)
+          .order("log_time", { ascending: false });
+        if (error) throw error;
+        return respond(
+          (data || []).map((r) => {
+            const raw = (r.raw_json || {}) as Record<string, unknown>;
+            const [y, m, d] = String(r.log_date).split("-");
+            return {
+              id: r.id,
+              date: `${d}/${m}/${parseInt(y, 10) + 543}`,
+              time: r.log_time,
+              rfidUid: String(raw.rfidUid || "-"),
+              userId: r.person_id,
+              fullName: r.person_name,
+              role: r.person_type,
+              method: r.method,
+              status: r.status,
+            };
+          }),
+        );
+      }
+
+      case "generateAttendanceReport": {
+        const p = (args[0] || {}) as Record<string, unknown>;
+        const { data, error } = await sb
+          .from("work_attendance_logs")
+          .select("*")
+          .order("log_date", { ascending: false })
+          .limit(500);
+        if (error) throw error;
+        return respond({ success: true, logs: data || [], filter: p });
+      }
+
+      case "clearDailyAttendanceCache":
+      case "executeBackup":
+      case "getDriveFolderPhotos":
+      case "installImageAutoCleanupTriggers":
+        return respond({ success: true, data: [] });
+
+      default:
+        return json({ ok: false, error: `Unknown work-attendance action: ${action}` }, 400);
+    }
+  } catch (err) {
+    const msg =
+      err && typeof err === "object" && "message" in err
+        ? String((err as { message: unknown }).message)
+        : JSON.stringify(err);
+    return json({ ok: false, error: msg }, 500);
+  }
+});

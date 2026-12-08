@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบเข้างาน - โรงเรียนสีตบุตรบำรุง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="./styles.css">
+
+
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./early.js"></script>
+</head>
+<body>
+
+  <!-- ========================================================================
+       SIDEBAR NAVIGATION
+       ======================================================================== -->
+  <aside class="app-sidebar">
+    <div class="sidebar-header">
+      <div class="school-emblem">
+        <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียน" class="school-logo-img">
+      </div>
+      <div class="sidebar-title">ระบบเข้างาน</div>
+      <div class="sidebar-subtitle">โรงเรียนสีตบุตรบำรุง</div>
+    </div>
+
+            <nav class="sidebar-menu">
+      <div class="menu-item active" onclick="switchTab('scope-kiosk', this)">
+        <div class="menu-icon-box"><i class="fa-solid fa-tablet-screen-button"></i></div>
+        <span>จุดสแกนบัตร (Kiosk Terminal)</span>
+      </div>
+
+      <div class="menu-item" onclick="switchTab('scope-schedule-settings', this)">
+        <div class="menu-icon-box"><i class="fa-regular fa-clock"></i></div>
+        <span>กำหนดวันทำงาน & เวลาเข้าออก</span>
+      </div>
+
+      <div class="menu-item" onclick="switchTab('scope-audit-logs', this)">
+        <div class="menu-icon-box"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <span>ประวัติการลงเวลา</span>
+      </div>
+
+      <div class="menu-item" onclick="switchTab('scope-face-registration', this)">
+        <div class="menu-icon-box"><i class="fa-solid fa-id-card-clip"></i></div>
+        <span>ลงทะเบียนใบหน้านักเรียน</span>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main class="app-main">
+
+    <!-- PAGE TITLE BAR -->
+    <div class="page-title-bar">
+      <h1 class="page-title" id="pageTitleText">จุดสแกนบัตรและสแกนใบหน้า (Real-Time Scan Terminal)</h1>
+      <div class="clock-badge" style="text-align: right;">
+        <div style="font-size: 1.05rem; font-weight: 700; color: var(--text-header);">
+          <i class="fa-regular fa-clock"></i> <span id="liveClock">00:00:00</span>
+        </div>
+        <div style="font-size: 0.72rem; color: #0284c7; font-weight: 500; margin-top: 2px;">
+          <i class="fa-solid fa-anchor"></i> เวลามาตรฐานประเทศไทย (กรมอุทกศาสตร์ กองทัพเรือ)
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MODULE 1: KIOSK SCANNING TERMINAL (UNIFIED FULLSCREEN DISPLAY)
+         ==================================================================== -->
+    <div id="scope-kiosk">
+      <!-- UNIFIED SCANNING TERMINAL CARD (CLEAN & MINIMALIST KIOSK DISPLAY) -->
+      <div class="section-card" id="kioskDisplayContainer">
+        
+        <!-- HEADER BAR WITH SINGLE INSTANT FULLSCREEN LAUNCHER -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 12px 6px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="menu-icon-box" style="width: 44px; height: 44px; font-size: 1.2rem; background: #eff6ff; color: #1e40af; border-color: #bfdbfe;"><i class="fa-solid fa-camera"></i></div>
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-header); margin: 0 0 4px 0;">จุดสแกนใบหน้า & แตะบัตร 13.56 MHz (Kiosk Terminal)</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">ระบบตัวอ่านบัตรและกล้องสแกนทำงานเบื้องหลังอัตโนมัติ (Real-Time Background Engine)</p>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span id="cameraStatusBadge" style="font-size: 0.82rem; padding: 8px 16px; border-radius: 20px; background: #dcfce7; color: #15803d; font-weight: 600;">
+              ระบบตัวอ่านบัตร 13.56 MHz & กล้อง พร้อมใช้งาน 100%
+            </span>
+            
+            <!-- Developer Buttons Hidden -->
+            <button type="button" class="btn-action" onclick="openStandaloneCameraWindow()" style="width: auto; background: var(--accent-blue); color: white; padding: 12px 22px; font-weight: 700; border-radius: 12px; font-size: 0.95rem; box-shadow: 0 4px 16px rgba(37,99,235,0.35); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-expand"></i> เปิดจุดสแกนเต็มจอ (Full Screen Kiosk)
+            </button>
+            <input type="file" id="kioskNativeCameraInput" accept="image/*" capture="user" style="display: none;" onchange="processKioskNativeCapture(this)">
+          </div>
+        </div>
+
+
+      </div>
+
+      <!-- AUDIT LOG TABLE -->
+      <div class="section-card">
+        <div class="section-title" style="justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-list-check" style="color: #1e40af;"></i>
+            <span>ประวัติการสแกนลงเวลาล่าสุด (Real-Time Audit Logs)</span>
+          </div>
+          <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">
+            <span class="live-pulse-dot" style="margin-right:6px;"></span>ซิงค์ลง Google Sheets อัตโนมัติ
+          </span>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>วัน/เดือน/ปี เวลาสแกน</th>
+                <th>รหัสนักเรียน/บุคลากร</th>
+                <th>ชื่อ - นามสกุล</th>
+                <th>ชั้นเรียน/ตำแหน่ง</th>
+                <th>ช่องทางสแกน</th>
+                <th>สถานะการเข้างาน</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                  ยังไม่มีข้อมูลการสแกนในรอบปัจจุบัน (แตะบัตรหรือสแกนหน้าเพื่อเริ่มต้น)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MODULE 2: SCHEDULE & HOLIDAY SETTINGS
+         ==================================================================== -->
+    <div id="scope-schedule-settings" style="display: none;">
+      <!-- TARGET SELECTOR CARD -->
+      <div class="section-card" style="margin-bottom: 20px; border-left: 4px solid var(--accent-blue);">
+        <div class="section-title">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>เลือกบุคลากรเป้าหมายเพื่อตั้งเวลา</span>
+        </div>
+        
+        <!-- INSTRUCTION BADGE FOR TARGET -->
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.84rem; color: #334155; line-height: 1.6;">
+          <div style="font-weight: 700; color: #1e293b; margin-bottom: 4px;"><i class="fa-solid fa-circle-info" style="color: #2563eb;"></i> <strong>คำชี้แจงการเลือกเป้าหมาย:</strong></div>
+          <div>• <strong>ค่าเริ่มต้นทั้งหมด:</strong> กำหนดวันทำงานและเวลามาตรฐานสำหรับทุกคนในโรงเรียน</div>
+          <div>• <strong>เลือกรายบุคคล:</strong> กำหนดวันทำงานและเวลาเฉพาะตัวสำหรับบุคคลนั้นๆ (เช่น ผู้บริหาร หรือตำแหน่งที่มีเวลาพิเศษ)</div>
+          <div style="margin-top: 4px; color: #16a34a; font-weight: 600;">
+            <i class="fa-solid fa-bolt"></i> <strong>ระบบบันทึกอัตโนมัติ (Auto-Save Real-Time):</strong> เมื่อแก้ไขวันทำงานหรือเวลา ระบบจะบันทึกทันทีโดยไม่ต้องกดปุ่ม
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px;">
+          <select id="scheduleTarget" onchange="loadScheduleForTarget()" style="flex: 1; min-width: 280px; max-width: 480px; padding: 10px 14px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 1rem; font-weight: 600; color: #1e293b; background: white;">
+            <option value="ALL">>> ค่าเริ่มต้นทั้งหมดสำหรับทุกคน (Global Default) <<</option>
+          </select>
+          <button type="button" id="btnResetIndividual" onclick="resetIndividualSchedule()" style="display: none; background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+            <i class="fa-solid fa-arrow-rotate-left"></i> คืนค่าเป็นค่าเริ่มต้นระบบ
+          </button>
+        </div>
+
+        <!-- TARGET STATUS BANNER -->
+        <div id="scheduleTargetBanner" style="padding: 10px 16px; border-radius: 8px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; font-size: 0.88rem; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-earth-americas"></i> <strong>โหมดค่าเริ่มต้นสำหรับทุกคน:</strong> กำหนดวันทำงานและเวลาเข้า-ออกงานสำหรับทุกคนในระบบ
+        </div>
+      </div>
+
+      <!-- SECTION 1: WORK DAYS -->
+      <div class="section-card">
+        <div class="section-title">
+          <i class="fa-regular fa-calendar-check"></i>
+          <span>1. กำหนดวันทำงาน และ วันหยุดประจำสัปดาห์</span>
+        </div>
+
+        <!-- INSTRUCTION BADGE FOR SECTION 1 -->
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.84rem; color: #166534; line-height: 1.6;">
+          <div style="font-weight: 700; color: #15803d; margin-bottom: 4px;"><i class="fa-solid fa-circle-check" style="color: #16a34a;"></i> <strong>คำชี้แจงการเลือกวันทำงาน (จันทร์ - อาทิตย์):</strong></div>
+          <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <span><span style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 4px; font-weight: 700;">✓ ติ๊กถูก</span> = <strong>วันทำงานปกติ</strong> (ระบบเปิดรับการสแกน)</span>
+            <span><span style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 4px; font-weight: 700;">✗ ไม่ติ๊ก</span> = <strong>วันหยุดประจำสัปดาห์</strong> (ระบบปฏิเสธการสแกน)</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+          <label style="display: flex; align-items: center; gap: 6px; background: #f1f5f9; padding: 10px 16px; border-radius: 10px; cursor: pointer;">
+            <input type="checkbox" id="dayMon" value="MON" checked onchange="autoSaveSchedule('เปลี่ยนวันจันทร์')"> วันจันทร์
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; background: #f1f5f9; padding: 10px 16px; border-radius: 10px; cursor: pointer;">
+            <input type="checkbox" id="dayTue" value="TUE" checked onchange="autoSaveSchedule('เปลี่ยนวันอังคาร')"> วันอังคาร
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; background: #f1f5f9; padding: 10px 16px; border-radius: 10px; cursor: pointer;">
+            <input type="checkbox" id="dayWed" value="WED" checked onchange="autoSaveSchedule('เปลี่ยนวันพุธ')"> วันพุธ
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; background: #f1f5f9; padding: 10px 16px; border-radius: 10px; cursor: pointer;">
+            <input type="checkbox" id="dayThu" value="THU" checked onchange="autoSaveSchedule('เปลี่ยนวันพฤหัสบดี')"> วันพฤหัสบดี
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; background: #f1f5f9; padding: 10px 16px; border-radius: 10px; cursor: pointer;">
+            <input type="checkbox" id="dayFri" value="FRI" checked onchange="autoSaveSchedule('เปลี่ยนวันศุกร์')"> วันศุกร์
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; background: #fef2f2; color: #dc2626; padding: 10px 16px; border-radius: 10px; cursor: pointer;">
+            <input type="checkbox" id="daySat" value="SAT" onchange="autoSaveSchedule('เปลี่ยนวันเสาร์')"> วันเสาร์ (วันหยุด)
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; background: #fef2f2; color: #dc2626; padding: 10px 16px; border-radius: 10px; cursor: pointer;">
+            <input type="checkbox" id="daySun" value="SUN" onchange="autoSaveSchedule('เปลี่ยนวันอาทิตย์')"> วันอาทิตย์ (วันหยุด)
+          </label>
+        </div>
+      </div>
+
+      <!-- SECTION 2: WORK TIMES -->
+      <div class="section-card">
+        <div class="section-title">
+          <i class="fa-solid fa-clock"></i>
+          <span>2. กำหนดช่วงเวลา เข้า - ออกงาน และ เงื่อนไขนับมาสาย</span>
+        </div>
+
+        <!-- INSTRUCTION BADGE FOR SECTION 2 -->
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.84rem; color: #1e40af; line-height: 1.6;">
+          <div style="font-weight: 700; color: #1d4ed8; margin-bottom: 4px;"><i class="fa-solid fa-circle-info" style="color: #2563eb;"></i> <strong>คำชี้แจงช่วงเวลาและการตัดสถานะ:</strong></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px;">
+            <div>• <strong>เปิดรับสแกนเข้า:</strong> เวลาเริ่มรับสแกนช่วงเช้า</div>
+            <div>• <strong>สิ้นสุดเข้างานปกติ:</strong> เวลาเริ่มทำงาน</div>
+            <div>• <strong>เริ่มนับมาสาย:</strong> สแกนหลังเวลานี้บันทึกว่า <em>"มาสาย"</em></div>
+            <div>• <strong>เริ่มสแกนออกงาน:</strong> สแกนก่อนเวลานี้บันทึกว่า <em>"ออกก่อนเวลา"</em></div>
+          </div>
+        </div>
+
+        <div style="font-weight: 700; font-size: 0.95rem; color: #1e293b; margin-bottom: 12px;">
+          <i class="fa-regular fa-clock" style="color: #2563eb;"></i> 2.1 เวลาทำงานมาตรฐาน (วันทำงานปกติทั่วไป เช่น จันทร์ - ศุกร์)
+        </div>
+        
+        <div class="responsive-grid-2" style="gap: 20px; margin-bottom: 20px;">
+          <div>
+            <label style="display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text-header);">
+              เวลาเปิดรับสแกนเข้างาน (เริ่มต้น):
+            </label>
+            <input type="time" id="workInStart" value="07:00" onchange="autoSaveSchedule('เวลาเปิดรับสแกนเข้า')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text-header);">
+              เวลาสิ้นสุดเข้างานปกติ (กำหนดเวลาเข้างาน):
+            </label>
+            <input type="time" id="workInEnd" value="08:00" onchange="autoSaveSchedule('เวลาเข้างานปกติ')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text-header);">
+              เวลาที่ถือว่า "มาสาย" (เริ่มนับสายตั้งแต่):
+            </label>
+            <input type="time" id="lateTime" value="08:15" onchange="autoSaveSchedule('เวลาเริ่มนับสาย')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text-header);">
+              เวลาเริ่มสแกนออกงาน (เลิกงาน/เลิกเรียน):
+            </label>
+            <input type="time" id="workOutStart" value="16:30" onchange="autoSaveSchedule('เวลาเริ่มสแกนออก')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+          </div>
+        </div>
+
+        <!-- 2.2 SUBSECTION: CUSTOM PER-DAY WORKING HOURS (SUNDAY & SATURDAY SPECIAL SHIFTS) -->
+        <div style="margin-top: 24px; border-top: 1px dashed #cbd5e1; padding-top: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+            <div style="font-weight: 700; font-size: 0.95rem; color: #1e293b;">
+              <i class="fa-solid fa-business-time" style="color: #7c3aed;"></i> 2.2 กำหนดเวลาพิเศษเฉพาะวัน (เช่น วันอาทิตย์, วันเสาร์ หรือกะพิเศษ)
+            </div>
+            <span style="font-size: 0.8rem; color: #64748b; background: #f8fafc; padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+              💡 วันที่ไม่ได้เปิดใช้เวลาพิเศษ จะใช้เวลามาตรฐาน 2.1 อัตโนมัติ
+            </span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Sunday Custom Time Card -->
+            <div class="day-time-card" id="card_dayTime_SUN" style="background: #faf5ff; border: 1.5px solid #e9d5ff; border-radius: 12px; padding: 14px 16px; transition: all 0.2s;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #6b21a8; font-size: 0.92rem;">
+                  <input type="checkbox" id="chk_custom_SUN" onchange="toggleCustomDayTime('SUN')" style="width: 16px; height: 16px; accent-color: #7c3aed; cursor: pointer;">
+                  <span>☀️ วันอาทิตย์ (Sunday) — กำหนดเวลาเข้า-ออกงานพิเศษ</span>
+                </label>
+                <span id="badge_custom_SUN" style="font-size: 0.78rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; background: #e2e8f0; color: #64748b;">ใช้เวลามาตรฐาน</span>
+              </div>
+              <div id="fields_custom_SUN" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f3e8ff;">
+                <div class="responsive-grid-4" style="gap: 12px;">
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #4c1d95;">เวลาเปิดรับสแกนเข้า:</label>
+                    <input type="time" id="dayTime_SUN_workInStart" value="08:00" onchange="autoSaveSchedule('เวลาอาทิตย์-เปิดสแกน')" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #d8b4fe; background: white;">
+                  </div>
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #4c1d95;">เวลาเข้างานปกติ:</label>
+                    <input type="time" id="dayTime_SUN_workInEnd" value="09:00" onchange="autoSaveSchedule('เวลาอาทิตย์-เข้างาน')" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #d8b4fe; background: white;">
+                  </div>
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #4c1d95;">เริ่มนับมาสาย:</label>
+                    <input type="time" id="dayTime_SUN_lateTime" value="09:15" onchange="autoSaveSchedule('เวลาอาทิตย์-นับสาย')" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #d8b4fe; background: white;">
+                  </div>
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #4c1d95;">เวลาเริ่มสแกนออกงาน:</label>
+                    <input type="time" id="dayTime_SUN_workOutStart" value="15:00" onchange="autoSaveSchedule('เวลาอาทิตย์-สแกนออก')" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #d8b4fe; background: white;">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Saturday Custom Time Card -->
+            <div class="day-time-card" id="card_dayTime_SAT" style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 14px 16px; transition: all 0.2s;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #1e40af; font-size: 0.92rem;">
+                  <input type="checkbox" id="chk_custom_SAT" onchange="toggleCustomDayTime('SAT')" style="width: 16px; height: 16px; accent-color: #2563eb; cursor: pointer;">
+                  <span>🪐 วันเสาร์ (Saturday) — กำหนดเวลาเข้า-ออกงานพิเศษ</span>
+                </label>
+                <span id="badge_custom_SAT" style="font-size: 0.78rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; background: #e2e8f0; color: #64748b;">ใช้เวลามาตรฐาน</span>
+              </div>
+              <div id="fields_custom_SAT" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #dbeafe;">
+                <div class="responsive-grid-4" style="gap: 12px;">
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #1e3a8a;">เวลาเปิดรับสแกนเข้า:</label>
+                    <input type="time" id="dayTime_SAT_workInStart" value="08:00" onchange="autoSaveSchedule('เวลาเสาร์-เปิดสแกน')" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #93c5fd; background: white;">
+                  </div>
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #1e3a8a;">เวลาเข้างานปกติ:</label>
+                    <input type="time" id="dayTime_SAT_workInEnd" value="08:30" onchange="autoSaveSchedule('เวลาเสาร์-เข้างาน')" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #93c5fd; background: white;">
+                  </div>
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #1e3a8a;">เริ่มนับมาสาย:</label>
+                    <input type="time" id="dayTime_SAT_lateTime" value="08:45" onchange="autoSaveSchedule('เวลาเสาร์-นับสาย')" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #93c5fd; background: white;">
+                  </div>
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #1e3a8a;">เวลาเริ่มสแกนออกงาน:</label>
+                    <input type="time" id="dayTime_SAT_workOutStart" value="16:00" onchange="autoSaveSchedule('เวลาเสาร์-สแกนออก')" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #93c5fd; background: white;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 2 - SECTION 3: กำหนดวันหยุดตามปฏิทิน และ วันหยุดนักขัตฤกษ์ ====== -->
+      <div class="section-card" style="margin-top: 20px;">
+        <div class="section-title">
+          <i class="fa-solid fa-calendar-xmark" style="color: #dc2626;"></i>
+          <span>3. กำหนดวันหยุดตามปฏิทิน และ วันหยุดนักขัตฤกษ์ (Holiday Settings)</span>
+        </div>
+
+        <!-- INSTRUCTION BADGE FOR SECTION 3 -->
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.84rem; color: #991b1b; line-height: 1.6;">
+          <div style="font-weight: 700; color: #b91c1c; margin-bottom: 4px;"><i class="fa-solid fa-circle-exclamation" style="color: #dc2626;"></i> <strong>คำชี้แจงการกำหนดวันหยุดตามปฏิทิน (ปีใหม่, ตรุษจีน, สงกรานต์ ฯลฯ):</strong></div>
+          <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <span><span style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 4px; font-weight: 700;">✓ ติ๊กถูก</span> = <strong>กำหนดให้เป็น "วันหยุด"</strong> (ระบบจะไม่บันทึกและไม่อนุญาตให้สแกน)</span>
+            <span><span style="background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 4px; font-weight: 700;">✗ ไม่ติ๊ก</span> = <strong>วันทำงานปกติ</strong> (โรงเรียนเปิดทำงาน สแกนได้ตามปกติ)</span>
+          </div>
+          <div style="margin-top: 4px; font-size: 0.8rem; color: #7f1d1d;">
+            💡 สามารถติ๊กเลือกจากรายการวันหยุดสำคัญประจำปีด้านล่าง หรือคลิกเลือกวันที่บนปฏิทินรายวันได้โดยตรง (ระบบบันทึกอัตโนมัติ Real-Time)
+          </div>
+        </div>
+
+        <!-- SUBSECTION A: วันหยุดนักขัตฤกษ์และวันหยุดตามประเพณี (Checkboxes) -->
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <div style="font-weight: 700; font-size: 0.95rem; color: #1e293b;">
+              <i class="fa-solid fa-star" style="color: #eab308;"></i> วันหยุดสำคัญตามปฏิทิน (เช่น ปีใหม่, ตรุษจีน, สงกรานต์ ฯลฯ)
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" onclick="loadPublicHolidaysFromCalendar()" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+                <i class="fa-solid fa-rotate"></i> โหลดวันหยุดจาก Google Calendar
+              </button>
+              <button type="button" onclick="toggleAllPublicHolidays(true)" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 500; cursor: pointer;">
+                เลือกทั้งหมด
+              </button>
+              <button type="button" onclick="toggleAllPublicHolidays(false)" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 500; cursor: pointer;">
+                ยกเลิกทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <div id="publicHolidaysList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; max-height: 280px; overflow-y: auto; padding: 4px;">
+            <div style="text-align: center; color: #64748b; padding: 15px; grid-column: 1/-1;">
+              <i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลดรายการวันหยุด...
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBSECTION B: ปฏิทินเลือกวันหยุดประจำเดือน (รายวัน) -->
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;">
+          <div style="font-weight: 700; font-size: 0.95rem; color: #1e293b; margin-bottom: 12px;">
+            <i class="fa-regular fa-calendar-days" style="color: #0284c7;"></i> ปฏิทินเลือกวันหยุดประจำเดือน (คลิกติ๊กรายวัน)
+          </div>
+
+          <!-- Month Navigation -->
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+            <button type="button" onclick="holidayCalPrev()" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.9rem;">◀</button>
+            <span id="holCalMonthLabel" style="font-weight: 700; font-size: 1rem; min-width: 150px; text-align: center; color: #1e293b;"></span>
+            <button type="button" onclick="holidayCalNext()" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.9rem;">▶</button>
+            <button type="button" onclick="holidayCalToday()" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.82rem; font-weight: 600;">เดือนปัจจุบัน</button>
+          </div>
+
+          <!-- Calendar Grid -->
+          <div id="holCalGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 580px;"></div>
+
+          <!-- Holiday summary box -->
+          <div id="holSummaryBox" style="margin-top: 14px; font-size: 0.85rem; color: #475569; background: #ffffff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MODULE 3: FULL AUDIT LOGS & PDF REPORT ENGINE
+         ==================================================================== -->
+    <div id="scope-audit-logs" style="display: none;">
+      
+      <!-- REPORT GENERATOR CARD INSIDE HISTORY TAB -->
+      <div class="section-card" style="margin-bottom: 20px;">
+        <div class="section-title">
+          <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i>
+          <span>ออกรายงานประวัติการลงเวลา & ระบบ PDF Viewer (Daily & Monthly Reports)</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+          เลือกระบุเงื่อนไขรายงานเพื่อคำนวณยอดสรุป (ตรงเวลา, สาย, ออกก่อน, ลา, ขาด) และพิมพ์เอกสาร PDF พร้อมช่องเซ็นชื่อผู้บริหาร
+        </p>
+
+        <!-- REPORT CONFIGURATION TOOLBAR -->
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: flex-end;">
+            
+            <!-- TYPE SELECTOR -->
+            <div>
+              <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
+                <i class="fa-solid fa-layer-group" style="color: #2563eb;"></i> ประเภทรายงาน:
+              </label>
+              <select id="reportTypeSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;" onchange="toggleReportDateInput()">
+                <option value="monthly" selected>📊 รายงานสรุปรายบุคคลประจำเดือน (1 คน / 1 แถว)</option>
+                <option value="daily">📅 รายงานประจำวัน (Daily Report - ละเอียดรายครั้ง)</option>
+                <option value="monthly_detailed">📋 รายงานประจำเดือน (ละเอียดรายครั้ง)</option>
+              </select>
+            </div>
+
+            <!-- DATE / MONTH SELECTOR -->
+            <div id="reportDateBox">
+              <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
+                <i class="fa-regular fa-calendar-days" style="color: #2563eb;"></i> เลือกประจำเดือน:
+              </label>
+              <input type="month" id="reportDateInput" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;">
+            </div>
+
+            <!-- CLASS FILTER -->
+            <div>
+              <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
+                <i class="fa-solid fa-users-rectangle" style="color: #2563eb;"></i> ชั้นเรียน / กลุ่มบุคลากร:
+              </label>
+              <select id="reportClassSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;">
+                <option value="ALL">ทั้งหมด (นักเรียน + ครูและบุคลากร)</option>
+                <optgroup label="คณะครูและบุคลากรโรงเรียน">
+                  <option value="STAFF_ALL">บุคลากรทั้งหมด (ครู/เจ้าหน้าที่/ผู้บริหาร)</option>
+                  <option value="ครู">คณะครู / ครูผู้สอน</option>
+                  <option value="บุคลากร">บุคลากรโรงเรียน / เจ้าหน้าที่</option>
+                  <option value="ผู้บริหาร">ผู้บริหารโรงเรียน / ผู้อำนวยการ</option>
+                </optgroup>
+                <optgroup label="นักเรียนตามระดับชั้น">
+                  <option value="เตรียมอนุบาล">เตรียมอนุบาล</option>
+                  <option value="อ.1">อนุบาล 1</option>
+                  <option value="อ.2">อนุบาล 2</option>
+                  <option value="อ.3">อนุบาล 3</option>
+                  <option value="ป.1">ประถมศึกษาปีที่ 1</option>
+                  <option value="ป.2">ประถมศึกษาปีที่ 2</option>
+                  <option value="ป.3">ประถมศึกษาปีที่ 3</option>
+                  <option value="ป.4">ประถมศึกษาปีที่ 4</option>
+                  <option value="ป.5">ประถมศึกษาปีที่ 5</option>
+                  <option value="ป.6">ประถมศึกษาปีที่ 6</option>
+                  <option value="ม.1">มัธยมศึกษาปีที่ 1</option>
+                  <option value="ม.2">มัธยมศึกษาปีที่ 2</option>
+                  <option value="ม.3">มัธยมศึกษาปีที่ 3</option>
+                  <option value="ม.4">มัธยมศึกษาปีที่ 4</option>
+                  <option value="ม.5">มัธยมศึกษาปีที่ 5</option>
+                  <option value="ม.6">มัธยมศึกษาปีที่ 6</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- ACTION BUTTONS: PDF & EXCEL -->
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn-action" onclick="fetchAndOpenPdfViewer()" style="flex: 1; padding: 10px 10px; background: #dc2626; color: white; border-radius: 10px; font-weight: 700; font-size: 0.88rem; box-shadow: 0 4px 12px rgba(220,38,38,0.3);">
+                <i class="fa-solid fa-file-pdf"></i> ออกรายงาน PDF
+              </button>
+              <button type="button" class="btn-action" onclick="exportReportToExcel()" style="flex: 1; padding: 10px 10px; background: #16a34a; color: white; border-radius: 10px; font-weight: 700; font-size: 0.88rem; box-shadow: 0 4px 12px rgba(22,163,74,0.3);">
+                <i class="fa-solid fa-file-excel"></i> ส่งออก Excel
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- AUDIT LOG TABLE CARD -->
+      <div class="section-card">
+        <div class="section-title" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: #1e40af;"></i>
+            <span>ประวัติการสแกนลงเวลาทั้งหมด (Student Attendance Audit Logs)</span>
+          </div>
+          <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">
+            <span class="live-pulse-dot" style="margin-right:6px;"></span>ซิงค์ข้อมูลเรียลไทม์
+          </span>
+        </div>
+
+        <!-- CALENDAR DATE PICKER FILTER TOOLBAR -->
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px 18px; border-radius: 14px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <label for="historyDatePicker" style="font-weight: 600; font-size: 0.9rem; color: var(--text-header); display: flex; align-items: center; gap: 6px;">
+              <i class="fa-regular fa-calendar-days" style="color: #2563eb; font-size: 1.1rem;"></i> เลือกวัน/เดือน/ปี เพื่อดูประวัติย้อนหลัง:
+            </label>
+            <input type="date" id="historyDatePicker" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; color: #1e293b; background: white; cursor: pointer;" onchange="searchHistoryByDate()">
+            <button type="button" class="btn-action" onclick="searchHistoryByDate()" style="width: auto; padding: 8px 16px; font-size: 0.88rem; background: #2563eb; color: white; border-radius: 10px;">
+              <i class="fa-solid fa-magnifying-glass"></i> ค้นหาตามวัน
+            </button>
+            <button type="button" class="btn-action" onclick="resetHistoryDate()" style="width: auto; padding: 8px 16px; font-size: 0.88rem; background: #64748b; color: white; border-radius: 10px;">
+              <i class="fa-solid fa-rotate-left"></i> แสดงทั้งหมด / วันนี้
+            </button>
+          </div>
+          <div id="historyCountBadge" style="font-size: 0.82rem; font-weight: 600; color: #0369a1; background: #e0f2fe; padding: 6px 14px; border-radius: 20px;">
+            ประวัติของวันนี้
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>วัน/เดือน/ปี เวลาสแกน</th>
+                <th>รหัสนักเรียน/บุคลากร</th>
+                <th>ชื่อ - นามสกุล</th>
+                <th>ชั้นเรียน/ตำแหน่ง</th>
+                <th>ช่องทางสแกน</th>
+                <th>สถานะการเข้างาน</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBodyFull">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                  กำลังดึงข้อมูลประวัติการลงเวลาสดจาก Google Sheets...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MODULE 4: STUDENT FACE REGISTRATION MODULE (ลงทะเบียนใบหน้านักเรียน)
+         ==================================================================== -->
+    <div id="scope-face-registration" style="display: none;">
+      <div class="section-card">
+        <div class="section-title">
+          <i class="fa-solid fa-id-card-clip"></i>
+          <span>ลงทะเบียนและบันทึกใบหน้านักเรียนและบุคลากร (Face Enrollment)</span>
+        </div>
+
+        <!-- ====================================================================
+             BULK GOOGLE DRIVE FACE SYNC SECTION (WITH SMART DELTA SYNC)
+             ==================================================================== -->
+        <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 2px solid #38bdf8; border-radius: 16px; padding: 18px 22px; color: white; margin-bottom: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(56,189,248,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #38bdf8;">
+                <i class="fa-brands fa-google-drive"></i>
+              </div>
+              <div>
+                <h3 style="margin: 0; font-size: 1.08rem; font-weight: 700; color: #ffffff;">⚡ ซิงค์รูปภาพและโครงสร้างใบหน้าอัตโนมัติจาก Google Drive (Smart Delta Sync)</h3>
+                <div style="font-size: 0.84rem; color: #94a3b8; margin-top: 3px;">อ่านรหัสประจำตัวจากชื่อไฟล์ภาพใน Drive (เช่น 00129.jpg) สกัด AI Face Vector และบันทึกลงชีตอัตโนมัติ</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <select id="driveSyncModeSelect" style="padding: 10px 14px; border-radius: 10px; border: 1.5px solid #38bdf8; background: #0f172a; color: #38bdf8; font-family: 'Prompt', sans-serif; font-size: 0.88rem; font-weight: 600; outline: none; cursor: pointer;">
+                <option value="SMART">⚡ Smart Sync (ซิงค์เฉพาะรูปใหม่ + รูปที่เปลี่ยนใหม่)</option>
+                <option value="UNREGISTERED">🆕 ซิงค์เฉพาะคนที่ยังไม่เคยลงทะเบียน</option>
+                <option value="ALL">🔄 บังคับซิงค์ใหม่ทุกคน (Force Sync All)</option>
+              </select>
+              <input type="text" id="driveFolderIdInput" value="16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw" placeholder="ระบุ Google Drive Folder ID..." style="padding: 10px 14px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #38bdf8; font-family: monospace; font-size: 0.9rem; width: 280px; outline: none;">
+              <button type="button" id="btnStartDriveSync" onclick="startBulkDriveSync()" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 11px 22px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(2,132,199,0.45);">
+                <i class="fa-solid fa-cloud-arrow-down"></i> 🚀 เริ่มการซิงค์ใบหน้าอัตโนมัติ
+              </button>
+            </div>
+          </div>
+
+          <!-- PROGRESS & METRICS CONTAINER (HIDDEN UNTIL SYNC STARTS) -->
+          <div id="driveSyncProgressContainer" style="display: none; background: rgba(15,23,42,0.6); border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span id="driveSyncStatusText" style="font-size: 0.88rem; font-weight: 600; color: #38bdf8;"><i class="fa-solid fa-spinner fa-spin"></i> กำลังเชื่อมต่อโฟลเดอร์ Google Drive...</span>
+              <span id="driveSyncPercentText" style="font-size: 0.88rem; font-weight: 700; color: #22c55e;">0%</span>
+            </div>
+            
+            <div style="width: 100%; height: 10px; background: #334155; border-radius: 6px; overflow: hidden; margin-bottom: 12px;">
+              <div id="driveSyncProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.25s ease;"></div>
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
+              <div style="background: #1e293b; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; color: #e2e8f0; border: 1px solid #475569;">
+                📦 ทั้งหมดในโฟลเดอร์: <strong id="driveMetricTotal" style="color: #38bdf8;">0</strong> รูป
+              </div>
+              <div style="background: #1e293b; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; color: #e2e8f0; border: 1px solid #475569;">
+                🟢 สกัด/อัปเดตสำเร็จ: <strong id="driveMetricSuccess" style="color: #22c55e;">0</strong> คน
+              </div>
+              <div style="background: #1e293b; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; color: #e2e8f0; border: 1px solid #475569;">
+                ⏩ ข้าม (ข้อมูลล่าสุดแล้ว): <strong id="driveMetricSkipped" style="color: #94a3b8;">0</strong> คน
+              </div>
+              <div style="background: #1e293b; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; color: #e2e8f0; border: 1px solid #475569;">
+                🔴 ไม่พบใบหน้า: <strong id="driveMetricNoFace" style="color: #f87171;">0</strong> รูป
+              </div>
+            </div>
+
+            <!-- LOG OUTPUT CONSOLE -->
+            <div id="driveSyncLogBox" style="max-height: 140px; overflow-y: auto; background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 0.78rem; color: #94a3b8; line-height: 1.5;">
+            </div>
+          </div>
+        </div>
+        <div class="responsive-grid-2" style="gap: 20px; flex-wrap: wrap;">
+          
+          <!-- LEFT SIDE: STUDENT SELECTION & LIST -->
+          <div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 14px; margin-bottom: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <label style="font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin: 0;">
+                  <i class="fa-solid fa-magnifying-glass"></i> ค้นหารายชื่อ (รหัส / ชื่อ / ตำแหน่ง):
+                </label>
+                <select id="faceRoleFilter" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-family: 'Prompt', sans-serif; font-size: 0.85rem; background-color: #ffffff; cursor: pointer; color: #334155; font-weight: 500; outline: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px top 50%; background-size: 10px auto; padding-right: 32px;" onchange="filterFaceStudentList()">
+                  <option value="ALL">รวมนักเรียนและบุคลากร</option>
+                  <option value="STUDENT">เฉพาะนักเรียน</option>
+                  <option value="PERSONNEL">เฉพาะบุคลากร</option>
+                </select>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="faceStudentSearchInput" placeholder="พิมพ์ชื่อ, รหัส หรือตำแหน่ง..." style="flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem;" onkeyup="filterFaceStudentList()">
+                <button type="button" class="btn-action" onclick="loadStudentsForFaceReg()" style="width: auto; padding: 9px 14px; background: #2563eb; color: white; border-radius: 10px; font-size: 0.85rem;">
+                  <i class="fa-solid fa-rotate"></i> โหลดข้อมูล
+                </button>
+              </div>
+            </div>
+
+            <div style="max-height: 420px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 12px; background: white;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                <thead style="position: sticky; top: 0; background: #f1f5f9; font-weight: 700; z-index: 5;">
+                  <tr>
+                    <th style="padding: 8px 10px; text-align: left;">รหัสประจำตัว</th>
+                    <th style="padding: 8px 10px; text-align: left;">ชื่อ - นามสกุล</th>
+                    <th style="padding: 8px 10px; text-align: center;">ชั้นเรียน / ตำแหน่ง</th>
+                    <th style="padding: 8px 10px; text-align: center;">สถานะใบหน้า</th>
+                    <th style="padding: 8px 10px; text-align: center;">เลือก</th>
+                  </tr>
+                </thead>
+                <tbody id="faceStudentTableBody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                      กดปุ่ม "โหลดข้อมูล" เพื่อดึงรายชื่อนักเรียนและบุคลากรทั้งหมด
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDE: CAMERA & FACE ENROLLMENT BOX -->
+          <div>
+            <div style="background: #0f172a; color: white; padding: 16px; border-radius: 16px; text-align: center; border: 2px solid #0284c7;">
+              
+              <div id="selectedStudentHeader" style="font-weight: 700; font-size: 1rem; color: #38bdf8; margin-bottom: 10px;">
+                <i class="fa-solid fa-user-check"></i> กรุณาเลือกนักเรียนจากตารางทางซ้ายมือ
+              </div>
+
+              <!-- LIVE CAMERA FOR FACE CAPTURE -->
+              <div style="position: relative; width: 100%; height: 260px; background: #000; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                <video id="faceRegVideo" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover;"></video>
+                <img id="faceRegImagePreview" style="display: none; width: 100%; height: 100%; object-fit: contain; background: #0f172a;">
+                <canvas id="faceRegCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>
+                <div id="faceScanGuideRing" style="position: absolute; width: 92%; height: 92%; border: 3px dashed #38bdf8; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(15,23,42,0.4);"></div>
+              </div>
+
+              <div id="faceDetectStatus" style="font-size: 0.82rem; font-weight: 600; color: #facc15; margin-bottom: 12px;">
+                <i class="fa-solid fa-triangle-exclamation"></i> ยังไม่ได้เปิดกล้องหรือยังไม่พบโครงสร้างใบหน้า
+              </div>
+
+              <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" id="btnStartFaceCam" class="btn-action" onclick="openStandaloneFaceRegWindow()" style="width: auto; padding: 10px 20px; background: #0284c7; color: white; border-radius: 10px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 4px 14px rgba(2,132,199,0.35);">
+                  <i class="fa-solid fa-camera"></i> เปิดกล้องสแกนหน้า
+                </button>
+                <input type="file" id="faceFileInput" accept="image/*" capture="user" style="display: none;" onchange="handleFaceFileUpload(event)">
+                <button type="button" class="btn-action" onclick="document.getElementById('faceFileInput').click()" style="width: auto; padding: 10px 16px; background: #475569; color: white; border-radius: 10px; font-weight: 600; font-size: 0.88rem;">
+                  <i class="fa-solid fa-upload"></i> ถ่ายรูป/อัปโหลดภาพ
+                </button>
+                <button type="button" id="btnCaptureFace" class="btn-action" onclick="captureAndSaveStudentFace()" disabled style="width: auto; padding: 10px 20px; background: #16a34a; color: white; border-radius: 10px; font-weight: 700; font-size: 0.9rem; opacity: 0.5;">
+                  <i class="fa-solid fa-floppy-disk"></i> สแกนและบันทึกลงชีต Student
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: BACKUP DATA SYSTEM (ระบบสำรองข้อมูลแยกตามเมนู ป้องกันข้อมูลเสียหาย) -->
+    <div id="scope-backup-panel" class="app-pane" style="display: none;">
+      <div style="background: white; padding: 24px; border-radius: 20px; box-shadow: var(--shadow-card); margin-bottom: 24px; border: 1px solid var(--border-light);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 2px solid #f1f5f9; padding-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin: 0 0 4px 0; display: flex; align-items: center; gap: 10px;">
+              <i class="fa-solid fa-box-archive" style="color: #0284c7;"></i> ศูนย์สำรองข้อมูลระบบ (Categorized Data Backup System)
+            </h2>
+            <div style="font-size: 0.85rem; color: #64748b;">สำรองข้อมูลแยกตามเมนู สร้างไฟล์สำรองใน Google Drive / Google Sheets ป้องกันข้อมูลสูญหาย 100%</div>
+          </div>
+          <button type="button" onclick="runWebAppBackup('full_system')" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 10px 22px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(2,132,199,0.35); font-family: 'Prompt', sans-serif;">
+            <i class="fa-solid fa-bolt"></i> สำรองข้อมูลทั้งหมดเต็มรูปแบบ (Full Backup)
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+
+          <!-- CARD 1: ATTENDANCE LOGS BACKUP -->
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #0284c7;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #e0f2fe; color: #0369a1; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;">📋</div>
+                <div>
+                  <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin: 0;">ประวัติสแกนลงเวลา</h3>
+                  <div style="font-size: 0.78rem; color: #64748b;">แผ่นงาน AttendanceLogs</div>
+                </div>
+              </div>
+              <p style="font-size: 0.82rem; color: #475569; line-height: 1.5; margin: 0 0 14px 0;">สำรองประวัติการเข้าเรียน เวลาสแกนบัตร RFID และผลสแกนใบหน้าย้อนหลังทั้งหมด</p>
+            </div>
+            <div>
+              <div style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 10px;">สถานะ: พร้อมใช้งาน</div>
+              <button type="button" onclick="runWebAppBackup('attendance_logs')" style="width: 100%; background: #0284c7; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Prompt', sans-serif;">
+                <i class="fa-solid fa-floppy-disk"></i> กดสำรองข้อมูลเมนูนี้
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 2: STUDENT DB BACKUP -->
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #16a34a;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #dcfce7; color: #15803d; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;">👥</div>
+                <div>
+                  <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin: 0;">ฐานข้อมูลนักเรียน</h3>
+                  <div style="font-size: 0.78rem; color: #64748b;">แผ่นงาน Student</div>
+                </div>
+              </div>
+              <p style="font-size: 0.82rem; color: #475569; line-height: 1.5; margin: 0 0 14px 0;">สำรองรายชื่อนักเรียน รหัสนักเรียน รหัสบัตร RFID และภาพถ่ายใบหน้าลงทะเบียน</p>
+            </div>
+            <div>
+              <div style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 10px;">สถานะ: พร้อมใช้งาน</div>
+              <button type="button" onclick="runWebAppBackup('student_db')" style="width: 100%; background: #16a34a; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Prompt', sans-serif;">
+                <i class="fa-solid fa-floppy-disk"></i> กดสำรองข้อมูลเมนูนี้
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 3: SYSTEM SETTINGS BACKUP -->
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #ea580c;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #fff7ed; color: #c2410c; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;">⚙️</div>
+                <div>
+                  <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin: 0;">การตั้งค่าระบบเข้างาน</h3>
+                  <div style="font-size: 0.78rem; color: #64748b;">System Work Schedule Settings</div>
+                </div>
+              </div>
+              <p style="font-size: 0.82rem; color: #475569; line-height: 1.5; margin: 0 0 14px 0;">สำรองการตั้งค่าเวลาเริ่มเข้างาน เวลาถือว่าสาย เวลาออกงาน และวันหยุดราชการ</p>
+            </div>
+            <div>
+              <div style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 10px;">สถานะ: พร้อมใช้งาน</div>
+              <button type="button" onclick="runWebAppBackup('system_settings')" style="width: 100%; background: #ea580c; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Prompt', sans-serif;">
+                <i class="fa-solid fa-floppy-disk"></i> กดสำรองข้อมูลเมนูนี้
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- BACKUP RESULT LOG TERMINAL -->
+        <div id="backupResultBox" style="display: none; margin-top: 22px; background: #0f172a; color: #38bdf8; padding: 18px 22px; border-radius: 16px; font-family: monospace; font-size: 0.88rem; line-height: 1.6; border: 1px solid #334155;">
+          <div style="font-weight: 700; color: #4ade80; margin-bottom: 6px; font-size: 0.95rem;" id="backupResultTitle"></div>
+      
+      <div id="gcResultText" style="margin-top: 12px; color: #0f172a; font-size: 0.95rem; font-weight: 600;"></div>
+  
+          <div id="backupResultBody" style="white-space: pre-wrap; word-break: break-all;"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================================================
+       INTERACTIVE PDF VIEWER MODAL (<A4 PRINT-READY FORMAT WITH SIGNATURES>)
+       ======================================================================== -->
+  <div id="pdfViewerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); z-index: 10000; overflow-y: auto; padding: 20px 10px;">
+    
+    <!-- TOP TOOLBAR FOR PDF VIEWER -->
+    <div id="pdfViewerToolbar" class="no-print" style="max-width: 210mm; margin: 0 auto 16px auto; display: flex; justify-content: space-between; align-items: center; background: #1e293b; color: white; padding: 12px 20px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+      <div style="font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-file-pdf" style="color: #ef4444; font-size: 1.3rem;"></i> PDF Viewer - ตัวอย่างเอกสารรายงานสรุปการลงเวลา
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <button type="button" onclick="printPdfDocument()" style="background: #2563eb; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'Prompt', sans-serif; display: flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-print"></i> พิมพ์เอกสาร / บันทึก PDF
+        </button>
+        <button type="button" onclick="closePdfViewerModal()" style="background: #64748b; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'Prompt', sans-serif;">
+          <i class="fa-solid fa-xmark"></i> ปิด
+        </button>
+      </div>
+    </div>
+
+    <!-- A4 PAPER PRINT CONTAINER -->
+    <div id="pdfA4Paper" class="pdf-a4-paper" style="width: 210mm; min-height: 297mm; background: #ffffff; color: #000000; margin: 0 auto; padding: 14mm 12mm 12mm 12mm; box-shadow: 0 0 25px rgba(0,0,0,0.5); font-family: 'Sarabun', 'Prompt', sans-serif; box-sizing: border-box; position: relative;">
+      
+      <!-- REPORT HEADER WITH EMBLEM LOGO -->
+      <div style="text-align: center; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 10px;">
+        <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" style="width: 55px; height: 55px; margin-bottom: 4px;">
+        <h2 style="font-size: 13pt; font-weight: 700; margin: 0 0 3px 0; color: #000;">โรงเรียนสีตบุตรบำรุง</h2>
+        <h3 id="pdfReportTitle" style="font-size: 11pt; font-weight: 700; margin: 0 0 3px 0; color: #1e293b;">รายงานสรุปประวัติการลงเวลาเรียนและการเข้าออกโรงเรียน</h3>
+        <div id="pdfReportSubTitle" style="font-size: 9.5pt; font-weight: 600; color: #334155;">-</div>
+      </div>
+
+      <!-- SUMMARY FIGURES NUMERIC DASHBOARD -->
+      <div style="margin-bottom: 16px;">
+        <div style="font-size: 9.5pt; font-weight: 700; margin-bottom: 6px; color: #0f172a;"><i class="fa-solid fa-chart-pie" style="color: #2563eb;"></i> สรุปยอดรวมจำนวนแยกตามสถานะ (ตัวเลขสรุปผล):</div>
+        <div class="responsive-grid-4" style="gap: 8px; text-align: center;">
+          
+          <div style="border: 1px solid #cbd5e1; padding: 6px 3px; border-radius: 6px; background: #f8fafc;">
+            <div style="font-size: 7.5pt; font-weight: 600; color: #475569;"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #475569; margin-right: 3px; vertical-align: middle;"></span>ทั้งหมด</div>
+            <div id="sumTotalNum" style="font-size: 12pt; font-weight: 800; color: #0f172a;">0</div>
+            <div style="font-size: 6.5pt; color: #64748b;">คน/ครั้ง</div>
+          </div>
+
+          <div style="border: 1px solid #bbf7d0; padding: 6px 3px; border-radius: 6px; background: #f0fdf4;">
+            <div style="font-size: 7.5pt; font-weight: 600; color: #166534;"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 3px; vertical-align: middle;"></span>ตรงเวลา</div>
+            <div id="sumOnTimeNum" style="font-size: 12pt; font-weight: 800; color: #15803d;">0</div>
+            <div style="font-size: 6.5pt; color: #166534;">คน</div>
+          </div>
+
+          <div style="border: 1px solid #fef08a; padding: 6px 3px; border-radius: 6px; background: #fefce8;">
+            <div style="font-size: 7.5pt; font-weight: 600; color: #854d0e;"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #eab308; margin-right: 3px; vertical-align: middle;"></span>มาสาย</div>
+            <div id="sumLateNum" style="font-size: 12pt; font-weight: 800; color: #ca8a04;">0</div>
+            <div style="font-size: 6.5pt; color: #854d0e;">คน</div>
+          </div>
+
+          <div style="border: 1px solid #fed7aa; padding: 6px 3px; border-radius: 6px; background: #fff7ed;">
+            <div style="font-size: 7.5pt; font-weight: 600; color: #9a3412;"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f97316; margin-right: 3px; vertical-align: middle;"></span>ออกก่อนเวลา</div>
+            <div id="sumEarlyExitNum" style="font-size: 12pt; font-weight: 800; color: #c2410c;">0</div>
+            <div style="font-size: 6.5pt; color: #9a3412;">คน</div>
+          </div>
+
+          <!-- Absent card removed per user request -->
+
+        </div>
+      </div>
+
+      <!-- DETAILED TABLE -->
+      <div style="margin-bottom: 20px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
+          <thead>
+            <tr style="background: #f1f5f9;">
+              <th style="border: 1px solid #000; padding: 4px 3px; text-align: center; width: 5%; font-size: 8.5pt;">ลำดับ</th>
+              <th style="border: 1px solid #000; padding: 4px 3px; text-align: center; width: 16%; font-size: 8.5pt;">วัน/เดือน/ปี เวลาสแกน</th>
+              <th style="border: 1px solid #000; padding: 4px 3px; text-align: center; width: 12%; font-size: 8.5pt;">รหัสนักเรียน</th>
+              <th style="border: 1px solid #000; padding: 4px 3px; text-align: left; width: 25%; font-size: 8.5pt;">ชื่อ - นามสกุล</th>
+              <th style="border: 1px solid #000; padding: 4px 3px; text-align: center; width: 12%; font-size: 8.5pt;">ระดับชั้น</th>
+              <th style="border: 1px solid #000; padding: 4px 3px; text-align: center; width: 15%; font-size: 8.5pt;">สถานะลงเวลา</th>
+              <th style="border: 1px solid #000; padding: 4px 3px; text-align: center; width: 15%; font-size: 8.5pt;">หมายเหตุ</th>
+            </tr>
+          </thead>
+          <tbody id="pdfReportTableBody">
+            <tr>
+              <td colspan="7" style="border: 1px solid #000; padding: 10px; text-align: center; font-size: 8.5pt;">ไม่มีข้อมูลการลงเวลาในช่วงเวลาที่เลือก</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIGNATURE BLOCK (ช่องเซ็นชื่อผู้รายงาน และ ผู้อำนวยการโรงเรียน) -->
+      <div class="responsive-grid-2" style="margin-top: 24px; gap: 30px; text-align: center; page-break-inside: avoid;">
+        
+        <!-- SIGNATURE 1: TEACHER / OFFICER -->
+        <div style="font-size: 9pt; line-height: 1.7;">
+          <div>(ลงชื่อ)............................................................................ ผู้รายงาน</div>
+          <div>(............................................................................)</div>
+          <div>ตำแหน่ง...........................................................................</div>
+          <div>วันที่...........เดือน..........................................พ.ศ..............</div>
+        </div>
+
+        <!-- SIGNATURE 2: DIRECTOR / PRINCIPAL -->
+        <div style="font-size: 9pt; line-height: 1.7;">
+          <div>(ลงชื่อ)............................................................................ ผู้รับรอง</div>
+          <div>(............................................................................)</div>
+          <div>ตำแหน่ง ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</div>
+          <div>วันที่...........เดือน..........................................พ.ศ..............</div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- HIDDEN RFID INPUT FOR USB READERS -->
+  <input type="text" id="rfidInput" class="rfid-input-hidden" autofocus autocomplete="off">
+  <!-- CONTINUOUS BACKGROUND CAMERA FOR INSTANT RFID SNAPSHOT CAPTURE -->
+  <video id="backgroundKioskWebcam" autoplay playsinline muted style="position:fixed; top:-9999px; left:-9999px; width:320px; height:240px; pointer-events:none; opacity:0;"></video>
+
+  <!-- REAL-TIME POP-UP ALERT MODAL (< 50ms SPEED RESPONSE) -->
+  
+  <!-- NEXT-GEN ATTENDANCE DYNAMIC ISLAND (NON-BLOCKING FLOATING HUD) -->
+  <div id="attendanceDynamicIsland" class="attendance-dynamic-island" onclick="dismissDynamicIsland()">
+    <div class="island-avatar-box">
+      <img id="islandAvatar" class="island-avatar" src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="Student Avatar">
+      <div id="islandAvatarBadge" class="island-avatar-badge"><i class="fa-solid fa-check"></i></div>
+    </div>
+    <div class="island-info">
+      <div id="islandName" class="island-name">ชื่อ - นามสกุล</div>
+      <div class="island-meta">
+        <span id="islandId" class="island-id-tag">รหัส: -</span>
+        <span id="islandRole" class="island-role-tag">นักเรียน / บุคลากร</span>
+      </div>
+    </div>
+    <div id="islandStatusBadge" class="island-status" style="background: #dcfce7; color: #15803d;">
+      <i class="fa-solid fa-circle-check"></i>
+      <span id="islandStatusText">บันทึกเวลาสำเร็จ</span>
+    </div>
+    <div id="islandProgressBar" class="island-progress-bar"></div>
+  </div>
+
+  
+
+  <script src="./app.js"></script>
+
+  <!-- CENTERED GREEN MODAL NOTIFICATION -->
+  <div id="faceSaveSuccessModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999999; align-items: center; justify-content: center; padding: 20px; font-family: 'Prompt', sans-serif;">
+    <div style="background: white; border-radius: 24px; padding: 32px 28px; max-width: 440px; width: 90%; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); border-top: 6px solid #22c55e;">
+      <div style="width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; background: #dcfce7; color: #16a34a;">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h3 style="color: #0f172a; font-size: 1.35rem; margin: 0 0 6px 0; font-weight: 700;">[ บันทึกข้อมูลใบหน้าสำเร็จ ]</h3>
+      <div id="faceSaveSuccessTarget" style="font-size: 1rem; font-weight: 700; color: #0284c7; margin-bottom: 14px;">รหัส: - | ผู้ใช้งาน</div>
+      <div id="faceSaveSuccessPill" style="padding: 10px 16px; border-radius: 12px; font-size: 0.92rem; font-weight: 600; margin-bottom: 14px; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;">
+        บันทึกลงชีต Google Sheets สำเร็จเรียบร้อยแล้ว
+      </div>
+      <p id="faceSaveSuccessDesc" style="color: #64748b; font-size: 0.85rem; margin: 0 0 20px 0; line-height: 1.5;">ระบบอัปเดตชีต Google Sheets และแคช Kiosk ทันที พร้อมสแกนเข้างาน</p>
+      <button type="button" onclick="document.getElementById('faceSaveSuccessModal').style.display='none';" style="background: #16a34a; color: white; border: none; padding: 11px 36px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1rem; box-shadow: 0 4px 14px rgba(22,163,74,0.3);">ตกลง</button>
+    </div>
+  </div>
+
+</body>
+</html>
+

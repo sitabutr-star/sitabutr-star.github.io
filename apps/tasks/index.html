@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ระบบมอบหมายงาน - โรงเรียนสีตบุตรบำรุง</title>
+  <!-- Google Fonts: Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Flatpickr (Explicit DD/MM/YYYY Thai Date Picker) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <!-- PDF.js for Native In-App Document Canvas Rendering (Zero CSP Errors) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body id="app-root" class="teacher-task-app">
+  <div class="app-layout">
+
+    <!-- ==========================================
+         MAIN FULL-WIDTH CONTENT AREA
+         ========================================== -->
+    <main class="app-main">
+      
+      <!-- Top Header Row (Top Navbar with School Branding) -->
+      <header class="app-header">
+        <div class="header-brand-group left-panel" onclick="switchTab('dashboard')" style="cursor: pointer;">
+          <div class="school-logo-wrapper">
+            <img id="appLogoImg" class="school-logo-img" src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="School Logo" onerror="this.src='https://i.postimg.cc/GhZgMM3p/tra-rr.png'">
+          </div>
+          <div class="brand-text-container">
+            <h1 class="app-title-main" id="sidebarAppTitle">ระบบมอบหมายงาน</h1>
+            <h1 class="dev-name app-subtitle-school" id="sidebarSchoolName" style="margin: 0; font-size: 13.5px; font-weight: 600;">Sitabutr&nbsp;Babrung&nbsp;School</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="btnHeaderHome" class="btn btn-outline-primary btn-sm" onclick="switchTab('dashboard')">
+            <i class="fa-solid fa-house"></i> หน้าหลัก
+          </button>
+          <div id="dbConnectionStatus" class="header-badge-live" onclick="syncSheetData(false)" title="คลิกเพื่อซิงค์ข้อมูล Real-time ทันที">
+            <span class="live-dot"></span>
+            <span id="dbConnectionStatusText">เชื่อมต่อ Real-time</span>
+          </div>
+          <button id="btnQuickRefresh" class="btn btn-secondary btn-icon" title="ซิงค์ข้อมูล Real-time ทันที" onclick="syncSheetData(false)">
+            <i class="fa-solid fa-arrows-rotate" id="iconQuickRefresh"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==========================================
+           TOP KPI STATS CARDS (Executive Performance Metrics) - Hidden per user request
+           ========================================== -->
+      <section class="stats-grid" style="display: none !important;" aria-hidden="true">
+        <!-- Card 1: Total Tasks (Vibrant Blue) -->
+        <div class="stat-card">
+          <div class="stat-icon-box gradient-blue">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div class="stat-info">
+            <div id="statTotalTasks" class="stat-number">0</div>
+            <div class="stat-label">ภาระงานทั้งหมด</div>
+            <small class="stat-subtext" style="color: #2563EB;"><i class="fa-solid fa-layer-group"></i> ทุกกลุ่มสาระฯ/ฝ่าย</small>
+          </div>
+        </div>
+
+        <!-- Card 2: Pending / In-progress (Vibrant Amber) -->
+        <div class="stat-card">
+          <div class="stat-icon-box gradient-amber">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+          <div class="stat-info">
+            <div id="statPendingTasks" class="stat-number">-</div>
+            <div class="stat-label">รอดำเนินการ / กำลังทำ</div>
+            <small class="stat-subtext" style="color: #D97706;"><i class="fa-solid fa-clock"></i> อยู่ระหว่างปฏิบัติงาน</small>
+          </div>
+        </div>
+
+        <!-- Card 3: Completed Tasks (Vibrant Emerald) -->
+        <div class="stat-card">
+          <div class="stat-icon-box gradient-emerald">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="stat-info">
+            <div id="statCompletedTasks" class="stat-number">0</div>
+            <div class="stat-label">เสร็จสมบูรณ์ / อนุมัติแล้ว</div>
+            <small id="statCompletedRate" class="stat-subtext" style="color: #059669;"><i class="fa-solid fa-chart-line"></i> อัตราความสำเร็จ</small>
+          </div>
+        </div>
+
+        <!-- Card 4: Urgent & Revision (Vibrant Rose) -->
+        <div class="stat-card">
+          <div class="stat-icon-box gradient-rose">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+          </div>
+          <div class="stat-info">
+            <div id="statUrgentTasks" class="stat-number">0</div>
+            <div class="stat-label">งานด่วน / ต้องปรับปรุง</div>
+            <small class="stat-subtext" style="color: #E11D48;"><i class="fa-solid fa-triangle-exclamation"></i> ให้ความสำคัญเร่งด่วน</small>
+          </div>
+        </div>
+
+        <!-- Card 5: Teachers Directory & Live DB Status (Vibrant Purple) -->
+        <div class="stat-card">
+          <div class="stat-icon-box gradient-purple">
+            <i class="fa-solid fa-users-gear"></i>
+          </div>
+          <div class="stat-info">
+            <div id="statActiveDb" class="stat-number" style="font-size: 22px;">98 ท่าน</div>
+            <div class="stat-label">บุคลากร / ระบบ Real-time</div>
+            <small class="stat-subtext" style="color: #7C3AED;"><i class="fa-solid fa-signal"></i> ฐานข้อมูลออนไลน์</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           QUICK ACTIONS GRID (ปุ่มดำเนินการด่วน - ศูนย์รวมเมนูหลัก)
+           ========================================== -->
+      <section class="quick-actions-card">
+        <div class="section-header-row">
+          <i class="fa-solid fa-bolt text-warning" style="font-size: 18px;"></i>
+          <span>ปุ่มดำเนินการด่วน (Quick Actions Grid)</span>
+        </div>
+        <div class="quick-actions-grid">
+          <!-- Action 1: Assign Task (Blue) -->
+          <div id="btnQuickAssign" class="action-btn-card" onclick="switchTab('assign-task')">
+            <div class="action-btn-icon-wrapper icon-gradient-blue">
+              <i class="fa-solid fa-square-plus"></i>
+            </div>
+            <div class="action-btn-title">มอบหมายงานใหม่</div>
+          </div>
+
+          <!-- Action 2: Manage & Track Tasks (Purple) -->
+          <div id="btnQuickManageTasks" class="action-btn-card" onclick="switchTab('tasks')">
+            <div class="action-btn-icon-wrapper icon-gradient-purple">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div class="action-btn-title">จัดการและติดตามงาน</div>
+          </div>
+
+          <!-- Action 3: Submit Assigned Work (Amber) -->
+          <div id="btnQuickSubmitWork" class="action-btn-card" onclick="switchTab('submit-portal')">
+            <div class="action-btn-icon-wrapper icon-gradient-amber">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <div class="action-btn-title">ภาระงานของฉัน / ส่งงาน</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 1: DASHBOARD VIEW (ANALYTICS EXECUTIVE SUITE)
+           ========================================== -->
+      <div id="view-dashboard" class="tab-view active">
+        
+        <!-- Analytics Executive Header Banner -->
+        <div class="analytics-header-banner" style="background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 50%, #3B82F6 100%); border-radius: 18px; padding: 22px 26px; color: #FFFFFF; margin-bottom: 24px; box-shadow: 0 10px 25px rgba(30, 58, 138, 0.18); position: relative; overflow: hidden;">
+          <div style="position: absolute; right: -20px; top: -20px; font-size: 130px; opacity: 0.08; color: #FFF; pointer-events: none;">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; position: relative; z-index: 1;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span class="badge" style="background: rgba(255,255,255,0.22); color: #FFF; font-weight: 700; font-size: 11.5px; border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(4px);">
+                  <i class="fa-solid fa-clipboard-check text-warning"></i> ระบบติดตามการส่งงาน Real-time
+                </span>
+                <span style="font-size: 12px; color: #DBEAFE;"><i class="fa-solid fa-circle-check text-success" style="color: #4ADE80 !important;"></i> วิเคราะห์ข้อมูลแบบ Real-time</span>
+              </div>
+              <h2 style="margin: 0; font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.3px;">
+                รายงานการส่งงานและไม่ส่งงาน (Submission Tracking)
+              </h2>
+              <p style="margin: 4px 0 0; font-size: 13px; color: #E0E7FF; font-weight: 400;">
+                สรุปข้อมูลคนส่งงานและคนยังไม่ส่งงาน ตามรหัสงานและชื่องาน โรงเรียนสีตบุตรบำรุง
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" onclick="refreshSubmissionAnalytics()" style="background: rgba(255,255,255,0.18); color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.4); font-weight: 600; font-size: 12.5px; border-radius: 10px; padding: 7px 14px; backdrop-filter: blur(4px); display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;">
+                <i class="fa-solid fa-arrows-rotate"></i> รีเฟรชข้อมูลวิเคราะห์
+              </button>
+              <button type="button" class="btn btn-sm" onclick="switchTab('tasks')" style="background: #FFFFFF; color: #1E3A8A; border: none; font-weight: 700; font-size: 12.5px; border-radius: 10px; padding: 7px 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-list-check text-primary"></i> จัดการงานทั้งหมด
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submission Analytics Controls & Filter Bar -->
+        <div class="content-card" style="margin-bottom: 20px; padding: 18px 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+            <!-- Real-time Search by Task ID / Task Title / Assigner Name -->
+            <div style="flex: 1; min-width: 260px; position: relative;">
+              <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
+              <input type="text" id="searchSubmissionAnalyticsInput" class="form-control" placeholder="ค้นหาตามรหัสงาน, ชื่องาน หรือผู้มอบหมาย..." oninput="filterSubmissionAnalytics()" style="padding-left: 38px; border-radius: 10px;">
+            </div>
+
+            <!-- Filter Buttons: ทั้งหมด, ยังส่งไม่ครบ, ส่งครบแล้ว -->
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-sub-filter active" id="btnFilterSubAll" onclick="setSubAnalyticsFilter(this, 'all')" style="border-radius: 8px; font-weight: 600; font-size: 12.5px;">
+                ทั้งหมด (<span id="countSubAnalyticsAll">0</span>)
+              </button>
+              <button type="button" class="btn btn-sm btn-sub-filter" id="btnFilterSubIncomplete" onclick="setSubAnalyticsFilter(this, 'incomplete')" style="border-radius: 8px; font-weight: 600; font-size: 12.5px; color: #DC2626; border-color: #FECACA; background: #FEF2F2;">
+                <i class="fa-solid fa-clock text-danger"></i> ยังส่งไม่ครบ (<span id="countSubAnalyticsIncomplete">0</span>)
+              </button>
+              <button type="button" class="btn btn-sm btn-sub-filter" id="btnFilterSubCompleted" onclick="setSubAnalyticsFilter(this, 'completed')" style="border-radius: 8px; font-weight: 600; font-size: 12.5px; color: #059669; border-color: #A7F3D0; background: #F0FDF4;">
+                <i class="fa-solid fa-circle-check text-success"></i> ส่งครบแล้ว (<span id="countSubAnalyticsCompleted">0</span>)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks Submission Analytics Cards Container -->
+        <div id="submissionAnalyticsListContainer">
+          <div style="text-align: center; padding: 48px 20px; background: #FFFFFF; border-radius: 16px; border: 1.5px dashed #CBD5E1;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 32px; color: #2563EB; margin-bottom: 12px;"></i>
+            <p style="margin: 0; color: #64748B; font-weight: 500;">กำลังโหลดข้อมูลรายงานการส่งงานตามรหัสงานและชื่องาน...</p>
+          </div>
+        </div>
+
+        <!-- Hidden legacy containers preserving chart and recent table DOM IDs for verification & backward compatibility -->
+        <div style="display: none !important;" aria-hidden="true">
+          <canvas id="chartDepartmentWorkload"></canvas>
+          <canvas id="chartTaskStatusDoughnut"></canvas>
+          <canvas id="chartTaskPriority"></canvas>
+          <div id="departmentProgressCardsContainer"></div>
+          <table id="tableRecentTasks"><tbody id="tableRecentTasksBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           TAB 2: ASSIGN TASK VIEW
+           ========================================== -->
+      <div id="view-assign-task" class="tab-view" style="display: none;">
+        <div class="content-card">
+          <div class="accent-top-bar"></div>
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fa-solid fa-file-pen text-primary"></i> ฟอร์มมอบหมายภาระงานครูและบุคลากร
+            </h3>
+            <button class="btn btn-outline-primary btn-sm" onclick="switchTab('dashboard')">
+              <i class="fa-solid fa-house"></i> กลับหน้าหลัก
+            </button>
+          </div>
+          <div class="content-card-body">
+            <!-- Task Templates Selector Bar -->
+            <div class="template-selector-card" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%); border: 1.5px solid #86EFAC; border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(34, 197, 94, 0.08);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                <div style="font-weight: 700; color: #166534; font-size: 14.5px; display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-wand-magic-sparkles text-success"></i> <span>แม่แบบภาระงานประจำ (Task Templates)</span>
+                  <span class="badge" style="background: #22C55E; color: #FFF; font-size: 11px; font-weight: 700;">คลิกเพื่อกรอกอัตโนมัติ</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" id="btnOpenCreateTemplate" class="btn btn-sm" onclick="openCreateTemplateInModal()" style="background: #16A34A; color: #FFF; border: 1px solid #15803D; font-weight: 600; font-size: 12px; border-radius: 8px;">
+                    <i class="fa-solid fa-plus"></i> สร้างแม่แบบใหม่
+                  </button>
+                  <button type="button" id="btnSaveCurrentAsTemplate" class="btn btn-sm" onclick="saveCurrentFormAsTemplate()" style="background: #FFF; color: #166534; border: 1px solid #86EFAC; font-weight: 600; font-size: 12px; border-radius: 8px;">
+                    <i class="fa-solid fa-bookmark text-success"></i> บันทึกฟอร์มเป็นแม่แบบ
+                  </button>
+                  <button type="button" id="btnManageTemplates" class="btn btn-sm" onclick="openManageTemplatesModal()" style="background: #FFF; color: #166534; border: 1px solid #86EFAC; font-weight: 600; font-size: 12px; border-radius: 8px;">
+                    <i class="fa-solid fa-sliders text-success"></i> จัดการแม่แบบ
+                  </button>
+                </div>
+              </div>
+              <div id="templatePillsContainer" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <form id="formAssignTask" onsubmit="handleFormAssignTask(event)">
+              <input type="hidden" id="inputEditTaskId" value="">
+
+              <div class="form-group" style="background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 12px; padding: 14px; margin-bottom: 18px;">
+                <label class="form-label" style="font-weight: 700; color: #1E40AF; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                  <span><i class="fa-solid fa-user-tie text-primary"></i> ผู้มอบหมายงาน / ผู้สร้างภาระงาน (Assigner) <span style="color:red;">*</span></span>
+                  <span style="font-size: 12px; font-weight: normal; color: #64748B;">(พิมพ์ค้นหาด้วยชื่อ หรือรหัสประจำตัว)</span>
+                </label>
+                <div style="position: relative; margin-bottom: 6px;">
+                  <input type="text" id="searchAssignerInput" class="form-control" placeholder="🔍 ค้นหารหัสประจำตัว หรือชื่อผู้มอบหมาย..." oninput="handleAssignerLiveSearch()" onfocus="handleAssignerLiveSearch()" autocomplete="off" style="background: #FFF; font-size: 13.5px; font-weight: 500;">
+                  <div id="assignerDropdownResults" class="assigner-dropdown-results" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 240px; overflow-y: auto; background: #FFFFFF; border: 1.5px solid #3B82F6; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1000; margin-top: 4px;">
+                    <!-- Live dropdown items populated via JS -->
+                  </div>
+                </div>
+
+                <div id="selectedAssignerDisplayBox" style="display: flex; align-items: center; justify-content: space-between; background: #DBEAFE; border: 1.5px solid #93C5FD; border-radius: 8px; padding: 8px 14px; margin-top: 6px;">
+                  <div>
+                    <span style="font-size: 13px; color: #1E40AF;"><i class="fa-solid fa-user-check text-primary"></i> ผู้มอบหมายงาน:</span>
+                    <strong id="selectedAssignerNameText" style="color: #1E3A8A; font-size: 13.5px; margin-left: 6px;"><span style="color: #64748B; font-weight: normal;">ยังไม่ได้เลือก (กรุณาค้นหารหัส หรือชื่อผู้มอบหมาย)</span></strong>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-secondary" onclick="focusAssignerSearch()" style="font-size: 11px; padding: 3px 8px;">
+                    <i class="fa-solid fa-magnifying-glass"></i> ค้นหา
+                  </button>
+                </div>
+
+                <select id="selectTaskAssigner" style="display: none;">
+                  <option value="">-- กรุณาเลือกผู้มอบหมายงาน --</option>
+                </select>
+
+                <small style="color: #64748B; margin-top: 6px; display: block;">
+                  🔒 <strong>การควบคุมสิทธิ์:</strong> เฉพาะผู้มอบหมายงานท่านนี้เท่านั้นที่จะมีสิทธิ์ติดตามผลงาน, ตรวจผลงาน, แก้ไข หรือลบภาระงานนี้ได้
+                </small>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                <div class="form-group">
+                  <label class="form-label" for="inputTaskTitle">ชื่องาน / ภาระงานที่มอบหมาย <span style="color:red;">*</span></label>
+                  <input type="text" id="inputTaskTitle" class="form-control" placeholder="ระบุชื่องาน เช่น จัดทำแผนการจัดการเรียนรู้, งานเวรประจำวัน..." required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="selectTaskPriority">ระดับความสำคัญ</label>
+                  <select id="selectTaskPriority" class="form-control">
+                    <option value="ปกติ">ปกติ (Normal)</option>
+                    <option value="ด่วน">ด่วน (Urgent)</option>
+                    <option value="ด่วนมาก">ด่วนมาก (Very Urgent)</option>
+                    <option value="ด่วนที่สุด">ด่วนที่สุด (Critical)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                  <label class="form-label" for="selectTaskCategory">ประเภทภาระงาน</label>
+                  <select id="selectTaskCategory" class="form-control">
+                    <option value="งานสอน/วิชาการ">งานสอน/วิชาการ</option>
+                    <option value="งานบริหารทั่วไป">งานบริหารทั่วไป</option>
+                    <option value="กิจกรรม/โครงการ">กิจกรรม/โครงการ</option>
+                    <option value="เวรประจำวัน/พิเศษ">เวรประจำวัน/พิเศษ</option>
+                    <option value="งานบุคคลและงบประมาณ">งานบุคคลและงบประมาณ</option>
+                    <option value="งานพัฒนานักเรียน">งานพัฒนานักเรียน</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="selectTaskDepartment">
+                    <i class="fa-solid fa-layer-group text-primary"></i> กลุ่มสาระฯ / ฝ่ายงานที่รับผิดชอบ
+                  </label>
+                  <div style="display: flex; gap: 8px;">
+                    <select id="selectTaskDepartment" class="form-control" onchange="filterTeachersByDepartment()">
+                      <option value="">-- ทั้งหมดทุกกลุ่มงาน (แสดงครูทุกคน) --</option>
+                      <option value="กลุ่มสาระการเรียนรู้ภาษาไทย">กลุ่มสาระฯ ภาษาไทย</option>
+                      <option value="กลุ่มสาระการเรียนรู้คณิตศาสตร์">กลุ่มสาระฯ คณิตศาสตร์</option>
+                      <option value="กลุ่มสาระการเรียนรู้วิทยาศาสตร์">กลุ่มสาระฯ วิทยาศาสตร์</option>
+                      <option value="กลุ่มสาระการเรียนรู้เทคโนโลยี">กลุ่มสาระฯ เทคโนโลยี</option>
+                      <option value="กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ">กลุ่มสาระฯ ภาษาต่างประเทศ (อังกฤษ/จีน)</option>
+                      <option value="กลุ่มสาระการเรียนรู้สังคมศึกษา">กลุ่มสาระฯ สังคมศึกษา</option>
+                      <option value="กลุ่มสาระการเรียนรู้สุขศึกษาและพลศึกษา">กลุ่มสาระฯ สุขศึกษาและพลศึกษา</option>
+                      <option value="กลุ่มสาระการเรียนรู้ศิลปะ">กลุ่มสาระฯ ศิลปะ</option>
+                      <option value="กลุ่มสาระการเรียนรู้การงานอาชีพ">กลุ่มสาระฯ การงานอาชีพ</option>
+                      <option value="แผนกปฐมวัย">แผนกปฐมวัย</option>
+                      <option value="งานอนามัยโรงเรียน">งานอนามัยโรงเรียน</option>
+                      <option value="ฝ่ายบริหาร">ฝ่ายบริหารและสนับสนุน</option>
+                    </select>
+                    <button type="button" class="btn btn-outline-primary" style="white-space: nowrap; font-size: 13px;" onclick="selectTeachersBySelectedDepartment()" title="คลิกเพื่อเลือกครูทุกคนในกลุ่มสาระนี้ทันที">
+                      <i class="fa-solid fa-users-viewfinder"></i> เลือกทั้งกลุ่มสาระ
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Teacher Selection Box (รายบุคคล หรือ ยกกลุ่มสาระฯ) -->
+              <div class="form-group" style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                  <div>
+                    <label class="form-label" style="margin-bottom: 2px; font-weight: 700; color: #1E3A8A;">
+                      <i class="fa-solid fa-user-check text-primary"></i> รายชื่อครู / บุคลากรผู้รับผิดชอบงาน <span style="color:red;">*</span>
+                    </label>
+                    <div style="font-size: 12px; color: #64748B;">
+                      📌 <strong>มอบหมายรายบุคคล:</strong> พิมพ์ค้นหาแล้วติ๊กเลือกเฉพาะบุคคล | 👥 <strong>มอบหมายยกกลุ่มสาระ:</strong> เลือกกลุ่มสาระด้านบน แล้วกดปุ่ม <em>"เลือกทั้งกลุ่มสาระ"</em>
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span id="selectedTeachersCountBadge" class="badge badge-priority-ปกติ" style="font-size: 12px; padding: 5px 10px;">เลือกแล้ว: 0 ท่าน</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSelectAllTeachers(true)">เลือกที่แสดงทั้งหมด</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSelectAllTeachers(false)">ล้างที่เลือก</button>
+                  </div>
+                </div>
+
+                <input type="text" id="searchTeacherAssign" class="form-control" style="margin-bottom: 10px; font-size: 13px;" placeholder="🔍 ค้นหารหัสประจำตัว หรือชื่อครู..." oninput="filterTeacherCheckboxes()">
+                
+                <div id="teacherCheckboxesList" style="max-height: 200px; overflow-y: auto; border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; background: #FFFFFF;">
+                  <!-- Checkboxes populated via JS -->
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                  <label class="form-label" for="inputStartDate" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <span><i class="fa-regular fa-calendar text-primary"></i> วันที่มอบหมาย (วัน/เดือน/ปี)</span>
+                    <span id="startDateThaiBadge" class="badge" style="background: #EFF6FF; color: #1D4ED8; font-size: 12px; font-weight: 700; border: 1px solid #BFDBFE;"></span>
+                  </label>
+                  <div style="position: relative;">
+                    <input type="text" id="inputStartDate" class="form-control custom-thai-datepicker" placeholder="วว/ดด/ปปปป" onchange="updateDateDisplayBadges()" oninput="updateDateDisplayBadges()" autocomplete="off" required style="background: #FFF; font-weight: 600; color: #1E3A8A; padding-right: 40px; cursor: pointer;">
+                    <span style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #2563EB; pointer-events: none; font-size: 15px;"><i class="fa-regular fa-calendar-days"></i></span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="inputDueDate" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <span><i class="fa-regular fa-calendar-check text-danger"></i> กำหนดส่ง / วันที่ต้องแล้วเสร็จ <span style="color:red;">*</span></span>
+                    <span id="dueDateThaiBadge" class="badge" style="background: #FEF2F2; color: #DC2626; font-size: 12px; font-weight: 700; border: 1px solid #FECACA;"></span>
+                  </label>
+                  <div style="position: relative;">
+                    <input type="text" id="inputDueDate" class="form-control custom-thai-datepicker" placeholder="วว/ดด/ปปปป" onchange="updateDateDisplayBadges()" oninput="updateDateDisplayBadges()" autocomplete="off" required style="background: #FFF; font-weight: 600; color: #1E3A8A; padding-right: 40px; cursor: pointer;">
+                    <span style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #DC2626; pointer-events: none; font-size: 15px;"><i class="fa-regular fa-calendar-check"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="inputTaskDesc">รายละเอียดคำสั่ง / วัตถุประสงค์งาน</label>
+                <textarea id="inputTaskDesc" class="form-control" placeholder="ระบุรายละเอียด แนวทางการดำเนินงาน หรือข้อกำหนด..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="inputTaskAttachmentFile">
+                  <i class="fa-solid fa-file-arrow-up text-primary"></i> แนบไฟล์เอกสารคำสั่ง / รูปภาพหนังสือราชการ
+                </label>
+                <input type="file" id="inputTaskAttachmentFile" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.jpg,.jpeg,.png,.webp,.gif,.svg,.heic,application/*,image/*">
+                <small style="color: #64748B;"><i class="fa-solid fa-circle-check text-success"></i> รองรับทั้งไฟล์เอกสาร (PDF, Word, Excel, PowerPoint, ZIP) และไฟล์รูปภาพ (JPG, PNG, WEBP, GIF, HEIC) พร้อมเปิดดูผ่านระบบได้ทันที</small>
+                <div style="margin-top: 8px;">
+                  <label class="form-label" for="inputTaskAttachment" style="font-size: 12px; color: #64748B;">หรือระบุลิงก์ Google Drive / ลิงก์ภายนอก:</label>
+                  <input type="url" id="inputTaskAttachment" class="form-control" placeholder="วางลิงก์ เช่น Google Drive, Canva, เว็บไซต์...">
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                <button type="button" class="btn btn-secondary" onclick="resetAssignForm()">
+                  <i class="fa-solid fa-arrow-rotate-left"></i> ล้างฟอร์ม
+                </button>
+                <button type="submit" id="btnSubmitTask" class="btn btn-primary">
+                  <i class="fa-solid fa-paper-plane"></i> บันทึกและมอบหมายงาน
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           TAB 3: TASK MANAGEMENT & TRACKING
+           ========================================== -->
+      <div id="view-tasks" class="tab-view" style="display: none;">
+        <div class="content-card">
+          <div class="accent-top-bar"></div>
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fa-solid fa-list-check text-primary"></i> จัดการและติดตามสถานะภาระงาน
+            </h3>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-outline-primary btn-sm" onclick="switchTab('dashboard')">
+                <i class="fa-solid fa-house"></i> หน้าหลัก
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="switchTab('assign-task')">
+                <i class="fa-solid fa-plus"></i> มอบหมายงานใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters Bar -->
+          <div class="content-card-body" style="padding-bottom: 8px;">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+              <input type="text" id="inputTaskSearch" class="form-control" placeholder="🔍 ค้นหารหัสงาน, ชื่องาน, หรือชื่อครู..." oninput="handleSearchTasks()">
+              <select id="filterTaskStatus" class="form-control" onchange="handleSearchTasks()">
+                <option value="">ทุกสถานะงาน</option>
+                <option value="รอดำเนินการ">รอดำเนินการ</option>
+                <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                <option value="ส่งงานแล้ว">ส่งงานแล้ว</option>
+                <option value="เสร็จสมบูรณ์">เสร็จสมบูรณ์</option>
+              </select>
+              <select id="filterTaskPriority" class="form-control" onchange="handleSearchTasks()">
+                <option value="">ทุกความสำคัญ</option>
+                <option value="ด่วนที่สุด">ด่วนที่สุด</option>
+                <option value="ด่วนมาก">ด่วนมาก</option>
+                <option value="ด่วน">ด่วน</option>
+                <option value="ปกติ">ปกติ</option>
+              </select>
+              <select id="filterTaskDept" class="form-control" onchange="handleSearchTasks()">
+                <option value="">ทุกฝ่าย / กลุ่มสาระฯ</option>
+                <option value="กลุ่มสาระฯ ภาษาไทย">ภาษาไทย</option>
+                <option value="กลุ่มสาระฯ คณิตศาสตร์">คณิตศาสตร์</option>
+                <option value="กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี">วิทยาศาสตร์และเทคโนโลยี</option>
+                <option value="กลุ่มสาระฯ สังคมศึกษา">สังคมศึกษา</option>
+                <option value="กลุ่มสาระฯ สุขศึกษาและพลศึกษา">สุขศึกษาและพลศึกษา</option>
+                <option value="กลุ่มสาระฯ ศิลปะ">ศิลปะ</option>
+                <option value="กลุ่มสาระฯ การงานอาชีพ">การงานอาชีพ</option>
+                <option value="กลุ่มสาระฯ ภาษาต่างประเทศ">ภาษาต่างประเทศ</option>
+                <option value="ฝ่ายบริหารและสนับสนุน">ฝ่ายบริหารและสนับสนุน</option>
+              </select>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>รหัสงาน</th>
+                    <th>ชื่องาน / ภาระงาน</th>
+                    <th>ฝ่าย / กลุ่มสาระฯ</th>
+                    <th>ผู้รับผิดชอบ</th>
+                    <th>กำหนดส่ง</th>
+                    <th>สถานะ</th>
+                    <th style="text-align: center;">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tableAllTasksBody">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div id="paginationTasksContainer" style="display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding-top: 12px; border-top: 1px solid #F1F5F9;">
+              <!-- Pagination controls rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           TAB 4: MY ASSIGNED TASKS & WORK SUBMISSION (เข้าสู่ระบบและดูงานส่วนตัว)
+           ========================================== -->
+      <div id="view-submit-portal" class="tab-view" style="display: none;">
+        <div class="content-card">
+          <div class="accent-top-bar"></div>
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fa-solid fa-user-check text-primary"></i> ภาระงานของฉันและส่งงานที่มอบหมาย (My Assigned Tasks)
+            </h3>
+            <button class="btn btn-outline-primary btn-sm" onclick="switchTab('dashboard')">
+              <i class="fa-solid fa-house"></i> กลับหน้าหลัก
+            </button>
+          </div>
+          <div class="content-card-body">
+            
+            <!-- SECTION 1: TEACHER LOGIN & SEARCH CARD (เมื่อยังไม่ได้เข้าสู่ระบบ) -->
+            <div id="portalTeacherLoginCard" style="background: #F8FBFF; border: 1.5px solid #DBEAFE; border-radius: 18px; padding: 28px; margin-bottom: 24px; max-width: 580px; margin-left: auto; margin-right: auto; box-shadow: 0 4px 16px rgba(37,99,235,0.06);">
+              <div style="text-align: center; margin-bottom: 24px;">
+                <div style="width: 58px; height: 58px; border-radius: 16px; background: linear-gradient(135deg, #1D4ED8, #3B82F6); color:#FFF; display:inline-flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 6px 16px rgba(37,99,235,0.3); margin-bottom: 12px;">
+                  <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 style="margin: 0 0 6px 0; color: #1E3A8A; font-size: 22px; font-weight: 800;">เข้าสู่ระบบภาระงานของฉัน</h3>
+                <p style="margin: 0; color: #64748B; font-size: 14px;">กรุณากรอกรหัสประจำตัวและเบอร์โทรศัพท์เพื่อเข้าสู่ระบบ</p>
+              </div>
+
+              <form id="formTeacherPortalLogin" onsubmit="handleTeacherPortalLogin(event)">
+                <div class="form-group" style="margin-bottom: 18px;">
+                  <label class="form-label" for="loginEmpIdInput" style="font-weight: 600; color: #1E3A8A;">
+                    <i class="fa-solid fa-id-badge text-primary"></i> 1. รหัสประจำตัวครู (หรือ ชื่อ-นามสกุล) <span style="color:red;">*</span>
+                  </label>
+                  <input type="text" id="loginEmpIdInput" class="form-control" style="font-size: 15px; padding: 12px 14px;" placeholder="รหัสประจำตัว หรือ ชื่อ-นามสกุลครู" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                  <label class="form-label" for="loginPhoneInput" style="font-weight: 600; color: #1E3A8A;">
+                    <i class="fa-solid fa-phone text-primary"></i> 2. เบอร์โทรศัพท์ <span style="color:red;">*</span>
+                  </label>
+                  <input type="tel" id="loginPhoneInput" class="form-control" style="font-size: 15px; padding: 12px 14px;" placeholder="เบอร์โทรศัพท์ 10 หลัก (เช่น 0812345678)" required>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475569; cursor: pointer;">
+                    <input type="checkbox" id="chkRememberLogin" checked style="accent-color: #2563EB;">
+                    <span>จดจำการเข้าสู่ระบบบนอุปกรณ์นี้</span>
+                  </label>
+                </div>
+
+                <button type="submit" id="btnLoginTeacher" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 16px; font-weight: 700; border-radius: 12px;">
+                  <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่หน้างานของฉัน
+                </button>
+              </form>
+            </div>
+
+            <!-- SECTION 2: TEACHER LOGGED IN PROFILE & WORKSPACE -->
+            <div id="portalTeacherLoggedInSection" style="display: none;">
+              
+              <!-- Profile Banner -->
+              <div id="portalTeacherProfileBanner" class="teacher-profile-banner">
+                <div class="teacher-profile-info">
+                  <div class="teacher-avatar-box">
+                    <i class="fa-solid fa-user-tie"></i>
+                  </div>
+                  <div>
+                    <div style="font-size: 12px; color: #BFDBFE; font-weight: 600; display:flex; align-items:center; gap:6px;">
+                      <span class="live-dot" style="background:#10B981;"></span> เข้าสู่ระบบแล้ว (Online)
+                    </div>
+                    <h3 id="portalProfileTeacherName" style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800; color: #FFFFFF;">-</h3>
+                    <div style="font-size: 13px; color: #E0F2FE; display: flex; gap: 12px; flex-wrap: wrap;">
+                      <span><i class="fa-solid fa-id-card"></i> รหัส: <strong id="portalProfileTeacherId">-</strong></span>
+                      <span><i class="fa-solid fa-layer-group"></i> ฝ่าย/กลุ่มสาระ: <strong id="portalProfileTeacherDept">-</strong></span>
+                      <span><i class="fa-solid fa-briefcase"></i> ตำแหน่ง: <strong id="portalProfileTeacherPos">-</strong></span>
+                      <span><i class="fa-solid fa-phone"></i> เบอร์โทร: <strong id="portalProfileTeacherPhone">-</strong></span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <button class="btn btn-secondary btn-sm" onclick="logoutTeacherPortal()" style="background: rgba(255,255,255,0.2); color:#FFF; border: 1px solid rgba(255,255,255,0.4);">
+                    <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+                  </button>
+                </div>
+              </div>
+
+              <!-- Workspace Navigation Tabs (สลับมุมมอง: งานที่ฉันได้รับมอบหมาย vs งานที่ฉันเป็นผู้มอบหมาย) -->
+              <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #E2E8F0; padding-bottom: 12px; flex-wrap: wrap;">
+                <button type="button" id="btnPortalSubTabAssignedToMe" class="btn btn-primary" onclick="switchPortalSubTab('assigned-to-me')">
+                  <i class="fa-solid fa-clipboard-user"></i> ภาระงานที่ฉันได้รับมอบหมาย (<span id="countSubTabAssignedToMe">0</span>)
+                </button>
+                <button type="button" id="btnPortalSubTabAssignedByMe" class="btn btn-outline-primary" onclick="switchPortalSubTab('assigned-by-me')">
+                  <i class="fa-solid fa-list-check"></i> ภาระงานที่ฉันเป็นผู้มอบหมาย (<span id="countSubTabAssignedByMe">0</span>)
+                </button>
+                <button type="button" id="btnPortalSubTabInbox" class="btn btn-outline-primary" onclick="switchPortalSubTab('inbox')">
+                  <i class="fa-solid fa-inbox"></i> กล่องตรวจผลงานที่ส่งเข้ามา (<span id="countSubTabInbox" style="font-weight: 700; color: #DC2626;">0</span>)
+                </button>
+              </div>
+
+              <!-- ==========================================
+                   SUB-VIEW 1: ASSIGNED TO ME (งานที่ฉันได้รับมอบหมาย)
+                   ========================================== -->
+              <div id="portalSubViewAssignedToMe">
+                <!-- Personal Task KPI Stats -->
+                <div id="portalPersonalKpiGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px;">
+                  <div style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #1E40AF, #3B82F6); color:#FFF; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                      <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <div>
+                      <div id="personalStatTotal" style="font-size: 22px; font-weight: 800; color: #1E3A8A;">0</div>
+                      <div style="font-size: 12px; color: #64748B;">งานทั้งหมดที่ได้รับมอบหมาย</div>
+                    </div>
+                  </div>
+
+                  <div style="background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #D97706, #F59E0B); color:#FFF; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                      <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <div>
+                      <div id="personalStatPending" style="font-size: 22px; font-weight: 800; color: #B45309;">0</div>
+                      <div style="font-size: 12px; color: #92400E;">รอดำเนินการ / กำลังทำ</div>
+                    </div>
+                  </div>
+
+                  <div style="background: #ECFDF5; border: 1.5px solid #A7F3D0; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #059669, #10B981); color:#FFF; display:flex; align-items:center; justify-content:center; font-size:18px;">
+                      <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                      <div id="personalStatDone" style="font-size: 22px; font-weight: 800; color: #047857;">0</div>
+                      <div style="font-size: 12px; color: #065F46;">ส่งงานแล้ว / เสร็จสมบูรณ์</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Assigned Tasks Section for Logged-in Teacher -->
+                <div id="portalTeacherTasksSection" style="margin-bottom: 30px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+                    <h4 style="color: #1E3A8A; margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                      <i class="fa-solid fa-list-check text-primary"></i> รายการภาระงานที่ต้องปฏิบัติ
+                    </h4>
+
+                    <div style="min-width: 240px;">
+                      <input type="text" id="inputPortalTaskSearch" class="form-control" placeholder="🔍 ค้นหาภาระงานของฉัน..." oninput="filterPortalTasksByTab()" style="padding: 6px 12px; font-size: 13px;">
+                    </div>
+                  </div>
+
+                  <!-- Filter tabs pills -->
+                  <div class="portal-tabs-filter">
+                    <button type="button" class="portal-filter-btn active" data-filter="" onclick="changePortalFilterTab(this, '')">ทั้งหมด (<span id="portalCountAll">0</span>)</button>
+                    <button type="button" class="portal-filter-btn" data-filter="รอดำเนินการ" onclick="changePortalFilterTab(this, 'รอดำเนินการ')">รอดำเนินการ (<span id="portalCountPending">0</span>)</button>
+                    <button type="button" class="portal-filter-btn" data-filter="กำลังดำเนินการ" onclick="changePortalFilterTab(this, 'กำลังดำเนินการ')">กำลังดำเนินการ (<span id="portalCountProgress">0</span>)</button>
+                    <button type="button" class="portal-filter-btn" data-filter="ส่งงานแล้ว" onclick="changePortalFilterTab(this, 'ส่งงานแล้ว')">ส่งงานแล้ว (<span id="portalCountSubmitted">0</span>)</button>
+                    <button type="button" class="portal-filter-btn" data-filter="เสร็จสมบูรณ์" onclick="changePortalFilterTab(this, 'เสร็จสมบูรณ์')">เสร็จสมบูรณ์ (<span id="portalCountDone">0</span>)</button>
+                  </div>
+                  
+                  <div class="table-responsive">
+                    <table class="custom-table">
+                      <thead>
+                        <tr>
+                          <th>รหัสงาน</th>
+                          <th>ชื่องาน / ภาระงาน</th>
+                          <th>กำหนดส่ง / นับถอยหลัง</th>
+                          <th>ความสำคัญ</th>
+                          <th>สถานะ</th>
+                          <th style="text-align: center;">จัดการ / ส่งงาน</th>
+                        </tr>
+                      </thead>
+                      <tbody id="portalTeacherTasksBody">
+                        <!-- Populated via JS -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Submissions History Log for Teacher -->
+                <div id="portalSubmissionsHistorySection">
+                  <h4 style="color: #1E3A8A; margin: 0 0 14px 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-clock-rotate-left text-primary"></i> ประวัติการส่งงานและหลักฐานที่อัปโหลด
+                  </h4>
+                  
+                  <div class="table-responsive">
+                    <table class="custom-table">
+                      <thead>
+                        <tr>
+                          <th>รหัสส่งงาน</th>
+                          <th>รหัสงาน</th>
+                          <th>ผู้ส่งงาน</th>
+                          <th>วันที่ส่ง</th>
+                          <th>บันทึกสรุปผล</th>
+                          <th>ไฟล์แนบ / Google Drive</th>
+                          <th>สถานะการตรวจ</th>
+                          <th style="text-align: center;">จัดการ</th>
+                        </tr>
+                      </thead>
+                      <tbody id="portalSubmissionsHistoryBody">
+                        <!-- Populated via JS -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ==========================================
+                   SUB-VIEW 2: ASSIGNED BY ME (งานที่ฉันเป็นผู้มอบหมาย)
+                   ========================================== -->
+              <div id="portalSubViewAssignedByMe" style="display: none;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                  <h4 style="color: #1E3A8A; margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-list-check text-primary"></i> ภาระงานที่ฉันสร้างและมอบหมายให้ผู้อื่น
+                  </h4>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('assign-task')">
+                    <i class="fa-solid fa-plus"></i> มอบหมายงานใหม่
+                  </button>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="custom-table">
+                    <thead>
+                      <tr>
+                        <th>รหัสงาน</th>
+                        <th>ชื่องาน / ภาระงาน</th>
+                        <th>ผู้รับผิดชอบ</th>
+                        <th>กำหนดส่ง</th>
+                        <th>สถานะ</th>
+                        <th style="text-align: center;">จัดการงาน</th>
+                      </tr>
+                    </thead>
+                    <tbody id="portalAssignerTasksBody">
+                      <!-- Populated via JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- ==========================================
+                   SUB-VIEW 3: SUBMISSIONS INBOX (กล่องตรวจผลงานที่ส่งเข้ามา)
+                   ========================================== -->
+              <div id="portalSubViewInbox" style="display: none;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                  <h4 style="color: #1E3A8A; margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-inbox text-primary"></i> ผลงานที่ครูส่งเข้ามาในภาระงานที่ฉันสร้าง (รอตรวจ/อนุมัติ)
+                  </h4>
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 260px;">
+                    <select id="selectInboxTaskFilter" class="form-control" style="font-size: 13px; padding: 6px 12px;" onchange="filterAssignerInboxByTask()">
+                      <option value="">-- กรองดูทุกภาระงาน --</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="custom-table">
+                    <thead>
+                      <tr>
+                        <th>รหัสส่งงาน</th>
+                        <th>รหัสงาน / ชื่องาน</th>
+                        <th>ครูผู้ส่งงาน</th>
+                        <th>วันที่ส่ง</th>
+                        <th>บันทึกสรุปงาน</th>
+                        <th>ไฟล์ผลงาน</th>
+                        <th>ผลการตรวจ</th>
+                        <th style="text-align: center;">ตรวจงาน / ส่งคำแนะนำ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="portalAssignerInboxBody">
+                      <!-- Populated via JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==========================================
+       MODALS
+       ========================================== -->
+
+  <!-- Modal 1: Task Details (รายละเอียดภาระงาน) -->
+  <div id="modalTaskDetails" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-circle-info text-primary"></i> รายละเอียดภาระงาน
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalTaskDetails')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="modalTaskDetailsContent">
+          <!-- Rendered via JS -->
+        </div>
+        <div id="taskSubmissionsProgressContainer" style="margin-top: 16px;">
+          <!-- Top Bar: Title & Refresh Button -->
+          <div id="taskSubmissionsProgressHeader" style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <h4 style="margin: 0; color: #1E3A8A;"><i class="fa-solid fa-user-check"></i> ผู้รับผิดชอบงานและการส่งงาน</h4>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <button type="button" id="btnDownloadTaskSubmissionsTop" class="btn btn-primary btn-sm" style="background: #2563EB; color: #FFFFFF; border: none; font-weight: 600; font-size: 11.5px; padding: 4px 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" onclick="downloadCurrentTaskSubmissionsZip(this)" title="เปิดโฟลเดอร์ Google Drive รวมผลงานครูทุกคน (ดูงาน/ดาวน์โหลด ZIP)">
+                <i class="fa-brands fa-google-drive"></i> โฟลเดอร์ผลงาน (Google Drive)
+              </button>
+              <button type="button" id="btnReportTaskSubmissionsTop" class="btn btn-danger btn-sm" style="background: #DC2626; color: #FFFFFF; border: none; font-weight: 600; font-size: 11.5px; padding: 4px 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" onclick="openTaskSubmissionsReport()">
+                <i class="fa-solid fa-file-pdf"></i> พิมพ์รายงาน (A4)
+              </button>
+              <button type="button" id="btnRefreshAssigneeProgress" class="btn btn-outline-primary btn-sm" style="font-size: 11.5px; padding: 4px 8px;" onclick="refreshTaskSubmissionsProgress()">
+                <i class="fa-solid fa-arrows-rotate"></i> รีเฟรชสถานะ
+              </button>
+            </div>
+          </div>
+          <!-- Progress Summary Card -->
+          <div id="taskSubmissionsProgressStats"></div>
+          <!-- Search & Filter Controls -->
+          <div id="taskSubmissionsProgressSearchBox" style="display: none; margin-bottom: 10px;">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 200px; position: relative;">
+                <input type="text" id="searchAssigneesProgressInput" class="form-control" style="font-size: 13px; padding: 6px 10px 6px 30px;" placeholder="ค้นหารหัสประจำตัว หรือชื่อครู..." oninput="filterAssigneesProgressTable()">
+                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #94A3B8; pointer-events: none;"><i class="fa-solid fa-magnifying-glass"></i></span>
+              </div>
+              <div style="display: flex; gap: 4px;">
+                <button type="button" id="btnFilterAssigneeAll" class="btn btn-secondary btn-sm active" style="font-size: 11.5px; padding: 4px 8px;" onclick="filterAssigneesProgressByStatus(this, '')">ทั้งหมด (<span id="countAssigneeFilterAll">0</span>)</button>
+                <button type="button" id="btnFilterAssigneeSubmitted" class="btn btn-secondary btn-sm" style="font-size: 11.5px; padding: 4px 8px;" onclick="filterAssigneesProgressByStatus(this, 'ส่งแล้ว')">ส่งแล้ว (<span id="countAssigneeFilterSubmitted">0</span>)</button>
+                <button type="button" id="btnFilterAssigneeNotSubmitted" class="btn btn-secondary btn-sm" style="font-size: 11.5px; padding: 4px 8px;" onclick="filterAssigneesProgressByStatus(this, 'ยังไม่ส่ง')">ยังไม่ส่ง (<span id="countAssigneeFilterNotSubmitted">0</span>)</button>
+              </div>
+            </div>
+          </div>
+          <!-- Table Container -->
+          <div id="taskSubmissionsProgressTableContainer">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button type="button" id="btnDownloadTaskSubmissionsFooter" class="btn btn-primary" style="background: #2563EB; color: #FFFFFF; border: none; font-weight: 600; font-size: 13px; padding: 7px 16px; border-radius: 8px; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25); display: inline-flex; align-items: center; gap: 8px; cursor: pointer;" onclick="downloadCurrentTaskSubmissionsZip(this)" title="เปิดโฟลเดอร์ Google Drive รวมผลงานครูทุกคน (ดูงาน/ดาวน์โหลด ZIP)">
+            <i class="fa-brands fa-google-drive"></i> โฟลเดอร์ผลงาน (Google Drive)
+          </button>
+          <button type="button" id="btnAddToCalendar" class="btn btn-outline-primary" onclick="openCurrentTaskInGoogleCalendar()">
+            <i class="fa-regular fa-calendar-plus text-primary"></i> บันทึกลง Google Calendar
+          </button>
+          <button type="button" id="btnReportTaskSubmissions" class="btn btn-danger" style="background: #DC2626; color: #FFFFFF; border: none; font-weight: 600; font-size: 13px; padding: 7px 16px; border-radius: 8px; box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25); display: inline-flex; align-items: center; gap: 8px; cursor: pointer;" onclick="openTaskSubmissionsReport()">
+            <i class="fa-solid fa-file-pdf"></i> พิมพ์รายงานผลการส่งงาน (A4)
+          </button>
+        </div>
+        <button class="btn btn-secondary" onclick="closeModal('modalTaskDetails')">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Submit Work Form -->
+  <div id="modalSubmitWork" class="modal-overlay">
+    <div class="modal-container" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="submitWorkModalTitle">
+          <i class="fa-solid fa-cloud-arrow-up text-primary"></i> ส่งงาน / รายงานผลการปฏิบัติงาน
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalSubmitWork')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="formSubmitWork" onsubmit="handleSubmitWorkForm(event)">
+          <input type="hidden" id="submitTaskId" value="">
+          <div id="resubmitInfoBanner" style="display:none;"></div>
+          <div id="resubmitModeContainer" style="display:none; margin-bottom: 16px; padding: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px;">
+            <div style="font-weight: 700; color: #1E3A8A; font-size: 13px; margin-bottom: 8px;">
+              <i class="fa-solid fa-sliders text-primary"></i> เลือกรูปแบบการส่งงานรอบนี้:
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 8px 10px; background: #FFF; border: 1px solid #E2E8F0; border-radius: 8px;">
+                <input type="radio" name="resubmitMode" id="resubmitModeAppend" value="append" checked style="margin-top: 3px;">
+                <div>
+                  <div style="font-weight: 600; color: #0F172A; font-size: 12.5px;">
+                    <i class="fa-solid fa-plus-circle text-success"></i> แนบไฟล์เพิ่มเติม (ส่งต่อจากเดิม)
+                  </div>
+                  <div style="font-size: 11.5px; color: #64748B;">
+                    นำไฟล์ใหม่ไปรวมกับไฟล์เดิม ไฟล์ที่เคยส่งไปแล้วจะไม่หาย (เหมาะสำหรับกรณีแบ่งส่งหลายรอบ หรือเอกสารมีหลายส่วน)
+                  </div>
+                </div>
+              </label>
+
+              <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 10px 12px; background: #FFF; border: 1.5px solid #FDE68A; border-radius: 8px;">
+                <input type="radio" name="resubmitMode" id="resubmitModeReplace" value="replace" style="margin-top: 3px;">
+                <div style="width: 100%;">
+                  <div style="font-weight: 600; color: #0F172A; font-size: 12.5px;">
+                    <i class="fa-solid fa-rotate" style="color: #D97706;"></i> แทนที่ไฟล์เดิมทั้งหมด (ส่งแก้ไขใหม่)
+                  </div>
+                  <div style="font-size: 11.5px; color: #64748B; margin-top: 2px;">
+                    ลบไฟล์เดิมใน Google Drive ทิ้ง แล้วใช้เฉพาะไฟล์ชุดใหม่นี้แทน (เหมาะสำหรับกรณีส่งผิดไฟล์ หรือส่งงานแก้ไขตามคำแนะนำ)
+                  </div>
+                  <div style="margin-top: 6px; padding: 6px 10px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; font-size: 11px; color: #92400E; line-height: 1.4;">
+                    <i class="fa-solid fa-triangle-exclamation" style="color: #D97706;"></i> <strong>หมายเหตุสำคัญ:</strong> เมื่อเลือกโหมดนี้ ไฟล์ผลงานเดิมทั้งหมดจะถูกลบออกจาก Google Drive โดยอัตโนมัติ เพื่อป้องกันไฟล์ซ้ำซ้อนและคืนพื้นที่จัดเก็บ
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="submitTeacherSelect">ครู / ผู้ส่งงาน <span style="color:red;">*</span></label>
+            <select id="submitTeacherSelect" class="form-control" required>
+              <!-- Options populated via JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="submitNotes">บันทึกข้อความ / สรุปผลการดำเนินงาน</label>
+            <textarea id="submitNotes" class="form-control" placeholder="ระบุสรุปผลการปฏิบัติงาน รายละเอียด หรือข้อคิดเห็น..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="submitFileInput">
+              <i class="fa-solid fa-cloud-arrow-up text-primary"></i> แนบไฟล์ผลงาน / รูปภาพหลักฐาน <span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:700;"><i class="fa-solid fa-layer-group"></i> เลือกได้หลายไฟล์</span>
+            </label>
+            <input type="file" id="submitFileInput" class="form-control" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.jpg,.jpeg,.png,.webp,.gif,.svg,.heic,application/*,image/*" onchange="previewSelectedFiles(this)">
+            <div id="selectedFilesPreview" style="display:none; margin-top:10px; padding:10px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px;"></div>
+            <small style="color: #64748B;"><i class="fa-solid fa-circle-check text-success"></i> แนบได้สูงสุด 8 ไฟล์ต่อครั้ง — รวมกันไม่เกิน 25 MB (รองรับ PDF, Word, Excel, PowerPoint, รูปภาพ, ZIP สูงสุดไฟล์ละ 15 MB)</small>
+            
+            <div style="margin-top: 8px; padding: 8px 12px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; font-size: 11.5px; color: #166534; line-height: 1.5;">
+              <i class="fa-solid fa-circle-info text-success"></i> <strong>หมายเหตุสำหรับผู้ส่งงาน:</strong>
+              <div style="margin-top: 3px;">
+                • หากมีไฟล์จำนวนมาก หรือขนาดรวมเกิน 25 MB สามารถ <strong>กดส่งรอบแรกก่อน แล้วกลับมากดส่งรอบที่สองต่อได้</strong> โดยเลือกโหมด <em>"แนบไฟล์เพิ่มเติม"</em> ไฟล์เดิมจะไม่หาย<br>
+                • หากต้องการส่งงานแก้ไขใหม่ ให้เลือกโหมด <em>"แทนที่ไฟล์เดิมทั้งหมด"</em> ระบบจะลบไฟล์เก่าทิ้งแล้วแทนที่ด้วยไฟล์ชุดใหม่นี้ให้โดยอัตโนมัติ<br>
+                • หรือสามารถบีบอัดไฟล์ทั้งหมดเป็น <strong>.ZIP</strong> แล้วส่งเพียงไฟล์เดียวได้เช่นกัน
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="submitDirectUrl">หรือใส่ลิงก์ Google Drive / ลิงก์ภายนอก</label>
+            <input type="url" id="submitDirectUrl" class="form-control" placeholder="วางลิงก์ผลงาน เช่น Google Drive, Canva, เว็บไซต์...">
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modalSubmitWork')">ยกเลิก</button>
+            <button type="submit" id="btnConfirmSubmitWork" class="btn btn-primary">
+              <i class="fa-solid fa-check"></i> ยืนยันการส่งงาน
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Assigner Guidance & Feedback (คำแนะนำและข้อคิดเห็นจากผู้มอบหมายงาน) -->
+  <div id="modalUpdateProgress" class="modal-overlay">
+    <div class="modal-container" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-comment-dots text-primary"></i> คำแนะนำและข้อคิดเห็นจากผู้มอบหมายงาน
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalUpdateProgress')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="formUpdateProgress" onsubmit="handleConfirmUpdateProgress(event)">
+          <input type="hidden" id="updateProgressTaskId" value="">
+          
+          <div style="background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;">
+            <div style="font-size: 14px; font-weight: 700; color: #1E3A8A;" id="guidanceTaskTitleDisplay">-</div>
+            <div style="font-size: 12.5px; color: #475569; margin-top: 4px;" id="guidanceTaskAssigneeDisplay">-</div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label" for="quickStatusSelect" style="font-weight: 600; color: #1E3A8A;">
+              <i class="fa-solid fa-signal text-primary"></i> สถานะภาระงาน
+            </label>
+            <select id="quickStatusSelect" class="form-control">
+              <option value="รอดำเนินการ">รอดำเนินการ</option>
+              <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+              <option value="ขอให้ปรับปรุง">ขอให้ปรับปรุง / ส่งงานแก้ไข</option>
+              <option value="ส่งงานแล้ว">ส่งงานแล้ว</option>
+              <option value="เสร็จสมบูรณ์">เสร็จสมบูรณ์</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label" for="inputAssignerTaskFeedback" style="font-weight: 600; color: #1E3A8A;">
+              <i class="fa-solid fa-comment-dots text-primary"></i> คำแนะนำ / ข้อคิดเห็นถึงผู้ปฏิบัติงาน
+            </label>
+            <textarea id="inputAssignerTaskFeedback" class="form-control" rows="4" placeholder="ระบุคำแนะนำ ข้อคิดเห็น หรือสิ่งที่ต้องการให้ปรับปรุง..." style="font-size: 13.5px;"></textarea>
+            <small style="color: #64748B;"><i class="fa-solid fa-circle-info"></i> ข้อความนี้จะปรากฏในหน้ารายละเอียดงานของผู้รับผิดชอบทุกคนทันที</small>
+          </div>
+
+          <div style="display: none;">
+            <input type="range" id="quickProgressSlider" min="0" max="100" value="0">
+            <span id="quickProgressValueDisplay">0</span>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modalUpdateProgress')">ยกเลิก</button>
+            <button type="submit" id="btnSaveQuickProgress" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> บันทึกคำแนะนำและสถานะ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: In-App PDF / Document Viewer (ดีไซน์พรีเมียมตามแบบหน้าต่างรายงาน A4) -->
+  <div id="modalPdfViewer" class="modal-overlay">
+    <div class="modal-container modal-report-box" style="max-width: 960px; width: 96%; max-height: 94vh; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);">
+      <div class="modal-header" style="background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
+        <h3 class="modal-title" id="pdfViewerTitle" style="color: #FFFFFF; font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-file-pdf"></i> เอกสารแนบ / คำสั่งมอบหมายงาน
+        </h3>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <a id="btnPdfOpenExternal" href="#" target="_blank" class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: #FFF; border: 1px solid rgba(255,255,255,0.3); font-weight: 500; font-size: 12px; padding: 5px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s; text-decoration: none;" title="เปิดดูใน Google Drive แท็บใหม่">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดแท็บใหม่
+          </a>
+          <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('modalPdfViewer')" style="background: rgba(255,255,255,0.2); color: #FFF; border: none;">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding: 16px; background: #475569; overflow-y: auto; flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 65vh;">
+        <!-- Loading Indicator -->
+        <div id="pdfViewerLoading" style="display: none; color: #FFFFFF; text-align: center; padding: 48px 20px; margin: auto;">
+          <i class="fa-solid fa-spinner fa-spin" style="font-size: 36px; margin-bottom: 12px; color: #93C5FD;"></i>
+          <div style="font-size: 15px; font-weight: 600;">กำลังโหลดตัวอย่างเอกสาร...</div>
+          <div style="font-size: 12px; color: #CBD5E1; margin-top: 4px;">ระบบกำลังจัดเตรียมหน้าเอกสารสำหรับแสดงผลภายในหน้าต่าง</div>
+        </div>
+
+        <!-- Container 1: PDF.js Canvas Pages Viewport (Native In-App Rendering, Zero CSP Block) -->
+        <div id="pdfViewerCanvasContainer" style="display: none; width: 100%; max-width: 860px; margin: 0 auto; flex-direction: column; align-items: center; gap: 16px;">
+        </div>
+
+        <!-- Container 2: Image Direct Viewer -->
+        <div id="pdfViewerImageContainer" style="display: none; width: 100%; max-width: 860px; background: #FFFFFF; padding: 12px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); text-align: center; margin: 0 auto;">
+          <img id="pdfViewerImage" src="" alt="เอกสารแนบ" style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 4px;">
+        </div>
+
+        <!-- Container 3: Document Action Card (Fallback if embedding is not supported) -->
+        <div id="pdfViewerDocContainer" style="display: none; width: 100%; max-width: 500px; background: #FFFFFF; border-radius: 16px; padding: 32px 24px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); margin: auto;">
+          <div id="docViewerIconWrap" style="width: 72px; height: 72px; margin: 0 auto 16px; background: #EFF6FF; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px;">
+            <i class="fa-solid fa-file-pdf" style="color: #DC2626;"></i>
+          </div>
+          <h3 id="docViewerFileName" style="margin: 0 0 8px 0; color: #1E3A8A; font-size: 17px; font-weight: 700; word-break: break-word;">
+            เอกสารแนบ
+          </h3>
+          <p style="color: #64748B; font-size: 13px; line-height: 1.5; margin: 0 0 20px 0;">
+            สามารถคลิกเปิดดูเอกสารหรือดาวน์โหลดไฟล์เพื่อตรวจสอบได้ทันที
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <a id="btnDocViewerOpenMain" href="#" target="_blank" class="btn btn-primary" style="padding: 10px 18px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; border-radius: 8px;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดดูเอกสารใน Google Drive
+            </a>
+            <a id="btnDocViewerDownloadMain" href="#" target="_blank" class="btn btn-outline-primary" style="padding: 10px 18px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; border-radius: 8px;">
+              <i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์เอกสาร
+            </a>
+          </div>
+        </div>
+
+        <!-- Hidden iframe kept for DOM backward-compatibility without setting blocked src -->
+        <div id="pdfViewerFrameWrap" style="display: none;">
+          <iframe id="pdfViewerFrame" src="" style="display: none;" allowfullscreen></iframe>
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button type="button" id="btnPdfPrintAction" class="btn btn-danger" style="background: #DC2626; color: #FFFFFF; border: none; font-weight: 600; font-size: 13.5px; padding: 8px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35); display: inline-flex; align-items: center; gap: 8px; cursor: pointer;" onclick="printPdfViewerFile()">
+            <i class="fa-solid fa-print"></i> พิมพ์เอกสาร / บันทึก PDF (A4)
+          </button>
+          <a id="btnPdfDownload" href="#" target="_blank" class="btn btn-outline-secondary" style="border-radius: 8px; font-size: 13px; padding: 7px 16px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" download>
+            <i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์
+          </a>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalPdfViewer')">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Deadline Alert Popup (แจ้งเตือนภาระงานใกล้ถึงกำหนดส่ง) -->
+  <div id="modalDeadlineAlertPopup" class="modal-overlay">
+    <div class="modal-container" style="max-width: 680px; width: 95%;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); color: #FFFFFF;">
+        <h3 class="modal-title" style="color: #FFFFFF;">
+          <i class="fa-solid fa-bell text-warning" style="animation: ringBell 1.5s infinite;"></i> แจ้งเตือนภาระงานใกล้ถึงกำหนดส่ง
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalDeadlineAlertPopup')" style="background: rgba(255,255,255,0.2); color:#FFF; border:none;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 24px;">
+        <div id="deadlineAlertGreetingBox" style="margin-bottom: 16px; background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 14px; padding: 14px 18px;">
+          <h4 id="deadlineAlertTeacherName" style="margin: 0 0 4px 0; color: #92400E; font-size: 15px; font-weight: 700;">
+            สวัสดีคุณครู
+          </h4>
+          <p id="deadlineAlertSummaryText" style="margin: 0; color: #B45309; font-size: 13px;">
+            คุณมีภาระงานที่อยู่ในช่วง 3 วันสุดท้ายก่อนครบกำหนดส่ง หรือต้องเร่งรัดดำเนินการ ดังนี้:
+          </p>
+        </div>
+
+        <!-- List of urgent / due soon tasks -->
+        <div id="deadlineAlertTasksList" style="display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; padding-right: 4px;">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #F8FAFC; justify-content: space-between;">
+        <span style="font-size: 12px; color: #64748B;">
+          <i class="fa-solid fa-clock"></i> ข้อมูลอัปเดตแบบเรียลไทม์
+        </span>
+        <button type="button" class="btn btn-primary" onclick="closeModal('modalDeadlineAlertPopup')">
+          <i class="fa-solid fa-check"></i> รับทราบ / ไปยังหน้างานของฉัน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Overdue Lock Alert: แจ้งเตือนเมื่อพยายามส่งงานหลังเกินกำหนด -->
+  <div id="modalOverdueLockAlert" class="modal-overlay">
+    <div class="modal-container" style="max-width: 580px; width: 95%;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #991B1B 0%, #DC2626 100%); color: #FFFFFF;">
+        <h3 class="modal-title" style="color: #FFFFFF;">
+          <i class="fa-solid fa-lock"></i> ไม่สามารถส่งงานได้ (ภาระงานเลยกำหนดส่งแล้ว)
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalOverdueLockAlert')" style="background: rgba(255,255,255,0.2); color:#FFF; border:none;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 24px;">
+        <!-- Overdue Header Box -->
+        <div style="background: #FEF2F2; border: 1.5px solid #FECACA; border-left: 5px solid #DC2626; border-radius: 12px; padding: 16px 18px; margin-bottom: 18px;">
+          <div style="display: flex; align-items: center; gap: 8px; color: #991B1B; font-weight: 700; font-size: 15px; margin-bottom: 4px;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size: 18px;"></i> ระบบได้ทำการล็อคปิดรับการส่งงาน
+          </div>
+          <p style="margin: 0; color: #B91C1C; font-size: 13.5px; line-height: 1.5;">
+            ภาระงานนี้ได้พ้นกำหนดเวลาส่งงานแล้ว (ระบบปิดรับการส่งงานเมื่อสิ้นสุดวันครบกำหนดเวลา 23:59:59 น. ในช่วงเวลาเที่ยงคืนข้ามสู่วันใหม่) จึงระงับการส่งงานเพื่อรักษามาตรฐานกำหนดเวลา
+          </p>
+        </div>
+
+        <!-- Task Info Box -->
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; font-size: 13.5px; color: #334155;">
+          <div style="margin-bottom: 8px;">
+            <span style="color: #64748B;">ชื่องาน:</span> <strong id="overdueLockTaskTitle" style="color: #1E3A8A; font-size: 14.5px;">-</strong>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div><span style="color: #64748B;">รหัสงาน:</span> <strong id="overdueLockTaskId">-</strong></div>
+            <div><span style="color: #64748B;">กำหนดส่งเดิม:</span> <strong id="overdueLockTaskDueDate" style="color: #DC2626;">-</strong></div>
+            <div style="grid-column: 1 / -1;"><span style="color: #64748B;">ผู้มอบหมายงาน:</span> <strong id="overdueLockTaskAssignedBy" style="color: #0F172A;">-</strong></div>
+          </div>
+        </div>
+
+        <!-- How to Unlock Guidance -->
+        <div style="background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 12px; padding: 16px 18px;">
+          <div style="font-weight: 700; color: #1E40AF; font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-key text-primary"></i> เงื่อนไขและวิธีปลดล็อคการส่งงาน:
+          </div>
+          <div style="font-size: 13px; color: #1E3A8A; line-height: 1.6;">
+            หากคุณครูมีความจำเป็นต้องส่งงานล่าช้า หรือต้องการส่งงานเพิ่มเติม <strong>จะต้องให้ครูผู้มอบหมายงาน (<span id="overdueLockAssignerNameText">ผู้มอบหมาย</span>) ไปทำการแก้ไขเวลา หรือขยายกำหนดส่งในระบบ</strong><br>
+            <div style="margin-top: 6px; padding: 6px 10px; background: #DBEAFE; border-radius: 8px; font-weight: 600; color: #1E3A8A;">
+              <i class="fa-solid fa-circle-check text-success"></i> เมื่อผู้มอบหมายงานบันทึกขยายเวลาแล้ว ระบบจะปลดล็อคให้ส่งงานได้โดยอัตโนมัติทันที
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #F8FAFC; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalOverdueLockAlert')">
+          <i class="fa-solid fa-xmark"></i> ปิดหน้าต่าง
+        </button>
+        <div id="overdueLockModalActions" style="display: flex; gap: 8px;">
+          <!-- Dynamically inject Assigner Shortcut if current user is the assigner/admin -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Assigner Feedback for Teacher (ข้อความและข้อเสนอแนะจากผู้มอบหมายงาน) -->
+  <div id="modalAssignerFeedback" class="modal-overlay">
+    <div class="modal-container" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-comment-dots text-primary"></i> ข้อความและข้อเสนอแนะจากผู้มอบหมายงาน
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalAssignerFeedback')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modalAssignerFeedbackContent">
+        <!-- Rendered via JS -->
+      </div>
+      <div class="modal-footer" id="modalAssignerFeedbackFooter">
+        <button class="btn btn-secondary" onclick="closeModal('modalAssignerFeedback')">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Review & Feedback by Assigner (ฟอร์มตรวจงานและให้ข้อเสนอแนะ) -->
+  <div id="modalReviewSubmission" class="modal-overlay">
+    <div class="modal-container" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalReviewSubmissionTitle">
+          <i class="fa-solid fa-clipboard-check text-primary"></i> ตรวจสอบงานและให้ข้อเสนอแนะ
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalReviewSubmission')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="formReviewSubmission" onsubmit="handleConfirmReviewSubmission(event)">
+          <input type="hidden" id="reviewSubmissionId" value="">
+          <input type="hidden" id="reviewTargetTaskId" value="">
+          <input type="hidden" id="reviewTargetEmpId" value="">
+          <input type="hidden" id="reviewTargetTeacherName" value="">
+          
+          <div class="form-group">
+            <label class="form-label" for="selectReviewStatus">ผลการตรวจงาน / สถานะอนุมัติ <span style="color:red;">*</span></label>
+            <select id="selectReviewStatus" class="form-control" required>
+              <option value="อนุมัติแล้ว">อนุมัติแล้ว (Approved / สมบูรณ์)</option>
+              <option value="ต้องแก้ไข">ต้องแก้ไข (Needs Revision / ขอให้ปรับปรุง)</option>
+              <option value="รอตรวจสอบ">รอตรวจสอบ (Pending Review)</option>
+              <option value="ยังไม่ส่งงาน">ส่งข้อความ/คำแนะนำเฉพาะบุคคล (ยังไม่ส่งงาน)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputReviewFeedback">ข้อเสนอแนะ / ความคิดเห็นจากผู้มอบหมายงาน</label>
+            <textarea id="inputReviewFeedback" class="form-control" placeholder="ระบุข้อเสนอแนะ คำชมเชย หรือสิ่งที่ต้องการให้ปรับปรุง..."></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modalReviewSubmission')">ยกเลิก</button>
+            <button type="submit" id="btnSaveReviewSubmission" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> บันทึกข้อเสนอแนะ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Unified Smart Notification Popup (ระบบแจ้งเตือนภาระงานและคำแนะนำแบบครบวงจร) -->
+  <div id="modalNewTasksAlert" class="modal-overlay">
+    <div class="modal-container" style="max-width: 760px; width: 95%;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #1E40AF 0%, #2563EB 60%, #0284C7 100%); color: #FFFFFF; padding: 18px 24px;">
+        <h3 class="modal-title" style="color: #FFFFFF; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px;">
+          <i class="fa-solid fa-bell text-warning" style="animation: ringBell 1.8s infinite;"></i> ศูนย์แจ้งเตือนภาระงานและคำแนะนำ (Smart Notifications)
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="handleDismissNewTasksAlert()" style="background: rgba(255,255,255,0.2); color:#FFF; border:none;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 22px;">
+        <div id="newTasksGreetingBox" style="margin-bottom: 16px; background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 14px; padding: 14px 18px;">
+          <h4 id="newTasksTeacherName" style="margin: 0 0 4px 0; color: #1E3A8A; font-size: 15px; font-weight: 700;">
+            สวัสดีคุณครู
+          </h4>
+          <p id="newTasksSummaryText" style="margin: 0; color: #2563EB; font-size: 13.5px;">
+            คุณมีรายการภาระงานและคำแนะนำจากผู้มอบหมายงานที่ต้องดำเนินการ ดังนี้:
+          </p>
+        </div>
+
+        <!-- List of unified tasks and guidance cards -->
+        <div id="newTasksAlertList" style="display: flex; flex-direction: column; gap: 14px; max-height: 400px; overflow-y: auto; padding-right: 4px;">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #F8FAFC; justify-content: space-between; padding: 14px 22px;">
+        <span style="font-size: 12.5px; color: #64748B; display: flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-bolt text-warning"></i> ระบบแจ้งเตือนสด Real-time Hub
+        </span>
+        <button type="button" class="btn btn-primary" onclick="handleDismissNewTasksAlert()" style="padding: 10px 20px; font-weight: 700;">
+          <i class="fa-solid fa-check-double"></i> รับทราบงานและคำแนะนำทั้งหมด
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <!-- Modal 9: Assigner New Submissions Notification (ระบบแจ้งเตือนเมื่อมีผลงานส่งเข้ามาใหม่สำหรับผู้มอบหมายงาน) -->
+  <div id="modalNewSubmissionsAlert" class="modal-overlay">
+    <div class="modal-container" style="max-width: 760px; width: 95%;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%); color: #FFFFFF;">
+        <h3 class="modal-title" style="color: #FFFFFF;">
+          <i class="fa-solid fa-inbox text-warning" style="animation: ringBell 1.8s infinite;"></i> แจ้งเตือนผลงานที่ส่งเข้ามาใหม่ (รอการตรวจสอบ)
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalNewSubmissionsAlert')" style="background: rgba(255,255,255,0.2); color:#FFF; border:none;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 24px;">
+        <div id="newSubmissionsGreetingBox" style="margin-bottom: 16px; background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 14px; padding: 14px 18px;">
+          <h4 id="newSubmissionsTeacherName" style="margin: 0 0 4px 0; color: #1E3A8A; font-size: 15px; font-weight: 700;">
+            สวัสดีคุณครูผู้มอบหมายงาน
+          </h4>
+          <p id="newSubmissionsSummaryText" style="margin: 0; color: #1D4ED8; font-size: 13px;">
+            มีครูผู้รับผิดชอบส่งผลงานเข้ามาในภาระงานที่คุณสร้าง ดังนี้:
+          </p>
+        </div>
+
+        <!-- List of new submissions -->
+        <div id="newSubmissionsAlertList" style="display: flex; flex-direction: column; gap: 12px; max-height: 360px; overflow-y: auto; padding-right: 4px;">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #F8FAFC; justify-content: space-between;">
+        <span style="font-size: 12px; color: #64748B;">
+          <i class="fa-solid fa-clipboard-check"></i> คลิกเพื่อตรวจงานและส่งคำแนะนำกลับไปยังผู้ส่งงานได้ทันที
+        </span>
+        <button type="button" class="btn btn-primary" onclick="closeModal('modalNewSubmissionsAlert')">
+          <i class="fa-solid fa-check"></i> รับทราบผลงานทั้งหมด
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 10: Manage Task Templates (ระบบจัดการแม่แบบภาระงานประจำ) -->
+  <div id="modalManageTemplates" class="modal-overlay">
+    <div class="modal-container" style="max-width: 680px; width: 95%;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #15803D 0%, #22C55E 100%); color: #FFFFFF;">
+        <h3 class="modal-title" style="color: #FFFFFF;">
+          <i class="fa-solid fa-sliders text-warning"></i> จัดการและสร้างแม่แบบภาระงานประจำ (Task Templates)
+        </h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('modalManageTemplates')" style="background: rgba(255,255,255,0.2); color:#FFF; border:none;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 22px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+          <p style="color: #64748B; font-size: 13px; margin: 0;">
+            รายการแม่แบบที่บันทึกไว้ในระบบ สามารถกดเพื่อนำไปกรอกลงฟอร์มได้ทันที:
+          </p>
+          <button type="button" id="btnToggleCreateTplForm" class="btn btn-sm btn-primary" onclick="toggleCreateTemplateForm()" style="font-size: 12px; font-weight: 600;">
+            <i class="fa-solid fa-plus"></i> <span id="textToggleCreateTpl">สร้างแม่แบบใหม่</span>
+          </button>
+        </div>
+
+        <!-- Create Template Form Box (Collapsible) -->
+        <div id="createTemplateFormBox" style="display: none; background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+          <h4 style="margin: 0 0 12px 0; color: #166534; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-pen-to-square"></i> สร้างแม่แบบภาระงานใหม่ (Custom Template)
+          </h4>
+          <form id="formCreateCustomTemplate" onsubmit="handleSaveNewTemplateFromModal(event)">
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label class="form-label" for="tplInputTitle" style="font-size: 12.5px; font-weight: 600; color: #1E3A8A;">ชื่องาน / ภาระงาน <span style="color:red;">*</span></label>
+              <input type="text" id="tplInputTitle" class="form-control" placeholder="ระบุชื่องาน เช่น ส่งแบบบันทึกคะแนนเก็บระหว่างภาค..." required style="background: #FFF; font-size: 13px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+              <div class="form-group">
+                <label class="form-label" for="tplSelectCategory" style="font-size: 12.5px; font-weight: 600;">หมวดหมู่งาน</label>
+                <select id="tplSelectCategory" class="form-control" style="background: #FFF; font-size: 13px;">
+                  <option value="งานสอน/วิชาการ">งานสอน/วิชาการ</option>
+                  <option value="กิจกรรม/โครงการ">กิจกรรม/โครงการ</option>
+                  <option value="เวรประจำวัน/พิเศษ">เวรประจำวัน/พิเศษ</option>
+                  <option value="งานบริหารทั่วไป">งานบริหารทั่วไป</option>
+                  <option value="งานกิจการนักเรียน">งานกิจการนักเรียน</option>
+                  <option value="งานบุคคล/การเงิน">งานบุคคล/การเงิน</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tplSelectPriority" style="font-size: 12.5px; font-weight: 600;">ระดับความสำคัญ</label>
+                <select id="tplSelectPriority" class="form-control" style="background: #FFF; font-size: 13px;">
+                  <option value="ปกติ">ปกติ</option>
+                  <option value="ด่วน" selected>ด่วน</option>
+                  <option value="ด่วนมาก">ด่วนมาก</option>
+                  <option value="ด่วนที่สุด">ด่วนที่สุด</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+              <div class="form-group">
+                <label class="form-label" for="tplSelectDept" style="font-size: 12.5px; font-weight: 600;">กลุ่มสาระฯ / ฝ่ายงานที่เกี่ยวข้อง</label>
+                <select id="tplSelectDept" class="form-control" style="background: #FFF; font-size: 13px;">
+                  <option value="">-- ไม่ระบุ (ทุกฝ่าย) --</option>
+                  <option value="ภาษาไทย">กลุ่มสาระการเรียนรู้ภาษาไทย</option>
+                  <option value="คณิตศาสตร์">กลุ่มสาระการเรียนรู้คณิตศาสตร์</option>
+                  <option value="วิทยาศาสตร์และเทคโนโลยี">กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี</option>
+                  <option value="สังคมศึกษา ศาสนา และวัฒนธรรม">กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม</option>
+                  <option value="สุขศึกษาและพลศึกษา">กลุ่มสาระการเรียนรู้สุขศึกษาและพลศึกษา</option>
+                  <option value="ศิลปะ">กลุ่มสาระการเรียนรู้ศิลปะ</option>
+                  <option value="การงานอาชีพ">กลุ่มสาระการเรียนรู้การงานอาชีพ</option>
+                  <option value="ภาษาต่างประเทศ">กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ</option>
+                  <option value="แผนกปฐมวัย">แผนกปฐมวัย</option>
+                  <option value="ฝ่ายบริหารงานทั่วไป">ฝ่ายบริหารงานทั่วไป</option>
+                  <option value="ฝ่ายบริหารงานวิชาการ">ฝ่ายบริหารงานวิชาการ</option>
+                  <option value="ฝ่ายบริหารงานงบประมาณและบุคคล">ฝ่ายบริหารงานงบประมาณและบุคคล</option>
+                  <option value="ฝ่ายบริหารกิจการนักเรียน">ฝ่ายบริหารกิจการนักเรียน</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tplSelectIcon" style="font-size: 12.5px; font-weight: 600;">ไอคอนสัญลักษณ์</label>
+                <select id="tplSelectIcon" class="form-control" style="background: #FFF; font-size: 13px;">
+                  <option value="fa-book-open">📚 แผนการสอน / วิชาการ (fa-book-open)</option>
+                  <option value="fa-chart-pie">📊 ปพ.5 / วัดผล (fa-chart-pie)</option>
+                  <option value="fa-file-lines">📝 ข้อสอบ / เอกสาร (fa-file-lines)</option>
+                  <option value="fa-shield-halved">🏫 เวรประจำวัน / ปลอดภัย (fa-shield-halved)</option>
+                  <option value="fa-flag-checkered">🎯 โครงการ / กิจกรรม (fa-flag-checkered)</option>
+                  <option value="fa-briefcase">💼 งานบริหาร / สำนักงาน (fa-briefcase)</option>
+                  <option value="fa-bookmark" selected>🔖 แม่แบบทั่วไป (fa-bookmark)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label class="form-label" for="tplInputDesc" style="font-size: 12.5px; font-weight: 600;">รายละเอียด / รายการสิ่งที่ต้องทำ</label>
+              <textarea id="tplInputDesc" class="form-control" rows="3" placeholder="ระบุรายละเอียดงาน เช่น 1. รวบรวมข้อมูล... 2. จัดทำรายงาน..." style="background: #FFF; font-size: 13px;"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleCreateTemplateForm(false)">ยกเลิก</button>
+              <button type="submit" id="btnSubmitCreateTemplate" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-save"></i> บันทึกแม่แบบ
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="manageTemplatesList" style="display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto; padding-right: 4px;">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #F8FAFC;">
+        <button class="btn btn-secondary" onclick="closeModal('modalManageTemplates')">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 11: Task Submissions Report (รายงานการส่งงาน ขนาด A4 ระยะขอบ 1 ซม.) -->
+  <div id="modalTaskSubmissionsReport" class="modal-overlay">
+    <div class="modal-container modal-report-box" style="max-width: 920px; width: 96%; max-height: 94vh; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);">
+      <div class="modal-header" style="background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
+        <h3 class="modal-title" style="color: #FFFFFF; font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-file-pdf"></i> รายงานผลการส่งงานและติดตามภาระงาน (A4 ขอบ 1 ซม.)
+        </h3>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" class="btn btn-sm" onclick="openReportInNewWindow()" style="background: rgba(255,255,255,0.2); color: #FFF; border: 1px solid rgba(255,255,255,0.3); font-weight: 500; font-size: 12px; padding: 5px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s;" title="เปิดดูเอกสารแบบเต็มหน้าต่าง">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดแท็บใหม่
+          </button>
+          <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('modalTaskSubmissionsReport')" style="background: rgba(255,255,255,0.2); color: #FFF; border: none;">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding: 20px; background: #475569; overflow-y: auto; flex: 1; display: flex; justify-content: center;">
+        <div id="reportPrintableArea" class="a4-report-sheet">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; flex-wrap: wrap; gap: 10px;">
+        <button type="button" id="btnReportPrintA4" class="btn btn-danger" style="background: #DC2626; color: #FFFFFF; border: none; font-weight: 600; font-size: 13.5px; padding: 8px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35); display: inline-flex; align-items: center; gap: 8px; cursor: pointer;" onclick="printCurrentReportDocument()">
+          <i class="fa-solid fa-print"></i> พิมพ์เอกสาร / บันทึก PDF (A4)
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalTaskSubmissionsReport')">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 12: Task Submissions Download Hub (ดาวน์โหลดผลงานแบบแยก Part และ Google Drive) -->
+  <div id="modalTaskSubmissionsDownload" class="modal-overlay">
+    <div class="modal-container" style="max-width: 680px; width: 94%; max-height: 90vh; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.3);">
+      <div class="modal-header" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; padding: 16px 22px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-file-zipper"></i>
+          </div>
+          <div>
+            <h3 class="modal-title" style="color: #FFFFFF; font-size: 16.5px; margin: 0; font-weight: 700;">ศูนย์ดาวน์โหลดไฟล์ส่งงาน</h3>
+            <p id="downloadModalSubtitle" style="margin: 0; font-size: 12px; color: #D1FAE5; opacity: 0.95;">จัดโครงสร้างแยกโฟลเดอร์ตามชื่อครูแต่ละคนอัตโนมัติ</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('modalTaskSubmissionsDownload')" style="background: rgba(255,255,255,0.2); color: #FFF; border: none; border-radius: 8px;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" style="padding: 20px; overflow-y: auto; background: #F8FAFC;">
+        <!-- Loading State with Radar Pulse & Shimmer Skeleton -->
+        <div id="downloadModalLoading" style="display: none; padding: 25px 15px;">
+          <div style="text-align: center; margin-bottom: 24px;">
+            <div style="width: 54px; height: 54px; border-radius: 50%; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px auto; font-size: 24px; animation: pulseRadar 1.8s infinite;">
+              <i class="fa-solid fa-file-zipper"></i>
+            </div>
+            <h4 id="downloadModalLoadingTitle" style="margin: 0 0 6px 0; color: #1E293B; font-size: 15px; font-weight: 700;">กำลังจัดเตรียมระบบดาวน์โหลดความเร็วสูง...</h4>
+            <p id="downloadModalLoadingDesc" style="margin: 0; color: #64748B; font-size: 12.5px;">ระบบกำลังสแกนรายชื่อผู้ส่งงานและคำนวณการแบ่ง Part อัตโนมัติ</p>
+          </div>
+          <!-- Shimmer Skeleton Preview -->
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="skeleton-shimmer" style="height: 54px; width: 100%;"></div>
+            <div class="skeleton-shimmer" style="height: 54px; width: 100%;"></div>
+          </div>
+          <div style="text-align: center; margin-top: 20px;">
+            <button type="button" id="btnCancelDownloadInit" class="btn btn-sm btn-secondary" style="font-size: 12px; padding: 6px 20px; border-radius: 8px; font-weight: 600; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);" onclick="cancelDownloadModalOperation(true)">
+              <i class="fa-solid fa-ban"></i> ยกเลิก
+            </button>
+          </div>
+        </div>
+
+        <!-- Content State -->
+        <div id="downloadModalContent" style="display: block;">
+          <!-- Task Summary Card -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 200px;">
+                <span id="downloadModalTaskId" style="font-size: 11px; font-weight: 700; color: #059669; background: #ECFDF5; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.5px;">TASK-ID</span>
+                <h4 id="downloadModalTaskTitle" style="margin: 6px 0 0 0; font-size: 15px; color: #0F172A; font-weight: 700; line-height: 1.4;">ชื่องาน</h4>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span class="badge" style="background: #EFF6FF; color: #1D4ED8; font-size: 12px; padding: 5px 10px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                  <i class="fa-solid fa-users"></i> <span id="downloadModalSubmittersCount">0</span> ท่าน
+                </span>
+                <span class="badge" style="background: #F0FDF4; color: #15803D; font-size: 12px; padding: 5px 10px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                  <i class="fa-solid fa-file"></i> <span id="downloadModalFilesCount">0</span> ไฟล์
+                </span>
+                <span class="badge" style="background: #FEF3C7; color: #B45309; font-size: 12px; padding: 5px 10px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                  <i class="fa-solid fa-comment-dots"></i> <span id="downloadModalNotesCount">0</span> หมายเหตุ
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Drive Folder Export Section (Centerpiece 1-Click Hub) -->
+          <div style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border: 2px solid #3B82F6; border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 250px;">
+                <div style="display: inline-flex; align-items: center; gap: 6px; background: #DBEAFE; color: #1D4ED8; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;">
+                  <i class="fa-solid fa-star" style="color: #F59E0B;"></i> แนะนำ: ดาวน์โหลดผ่าน Google Drive 100%
+                </div>
+                <h4 style="margin: 0 0 6px 0; font-size: 16px; color: #1E3A8A; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-brands fa-google-drive" style="color: #2563EB; font-size: 20px;"></i> โฟลเดอร์ผลงานบน Google Drive
+                </h4>
+                <p style="margin: 0; font-size: 13px; color: #1E40AF; line-height: 1.5;">
+                  ระบบรวบรวมไฟล์ผลงานทั้งหมด แยกโฟลเดอร์ตามชื่อครูแต่ละคนอย่างเป็นระเบียบบน Google Drive เปิดดูออนไลน์ได้ทันที หรือดาวน์โหลดทั้งโฟลเดอร์เป็นไฟล์ ZIP รวมก้อนเดียวได้โดยตรง
+                </p>
+              </div>
+              <div>
+                <button type="button" id="btnOpenDriveFolderDirect" class="btn btn-primary" style="background: #2563EB; color: #FFFFFF; border: none; font-weight: 700; font-size: 14px; padding: 10px 22px; border-radius: 10px; box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease;" onclick="exportAndOpenDriveFolder(this)">
+                  <i class="fa-solid fa-folder-open"></i> เปิดใน Google Drive
+                </button>
+              </div>
+            </div>
+            <!-- Quick Guide to Download as Single ZIP from Drive -->
+            <div style="margin-top: 14px; padding: 10px 14px; background: #FFFFFF; border-radius: 10px; border: 1px solid #BFDBFE; font-size: 12px; color: #1E40AF; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;">
+              <i class="fa-solid fa-circle-question" style="color: #2563EB; font-size: 14px; margin-top: 2px; flex-shrink: 0;"></i>
+              <div>
+                <strong>วิธีดาวน์โหลดไฟล์ ZIP ก้อนเดียวจาก Google Drive:</strong> เมื่อหน้า Google Drive เปิดขึ้นมา ให้คลิกที่ชื่อโฟลเดอร์ด้านบน แล้วเลือก <strong>"ดาวน์โหลด (Download)"</strong> Google จะบีบอัดไฟล์ทั้งหมดเป็น ZIP ก้อนเดียวลงเครื่องของท่านโดยตรงทันทีครับ
+              </div>
+            </div>
+          </div>
+
+          <!-- Multi-Part Download Section (ซ่อนส่วนที่ไม่จำเป็นออกเพื่อความกระชับ คง DOM IDs เพื่อความเข้ากันได้) -->
+          <div id="downloadModalPartsContainer" style="display: none; margin-bottom: 18px;">
+            <!-- Interactive Live Progress Bar & Save All Hub -->
+            <div id="downloadModalGlobalProgressHub" style="display: none; background: #FFFFFF; border: 1px solid #D1FAE5; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                <span id="downloadModalProgressStatusText" style="font-size: 12.5px; font-weight: 700; color: #065F46; display: flex; align-items: center; gap: 6px;">
+                  <i class="fa-solid fa-bolt" style="color: #059669;"></i> กำลังเตรียมไฟล์ล่วงหน้าในเบื้องหลัง...
+                </span>
+                <span id="downloadModalProgressPercentText" style="font-size: 13px; font-weight: 800; color: #059669;">0%</span>
+              </div>
+              <div style="width: 100%; height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 10px;">
+                <div id="downloadModalGlobalProgressBar" class="download-progress-bar-animated" style="width: 0%; height: 100%; border-radius: 999px;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <span id="downloadModalProgressDetailText" style="font-size: 11.5px; color: #64748B;">เตรียมไฟล์ในเบื้องหลัง เพื่อให้บันทึกลงเครื่องได้ทันที</span>
+                <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                  <button type="button" id="btnCancelDownloadBatch" class="btn btn-sm btn-outline-danger" style="display: none; font-size: 11.5px; padding: 5px 12px; border-radius: 8px; font-weight: 600; align-items: center; gap: 5px; border: 1px solid #FCA5A5; color: #DC2626; background: #FEF2F2; cursor: pointer;" onclick="cancelDownloadModalOperation(false)">
+                    <i class="fa-solid fa-ban"></i> ยกเลิก
+                  </button>
+                  <button type="button" id="btnSaveAllPartsToPC" class="btn btn-sm btn-success" style="display: none; background: #059669; color: #FFFFFF; border: none; font-weight: 700; font-size: 12px; padding: 6px 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3); animation: badgeSuccessPop 0.4s ease;" onclick="saveAllPartsToMachineNow()">
+                    <i class="fa-solid fa-floppy-disk"></i> บันทึกทุก Part ลงเครื่องทีเดียว (Save All)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Standalone Multi-Part Download Station Recommendation Card -->
+            <div style="background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%); border: 1.5px solid #10B981; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div>
+                  <strong style="color: #065F46; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-rocket" style="color: #059669;"></i> ศูนย์ดาวน์โหลดทุก Part (แท็บใหม่)
+                  </strong>
+                  <div style="font-size: 11.5px; color: #047857; margin-top: 2px;">
+                    เปิดหน้าดาวน์โหลดในแท็บแยกโดยตรง เพื่อข้ามข้อจำกัดของเบราว์เซอร์
+                  </div>
+                </div>
+                <button type="button" id="btnOpenStandaloneDownloadHub" class="btn btn-sm btn-success" style="background: #059669; color: #FFFFFF; border: none; font-weight: 700; font-size: 12px; padding: 7px 14px; border-radius: 8px; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.25); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" onclick="openStandaloneMultiPartDownloadHub()">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดศูนย์ดาวน์โหลด (แท็บใหม่)
+                </button>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+              <h5 style="margin: 0; font-size: 13.5px; color: #1E293B; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-cubes" style="color: #059669;"></i> ดาวน์โหลดไฟล์ ZIP แยกเป็น Part
+                <span style="font-size: 11px; font-weight: normal; color: #64748B;">(ป้องกันไฟล์ใหญ่เกินขีดจำกัด)</span>
+              </h5>
+              <button type="button" id="btnDownloadAllPartsBatch" class="btn btn-sm btn-outline-success" style="font-size: 11.5px; padding: 4px 10px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;" onclick="downloadAllPartsSequentially()">
+                <i class="fa-solid fa-bolt" style="color: #059669;"></i> ดาวน์โหลดทุก Part ต่อเนื่อง
+              </button>
+            </div>
+            
+            <!-- List of Parts (populated by JS) -->
+            <div id="downloadModalPartsList" style="display: flex; flex-direction: column; gap: 8px;">
+              <!-- Part cards rendered here -->
+            </div>
+          </div>
+
+          <!-- Single ZIP fallback if small -->
+          <div id="downloadModalSingleZipContainer" style="display: none; text-align: center; padding-top: 6px;">
+            <button type="button" id="btnDownloadSingleZip" class="btn btn-secondary btn-sm" style="font-size: 12px; padding: 6px 14px; border-radius: 8px;" onclick="downloadSingleFullZip(this)">
+              <i class="fa-solid fa-file-zipper"></i> ดาวน์โหลดเป็น 1 ไฟล์ ZIP รวมทั้งหมด (Single ZIP)
+            </button>
+          </div>
+
+          <!-- Remarks & Guidelines Card (หมายเหตุและข้อแนะนำการใช้งาน) -->
+          <div id="downloadModalRemarksContainer" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; margin-top: 14px;">
+            <h6 style="margin: 0 0 6px 0; color: #334155; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-circle-info" style="color: #2563EB;"></i> ข้อมูลและข้อแนะนำการใช้งาน:
+            </h6>
+            <ul style="margin: 0; padding-left: 20px; font-size: 12px; color: #64748B; line-height: 1.6;">
+              <li><strong>จัดกลุ่มโฟลเดอร์ตามชื่อครู:</strong> ระบบจัดให้ 1 ครู = 1 โฟลเดอร์โดยอัตโนมัติ พร้อมรวบรวมไฟล์และบันทึกข้อความจากผู้ส่งงานทุกคนไว้ภายในโฟลเดอร์</li>
+              <li><strong>ไม่ติดข้อจำกัดเบราว์เซอร์:</strong> เปิดดูงานได้ทันทีผ่าน Google Drive หรือดาวน์โหลดเป็น ZIP ก้อนเดียวผ่าน Google Server</li>
+              <li><strong>ไม่จำกัดขนาดไฟล์:</strong> รองรับภาระงานที่มีไฟล์ขนาดใหญ่ได้อย่างสมบูรณ์แบบ 100%</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="background: #F1F5F9; border-top: 1px solid #E2E8F0; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" id="btnCancelDownloadFooter" class="btn btn-outline-danger btn-sm" onclick="cancelDownloadModalOperation(true)" style="font-size: 12px; padding: 5px 14px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #FCA5A5; color: #DC2626; background: #FEF2F2; cursor: pointer;">
+          <i class="fa-solid fa-ban"></i> ยกเลิกการดาวน์โหลด
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalTaskSubmissionsDownload')" style="font-size: 13px; padding: 6px 16px; border-radius: 8px;">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 13: Google Drive Folder Ready Alert & Direct Launcher (ป้องกัน Browser Popup Blocker 100%) -->
+  <div id="modalDriveFolderReady" class="modal-overlay">
+    <div class="modal-container" style="max-width: 540px; width: 92%; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.3);">
+      <div class="modal-header" style="background: linear-gradient(135deg, #1E40AF 0%, #2563EB 100%); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; padding: 16px 22px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-brands fa-google-drive"></i>
+          </div>
+          <div>
+            <h3 class="modal-title" style="color: #FFFFFF; font-size: 16px; margin: 0; font-weight: 700;">โฟลเดอร์ Google Drive พร้อมแล้ว!</h3>
+            <p style="margin: 0; font-size: 11.5px; color: #DBEAFE; opacity: 0.95;">รวบรวมไฟล์แยกตามชื่อครูครบทุกคน 100%</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('modalDriveFolderReady')" style="background: rgba(255,255,255,0.2); color: #FFF; border: none; border-radius: 8px;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 22px; background: #F8FAFC;">
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+          <span id="driveReadyTaskId" style="font-size: 11px; font-weight: 700; color: #2563EB; background: #EFF6FF; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.5px;">TASK-ID</span>
+          <h4 id="driveReadyTaskTitle" style="margin: 6px 0 4px 0; font-size: 15px; color: #0F172A; font-weight: 700; line-height: 1.4;">ชื่องาน</h4>
+          <p id="driveReadySummaryText" style="margin: 0; font-size: 12.5px; color: #059669; font-weight: 600;">
+            <i class="fa-solid fa-circle-check"></i> จัดเตรียมโฟลเดอร์เรียบร้อยแล้ว
+          </p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+          <a id="btnDriveReadyDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background: #2563EB; color: #FFFFFF; font-size: 15px; font-weight: 700; padding: 12px 20px; border-radius: 10px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); cursor: pointer;">
+            <i class="fa-brands fa-google-drive" style="font-size: 18px;"></i> เปิดโฟลเดอร์ Google Drive ทันที
+          </a>
+          <button type="button" id="btnDriveReadyCopyLink" class="btn btn-outline-secondary" style="font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;" onclick="copyDriveReadyLink()">
+            <i class="fa-regular fa-copy"></i> คัดลอกลิงก์โฟลเดอร์
+          </button>
+        </div>
+
+        <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 12px 14px; font-size: 12px; color: #1E40AF; line-height: 1.5;">
+          <strong>💡 คำแนะนำในการดาวน์โหลดลงเครื่อง:</strong>
+          <div style="margin-top: 4px;">
+            เมื่อคลิกเปิดโฟลเดอร์แล้ว ท่านสามารถเปิดดูงานของครูแต่ละท่านได้ทันที หรือหากต้องการโหลดเป็นไฟล์ ZIP รวมทั้งหมดลงเครื่อง ให้คลิกที่ <strong>ชื่อโฟลเดอร์ด้านบนใน Google Drive</strong> แล้วเลือก <strong>"ดาวน์โหลด (Download)"</strong> Google จะ zip รวมไฟล์ทั้งหมดให้ทันทีครับ
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #F1F5F9; border-top: 1px solid #E2E8F0; padding: 10px 20px; display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalDriveFolderReady')" style="font-size: 13px; padding: 6px 18px; border-radius: 8px;">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 10: Modern Custom Action Confirmation Dialog (กล่องข้อความยืนยันการทำรายการแบบพรีเมียม) -->
+  <div id="modalCustomConfirm" class="modal-overlay">
+    <div class="modal-container modal-confirm-box" style="max-width: 440px; width: 92%; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.25);">
+      <div class="modal-body" style="padding: 28px 24px 20px 24px; text-align: center;">
+        <div id="confirmDialogIconContainer" class="confirm-icon-pulse" style="width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; font-size: 30px;">
+          <i id="confirmDialogIcon" class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirmDialogTitle" style="font-size: 19px; font-weight: 700; color: #1E293B; margin: 0 0 10px 0;">
+          ยืนยันการทำรายการ
+        </h3>
+        <p id="confirmDialogMessage" style="font-size: 14px; color: #64748B; margin: 0 0 14px 0; line-height: 1.6;">
+          ข้อความรายละเอียด
+        </p>
+        <div id="confirmDialogExtraDetail" style="display: none; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 12px; padding: 12px; font-size: 13px; color: #334155; margin-bottom: 8px;">
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #F1F5F9; display: flex; justify-content: center; gap: 12px;">
+        <button type="button" id="btnConfirmCancel" class="btn btn-secondary" style="min-width: 110px; border-radius: 10px;" onclick="closeConfirmDialog(false)">
+          ยกเลิก
+        </button>
+        <button type="button" id="btnConfirmAction" class="btn btn-danger" style="min-width: 130px; border-radius: 10px;" onclick="closeConfirmDialog(true)">
+          ยืนยัน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
