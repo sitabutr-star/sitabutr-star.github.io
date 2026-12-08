@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบบริหารจัดการฐานข้อมูลครูและรับสมัครงาน - โรงเรียนสีตบุตรบำรุง</title>
+
+  <!-- School Favicon & Icons -->
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/GhZgMM3p/tra-rr.png">
+  <link rel="shortcut icon" type="image/png" href="https://i.postimg.cc/GhZgMM3p/tra-rr.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/GhZgMM3p/tra-rr.png">
+
+  <!-- FontAwesome 6 Free CDN for High-Quality Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Chart.js CDN for Interactive Pie/Donut Chart with Count and % -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- SheetJS (xlsx.full.min.js) for Enterprise Excel (.xlsx) Client-side Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Google Fonts: Sarabun & Noto Sans SC (for Chinese) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Flatpickr Thai DatePicker CDN (วัน/เดือน/ปี พ.ศ. มาตรฐาน 100%) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    try {
+      if (typeof tailwind !== 'undefined') {
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: { sarabun: ['Sarabun', 'Noto Sans SC', 'sans-serif'] },
+              colors: {
+                brand: {
+                  50: '#f0f7ff',
+                  100: '#e0effe',
+                  500: '#0e87eb',
+                  600: '#026bc9',
+                  700: '#0355a3'
+                }
+              }
+            }
+          }
+        };
+      }
+    } catch (e) {
+      console.warn('Tailwind config init note:', e);
+    }
+  </script>
+
+  <!-- ===================================================================
+       CSS Scoping Isolation Wall (#stb-app), Sky-Blue Theme & A4 1cm Print
+       =================================================================== -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+<div id="stb-app" class="flex flex-col min-h-screen">
+
+  <!-- ===================================================================
+       1. Top Header Navbar
+       =================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20 sm:h-24">
+        
+        <!-- School Brand & Logo -->
+        <div id="stb-nav-brand" data-action="dashboard" class="flex items-center space-x-3 sm:space-x-4 cursor-pointer" onclick="STB_APP.switchView('dashboard')">
+          <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white p-1 shadow-sm border border-sky-100 flex items-center justify-center shrink-0">
+            <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียนสีตบุตรบำรุง" class="w-full h-full object-contain">
+          </div>
+          <div>
+            <h1 id="stb-hdr-title" class="text-base sm:text-xl font-extrabold text-blue-950 tracking-tight">
+              ระบบบริหารจัดการฐานข้อมูลครูและรับสมัครงาน
+            </h1>
+            <p class="text-xs text-sky-700 font-semibold hidden sm:block">โรงเรียนสีตบุตรบำรุง (Sitabutr Bamrung School)</p>
+          </div>
+        </div>
+
+        <!-- Right Controls (Real-time + Home Button) -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+          
+          <!-- Real-time Sync Indicator Badge (ซ่อนให้ทำงานเบื้องหลัง) -->
+          <div id="stb-sync-badge" onclick="STB_APP.backgroundSync()" style="display: none !important;" class="hidden">
+            <span id="stb-hdr-sync-text">Live</span>
+          </div>
+
+          <!-- Home Button -->
+          <button id="stb-nav-home" data-action="dashboard" onclick="STB_APP.switchView('dashboard')" title="หน้าหลัก" class="px-3.5 py-2 text-slate-700 bg-[#f8fafc] hover:bg-blue-50 hover:text-blue-700 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold flex items-center space-x-1.5 transition-all">
+            <i class="fa-solid fa-house text-blue-600"></i>
+            <span id="stb-txt-nav-home" class="hidden sm:inline">หน้าหลัก</span>
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       2. Slide-in Popup Notification
+       =================================================================== -->
+  <div id="stb-toast" class="toast-hide">
+    <div id="stb-toast-card" class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-4 border border-sky-100 flex items-start space-x-3.5 relative overflow-hidden">
+      <div id="stb-toast-icon-box" class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0 mt-0.5">
+        <i id="stb-toast-icon" class="fa-solid fa-circle-check"></i>
+      </div>
+      <div class="flex-1 min-w-0 pr-2">
+        <div id="stb-toast-title" class="text-xs font-bold text-slate-800 uppercase tracking-wide">แจ้งเตือนระบบ</div>
+        <div id="stb-toast-msg" class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug">ข้อความแจ้งเตือน</div>
+      </div>
+      <button onclick="STB_APP.hideToast()" class="text-slate-400 hover:text-slate-600 text-sm font-bold ml-1">✕</button>
+      <div id="stb-toast-progress" class="absolute bottom-0 left-0 right-0 h-1 bg-blue-500 transition-all duration-3500 ease-linear"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       3. Main Content Container
+       =================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- ===============================================================
+         VIEW 1: แผงควบคุมระบบ (DASHBOARD)
+         =============================================================== -->
+    <section id="stb-view-dashboard" class="space-y-6">
+      
+      <!-- Top Title Bar -->
+      <div>
+        <h2 id="stb-txt-dash-title" class="text-xl sm:text-2xl font-extrabold text-blue-950 tracking-tight">
+          แผงข้อมูลระบบฐานข้อมูลครู
+        </h2>
+      </div>
+
+      <!-- Top 2 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        
+        <!-- KPI 1: บุคลากรครูในระบบ -->
+        <div class="stb-card p-5 flex items-center space-x-4">
+          <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl shrink-0 border border-blue-100">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div>
+            <div id="stb-kpi-staff" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <div id="stb-txt-kpi-staff-label" class="text-xs text-slate-500 font-medium mt-0.5">บุคลากรครูในระบบทั้งหมด</div>
+          </div>
+        </div>
+
+        <!-- KPI 2: ผู้สมัครงาน -->
+        <div class="stb-card p-5 flex items-center space-x-4">
+          <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-2xl shrink-0 border border-sky-100">
+            <i class="fa-solid fa-calendar-days"></i>
+          </div>
+          <div>
+            <div id="stb-kpi-applicants" class="text-2xl sm:text-3xl font-extrabold text-slate-900">-</div>
+            <div id="stb-txt-kpi-app-label" class="text-xs text-slate-500 font-medium mt-0.5">ผู้สมัครงานในระบบ</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 🌟 แผนภูมิวงกลมแยกตามตำแหน่ง (อยู่ด้านบน เด่นชัด) -->
+      <div class="stb-card stb-card-accent p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between border-b pb-3">
+          <div class="flex items-center space-x-2.5 text-sm sm:text-base font-bold text-blue-950">
+            <i class="fa-solid fa-chart-pie text-sky-500 text-lg"></i>
+            <span id="stb-txt-chart-title">จำนวนบุคลากรครูแยกตามตำแหน่ง (แผนภูมิวงกลมและเปอร์เซ็นต์)</span>
+          </div>
+          <span id="stb-txt-chart-sub" class="text-xs text-slate-400 font-medium">คำนวณจากฐานข้อมูลครูแบบ Real-time</span>
+        </div>
+
+        <div class="space-y-6">
+          
+          <!-- 1. Canvas รูปแผนภูมิวงกลมอยู่ด้านบนตรงกลาง -->
+          <div class="flex justify-center items-center py-4 bg-[#f8fafc] rounded-2xl border border-slate-100">
+            <div class="relative w-full max-w-[280px] sm:max-w-[340px] aspect-square flex items-center justify-center">
+              <canvas id="stb-dept-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- 2. รายการสรุปจำนวน (ท่าน) และ เปอร์เซ็นต์ (%) ด้านล่างรูปแผนภูมิ -->
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center space-x-2">
+              <i class="fa-solid fa-list-check text-blue-600"></i>
+              <span id="stb-txt-chart-breakdown">รายละเอียดสัดส่วนตามตำแหน่ง</span>
+            </h4>
+            <div id="stb-dept-stats-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+              <div class="py-6 text-center text-xs text-slate-400 col-span-full">กำลังประมวลผลแผนภูมิ...</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Quick Actions Grid -->
+      <div class="stb-card p-6 sm:p-8 space-y-4">
+        <div class="flex items-center space-x-2 text-sm font-bold text-slate-800">
+          <i class="fa-solid fa-table-cells-large text-blue-600"></i>
+          <span id="stb-txt-quick-actions-title">ปุ่มดำเนินการด่วน (Quick Actions Grid)</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          
+          <!-- ปุ่ม 1: สมัครงานใหม่ -->
+          <button id="stb-quick-apply" data-action="apply" onclick="STB_APP.switchView('apply')" class="stb-quick-btn p-6 sm:p-7 flex flex-col items-center justify-center text-center space-y-3 group cursor-pointer">
+            <div class="w-14 h-14 rounded-2xl bg-blue-500 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <span id="stb-txt-btn-apply" class="text-sm font-bold text-slate-800 group-hover:text-blue-600">สมัครงานออนไลน์</span>
+            <span id="stb-txt-btn-apply-sub" class="text-xs text-slate-400 font-normal">รันรหัสพนักงานอัตโนมัติ (OCA / K / 5 หลัก) ไม่ซ้ำซ้อน 100%</span>
+          </button>
+
+          <!-- ปุ่ม 2: จัดการฐานข้อมูลครู -->
+          <button id="stb-quick-staff" data-action="staff" onclick="STB_APP.accessStaffManagement()" class="stb-quick-btn p-6 sm:p-7 flex flex-col items-center justify-center text-center space-y-3 group cursor-pointer">
+            <div class="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <span id="stb-txt-btn-staff" class="text-sm font-bold text-slate-800 group-hover:text-blue-600">จัดการฐานข้อมูลและใบสมัครงาน</span>
+            <span id="stb-txt-btn-staff-sub" class="text-xs text-slate-400 font-normal">ย้อนดูข้อมูล / แก้ไขใบสมัคร / พิมพ์รายงาน A4 / ดูเอกสารแนบ</span>
+          </button>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===============================================================
+         VIEW 2: แบบฟอร์มรับสมัครงานออนไลน์ (พร้อมปุ่มเปลี่ยนภาษาเฉพาะในแบบฟอร์ม)
+         =============================================================== -->
+    <section id="stb-view-apply" class="hidden space-y-6">
+      
+      <div class="stb-card stb-card-accent p-6 sm:p-8 space-y-6">
+        <div class="border-b pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h3 id="stb-txt-form-main-title" class="text-xl font-bold text-blue-900 flex items-center space-x-2">
+              <i class="fa-solid fa-file-signature text-blue-600"></i>
+              <span>แบบฟอร์มรับสมัครงานออนไลน์ (โรงเรียนสีตบุตรบำรุง)</span>
+            </h3>
+          </div>
+          
+          <div class="flex items-center space-x-3">
+            
+            <!-- 🌐 ปุ่มเปลี่ยนภาษาเฉพาะในแบบฟอร์ม (Form Language Switcher) -->
+            <div class="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200 space-x-1" title="เปลี่ยนภาษาแบบฟอร์ม / Form Language / 表格语言">
+              <button id="stb-lang-th" data-action="lang-th" onclick="STB_APP.setLanguage('th')" class="stb-lang-btn active cursor-pointer">
+                🇹🇭 ไทย
+              </button>
+              <button id="stb-lang-en" data-action="lang-en" onclick="STB_APP.setLanguage('en')" class="stb-lang-btn cursor-pointer">
+                🇬🇧 EN
+              </button>
+              <button id="stb-lang-zh" data-action="lang-zh" onclick="STB_APP.setLanguage('zh')" class="stb-lang-btn cursor-pointer">
+                🇨🇳 中文
+              </button>
+            </div>
+
+            <!-- ปุ่มกลับหน้าหลัก -->
+            <button data-action="dashboard" onclick="STB_APP.switchView('dashboard')" class="px-3.5 py-2 border rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center space-x-1.5 transition-all cursor-pointer">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span id="stb-txt-back-home">กลับหน้าหลัก</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="stb-job-apply-form" onsubmit="STB_APP.submitJobApplication(event)" class="space-y-6 text-xs sm:text-sm">
+          
+          <!-- 🌟 กล่องคำแนะนำระบบรหัสพนักงานอัตโนมัติ (Auto Staff ID Guidance Card) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 border border-sky-200 shadow-xs space-y-2.5">
+            <div class="flex items-center space-x-2 text-blue-950 font-bold text-xs sm:text-sm">
+              <i class="fa-solid fa-circle-info text-sky-600 text-base"></i>
+              <span id="stb-txt-guidance-title">📌 คำแนะนำ: ระบบการกำหนดรหัสพนักงานอัตโนมัติ (Auto Staff ID)</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-700">
+              <div class="bg-white p-3 rounded-xl border border-sky-100 space-y-1">
+                <div class="font-bold text-sky-900 flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                  <span id="stb-txt-guidance-oca-title">1. Oriental Culture Academy</span>
+                </div>
+                <div id="stb-txt-guidance-oca-desc" class="text-[11px] text-slate-600 leading-snug">
+                  ขึ้นต้นด้วย <strong class="font-mono text-sky-800">OCA</strong> ตามด้วยตัวเลข 5 หลัก เช่น <code class="bg-sky-50 text-sky-800 px-1 py-0.5 rounded font-mono font-bold">OCA00001</code>
+                </div>
+              </div>
+
+              <div class="bg-white p-3 rounded-xl border border-indigo-100 space-y-1">
+                <div class="font-bold text-indigo-900 flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                  <span id="stb-txt-guidance-k-title">2. ชมรมนักร้องส่งเสริมศิลปิน</span>
+                </div>
+                <div id="stb-txt-guidance-k-desc" class="text-[11px] text-slate-600 leading-snug">
+                  ขึ้นต้นด้วย <strong class="font-mono text-indigo-800">K</strong> ตามด้วยตัวเลข 5 หลัก เช่น <code class="bg-indigo-50 text-indigo-800 px-1 py-0.5 rounded font-mono font-bold">K00001</code>
+                </div>
+              </div>
+
+              <div class="bg-white p-3 rounded-xl border border-emerald-100 space-y-1">
+                <div class="font-bold text-emerald-900 flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span id="stb-txt-guidance-gen-title">3. กลุ่มงาน / ฝ่ายอื่นๆ (ทั่วไป)</span>
+                </div>
+                <div id="stb-txt-guidance-gen-desc" class="text-[11px] text-slate-600 leading-snug">
+                  รหัสตัวเลข <strong class="font-mono text-emerald-800">5 หลัก</strong> เริ่มจาก <code class="bg-emerald-50 text-emerald-800 px-1 py-0.5 rounded font-mono font-bold">00001</code>, <code class="bg-emerald-50 text-emerald-800 px-1 py-0.5 rounded font-mono font-bold">00002</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-slate-500 flex items-center space-x-1.5 pt-0.5">
+              <i class="fa-solid fa-shield-check text-emerald-600"></i>
+              <span id="stb-txt-guidance-zero-dup">ระบบมีกลไกป้องกันการออกรหัสซ้ำซ้อน 4 ชั้น (Zero-Duplicate) และสามารถนำเลขว่างจากการลบครูออกกลับมาวนใช้ใหม่อัตโนมัติ</span>
+            </div>
+          </div>
+
+          <!-- หมวด 1: ตำแหน่งและกลุ่มงาน -->
+          <div class="bg-[#f8fafc] p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2">
+              <i class="fa-solid fa-briefcase text-blue-600"></i>
+              <span id="stb-txt-sec1-title">1. ตำแหน่งและกลุ่มงานที่ต้องการสมัคร</span>
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label id="stb-lbl-position" class="block font-semibold text-slate-700 mb-1">ตำแหน่งที่ต้องการสมัคร *</label>
+                <input type="text" id="stb-app-position" required placeholder="เช่น ครูผู้สอนวิชาภาษาอังกฤษ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+              <div>
+                <label id="stb-lbl-dept" class="block font-semibold text-slate-700 mb-1">กลุ่มงาน / ฝ่าย (ประเภทบุคลากร) *</label>
+                <select id="stb-app-dept" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-medium">
+                  <option value="ผู้บริหาร">ผู้บริหาร</option>
+                  <option value="ครูและบุคลากรทางการศึกษา" selected>ครูและบุคลากรทางการศึกษา</option>
+                  <option value="คนงาน/แม่บ้าน/พนักงานโรงครัว/คนขับรถ">คนงาน/แม่บ้าน/พนักงานโรงครัว/คนขับรถ</option>
+                  <option value="ร้านอาหารโรงเรียน">ร้านอาหารโรงเรียน</option>
+                  <option value="Oriental Culture Academy">Oriental Culture Academy (รหัส: OCA00001)</option>
+                  <option value="ชมรมนักร้องส่งเสริมศิลปิน">ชมรมนักร้องส่งเสริมศิลปิน (รหัส: K00001)</option>
+                </select>
+              </div>
+              <div>
+                <label id="stb-lbl-subject-group" class="block font-semibold text-slate-700 mb-1">กลุ่มสาระ</label>
+                <select id="stb-app-subject-group" onchange="STB_APP.onAppSubjectGroupChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-medium">
+                  <option value="">-- เลือกกลุ่มสาระ --</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- หมวด 2: ประวัติส่วนบุคคล -->
+          <div class="bg-[#f8fafc] p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2">
+              <i class="fa-solid fa-id-card text-blue-600"></i>
+              <span id="stb-txt-sec2-title">2. ประวัติส่วนบุคคล</span>
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div>
+                <label id="stb-lbl-prefix" class="block font-semibold text-slate-700 mb-1">คำนำหน้าชื่อ *</label>
+                <select id="stb-app-prefix" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                  <option value="นาย">นาย (Mr.)</option>
+                  <option value="นาง">นาง (Mrs.)</option>
+                  <option value="นางสาว">นางสาว (Miss / Ms.)</option>
+                  <option value="ดร.">ดร. (Dr.)</option>
+                </select>
+              </div>
+              <div>
+                <label id="stb-lbl-firstname" class="block font-semibold text-slate-700 mb-1">ชื่อจริง (ภาษาไทย) *</label>
+                <input type="text" id="stb-app-firstname" required placeholder="ชื่อจริง" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+              <div class="sm:col-span-2">
+                <label id="stb-lbl-lastname" class="block font-semibold text-slate-700 mb-1">นามสกุล (ภาษาไทย) *</label>
+                <input type="text" id="stb-app-lastname" required placeholder="นามสกุล" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="stb-lbl-fn-en" class="block font-semibold text-slate-700 mb-1">ชื่อ (ภาษาอังกฤษ)</label>
+                <input type="text" id="stb-app-fn-en" placeholder="First Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+              <div>
+                <label id="stb-lbl-ln-en" class="block font-semibold text-slate-700 mb-1">นามสกุล (ภาษาอังกฤษ)</label>
+                <input type="text" id="stb-app-ln-en" placeholder="Last Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label id="stb-lbl-citizen-id" class="block font-semibold text-slate-700 mb-1">รหัสประจำตัวประชาชน (13 หลัก) *</label>
+                <input type="text" id="stb-app-citizen-id" required maxlength="13" placeholder="เลขบัตร ปชช. 13 หลัก" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+              <div>
+                <label id="stb-lbl-birthdate" class="block font-semibold text-slate-700 mb-1">วันเกิด *</label>
+                <div class="relative">
+                  <input type="text" id="stb-app-birthdate" required placeholder="วว/ดด/ปปปป (พ.ศ.)" onchange="STB_APP.onBirthDateChange(this.value)" class="stb-flatpickr w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white pr-10">
+                  <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-calendar-days text-sky-600"></i>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label id="stb-lbl-age" class="block font-semibold text-slate-700 mb-1">อายุผู้สมัคร (คำนวณอัตโนมัติ)</label>
+                <input type="number" id="stb-app-age" placeholder="เช่น 28" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="stb-lbl-passport-no" class="block font-semibold text-slate-700 mb-1">เลขที่หนังสือเดินทาง (Passport No.)</label>
+                <input type="text" id="stb-app-passport-no" placeholder="เช่น AA1234567 (ถ้ามี)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+              <div>
+                <label id="stb-lbl-passport-country" class="block font-semibold text-slate-700 mb-1">ประเทศหนังสือเดินทาง (Passport Country)</label>
+                <input type="text" id="stb-app-passport-country" placeholder="เช่น Thailand, China, USA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+            </div>
+
+            <!-- ข้อมูลส่วนบุคคลเพิ่มเติม (ตรงตามคอลัมน์ฐานข้อมูล 16-20) -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
+              <div>
+                <label id="stb-lbl-blood-group" class="block font-semibold text-slate-700 mb-1 text-xs">กรุ๊ปเลือด</label>
+                <select id="stb-app-blood-group" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                  <option value="">- เลือก -</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="AB">AB</option>
+                  <option value="O">O</option>
+                  <option value="อื่นๆ">อื่นๆ</option>
+                </select>
+              </div>
+              <div>
+                <label id="stb-lbl-nationality" class="block font-semibold text-slate-700 mb-1 text-xs">สัญชาติ *</label>
+                <input type="text" id="stb-app-nationality" value="ไทย" placeholder="เช่น ไทย" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-race" class="block font-semibold text-slate-700 mb-1 text-xs">เชื้อชาติ *</label>
+                <input type="text" id="stb-app-race" value="ไทย" placeholder="เช่น ไทย" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-religion" class="block font-semibold text-slate-700 mb-1 text-xs">ศาสนา *</label>
+                <select id="stb-app-religion" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                  <option value="พุทธ" selected>พุทธ</option>
+                  <option value="คริสต์">คริสต์</option>
+                  <option value="อิสลาม">อิสลาม</option>
+                  <option value="ฮินดู">ฮินดู</option>
+                  <option value="ซิกข์">ซิกข์</option>
+                  <option value="อื่นๆ">อื่นๆ / ไม่ระบุ</option>
+                </select>
+              </div>
+              <div>
+                <label id="stb-lbl-marital-status" class="block font-semibold text-slate-700 mb-1 text-xs">สถานภาพ *</label>
+                <select id="stb-app-marital-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                  <option value="โสด" selected>โสด</option>
+                  <option value="สมรส">สมรส</option>
+                  <option value="หม้าย">หม้าย</option>
+                  <option value="หย่าร้าง">หย่าร้าง</option>
+                  <option value="แยกกันอยู่">แยกกันอยู่</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- หมวด 3: ข้อมูลการติดต่อและที่อยู่ -->
+          <div class="bg-[#f8fafc] p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2">
+              <i class="fa-solid fa-location-dot text-blue-600"></i>
+              <span id="stb-txt-sec3-title">3. ข้อมูลการติดต่อและที่อยู่ปัจจุบัน</span>
+            </h4>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="stb-lbl-phone" class="block font-semibold text-slate-700 mb-1">หมายเลขโทรศัพท์ *</label>
+                <input type="tel" id="stb-app-phone" required placeholder="08xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+              <div>
+                <label id="stb-lbl-email" class="block font-semibold text-slate-700 mb-1">อีเมล (Email) *</label>
+                <input type="email" id="stb-app-email" required placeholder="example@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              </div>
+            </div>
+
+            <!-- รายละเอียดที่อยู่ปัจจุบัน (แยก 10 ช่องตรงตามคอลัมน์ฐานข้อมูล) -->
+            <div class="pt-2 border-t border-slate-200">
+              <div class="font-semibold text-slate-700 mb-2.5 text-xs flex items-center space-x-1.5">
+                <i class="fa-solid fa-house-chimney text-blue-600"></i>
+                <span id="stb-lbl-address">ข้อมูลที่อยู่ปัจจุบัน (ตรงตามคอลัมน์ฐานข้อมูล) *</span>
+              </div>
+              
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label id="stb-lbl-addr-house-no" class="block font-semibold text-slate-700 mb-1 text-xs">บ้านเลขที่ *</label>
+                  <input type="text" id="stb-app-addr-house-no" required placeholder="เช่น 123/45" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+                <div>
+                  <label id="stb-lbl-addr-moo" class="block font-semibold text-slate-700 mb-1 text-xs">หมู่ที่</label>
+                  <input type="text" id="stb-app-addr-moo" placeholder="เช่น 1 หรือ -" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+                <div>
+                  <label id="stb-lbl-addr-village" class="block font-semibold text-slate-700 mb-1 text-xs">หมู่บ้าน</label>
+                  <input type="text" id="stb-app-addr-village" placeholder="ชื่อหมู่บ้าน" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+                <div>
+                  <label id="stb-lbl-addr-soi" class="block font-semibold text-slate-700 mb-1 text-xs">ซอย</label>
+                  <input type="text" id="stb-app-addr-soi" placeholder="เช่น ซอย 5" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
+                <div>
+                  <label id="stb-lbl-addr-building" class="block font-semibold text-slate-700 mb-1 text-xs">อาคาร / ชั้น</label>
+                  <input type="text" id="stb-app-addr-building" placeholder="ชื่ออาคาร/ชั้น" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+                <div>
+                  <label id="stb-lbl-addr-road" class="block font-semibold text-slate-700 mb-1 text-xs">ถนน</label>
+                  <input type="text" id="stb-app-addr-road" placeholder="เช่น พระราม 4" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+                <div>
+                  <label id="stb-lbl-addr-subdistrict" class="block font-semibold text-slate-700 mb-1 text-xs">แขวง / ตำบล *</label>
+                  <input type="text" id="stb-app-addr-subdistrict" required placeholder="แขวง/ตำบล" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+                <div>
+                  <label id="stb-lbl-addr-district" class="block font-semibold text-slate-700 mb-1 text-xs">เขต / อำเภอ *</label>
+                  <input type="text" id="stb-app-addr-district" required placeholder="เขต/อำเภอ" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                <div>
+                  <label id="stb-lbl-addr-province" class="block font-semibold text-slate-700 mb-1 text-xs">จังหวัด *</label>
+                  <input type="text" id="stb-app-addr-province" required placeholder="เช่น กรุงเทพมหานคร" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+                <div>
+                  <label id="stb-lbl-addr-postcode" class="block font-semibold text-slate-700 mb-1 text-xs">รหัสไปรษณีย์ *</label>
+                  <input type="text" id="stb-app-addr-postcode" required maxlength="5" placeholder="เช่น 10330" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- หมวด 4: อัปโหลดไฟล์เอกสารแนบและรูปถ่าย -->
+          <div class="bg-[#f8fafc] p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b pb-2 gap-2">
+              <h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2">
+                <i class="fa-solid fa-cloud-arrow-up text-blue-600"></i>
+                <span id="stb-txt-sec4-title">4. อัปโหลดไฟล์เอกสารแนบและรูปถ่าย</span>
+              </h4>
+              <div class="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0">
+                <i class="fa-solid fa-pen-nib text-amber-600"></i>
+                <span id="stb-txt-cert-copy-advice">คำแนะนำ: กรุณาเซ็นต์สำเนาถูกต้อง</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              
+              <!-- 1. รูปถ่ายหน้าตรง -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                <label id="stb-lbl-doc-photo" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-camera text-sky-600 mr-1"></i> รูปถ่ายหน้าตรง / ประจำตัว (Photo)
+                </label>
+                <input type="file" id="stb-app-photo-file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                <div id="stb-txt-doc-photo-hint" class="text-[11px] text-slate-400">รองรับไฟล์ JPG, PNG</div>
+              </div>
+
+              <!-- 2. ทะเบียนบ้าน -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                <label id="stb-lbl-doc-house-reg" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-house-chimney text-cyan-600 mr-1"></i> สำเนาทะเบียนบ้าน
+                </label>
+                <input type="file" id="stb-app-house-reg-file" accept=".pdf,.doc,.docx,image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100 cursor-pointer">
+                <div id="stb-txt-doc-house-hint" class="text-[11px] text-amber-600 font-medium">* กรุณาเซ็นต์สำเนาถูกต้อง</div>
+              </div>
+
+              <!-- 3. บัตรประชาชน -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                <label id="stb-lbl-doc-citizen" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-id-card-clip text-indigo-600 mr-1"></i> สำเนาบัตรประจำตัวประชาชน
+                </label>
+                <input type="file" id="stb-app-citizen-card-file" accept=".pdf,.doc,.docx,image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                <div id="stb-txt-doc-citizen-hint" class="text-[11px] text-amber-600 font-medium">* กรุณาเซ็นต์สำเนาถูกต้อง</div>
+              </div>
+
+              <!-- 4. ข้อมูลและสำเนาใบประกอบวิชาชีพครู -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
+                <label id="stb-lbl-doc-license" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-certificate text-amber-600 mr-1"></i> ใบอนุญาตประกอบวิชาชีพครู
+                </label>
+                <div>
+                  <label id="stb-lbl-app-license-no" class="block text-[11px] font-semibold text-slate-600 mb-0.5">เลขที่ใบอนุญาต</label>
+                  <input type="text" id="stb-app-license-no" placeholder="เช่น 66xxxxxxxxxxxx" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label id="stb-lbl-app-license-issue" class="block text-[11px] font-semibold text-slate-600 mb-0.5">วันออกใบอนุญาต</label>
+                    <div class="relative">
+                      <input type="text" id="stb-app-license-issue-date" placeholder="วว/ดด/ปปปป" onchange="STB_APP.onLicenseIssueDateChange(this.value, false)" class="stb-flatpickr w-full px-2 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white text-xs pr-7">
+                      <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-calendar-days text-amber-600 text-[11px]"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label id="stb-lbl-app-license-expire" class="block text-[11px] font-semibold text-slate-600 mb-0.5">วันหมดอายุ</label>
+                    <div class="relative">
+                      <input type="text" id="stb-app-license-expire-date" placeholder="วว/ดด/ปปปป" onchange="STB_APP.onAppLicenseDateChange()" class="stb-flatpickr w-full px-2 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white text-xs pr-7">
+                      <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-calendar-days text-amber-600 text-[11px]"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div id="stb-app-license-preview" class="text-[10px] text-amber-800 font-medium"></div>
+                <div>
+                  <label id="stb-lbl-app-license-file" class="block text-[11px] font-semibold text-slate-600 mb-0.5">ไฟล์แนบสำเนาใบอนุญาต</label>
+                  <input type="file" id="stb-app-license-file" accept=".pdf,.doc,.docx,image/*" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer">
+                  <div id="stb-txt-doc-license-hint" class="text-[10px] text-amber-600 font-medium mt-0.5">* กรุณาเซ็นต์สำเนาถูกต้อง</div>
+                </div>
+              </div>
+
+              <!-- 5. เอกสารวุฒิการศึกษา / Transcript -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                <label id="stb-lbl-doc-transcript" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-graduation-cap text-emerald-600 mr-1"></i> สำเนาวุฒิการศึกษา / Transcript
+                </label>
+                <input type="file" id="stb-app-transcript-file" accept=".pdf,.doc,.docx,image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+                <div id="stb-txt-doc-transcript-hint" class="text-[11px] text-amber-600 font-medium">* กรุณาเซ็นต์สำเนาถูกต้อง</div>
+              </div>
+
+              <!-- 6. สำเนาสมุดบัญชีเงินฝากธนาคาร -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                <label id="stb-lbl-doc-bank" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-building-columns text-teal-600 mr-1"></i> สำเนาหน้าสมุดบัญชีเงินฝากธนาคาร
+                </label>
+                <input type="file" id="stb-app-bank-book-file" accept=".pdf,.doc,.docx,image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer">
+                <div id="stb-txt-doc-bank-hint" class="text-[11px] text-amber-600 font-medium">* กรุณาเซ็นต์สำเนาถูกต้อง</div>
+              </div>
+
+              <!-- 7. แฟ้มสะสมผลงาน / Portfolio -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                <label id="stb-lbl-doc-portfolio" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-folder-open text-orange-600 mr-1"></i> แฟ้มสะสมผลงาน (Portfolio)
+                </label>
+                <input type="file" id="stb-app-portfolio-file" accept=".pdf,.doc,.docx,image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
+                <div id="stb-txt-doc-portfolio-hint" class="text-[11px] text-slate-400">รองรับไฟล์ PDF, Word หรือรูปภาพ</div>
+              </div>
+
+              <!-- 8. ใบรับรองแพทย์ -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                <label id="stb-lbl-doc-medcert" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-file-medical text-rose-600 mr-1"></i> ใบรับรองแพทย์ (ถ้ามี)
+                </label>
+                <input type="file" id="stb-app-med-cert-file" accept=".pdf,image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 cursor-pointer">
+                <div id="stb-txt-doc-medcert-hint" class="text-[11px] text-slate-400">รองรับไฟล์ PDF หรือรูปถ่ายใบรับรองแพทย์</div>
+              </div>
+
+              <!-- 9. เอกสารอื่นๆ -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                <label id="stb-lbl-doc-other" class="block font-bold text-slate-800">
+                  <i class="fa-solid fa-paperclip text-purple-600 mr-1"></i> เอกสารอื่นๆ (ถ้ามี)
+                </label>
+                <input type="file" id="stb-app-other-doc-file" accept=".pdf,.doc,.docx,image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 cursor-pointer">
+                <div id="stb-txt-doc-other-hint" class="text-[11px] text-slate-400">รองรับไฟล์เอกสารเพิ่มเติมอื่นๆ</div>
+              </div>
+
+            </div>
+
+            <!-- ข้อความแนะนำตัวเพิ่มเติม -->
+            <div>
+              <label id="stb-lbl-notes" class="block font-semibold text-slate-700 mb-1">ข้อความ (แนะนำตัว / ประสบการณ์ทำงานเพิ่มเติม)</label>
+              <textarea id="stb-app-notes" rows="2" placeholder="ระบุข้อความแนะนำตัว ทักษะพิเศษ หรือประสบการณ์ทำงานที่ผ่านมา..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"></textarea>
+            </div>
+          </div>
+
+          <!-- หมวด 5: การยินยอมให้เปิดเผยข้อมูล (PDPA) -->
+          <div class="bg-blue-50/80 p-5 rounded-2xl border border-blue-200 space-y-4">
+            <h4 class="font-bold text-blue-900 text-sm flex items-center space-x-2">
+              <i class="fa-solid fa-shield-halved text-blue-600"></i>
+              <span id="stb-txt-sec5-title">5. การยินยอมให้เปิดเผยข้อมูล (PDPA)</span>
+            </h4>
+            
+            <div id="stb-txt-pdpa-statement" class="text-xs text-slate-600 leading-relaxed bg-white p-3.5 rounded-xl border border-blue-100">
+              ข้าพเจ้าขอรับรองว่าข้อความและเอกสารหลักฐานทั้งหมดเป็นความจริงทุกประการ และยินยอมให้โรงเรียนสีตบุตรบำรุงจัดเก็บ ประมวลผล และตรวจสอบประวัติส่วนบุคคลเพื่อประโยชน์ในการพิจารณาคัดเลือกและบรรจุเป็นบุคลากร ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
+            </div>
+
+            <div class="flex items-center space-x-3 pt-2 bg-white p-4 rounded-xl border border-blue-100">
+              <input type="checkbox" id="stb-app-consent-check" required class="w-5 h-5 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer">
+              <label id="stb-lbl-consent-check" for="stb-app-consent-check" class="text-xs sm:text-sm font-bold text-blue-950 cursor-pointer">
+                ข้าพเจ้ายินยอมตามเงื่อนไข PDPA และรับรองความถูกต้องของข้อมูลทั้งหมดเพื่อยื่นใบสมัครงาน *
+              </label>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex justify-end space-x-3 pt-2">
+            <button type="reset" id="stb-btn-reset-app" class="px-5 py-2.5 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold transition-all">
+              ล้างข้อมูล
+            </button>
+            <button type="submit" id="stb-btn-submit-app" class="px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-md hover:shadow-lg transition-all flex items-center space-x-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span id="stb-txt-btn-submit">ส่งใบสมัครงาน</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ===============================================================
+         VIEW 3: จัดการฐานข้อมูลและใบสมัครงาน (ย้อนดูข้อมูล & แก้ไข 39 คอลัมน์)
+         =============================================================== -->
+    <section id="stb-view-staff" class="hidden space-y-6">
+      
+      <!-- Top Actions Bar -->
+      <div class="stb-card p-4 sm:p-5 space-y-3">
+        <!-- Row 1: Search Bar + User Badge + Logout -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <input type="text" id="stb-staff-search" oninput="STB_APP.debounceStaffSearch()" placeholder="ค้นหาชื่อ, รหัสพนักงาน (00001, OCA00001, K00001), ตำแหน่ง, เบอร์โทร, เลขบัตร ปชช..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          </div>
+          <div class="flex items-center space-x-2 shrink-0">
+            <!-- Real-time Live Badge & Refresh Button -->
+            <button onclick="STB_APP.loadStaff(STB_APP.currentPage)" title="กดเพื่อดึงข้อมูลล่าสุดทันที" class="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition-all flex items-center space-x-1.5 shadow-xs">
+              <i id="stb-icon-refresh-staff" class="fa-solid fa-arrows-rotate text-blue-600"></i>
+              <span class="hidden sm:inline">รีเฟรช</span>
+            </button>
+            <!-- Staff Real-time Sync Badge (ซ่อนให้ทำงานเบื้องหลัง) -->
+            <div id="stb-staff-realtime-badge" style="display: none !important;" class="hidden">
+              <span id="stb-staff-sync-time">เรียลไทม์ (Live)</span>
+            </div>
+
+            <div id="stb-staff-user-badge" class="hidden sm:flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 font-bold">
+              <i class="fa-solid fa-user-shield text-blue-600"></i>
+              <span id="stb-staff-username-label">ผู้ดูแลระบบ</span>
+            </div>
+            <button onclick="STB_APP.logout()" title="ออกจากระบบจัดการ" class="px-4 py-2.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 rounded-xl text-xs font-bold border border-slate-200 transition-all flex items-center space-x-1.5">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span id="stb-txt-btn-logout">ออกจากระบบ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: กลุ่มงาน/ฝ่าย -->
+        <div class="pt-2 border-t border-slate-100">
+          <div class="flex items-center space-x-2">
+            <label class="text-xs font-bold text-slate-600 shrink-0 flex items-center space-x-1">
+              <i class="fa-solid fa-building text-blue-600"></i>
+              <span id="stb-txt-filter-dept-label">กลุ่มงาน / ฝ่าย:</span>
+            </label>
+            <select id="stb-staff-dept-filter" onchange="STB_APP.loadStaff(1)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-medium">
+              <option value="">ทุกกลุ่มงาน / ฝ่าย</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 3: ระบบแจ้งเตือนวันหมดอายุใบประกอบวิชาชีพครู (3 เดือน หรือ 6 เดือน) -->
+        <div id="stb-license-alert-banner" class="pt-2 border-t border-slate-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 bg-gradient-to-r from-amber-50/80 via-orange-50/40 to-slate-50 p-2.5 rounded-xl border border-amber-200/60">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center space-x-1.5 text-amber-900 font-bold text-xs shrink-0">
+              <i class="fa-solid fa-id-card-clip text-amber-600 text-sm"></i>
+              <span>แจ้งเตือนใบประกอบวิชาชีพ:</span>
+            </div>
+            
+            <!-- ตั้งค่าเตือนล่วงหน้า 3 เดือน หรือ 6 เดือน -->
+            <div class="flex items-center space-x-1 bg-white p-0.5 rounded-lg border border-amber-300 text-xs shadow-2xs">
+              <button type="button" id="stb-btn-threshold-3" onclick="STB_APP.setLicenseAlertMonths(3)" class="px-2.5 py-1 rounded-md font-bold text-[11px] transition-all bg-amber-500 text-white shadow-xs">
+                เตือนล่วงหน้า 3 เดือน
+              </button>
+              <button type="button" id="stb-btn-threshold-6" onclick="STB_APP.setLicenseAlertMonths(6)" class="px-2.5 py-1 rounded-md font-bold text-[11px] transition-all text-slate-600 hover:text-amber-700">
+                เตือนล่วงหน้า 6 เดือน
+              </button>
+            </div>
+
+            <!-- Badges สรุปยอด -->
+            <div class="flex items-center space-x-1.5 text-[11px] font-bold">
+              <span id="stb-badge-expired-summary" class="inline-flex items-center px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 border border-rose-200">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5 shrink-0"></span>หมดอายุแล้ว: <strong id="stb-count-license-expired" class="ml-1">0</strong>
+              </span>
+              <span id="stb-badge-warning-summary" class="inline-flex items-center px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5 shrink-0"></span>ใกล้หมดอายุ: <strong id="stb-count-license-warning" class="ml-1">0</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2 shrink-0">
+            <!-- ปุ่มเปิด Popup สรุปรายชื่อ -->
+            <button type="button" id="stb-btn-open-license-modal" onclick="STB_APP.openLicenseAlertModal()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center space-x-1.5">
+              <i class="fa-solid fa-bell"></i>
+              <span>ดูสรุปรายชื่อ (Popup)</span>
+            </button>
+            <!-- ปุ่ม Toggle กรองเฉพาะผู้ที่ใกล้หมดอายุ -->
+            <button type="button" id="stb-btn-filter-expiring" onclick="STB_APP.toggleExpiringFilter()" class="px-3 py-1.5 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition-all flex items-center space-x-1">
+              <i class="fa-solid fa-filter"></i>
+              <span id="stb-txt-filter-expiring">กรองเฉพาะใกล้หมดอายุ</span>
+            </button>
+          </div>
+        </div>
+        <!-- หมายเหตุการแสดง Popup แจ้งเตือน -->
+        <div class="mt-2.5 pt-2 border-t border-amber-200/60 text-[11px] text-slate-500 flex items-center space-x-1.5">
+          <i class="fa-solid fa-circle-info text-amber-600 shrink-0"></i>
+          <span><strong>หมายเหตุ:</strong> ระบบจะเด้ง Popup แจ้งเตือนอัตโนมัติเมื่อเข้าสู่ระบบเฉพาะกรณีที่มีบุคลากรที่ใบประกอบวิชาชีพหมดอายุหรือใกล้หมดอายุ (ภายใน 3 หรือ 6 เดือน) เท่านั้น หากไม่มีรายชื่อที่เข้าเกณฑ์ระบบจะไม่เด้งแจ้งเตือนรบกวน</span>
+        </div>
+      </div>
+
+      <!-- Quick Filter Tabs & Export Buttons (Excel & PDF) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="stb-tab-all" onclick="STB_APP.setFilterTab('')" class="px-4 py-2 rounded-xl bg-blue-600 text-white shadow-xs">
+            ทั้งหมด
+          </button>
+          <button id="stb-tab-teachers" onclick="STB_APP.setFilterTab('ครู')" class="px-4 py-2 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+            <i class="fa-solid fa-user-tie text-blue-600 mr-1"></i> <span id="stb-txt-tab-teachers">บุคลากรครูในระบบ</span>
+          </button>
+        </div>
+
+        <!-- Export Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="stb-btn-export-options" onclick="STB_APP.openExportModal()" class="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center space-x-1.5" title="เลือกกลุ่มและส่งออกข้อมูล (Excel / PDF)">
+            <i class="fa-solid fa-sliders text-sm"></i>
+            <span>เลือกกลุ่มส่งออก & พิมพ์รายงาน...</span>
+          </button>
+          <button type="button" id="stb-btn-export-excel" onclick="STB_APP.openExportModal('excel')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center space-x-1.5" title="ดาวน์โหลดข้อมูลบุคลากรเป็นไฟล์ Excel (.xlsx)">
+            <i class="fa-solid fa-file-excel text-sm"></i>
+            <span>ส่งออก Excel</span>
+          </button>
+          <button type="button" id="stb-btn-export-pdf" onclick="STB_APP.openExportModal('pdf')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center space-x-1.5" title="พิมพ์รายงานสรุปภาพรวมบุคลากรเป็น PDF (A4 แนวนอน)">
+            <i class="fa-solid fa-file-pdf text-sm"></i>
+            <span>พิมพ์สรุป PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Staff Data Table with Edit, Delete, PDF Viewer, and A4 Report Printing -->
+      <div class="stb-card stb-card-accent overflow-hidden">
+        <div class="overflow-x-auto">
+          <table id="stb-staff-table" class="w-full text-xs sm:text-sm text-left stb-table-responsive">
+            <thead class="bg-[#f8fafc] text-slate-600 font-bold border-b text-[11px] uppercase tracking-wider">
+              <tr>
+                <th id="stb-th-staff-id" class="py-3.5 px-4">รหัสพนักงาน</th>
+                <th id="stb-th-name" class="py-3.5 px-4">ชื่อ - นามสกุล</th>
+                <th id="stb-th-pos" class="py-3.5 px-4">ตำแหน่ง</th>
+                <th id="stb-th-dept" class="py-3.5 px-4">กลุ่มงาน / ฝ่าย</th>
+                <th id="stb-th-phone" class="py-3.5 px-4">เบอร์โทรศัพท์</th>
+                <th id="stb-th-actions" class="py-3.5 px-4 text-center">การจัดการ พิมพ์รายงาน และดูเอกสาร</th>
+              </tr>
+            </thead>
+            <tbody id="stb-staff-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="6" class="text-center py-10 text-slate-400">กำลังโหลดรายชื่อ...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="bg-[#f8fafc] px-5 py-3.5 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div id="stb-staff-pagination-info" class="text-xs text-slate-500 font-medium">
+            แสดง 0 จากทั้งหมด 0 รายการ
+          </div>
+          <div class="flex items-center space-x-2">
+            <button id="stb-btn-prev-page" onclick="STB_APP.changeStaffPage(-1)" class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-chevron-left mr-1"></i> <span id="stb-txt-prev-page">ก่อนหน้า</span>
+            </button>
+            <span id="stb-staff-current-page" class="text-xs font-bold text-slate-700 px-3 py-1 rounded bg-white border">1 / 1</span>
+            <button id="stb-btn-next-page" onclick="STB_APP.changeStaffPage(1)" class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
+              <span id="stb-txt-next-page">ถัดไป</span> <i class="fa-solid fa-chevron-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ===================================================================
+       4. Modals & Dialogs (A4 Print Report, Login, Edit & Review, PDF Viewer)
+       =================================================================== -->
+  
+  <!-- 🌟 MODAL: A4 PDF PRINT REPORT VIEWER (Exact 1 cm Margin on 4 Sides) -->
+  <div id="stb-report-modal" class="stb-modal-overlay" style="display: none; pointer-events: none;">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 relative max-h-[95vh] overflow-y-auto space-y-4">
+      
+      <!-- Top Action Bar (Print / Close) -->
+      <div class="flex justify-between items-center border-b pb-3 stb-no-print">
+        <div class="flex items-center space-x-2">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base">
+            <i class="fa-solid fa-print"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-blue-950">พิมพ์รายงานประวัติและใบสมัครบุคลากร (A4 Report)</h3>
+            <p class="text-[11px] text-slate-500">รูปแบบ A4 มาตรฐาน ระยะขอบ 1 ซม. 4 ด้าน พร้อมลายมือชื่อและรูปถ่าย</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-1.5">
+            <i class="fa-solid fa-print"></i>
+            <span>พิมพ์เอกสาร (Print / Save as PDF)</span>
+          </button>
+          <button onclick="STB_APP.closeReportModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">✕</button>
+        </div>
+      </div>
+
+      <!-- Printable A4 Document Sheet (Exact 1cm Margins on 4 Sides) -->
+      <div class="overflow-x-auto bg-slate-100/60 p-2 sm:p-4 rounded-2xl flex justify-center">
+        <div id="stb-printable-a4-sheet" class="stb-a4-sheet border border-slate-300"></div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t stb-no-print">
+        <button type="button" onclick="STB_APP.closeReportModal()" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🌟 MODAL: EXPORT & PRINT GROUP SELECTOR (กำหนดขอบเขตและเลือกกลุ่มส่งออก / พิมพ์รายงาน) -->
+  <div id="stb-export-modal" class="stb-modal-overlay" style="display: none; pointer-events: none;">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 relative max-h-[92vh] overflow-y-auto space-y-4">
+      
+      <!-- Top Header -->
+      <div class="flex justify-between items-start border-b pb-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0 border border-blue-200">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-blue-950 flex items-center gap-2">
+              <span>เลือกกลุ่มบุคลากรสำหรับส่งออก & พิมพ์รายงาน</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              ติ๊กเลือกกลุ่มงาน/ฝ่าย สถานะการทำงาน และสถานะใบประกอบวิชาชีพที่ต้องการนำไปออกรายงาน
+            </p>
+          </div>
+        </div>
+        <button onclick="STB_APP.closeExportModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-1">✕</button>
+      </div>
+
+      <!-- Section 1: Department Checkboxes -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-building-user text-blue-600"></i>
+            <span>1. เลือกกลุ่มงาน / ฝ่าย</span>
+          </label>
+          <div class="flex items-center space-x-2">
+            <label class="inline-flex items-center space-x-1.5 text-xs font-bold text-blue-700 cursor-pointer bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition-colors">
+              <input type="checkbox" id="stb-export-dept-all" onchange="STB_APP.toggleAllExportDepts(this.checked)" checked class="rounded text-blue-600 focus:ring-blue-500 w-3.5 h-3.5">
+              <span>เลือกทั้งหมด (Select All)</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="stb-export-dept-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200 max-h-48 overflow-y-auto text-xs">
+          <!-- Department checkboxes rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Section 2: Staff Status Checkboxes -->
+      <div class="space-y-2">
+        <label class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-user-tag text-emerald-600"></i>
+          <span>2. เลือกสถานะบุคลากร</span>
+        </label>
+        <div class="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs">
+          <label class="inline-flex items-center space-x-2 cursor-pointer font-semibold text-slate-700">
+            <input type="checkbox" id="stb-export-status-active" onchange="STB_APP.onExportFilterChange()" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+            <span>ครูและบุคลากรปฏิบัติงาน (Active Staff)</span>
+          </label>
+          <label class="inline-flex items-center space-x-2 cursor-pointer font-semibold text-slate-700">
+            <input type="checkbox" id="stb-export-status-applicant" onchange="STB_APP.onExportFilterChange()" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+            <span>ผู้สมัครงาน / รอการบรรจุ (Applicants)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Section 3: Teacher License Expiration Filter -->
+      <div class="space-y-2">
+        <label class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-id-card-clip text-amber-600"></i>
+          <span>3. กรองตามสถานะใบประกอบวิชาชีพครู</span>
+        </label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <label class="flex items-center space-x-2 p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 cursor-pointer transition-colors font-medium">
+            <input type="radio" name="stb-export-license-filter" id="stb-export-lic-all" value="all" onchange="STB_APP.onExportFilterChange()" checked class="text-blue-600 focus:ring-blue-500">
+            <span>ทั้งหมดทุกสถานะ</span>
+          </label>
+          <label class="flex items-center space-x-2 p-2.5 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 text-rose-800 cursor-pointer transition-colors font-bold">
+            <input type="radio" name="stb-export-license-filter" id="stb-export-lic-expired" value="expired" onchange="STB_APP.onExportFilterChange()" class="text-rose-600 focus:ring-rose-500">
+            <span class="flex items-center"><span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5 shrink-0"></span>หมดอายุแล้ว</span>
+          </label>
+          <label class="flex items-center space-x-2 p-2.5 bg-amber-50 hover:bg-amber-100 rounded-xl border border-amber-200 text-amber-800 cursor-pointer transition-colors font-bold">
+            <input type="radio" name="stb-export-license-filter" id="stb-export-lic-warning" value="warning" onchange="STB_APP.onExportFilterChange()" class="text-amber-600 focus:ring-amber-500">
+            <span class="flex items-center"><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5 shrink-0"></span>ใกล้หมดอายุ</span>
+          </label>
+          <label class="flex items-center space-x-2 p-2.5 bg-emerald-50 hover:bg-emerald-100 rounded-xl border border-emerald-200 text-emerald-800 cursor-pointer transition-colors font-bold">
+            <input type="radio" name="stb-export-license-filter" id="stb-export-lic-good" value="good" onchange="STB_APP.onExportFilterChange()" class="text-emerald-600 focus:ring-emerald-500">
+            <span class="flex items-center"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5 shrink-0"></span>ปกติ</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Real-time Summary Badge -->
+      <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs font-bold text-blue-950">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-users-viewfinder text-blue-600 text-base"></i>
+          <span>จำนวนบุคลากรที่ตรงตามเงื่อนไขที่เลือก:</span>
+        </div>
+        <div class="text-sm font-extrabold text-blue-700 bg-white px-3 py-1 rounded-xl border border-blue-200 shadow-2xs">
+          <span id="stb-export-selected-count">0</span> คน (จากทั้งหมด <span id="stb-export-total-count">0</span> คน)
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-2 pt-2 border-t text-xs">
+        <button type="button" onclick="STB_APP.closeExportModal()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-all w-full sm:w-auto">
+          ยกเลิก
+        </button>
+        <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+          <button type="button" id="stb-btn-modal-export-excel" onclick="STB_APP.executeExportExcelSelected()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition-all shadow-xs flex items-center justify-center space-x-1.5 flex-1 sm:flex-none">
+            <i class="fa-solid fa-file-excel text-sm"></i>
+            <span>ส่งออก Excel (.xlsx)</span>
+          </button>
+          <button type="button" id="stb-btn-modal-export-pdf" onclick="STB_APP.executeExportPdfSelected()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all shadow-xs flex items-center justify-center space-x-1.5 flex-1 sm:flex-none">
+            <i class="fa-solid fa-file-pdf text-sm"></i>
+            <span>พิมพ์สรุป PDF (A4 แนวนอน)</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 🌟 MODAL: TEACHER LICENSE EXPIRATION ALERT POPUP (สรุปรายชื่อใบประกอบวิชาชีพใกล้หมดอายุ) -->
+  <div id="stb-license-alert-modal" class="stb-modal-overlay" style="display: none; pointer-events: none;">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 relative max-h-[92vh] overflow-y-auto space-y-4">
+      
+      <!-- Top Header -->
+      <div class="flex justify-between items-start border-b pb-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0 border border-amber-200">
+            <i class="fa-solid fa-id-card-clip"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-blue-950 flex flex-wrap items-center gap-2">
+              <span>รายงานแจ้งเตือนวันหมดอายุใบประกอบวิชาชีพครู</span>
+              <span id="stb-modal-threshold-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                เกณฑ์: ล่วงหน้า 3 เดือน
+              </span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              สรุปรายชื่อบุคลากรครูที่ใบประกอบวิชาชีพหมดอายุแล้ว หรือใกล้ถึงกำหนดต่ออายุเพื่อดำเนินการต่อใบอนุญาต
+            </p>
+            <div class="mt-1.5 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
+              <i class="fa-solid fa-circle-info text-amber-600 shrink-0"></i>
+              <span><strong>หมายเหตุ:</strong> Popup นี้จะเด้งแจ้งเตือนอัตโนมัติเมื่อเข้าสู่ระบบเฉพาะกรณีที่มีรายชื่อที่ต้องต่ออายุเท่านั้น หากไม่มีรายชื่อใดใกล้หมดอายุระบบจะไม่เด้งแจ้งเตือน</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="STB_APP.closeLicenseAlertModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-1">✕</button>
+      </div>
+
+      <!-- Controls & Threshold Selector inside Modal -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+        <div class="flex items-center space-x-2">
+          <span class="text-xs font-bold text-slate-700">ตั้งค่าเกณฑ์แจ้งเตือน:</span>
+          <div class="flex items-center space-x-1 bg-white p-1 rounded-xl border border-slate-300 text-xs">
+            <button type="button" id="stb-modal-btn-m3" onclick="STB_APP.setLicenseAlertMonths(3)" class="px-3 py-1 rounded-lg font-bold text-xs bg-amber-500 text-white shadow-xs">
+              3 เดือน (90 วัน)
+            </button>
+            <button type="button" id="stb-modal-btn-m6" onclick="STB_APP.setLicenseAlertMonths(6)" class="px-3 py-1 rounded-lg font-bold text-xs text-slate-600 hover:text-amber-700">
+              6 เดือน (180 วัน)
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Sub-tabs in Modal -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <button type="button" id="stb-modal-filter-all" onclick="STB_APP.renderLicenseAlertModal('all')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white shadow-2xs">
+            ทั้งหมดที่ต้องต่ออายุ (<span id="stb-modal-count-all">0</span>)
+          </button>
+          <button type="button" id="stb-modal-filter-expired" onclick="STB_APP.renderLicenseAlertModal('expired')" class="px-2.5 py-1.5 rounded-lg bg-white text-rose-700 border border-rose-200 hover:bg-rose-50 flex items-center">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5 shrink-0"></span>หมดอายุแล้ว (<span id="stb-modal-count-expired">0</span>)
+          </button>
+          <button type="button" id="stb-modal-filter-warning" onclick="STB_APP.renderLicenseAlertModal('warning')" class="px-2.5 py-1.5 rounded-lg bg-white text-amber-800 border border-amber-200 hover:bg-amber-50 flex items-center">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5 shrink-0"></span>ใกล้หมดอายุ (<span id="stb-modal-count-warning">0</span>)
+          </button>
+          <button type="button" id="stb-modal-filter-none" onclick="STB_APP.renderLicenseAlertModal('none')" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 flex items-center">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-400 mr-1.5 shrink-0"></span>ยังไม่ระบุวันหมดอายุ (<span id="stb-modal-count-none">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <div id="stb-modal-kpi-expired" class="text-xl font-extrabold text-rose-900">0</div>
+            <div class="text-[11px] font-semibold text-rose-700">หมดอายุแล้ว (ต้องต่ออายุทันที)</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <div>
+            <div id="stb-modal-kpi-warning" class="text-xl font-extrabold text-amber-900">0</div>
+            <div class="text-[11px] font-semibold text-amber-700">ใกล้หมดอายุ (ควรเตรียมเอกสาร)</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <div id="stb-modal-kpi-good" class="text-xl font-extrabold text-emerald-900">0</div>
+            <div class="text-[11px] font-semibold text-emerald-700">สถานะปกติ / ยังไม่ถึงกำหนด</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert Table Container -->
+      <div class="border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto max-h-[42vh]">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-[#f8fafc] text-slate-600 font-bold border-b sticky top-0 uppercase tracking-wider text-[10px]">
+              <tr>
+                <th class="py-2.5 px-3">รหัสพนักงาน</th>
+                <th class="py-2.5 px-3">ชื่อ - นามสกุล</th>
+                <th id="stb-th-alert-dept" class="py-2.5 px-3">ตำแหน่ง / ฝ่าย</th>
+                <th class="py-2.5 px-3">เลขที่ใบอนุญาต</th>
+                <th class="py-2.5 px-3">วันหมดอายุ</th>
+                <th class="py-2.5 px-3">สถานะคงเหลือ</th>
+                <th class="py-2.5 px-3 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="stb-license-alert-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="text-center py-8 text-slate-400">กำลังตรวจสอบข้อมูลใบอนุญาต...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-2 pt-2 border-t text-xs">
+        <div class="text-slate-500 font-medium">
+          💡 แนะนำให้ครูผู้สอนยื่นต่ออายุใบประกอบวิชาชีพก่อนหมดอายุอย่างน้อย 180 วัน ผ่านระบบ KSP Self-Service
+        </div>
+        <div class="flex items-center space-x-2">
+          <button type="button" id="stb-modal-btn-export-excel" onclick="STB_APP.exportLicenseAlertToExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition-all shadow-xs flex items-center space-x-1.5" title="ดาวน์โหลดรายชื่อผู้ต้องต่ออายุใบประกอบวิชาชีพเป็นไฟล์ Excel">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>ส่งออก Excel</span>
+          </button>
+          <button type="button" id="stb-modal-btn-export-pdf" onclick="STB_APP.openLicenseAlertSummaryPDF()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all shadow-xs flex items-center space-x-1.5" title="พิมพ์รายงานแจ้งเตือนใบอนุญาตเป็น PDF (A4 แนวนอน)">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>พิมพ์สรุป PDF</span>
+          </button>
+          <button type="button" onclick="STB_APP.closeLicenseAlertModal()" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-all">
+            ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN FORM -->
+  <div id="stb-login-modal" class="stb-modal-overlay" style="display: none; pointer-events: none;">
+    <div class="bg-white rounded-3xl max-w-sm sm:max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative text-center">
+      <button onclick="STB_APP.closeLoginModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+
+      <div class="w-16 h-16 rounded-full bg-blue-50 border border-blue-100 p-1 mx-auto flex items-center justify-center mb-3">
+        <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียน" class="w-full h-full object-contain">
+      </div>
+      <h3 id="stb-txt-login-title" class="text-lg font-extrabold text-blue-950 tracking-tight">เข้าสู่ระบบจัดการฐานข้อมูลครู</h3>
+      <p id="stb-txt-login-sub" class="text-xs text-slate-500 mt-1">กรุณาระบุ Username และ Password เพื่อเข้าใช้งาน</p>
+
+      <form id="stb-login-form" onsubmit="STB_APP.submitLoginForm(event)" class="mt-6 space-y-4 text-left text-xs sm:text-sm">
+        <div>
+          <label id="stb-lbl-login-user" class="block font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username)</label>
+          <div class="relative">
+            <input type="text" id="stb-login-user" required placeholder="เช่น admin" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+            <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400"></i>
+          </div>
+        </div>
+
+        <div>
+          <label id="stb-lbl-login-pass" class="block font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+          <div class="relative">
+            <input type="password" id="stb-login-pass" required placeholder="ระบุรหัสผ่าน..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400"></i>
+          </div>
+        </div>
+
+        <button type="submit" id="stb-btn-login-submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2 text-sm mt-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span id="stb-txt-btn-login">เข้าสู่ระบบจัดการ</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INDIVIDUAL PDF DOCUMENT VIEWER -->
+  <div id="stb-doc-modal" class="stb-modal-overlay" style="display: none; pointer-events: none;">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-folder-open"></i>
+          </div>
+          <div>
+            <h3 id="stb-txt-doc-modal-title" class="text-base font-bold text-blue-950">เอกสารแนบและหลักฐานประจำตัว</h3>
+            <div id="stb-doc-modal-staff-name" class="text-xs text-slate-500 font-semibold mt-0.5">รหัสพนักงาน: - | ชื่อ: -</div>
+          </div>
+        </div>
+        <button onclick="STB_APP.closeDocModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+
+      <div id="stb-doc-list-container" class="space-y-3"></div>
+
+      <div class="flex justify-end pt-3 border-t">
+        <button type="button" onclick="STB_APP.closeDocModal()" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all">
+          <span id="stb-txt-close-doc">ปิดหน้าต่าง</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT & REVIEW APPLICATION / STAFF (39 Columns) -->
+  <div id="stb-staff-modal" class="stb-modal-overlay" style="display: none; pointer-events: none;">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative max-h-[92vh] overflow-y-auto space-y-5">
+      
+      <!-- Modal Header -->
+      <div class="flex justify-between items-center border-b pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-file-pen"></i>
+          </div>
+          <div>
+            <h3 id="stb-staff-modal-title" class="text-base sm:text-lg font-bold text-blue-950">
+              ย้อนดูและแก้ไขข้อมูลใบสมัครงาน / บุคลากร
+            </h3>
+            <p id="stb-txt-modal-sub" class="text-xs text-slate-500">สามารถตรวจสอบและปรับปรุงข้อมูลย้อนหลังได้ทุกช่อง</p>
+          </div>
+        </div>
+        <button onclick="STB_APP.closeStaffModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+
+      <form id="stb-staff-form" onsubmit="STB_APP.submitStaffForm(event)" class="space-y-5 text-xs sm:text-sm">
+        
+        <!-- หมวด 1: ตำแหน่งและกลุ่มงาน -->
+        <div class="bg-[#f8fafc] p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex justify-between items-center">
+            <h4 class="font-bold text-slate-800 text-xs flex items-center space-x-1.5 uppercase tracking-wide">
+              <i class="fa-solid fa-briefcase text-blue-600"></i>
+              <span id="stb-txt-modal-sec1">1. ข้อมูลตำแหน่งและกลุ่มงาน</span>
+            </h4>
+            <span class="text-[11px] font-semibold text-sky-800 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
+              <i class="fa-solid fa-shield-halved mr-1"></i> <span id="stb-txt-modal-auto-id-badge">รหัสพนักงานออกโดยระบบอัตโนมัติ (OCA / K / 5 หลัก)</span>
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label id="stb-lbl-form-staff-id" class="block font-semibold text-slate-700 mb-1">รหัสพนักงาน (Staff ID)</label>
+              <input type="text" id="stb-form-staff-id" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 font-mono font-bold text-sky-900 text-xs">
+              <div id="stb-txt-form-lock-hint" class="text-[10px] text-slate-400 mt-1">* ล็อครหัสอัตโนมัติเพื่อป้องกันซ้ำ</div>
+            </div>
+            <div>
+              <label id="stb-lbl-form-position" class="block font-semibold text-slate-700 mb-1">ตำแหน่ง *</label>
+              <input type="text" id="stb-form-position" required placeholder="ตำแหน่ง" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-dept" class="block font-semibold text-slate-700 mb-1">กลุ่มงาน / ฝ่าย *</label>
+              <input type="text" id="stb-form-dept" required placeholder="กลุ่มงาน / ฝ่าย" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-subject" class="block font-semibold text-slate-700 mb-1">กลุ่มสาระ</label>
+              <select id="stb-form-subject-group" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs font-medium">
+                <option value="">-- เลือกกลุ่มสาระ --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- หมวด 2: ประวัติส่วนบุคคล -->
+        <div class="bg-[#f8fafc] p-4 rounded-2xl border border-slate-200 space-y-3">
+          <h4 class="font-bold text-slate-800 text-xs flex items-center space-x-1.5 uppercase tracking-wide">
+            <i class="fa-solid fa-id-card text-blue-600"></i>
+            <span id="stb-txt-modal-sec2">2. ประวัติส่วนบุคคล</span>
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label id="stb-lbl-form-prefix" class="block font-semibold text-slate-700 mb-1">คำนำหน้าชื่อ</label>
+              <input type="text" id="stb-form-prefix" placeholder="นาย/นาง/น.ส." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-firstname" class="block font-semibold text-slate-700 mb-1">ชื่อจริง *</label>
+              <input type="text" id="stb-form-firstname" required placeholder="ชื่อจริง" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div class="sm:col-span-2">
+              <label id="stb-lbl-form-lastname" class="block font-semibold text-slate-700 mb-1">นามสกุล *</label>
+              <input type="text" id="stb-form-lastname" required placeholder="นามสกุล" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="stb-lbl-form-fn-en" class="block font-semibold text-slate-700 mb-1">ชื่อ (English)</label>
+              <input type="text" id="stb-form-fn-en" placeholder="First Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-ln-en" class="block font-semibold text-slate-700 mb-1">นามสกุล (English)</label>
+              <input type="text" id="stb-form-ln-en" placeholder="Last Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label id="stb-lbl-form-citizen-id" class="block font-semibold text-slate-700 mb-1">เลขประจำตัวประชาชน (13 หลัก)</label>
+              <input type="text" id="stb-form-citizen-id" placeholder="เลขบัตร ปชช." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-birthdate" class="block font-semibold text-slate-700 mb-1">วันเกิด</label>
+              <div class="relative">
+                <input type="text" id="stb-form-birthdate" placeholder="วว/ดด/ปปปป" onchange="STB_APP.onModalBirthDateChange(this.value)" class="stb-flatpickr w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs pr-8">
+                <div class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-calendar-days text-blue-600 text-xs"></i>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label id="stb-lbl-form-age" class="block font-semibold text-slate-700 mb-1">อายุ (ปี)</label>
+              <input type="number" id="stb-form-age" placeholder="อายุ" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="stb-lbl-form-passport-no" class="block font-semibold text-slate-700 mb-1">เลขที่หนังสือเดินทาง (Passport No.)</label>
+              <input type="text" id="stb-form-passport-no" placeholder="เลขที่พาสปอร์ต" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-passport-country" class="block font-semibold text-slate-700 mb-1">ประเทศหนังสือเดินทาง (Passport Country)</label>
+              <input type="text" id="stb-form-passport-country" placeholder="ประเทศหนังสือเดินทาง" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+          </div>
+
+          <!-- ข้อมูลส่วนบุคคลเพิ่มเติม (ตรงตามคอลัมน์ฐานข้อมูล 16-20) -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
+            <div>
+              <label id="stb-lbl-form-blood-group" class="block font-semibold text-slate-700 mb-1 text-xs">กรุ๊ปเลือด</label>
+              <select id="stb-form-blood-group" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                <option value="">- เลือก -</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="AB">AB</option>
+                <option value="O">O</option>
+                <option value="อื่นๆ">อื่นๆ</option>
+              </select>
+            </div>
+            <div>
+              <label id="stb-lbl-form-nationality" class="block font-semibold text-slate-700 mb-1 text-xs">สัญชาติ</label>
+              <input type="text" id="stb-form-nationality" placeholder="สัญชาติ" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-race" class="block font-semibold text-slate-700 mb-1 text-xs">เชื้อชาติ</label>
+              <input type="text" id="stb-form-race" placeholder="เชื้อชาติ" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-religion" class="block font-semibold text-slate-700 mb-1 text-xs">ศาสนา</label>
+              <select id="stb-form-religion" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                <option value="">- เลือก -</option>
+                <option value="พุทธ">พุทธ</option>
+                <option value="คริสต์">คริสต์</option>
+                <option value="อิสลาม">อิสลาม</option>
+                <option value="ฮินดู">ฮินดู</option>
+                <option value="ซิกข์">ซิกข์</option>
+                <option value="อื่นๆ">อื่นๆ / ไม่ระบุ</option>
+              </select>
+            </div>
+            <div>
+              <label id="stb-lbl-form-marital-status" class="block font-semibold text-slate-700 mb-1 text-xs">สถานภาพ</label>
+              <select id="stb-form-marital-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                <option value="">- เลือก -</option>
+                <option value="โสด">โสด</option>
+                <option value="สมรส">สมรส</option>
+                <option value="หม้าย">หม้าย</option>
+                <option value="หย่าร้าง">หย่าร้าง</option>
+                <option value="แยกกันอยู่">แยกกันอยู่</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- หมวด 3: การติดต่อและที่อยู่ปัจจุบัน -->
+        <div class="bg-[#f8fafc] p-4 rounded-2xl border border-slate-200 space-y-3">
+          <h4 class="font-bold text-slate-800 text-xs flex items-center space-x-1.5 uppercase tracking-wide">
+            <i class="fa-solid fa-location-dot text-blue-600"></i>
+            <span id="stb-txt-modal-sec3">3. ข้อมูลการติดต่อและที่อยู่ปัจจุบัน</span>
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="stb-lbl-form-phone" class="block font-semibold text-slate-700 mb-1">หมายเลขโทรศัพท์</label>
+              <input type="text" id="stb-form-phone" placeholder="08xxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-email" class="block font-semibold text-slate-700 mb-1">อีเมล (Email)</label>
+              <input type="email" id="stb-form-email" placeholder="example@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-200 space-y-2">
+            <div class="font-semibold text-slate-700 text-xs flex items-center space-x-1.5">
+              <i class="fa-solid fa-house-chimney text-blue-600"></i>
+              <span id="stb-lbl-form-address">ข้อมูลที่อยู่ปัจจุบัน (10 ช่องตรงตามคอลัมน์ฐานข้อมูล)</span>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label id="stb-lbl-form-addr-house-no" class="block font-semibold text-slate-700 mb-1 text-[11px]">บ้านเลขที่</label>
+                <input type="text" id="stb-form-addr-house-no" placeholder="บ้านเลขที่" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-form-addr-moo" class="block font-semibold text-slate-700 mb-1 text-[11px]">หมู่ที่</label>
+                <input type="text" id="stb-form-addr-moo" placeholder="หมู่ที่" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-form-addr-village" class="block font-semibold text-slate-700 mb-1 text-[11px]">หมู่บ้าน</label>
+                <input type="text" id="stb-form-addr-village" placeholder="หมู่บ้าน" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-form-addr-soi" class="block font-semibold text-slate-700 mb-1 text-[11px]">ซอย</label>
+                <input type="text" id="stb-form-addr-soi" placeholder="ซอย" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label id="stb-lbl-form-addr-building" class="block font-semibold text-slate-700 mb-1 text-[11px]">อาคาร/ชั้น</label>
+                <input type="text" id="stb-form-addr-building" placeholder="อาคาร/ชั้น" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-form-addr-road" class="block font-semibold text-slate-700 mb-1 text-[11px]">ถนน</label>
+                <input type="text" id="stb-form-addr-road" placeholder="ถนน" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-form-addr-subdistrict" class="block font-semibold text-slate-700 mb-1 text-[11px]">แขวง/ตำบล</label>
+                <input type="text" id="stb-form-addr-subdistrict" placeholder="แขวง/ตำบล" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-form-addr-district" class="block font-semibold text-slate-700 mb-1 text-[11px]">เขต/อำเภอ</label>
+                <input type="text" id="stb-form-addr-district" placeholder="เขต/อำเภอ" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label id="stb-lbl-form-addr-province" class="block font-semibold text-slate-700 mb-1 text-[11px]">จังหวัด</label>
+                <input type="text" id="stb-form-addr-province" placeholder="จังหวัด" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+              <div>
+                <label id="stb-lbl-form-addr-postcode" class="block font-semibold text-slate-700 mb-1 text-[11px]">รหัสไปรษณีย์</label>
+                <input type="text" id="stb-form-addr-postcode" maxlength="5" placeholder="รหัสไปรษณีย์" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- หมวด 4: วุฒิการศึกษา, ใบอนุญาต, สิทธิประโยชน์ และสถานะภาพ -->
+        <div class="bg-[#f8fafc] p-4 rounded-2xl border border-slate-200 space-y-3">
+          <h4 class="font-bold text-slate-800 text-xs flex items-center space-x-1.5 uppercase tracking-wide">
+            <i class="fa-solid fa-graduation-cap text-blue-600"></i>
+            <span id="stb-txt-modal-sec4">4. วุฒิการศึกษา, ใบอนุญาต และสถานะภาพ</span>
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label id="stb-lbl-form-education" class="block font-semibold text-slate-700 mb-1">วุฒิการศึกษา</label>
+              <input type="text" id="stb-form-education" placeholder="เช่น ปริญญาตรี" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-license" class="block font-semibold text-slate-700 mb-1">เลขที่ใบอนุญาตประกอบวิชาชีพ</label>
+              <input type="text" id="stb-form-license-no" placeholder="เลขที่ใบอนุญาตฯ" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-license-issue" class="block font-semibold text-slate-700 mb-1">วันออกใบอนุญาต</label>
+              <div class="relative">
+                <input type="text" id="stb-form-license-issue-date" placeholder="วว/ดด/ปปปป" onchange="STB_APP.onLicenseIssueDateChange(this.value, true)" class="stb-flatpickr w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs pr-8">
+                <div class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-calendar-days text-blue-600 text-xs"></i>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label id="stb-lbl-form-license-expire" class="block font-semibold text-slate-700 mb-1">วันหมดอายุใบประกอบวิชาชีพ</label>
+              <div class="relative">
+                <input type="text" id="stb-form-license-expire-date" placeholder="วว/ดด/ปปปป" onchange="STB_APP.onModalLicenseExpireDateChange(this.value)" class="stb-flatpickr w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs pr-8">
+                <div class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-calendar-days text-blue-600 text-xs"></i>
+                </div>
+              </div>
+              <div id="stb-form-license-expire-preview" class="text-[10px] text-slate-500 mt-0.5 font-medium">-</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="stb-lbl-form-sso" class="block font-semibold text-slate-700 mb-1">เลขที่บัตรประกันสังคม</label>
+              <input type="text" id="stb-form-sso-no" placeholder="เลขที่บัตรประกันสังคม" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+            <div>
+              <label id="stb-lbl-form-bank" class="block font-semibold text-slate-700 mb-1">บัญชีเงินฝากธนาคาร</label>
+              <input type="text" id="stb-form-bank" placeholder="เลขที่บัญชี / ลิงก์สมุดบัญชี" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="stb-lbl-form-status" class="block font-semibold text-slate-700 mb-1">สถานะภาพในระบบ *</label>
+              <select id="stb-form-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-bold text-xs text-blue-900">
+                <option value="ผู้สมัครงาน (รอการพิจารณา)">ผู้สมัครงาน (รอการพิจารณา)</option>
+                <option value="ผ่านการคัดเลือก">ผ่านการคัดเลือก (Passed)</option>
+                <option value="ปฏิบัติงาน">ปฏิบัติงาน (Active / บรรจุแล้ว)</option>
+                <option value="ลาศึกษาต่อ">ลาศึกษาต่อ</option>
+                <option value="เกษียณอายุ">เกษียณอายุ</option>
+                <option value="ไม่ผ่านการคัดเลือก">ไม่ผ่านการคัดเลือก</option>
+              </select>
+            </div>
+            <div>
+              <label id="stb-lbl-form-start-date" class="block font-semibold text-slate-700 mb-1">วันเริ่มปฏิบัติงาน / วันที่ยื่น</label>
+              <div class="relative">
+                <input type="text" id="stb-form-start-date" placeholder="วว/ดด/ปปปป (พ.ศ.)" class="stb-flatpickr w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs pr-8">
+                <div class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-calendar-days text-blue-600 text-xs"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label id="stb-lbl-form-notes" class="block font-semibold text-slate-700 mb-1">ข้อความ (แนะนำตัว / หมายเหตุการพิจารณา)</label>
+            <textarea id="stb-form-notes" rows="2" placeholder="ข้อความแนะนำตัว หรือบันทึกหมายเหตุ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs"></textarea>
+          </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t">
+          <div class="flex items-center space-x-2">
+            <button type="button" id="stb-btn-print-from-edit" onclick="STB_APP.openReportViewerFromEditModal()" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold border border-emerald-200 transition-all flex items-center space-x-1.5">
+              <i class="fa-solid fa-print"></i>
+              <span>พิมพ์ใบสมัคร (A4 Report)</span>
+            </button>
+            <button type="button" id="stb-btn-view-doc-from-edit" onclick="STB_APP.openDocViewerFromEditModal()" class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold border border-indigo-200 transition-all flex items-center space-x-1.5">
+              <i class="fa-solid fa-folder-open"></i>
+              <span id="stb-txt-modal-view-doc">เปิดดูเอกสารแนบ (PDF)</span>
+            </button>
+          </div>
+          
+          <div class="flex space-x-2.5">
+            <button type="button" onclick="STB_APP.closeStaffModal()" class="px-5 py-2 border rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs">
+              <span id="stb-txt-modal-cancel">ยกเลิก</span>
+            </button>
+            <button type="submit" id="stb-btn-save-staff-submit" class="px-7 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-md hover:shadow-lg transition-all text-xs flex items-center space-x-1.5">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span id="stb-txt-modal-save">บันทึกการแก้ไขข้อมูล</span>
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE CONFIRMATION -->
+  <div id="stb-delete-modal" class="stb-modal-overlay" style="display: none; pointer-events: none;">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-2xl mx-auto">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div>
+        <h3 id="stb-txt-delete-title" class="text-lg font-bold text-slate-900">ยืนยันการลบข้อมูล</h3>
+        <p class="text-xs text-slate-500 mt-1" id="stb-delete-modal-desc">
+          ท่านต้องการลบข้อมูลรหัส <span id="stb-delete-target-id" class="font-bold text-red-600 font-mono"></span> ออกจากฐานข้อมูลและลบไฟล์ในไดรฟ์ใช่หรือไม่? (รหัสที่ลบจะสามารถนำกลับมาวนใช้ใหม่ได้อัตโนมัติ)
+        </p>
+      </div>
+      <div class="flex justify-center space-x-3 pt-2">
+        <button onclick="STB_APP.closeDeleteModal()" class="px-5 py-2 border rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+          <span id="stb-txt-delete-cancel">ยกเลิก</span>
+        </button>
+        <button id="stb-btn-confirm-delete" onclick="STB_APP.confirmDeleteStaff()" class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-1.5">
+          <i class="fa-solid fa-trash-can"></i>
+          <span id="stb-txt-delete-confirm">ยืนยันการลบ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================================================================
+     5. Multi-Language Dictionary (TH / EN / ZH) & Client Controller
+     =================================================================== -->
+  <script src="../../shared/sb-client.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+
+</body>
+</html>

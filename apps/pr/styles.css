@@ -1,0 +1,926 @@
+    /* =========================================================
+       1. GLOBAL RESET & DESIGN SYSTEM (MODERN GLASS THEME)
+       ========================================================= */
+    :root {
+      --sita-primary: #1e3a8a;
+      --sita-primary-light: #3b82f6;
+      --sita-primary-dark: #0f172a;
+      --sita-accent: #f59e0b;
+      --sita-accent-light: #fbbf24;
+      --sita-bg: #f8fafc;
+      --sita-card-bg: rgba(255, 255, 255, 0.95);
+      --sita-text: #0f172a;
+      --sita-text-muted: #64748b;
+      --sita-border: #e2e8f0;
+      --sita-success: #10b981;
+      --sita-danger: #ef4444;
+      --sita-info: #0284c7;
+      --sita-radius: 14px;
+      --sita-radius-sm: 8px;
+      --sita-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --sita-shadow-hover: 0 20px 30px -10px rgba(30, 58, 138, 0.15), 0 10px 10px -5px rgba(30, 58, 138, 0.05);
+      --sita-transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Sarabun", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    h1, h2, h3, h4, .sita-school-title, .sita-tab-btn, .sita-btn {
+      font-family: "Kanit", "Sarabun", sans-serif;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--sita-bg);
+      background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px), radial-gradient(#cbd5e1 0.75px, #f8fafc 0.75px);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+      color: var(--sita-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Web Hosted CDN Image Icons */
+    .sita-web-icon {
+      width: 1.2em;
+      height: 1.2em;
+      vertical-align: -0.22em;
+      display: inline-block;
+      object-fit: contain;
+    }
+    .sita-web-icon-sm {
+      width: 0.95em;
+      height: 0.95em;
+      vertical-align: -0.16em;
+    }
+    .sita-web-icon-lg {
+      width: 1.45em;
+      height: 1.45em;
+      vertical-align: -0.28em;
+    }
+    .sita-spin {
+      animation: sitaSpin 1s linear infinite;
+    }
+    @keyframes sitaSpin {
+      100% { transform: rotate(360deg); }
+    }
+    .sita-date-hint {
+      font-size: 0.8rem;
+      color: #0284c7;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 500;
+    }
+    .sita-student-found-card {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin-top: 0.5rem;
+      box-shadow: 0 2px 5px rgba(16, 185, 129, 0.08);
+      animation: sitaFadeSlideUp 0.3s ease-out;
+    }
+
+    /* Responsive Thai Date Time Picker Grid & Presets */
+    .sita-thai-picker-grid {
+      display: grid;
+      grid-template-columns: 2fr 3.2fr 2.5fr 2.3fr;
+      gap: 0.35rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .sita-thai-picker-grid .sita-select,
+    .sita-thai-picker-grid .sita-input {
+      min-width: 0;
+      width: 100%;
+    }
+    .sita-presets-wrap {
+      display: flex;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .sita-presets-wrap .sita-btn {
+      flex: 0 0 auto;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    .sita-filter-scroll-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      overflow-x: auto;
+      padding-bottom: 0.35rem;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .sita-filter-scroll-bar .sita-btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sita-table-hint {
+      display: none;
+    }
+
+    /* =========================================================
+       2. HEADER & BRANDING (GLASSMORPHISM)
+       ========================================================= */
+    .sita-header {
+      background: linear-gradient(135deg, #091326 0%, #0f1e3d 45%, #1e3a8a 100%);
+      background-image: 
+        radial-gradient(circle at 10% 40%, rgba(59, 130, 246, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 90% 30%, rgba(245, 158, 11, 0.14) 0%, transparent 40%),
+        linear-gradient(135deg, #091326 0%, #0f1e3d 45%, #1e3a8a 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: #ffffff;
+      padding: 0.75rem 1.75rem;
+      box-shadow: 0 8px 30px -4px rgba(9, 19, 38, 0.45), 0 2px 6px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .sita-header-container {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .sita-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      text-decoration: none;
+    }
+
+    .sita-logo-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sita-logo {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 3px;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: var(--sita-transition);
+    }
+
+    .sita-logo:hover {
+      transform: rotate(6deg) scale(1.06);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.8), 0 8px 24px rgba(59, 130, 246, 0.5);
+    }
+
+    .sita-brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sita-brand-heading-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .sita-school-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      background: linear-gradient(135deg, #ffffff 40%, #bfdbfe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.25;
+    }
+
+    .sita-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .sita-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: sitaPulseGreen 2s infinite;
+    }
+
+    @keyframes sitaPulseGreen {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .sita-school-sub {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* =========================================================
+       3. NAVIGATION TABS (EXECUTIVE SEGMENTED PILLS)
+       ========================================================= */
+    .sita-nav {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 4px;
+      border-radius: 50px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .sita-tab-btn {
+      padding: 0.6rem 1.3rem;
+      border: none;
+      background: transparent;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      cursor: pointer;
+      border-radius: 40px;
+      transition: var(--sita-transition);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sita-tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .sita-tab-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      font-weight: 600;
+    }
+
+    .sita-tab-btn img {
+      filter: brightness(0.95);
+      transition: var(--sita-transition);
+    }
+
+    .sita-tab-btn.active img {
+      filter: brightness(1.2) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+    }
+
+    /* Right Utility Meta Chips */
+    .sita-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .sita-meta-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 30px;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+    }
+
+    .sita-meta-chip-badge {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: #a7f3d0;
+    }
+
+    /* =========================================================
+       4. CSS SCOPING WALL ENGINE (กำแพงกั้น CSS แยกเมนู)
+       ========================================================= */
+    .sita-main-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    .sita-menu-view {
+      display: none;
+    }
+
+    .sita-menu-view.sita-view-active {
+      display: block;
+      animation: sitaFadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sitaFadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sita-wall-publish,
+    .sita-wall-history {
+      background: var(--sita-card-bg);
+      border-radius: var(--sita-radius);
+      padding: 1.75rem;
+      box-shadow: var(--sita-shadow);
+      border: 1px solid var(--sita-border);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Auto-code Badge with Pulse Glow */
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(37, 99, 235, 0);
+      }
+    }
+
+    .sita-auto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #bfdbfe;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      color: var(--sita-primary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    .sita-auto-badge strong {
+      color: #1d4ed8;
+      letter-spacing: 0.5px;
+      font-size: 1.05rem;
+    }
+
+    /* =========================================================
+       5. ATTACHMENT & IMAGE PREVIEW
+       ========================================================= */
+    .sita-image-preview-box {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+      display: none;
+      border: 1px solid var(--sita-border);
+      background: #f8fafc;
+      padding: 0.5rem;
+      text-align: center;
+    }
+
+    .sita-image-preview-box img {
+      max-height: 180px;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    /* =========================================================
+       6. FORM ELEMENTS & BUTTONS
+       ========================================================= */
+    .sita-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .sita-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .sita-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--sita-text);
+    }
+
+    .sita-input, .sita-select, .sita-textarea {
+      padding: 0.7rem 0.95rem;
+      border: 1.5px solid var(--sita-border);
+      border-radius: var(--sita-radius-sm);
+      font-size: 0.95rem;
+      background: #ffffff;
+      outline: none;
+      transition: var(--sita-transition);
+    }
+
+    .sita-textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    .sita-input:focus, .sita-select:focus, .sita-textarea:focus {
+      border-color: var(--sita-primary);
+      box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.12);
+    }
+
+    .sita-btn {
+      padding: 0.7rem 1.35rem;
+      border: none;
+      border-radius: var(--sita-radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: var(--sita-transition);
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sita-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .sita-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .sita-btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+
+    .sita-btn-primary {
+      background: linear-gradient(135deg, var(--sita-primary), var(--sita-primary-light));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+    }
+    .sita-btn-primary:hover {
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.3);
+    }
+
+    .sita-btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .sita-btn-accent {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .sita-btn-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    }
+
+    .sita-btn-outline {
+      background: #ffffff;
+      border: 1.5px solid var(--sita-border);
+      color: var(--sita-text);
+    }
+    .sita-btn-outline:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .sita-badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 20px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .sita-badge-success { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .sita-badge-warning { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .sita-badge-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .sita-badge-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+
+    /* Tables */
+    .sita-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 1rem;
+      border: 1px solid var(--sita-border);
+      border-radius: var(--sita-radius-sm);
+      background: #ffffff;
+    }
+
+    .sita-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .sita-table th {
+      background: #f8fafc;
+      padding: 0.85rem 1rem;
+      font-weight: 600;
+      border-bottom: 1.5px solid var(--sita-border);
+      white-space: nowrap;
+      color: var(--sita-text);
+    }
+
+    .sita-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--sita-border);
+      vertical-align: middle;
+    }
+
+    .sita-table tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* Cards */
+    .sita-card {
+      background: #ffffff;
+      border: 1px solid var(--sita-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: var(--sita-shadow);
+      margin-bottom: 1rem;
+      transition: var(--sita-transition);
+      border-left: 4px solid var(--sita-primary);
+    }
+
+    .sita-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--sita-shadow-hover);
+    }
+
+    /* Modals */
+    .sita-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .sita-modal-overlay.sita-modal-open {
+      display: flex;
+      animation: sitaModalFade 0.25s ease-out;
+    }
+
+    @keyframes sitaModalFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sita-modal {
+      background: #ffffff;
+      border-radius: var(--sita-radius);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.75rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      animation: sitaModalSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes sitaModalSlide {
+      from { transform: scale(0.95) translateY(10px); }
+      to { transform: scale(1) translateY(0); }
+    }
+
+    /* =========================================================
+       7. SLIDE-IN RIGHT TOAST NOTIFICATION ENGINE
+       ========================================================= */
+    #sita-toast-container {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 390px;
+      width: calc(100% - 3rem);
+      pointer-events: none;
+    }
+
+    .sita-toast {
+      pointer-events: auto;
+      position: relative;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 0.95rem 1.15rem 1.25rem 1.15rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      overflow: hidden;
+      animation: sitaSlideInRight 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      border-left: 5px solid;
+    }
+
+    .sita-toast.sita-toast-closing {
+      animation: sitaSlideOutRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .sita-toast-success { border-left-color: var(--sita-success); }
+    .sita-toast-error { border-left-color: var(--sita-danger); }
+    .sita-toast-warning { border-left-color: var(--sita-accent); }
+    .sita-toast-info { border-left-color: var(--sita-info); }
+
+    .sita-toast-icon { font-size: 1.3rem; line-height: 1; }
+    .sita-toast-content { flex: 1; }
+    .sita-toast-title { font-size: 0.95rem; font-weight: 700; color: var(--sita-text); margin-bottom: 0.2rem; }
+    .sita-toast-msg { font-size: 0.85rem; color: var(--sita-text-muted); line-height: 1.35; word-break: break-word; }
+
+    .sita-toast-close {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--sita-text-muted);
+      padding: 0;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+    .sita-toast-close:hover { color: var(--sita-text); }
+
+    .sita-toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
+      width: 100%;
+      transform-origin: left;
+      animation: sitaProgressCountdown linear forwards;
+    }
+
+    .sita-toast-success .sita-toast-progress { background: var(--sita-success); }
+    .sita-toast-error .sita-toast-progress { background: var(--sita-danger); }
+    .sita-toast-warning .sita-toast-progress { background: var(--sita-accent); }
+    .sita-toast-info .sita-toast-progress { background: var(--sita-info); }
+
+    @keyframes sitaSlideInRight {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes sitaSlideOutRight {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(120%); opacity: 0; }
+    }
+
+    @keyframes sitaProgressCountdown {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    /* =========================================================
+       8. RESPONSIVE MOBILE CSS ENGINE (@media max-width: 768px)
+       ========================================================= */
+    @media (max-width: 900px) {
+      .sita-header-container {
+        justify-content: center;
+      }
+      .sita-nav {
+        order: 3;
+        width: 100%;
+      }
+      .sita-tab-btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .sita-header-meta {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      html, body {
+        overflow-x: hidden;
+      }
+      .sita-header {
+        padding: 0.65rem 0.75rem;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .sita-header-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+        width: 100%;
+      }
+      .sita-brand {
+        width: 100%;
+        gap: 0.65rem;
+      }
+      .sita-logo {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        flex-shrink: 0;
+      }
+      .sita-school-title {
+        font-size: 1.12rem;
+        line-height: 1.25;
+      }
+      .sita-status-pill {
+        font-size: 0.68rem;
+        padding: 2px 6px;
+        flex-shrink: 0;
+      }
+      .sita-school-sub {
+        font-size: 0.72rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sita-nav {
+        width: 100%;
+        display: flex;
+        padding: 3px;
+        gap: 3px;
+        border-radius: 50px;
+        box-sizing: border-box;
+      }
+      .sita-tab-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 0.55rem 0.35rem;
+        font-size: 0.82rem;
+        justify-content: center;
+        gap: 0.35rem;
+        border-radius: 40px;
+      }
+      .sita-tab-btn span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sita-main-container {
+        margin: 0.75rem auto;
+        padding: 0 0.5rem;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .sita-wall-publish,
+      .sita-wall-history {
+        padding: 1.15rem 0.85rem;
+        border-radius: 12px;
+      }
+      .sita-grid {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+      }
+      .sita-auto-badge {
+        width: 100%;
+        box-sizing: border-box;
+        justify-content: center;
+        font-size: 0.85rem;
+        padding: 0.45rem 0.75rem;
+        text-align: center;
+        flex-wrap: wrap;
+      }
+      .sita-scope-box {
+        padding: 0.85rem !important;
+        margin-bottom: 1rem !important;
+      }
+      .sita-input, .sita-select, .sita-textarea {
+        font-size: 0.9rem;
+        padding: 0.65rem 0.8rem;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      #btn-submit-publish,
+      #btn-confirm-edit,
+      .sita-btn-block-mobile {
+        width: 100%;
+        justify-content: center;
+        padding: 0.85rem;
+      }
+      .sita-btn-sm {
+        width: auto;
+      }
+      #sita-toast-container {
+        top: 0.75rem;
+        right: 0.5rem;
+        left: 0.5rem;
+        width: auto;
+        max-width: none;
+      }
+      .sita-modal {
+        padding: 1.25rem 0.95rem;
+        max-height: 92vh;
+        width: 95%;
+        border-radius: 12px;
+      }
+      .sita-modal-actions {
+        flex-direction: column-reverse;
+        width: 100%;
+      }
+      .sita-modal-actions .sita-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .sita-table-hint {
+        display: block;
+        font-size: 0.76rem;
+        color: #0369a1;
+        background: #e0f2fe;
+        border: 1px solid #bae6fd;
+        border-radius: 6px;
+        padding: 0.35rem 0.65rem;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+      }
+      .sita-table {
+        min-width: 650px;
+      }
+      .sita-history-header-actions {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .sita-history-header-actions .sita-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sita-thai-picker-grid {
+        grid-template-columns: 1fr 1.6fr;
+        gap: 0.4rem;
+      }
+      .sita-thai-picker-grid .sita-select,
+      .sita-thai-picker-grid .sita-input {
+        min-width: 0;
+        width: 100%;
+      }
+      .sita-presets-wrap .sita-btn {
+        flex: 1 1 calc(50% - 0.35rem);
+        text-align: center;
+        justify-content: center;
+        padding: 0.45rem 0.4rem;
+      }
+    }
