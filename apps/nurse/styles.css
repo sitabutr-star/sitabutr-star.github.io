@@ -1041,8 +1041,15 @@
       .sb-app .sb-grid-2,
       .sb-app .sb-grid-3,
       .sb-app .sb-grid-4 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 12px;
+      }
+
+      .sb-app .sb-grid-2 > *,
+      .sb-app .sb-grid-3 > *,
+      .sb-app .sb-grid-4 > * {
+        min-width: 0;
+        max-width: 100%;
       }
 
       .sb-app .sb-card {
