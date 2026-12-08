@@ -126,6 +126,14 @@
     "เลขประจำตัวนักเรียน": { en: "Student ID", zh: "学号" },
     "รหัสผ่าน": { en: "Password", zh: "密码" },
     "ดูแลบุตรหลานใกล้ชิดทุกวัน": { en: "Stay Connected with Your Child Daily", zh: "每天贴心关注孩子成长" },
+    "ครบวงจรในหนึ่งเดียว": { en: "All-in-One School Platform", zh: "一站式校园平台" },
+    "เชื่อมตรงกับฐานข้อมูลกลางของโรงเรียน": { en: "Directly synced with the school's central database", zh: "直连学校中央数据库实时同步" },
+    "PARENT SECURE SIGN IN": { en: "PARENT SECURE SIGN IN", zh: "家长安全登录" },
+    "SECURE SIGN IN": { en: "SECURE SIGN IN", zh: "安全登录" },
+    "ติดตามผลการเรียน การเข้าเรียน และสถานะสุขภาพของบุตรหลานแบบเรียลไทม์ ปลอดภัยด้วยระบบยืนยันตัวตนมาตรฐานโรงเรียน": {
+      en: "Track your child's grades, attendance, and health status in real time with school-grade secure authentication.",
+      zh: "实时查看孩子的学业成绩、考勤与健康状况，采用校园级安全身份认证。"
+    },
     "ระบบสารสนเทศผู้ปกครอง": { en: "Parent Information Portal", zh: "家长信息服务平台" },
     "กลับไปหน้าหลักสำหรับเจ้าหน้าที่และนักเรียน": { en: "Back to Staff & Student Portal", zh: "返回教职工与学生门户" }
   };
@@ -142,6 +150,7 @@
     var out = str;
     for (var i = 0; i < PHRASE_KEYS.length; i++) {
       var k = PHRASE_KEYS[i];
+      if (k.length < 7) continue;
       if (out.indexOf(k) !== -1 && DICT[k] && DICT[k][lang]) {
         out = out.split(k).join(DICT[k][lang]);
       }
@@ -156,11 +165,11 @@
     for (var i = 0; i < attrs.length; i++) {
       var attr = attrs[i];
       if (!el.hasAttribute(attr)) continue;
-      var origKey = "i18nOrig_" + attr;
-      if (el.dataset[origKey] === undefined) {
-        el.dataset[origKey] = el.getAttribute(attr) || "";
+      var origAttr = "data-i18n-orig-" + attr;
+      if (!el.hasAttribute(origAttr)) {
+        el.setAttribute(origAttr, el.getAttribute(attr) || "");
       }
-      var orig = el.dataset[origKey];
+      var orig = el.getAttribute(origAttr) || "";
       el.setAttribute(attr, lang === "th" ? orig : translateString(orig, lang));
     }
   }

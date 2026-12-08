@@ -1531,7 +1531,7 @@
         var groups = document.querySelectorAll("#portal-nav .nav-group");
         var totalVisible = 0;
 
-        var isSysAdmin = Boolean(user.isAdmin || user.isSystemAdmin);
+        var isSysAdmin = Boolean(currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin));
         groups.forEach(function (grp) {
           var items = grp.querySelectorAll(".nav-item");
           var grpVisible = 0;
@@ -1627,7 +1627,7 @@
 
       function applyRoleView(user, preferredSlug, menuRegistry) {
         currentUser = user;
-        var isSysAdmin = Boolean(user.isAdmin || user.isSystemAdmin);
+        var isSysAdmin = Boolean(currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin));
         document.getElementById("login-gate").style.display = "none";
         document.getElementById("portal-shell").style.display = "flex";
 

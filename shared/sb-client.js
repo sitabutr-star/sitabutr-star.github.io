@@ -39,8 +39,7 @@
       } catch (_e) {}
       var hdrs = {
         "Content-Type": "application/json",
-        "apikey": PUBLISHABLE_KEY,
-        "Cache-Control": "no-cache"
+        "apikey": PUBLISHABLE_KEY
       };
       if (portalToken) hdrs["x-sitabutr-token"] = portalToken;
       var resp = await fetch(url, {

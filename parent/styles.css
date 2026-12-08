@@ -241,3 +241,4 @@ html[data-theme="dark"] .tab-btn:not(.active) {
   color: #f8fafc !important;
 }
 html[data-theme="dark"] .input-shell input { color: #f8fafc !important; background: transparent !important; }
+html[data-theme="dark"] .eyebrow { color: #38bdf8 !important; }
