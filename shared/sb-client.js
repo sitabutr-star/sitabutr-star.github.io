@@ -46,7 +46,16 @@
         httpErr.status = resp.status;
         throw httpErr;
       }
-      return text ? JSON.parse(text) : null;
+      var parsed = text ? JSON.parse(text) : null;
+      if (parsed && typeof parsed === "object") {
+        if (parsed.ok === false) {
+          throw new Error(parsed.error || "เกิดข้อผิดพลาดจากเซิร์ฟเวอร์");
+        }
+        if (parsed.ok === true && Object.prototype.hasOwnProperty.call(parsed, "result")) {
+          return parsed.result;
+        }
+      }
+      return parsed;
     } finally {
       clearTimeout(timer);
     }
