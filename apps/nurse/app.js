@@ -4883,7 +4883,7 @@
       const pill = document.getElementById('sbHeaderStatusPill');
       if (pill) {
         pill.style.cursor = 'pointer';
-        pill.title = 'คลิกเพื่อล้างแคชและอัปเดตข้อมูลล่าสุดจากชีต (1-Click Clear Cache)';
+        pill.title = 'คลิกเพื่ออัปเดตข้อมูลล่าสุดจากฐานข้อมูลกลาง';
         pill.addEventListener('click', function() {
           document.getElementById('btnQuickClearCache').click();
         });

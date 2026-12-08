@@ -1288,12 +1288,12 @@
 
   <!-- ================= 5. SINGLE-URL UNIFIED APP STAGE ================= -->
   <div id="app-stage" style="display:none; position:fixed; inset:0; z-index:9999; background:#f8fafc; flex-direction:column;">
-    <header style="height:46px; min-height:46px; background:#0f172a; color:#ffffff; display:flex; align-items:center; justify-content:space-between; padding:0 14px; box-shadow:0 2px 8px rgba(15,23,42,0.18);">
-      <button type="button" id="btn-back-portal" onclick="closePortalApp()" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.24); border-radius:8px; padding:6px 12px; font-size:0.84rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:inherit;">
+    <header style="height:46px; min-height:46px; background:#0f172a; color:#ffffff; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 12px; box-shadow:0 2px 8px rgba(15,23,42,0.18);">
+      <button type="button" id="btn-back-portal" onclick="closePortalApp()" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.24); border-radius:8px; padding:6px 10px; font-size:0.8rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:inherit; white-space:nowrap; flex-shrink:0;">
         <i class="fas fa-arrow-left"></i> กลับหน้าหลัก
       </button>
-      <div id="app-stage-title" style="font-size:0.95rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:44%;">โรงเรียนสีตบุตรบำรุง</div>
-      <div id="stage-user-pill" style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:999px; padding:4px 10px; font-size:0.78rem; font-weight:600; color:#ffffff; max-width:34%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><i class="fas fa-user-circle"></i><span id="stage-user-name" style="overflow:hidden; text-overflow:ellipsis;">ผู้ใช้งาน</span></div>
+      <div id="app-stage-title" style="font-size:0.9rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1; text-align:center;">โรงเรียนสีตบุตรบำรุง</div>
+      <div id="stage-user-pill" style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:999px; padding:4px 10px; font-size:0.76rem; font-weight:600; color:#ffffff; max-width:34%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0;"><i class="fas fa-user-circle"></i><span id="stage-user-name" style="overflow:hidden; text-overflow:ellipsis;">ผู้ใช้งาน</span></div>
     </header>
     <iframe id="app-viewport" title="Sitabutr App" style="width:100%; height:calc(100% - 46px); border:0; background:#ffffff;" allow="fullscreen *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *"></iframe>
   </div>
