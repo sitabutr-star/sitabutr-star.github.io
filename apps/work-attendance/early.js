@@ -353,14 +353,14 @@
         if (typeof google !== 'undefined' && google.script) {
           google.script.run
             .withSuccessHandler(function(res) {
-              showScheduleToast('บันทึกอัตโนมัติสำเร็จ ✓', 'อัปเดตตารางเวลาของ ' + pName + ' และซิงค์ลงชีต WorkSchedule เรียบร้อยแล้ว', true, false);
+              showScheduleToast('บันทึกอัตโนมัติสำเร็จ ', 'อัปเดตตารางเวลาของ ' + pName + ' และซิงค์ลงชีต WorkSchedule เรียบร้อยแล้ว', true, false);
             })
             .withFailureHandler(function(err) {
-              showScheduleToast('เกิดข้อผิดพลาดในการบันทึก ✗', err.message, false, false);
+              showScheduleToast('เกิดข้อผิดพลาดในการบันทึก ', err.message, false, false);
             })
             .saveWorkScheduleSettings(GLOBAL_SCHEDULE_SETTINGS);
         } else {
-          showScheduleToast('บันทึกอัตโนมัติสำเร็จ ✓', 'อัปเดตตารางเวลาของ ' + pName, true, false);
+          showScheduleToast('บันทึกอัตโนมัติสำเร็จ ', 'อัปเดตตารางเวลาของ ' + pName, true, false);
         }
       }, 400);
     }
@@ -390,7 +390,7 @@
         if (typeof google !== 'undefined' && google.script) {
           google.script.run
             .withSuccessHandler(function(res) {
-              showScheduleToast('คืนค่าสำเร็จ ✓', 'คืนค่าตารางเวลาของ ' + pName + ' เรียบร้อยแล้ว', true, false);
+              showScheduleToast('คืนค่าสำเร็จ ', 'คืนค่าตารางเวลาของ ' + pName + ' เรียบร้อยแล้ว', true, false);
               populateScheduleTargetDropdown(targetId);
               loadScheduleForTarget();
             })
@@ -460,7 +460,7 @@
         if (typeof google !== 'undefined' && google.script) {
           google.script.run
             .withSuccessHandler(function(res) {
-              showScheduleToast('บันทึกวันหยุดสำเร็จ ✓', 'อัปเดตวันหยุดพิเศษเรียบร้อยแล้ว (' + GLOBAL_SCHEDULE_SETTINGS.customHolidays.length + ' วัน)', true, false);
+              showScheduleToast('บันทึกวันหยุดสำเร็จ ', 'อัปเดตวันหยุดพิเศษเรียบร้อยแล้ว (' + GLOBAL_SCHEDULE_SETTINGS.customHolidays.length + ' วัน)', true, false);
             })
             .saveWorkScheduleSettings(GLOBAL_SCHEDULE_SETTINGS);
         }

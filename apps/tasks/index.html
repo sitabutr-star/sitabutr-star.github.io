@@ -281,7 +281,7 @@
                   <span style="font-size: 12px; font-weight: normal; color: #64748B;">(พิมพ์ค้นหาด้วยชื่อ หรือรหัสประจำตัว)</span>
                 </label>
                 <div style="position: relative; margin-bottom: 6px;">
-                  <input type="text" id="searchAssignerInput" class="form-control" placeholder="🔍 ค้นหารหัสประจำตัว หรือชื่อผู้มอบหมาย..." oninput="handleAssignerLiveSearch()" onfocus="handleAssignerLiveSearch()" autocomplete="off" style="background: #FFF; font-size: 13.5px; font-weight: 500;">
+                  <input type="text" id="searchAssignerInput" class="form-control" placeholder="ค้นหารหัสประจำตัว หรือชื่อผู้มอบหมาย..." oninput="handleAssignerLiveSearch()" onfocus="handleAssignerLiveSearch()" autocomplete="off" style="background: #FFF; font-size: 13.5px; font-weight: 500;">
                   <div id="assignerDropdownResults" class="assigner-dropdown-results" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 240px; overflow-y: auto; background: #FFFFFF; border: 1.5px solid #3B82F6; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1000; margin-top: 4px;">
                     <!-- Live dropdown items populated via JS -->
                   </div>
@@ -302,7 +302,7 @@
                 </select>
 
                 <small style="color: #64748B; margin-top: 6px; display: block;">
-                  🔒 <strong>การควบคุมสิทธิ์:</strong> เฉพาะผู้มอบหมายงานท่านนี้เท่านั้นที่จะมีสิทธิ์ติดตามผลงาน, ตรวจผลงาน, แก้ไข หรือลบภาระงานนี้ได้
+                  <strong>การควบคุมสิทธิ์:</strong> เฉพาะผู้มอบหมายงานท่านนี้เท่านั้นที่จะมีสิทธิ์ติดตามผลงาน, ตรวจผลงาน, แก้ไข หรือลบภาระงานนี้ได้
                 </small>
               </div>
 
@@ -369,7 +369,7 @@
                       <i class="fa-solid fa-user-check text-primary"></i> รายชื่อครู / บุคลากรผู้รับผิดชอบงาน <span style="color:red;">*</span>
                     </label>
                     <div style="font-size: 12px; color: #64748B;">
-                      📌 <strong>มอบหมายรายบุคคล:</strong> พิมพ์ค้นหาแล้วติ๊กเลือกเฉพาะบุคคล | 👥 <strong>มอบหมายยกกลุ่มสาระ:</strong> เลือกกลุ่มสาระด้านบน แล้วกดปุ่ม <em>"เลือกทั้งกลุ่มสาระ"</em>
+                      <strong>มอบหมายรายบุคคล:</strong> พิมพ์ค้นหาแล้วติ๊กเลือกเฉพาะบุคคล |  <strong>มอบหมายยกกลุ่มสาระ:</strong> เลือกกลุ่มสาระด้านบน แล้วกดปุ่ม <em>"เลือกทั้งกลุ่มสาระ"</em>
                     </div>
                   </div>
                   <div style="display: flex; align-items: center; gap: 8px;">
@@ -379,7 +379,7 @@
                   </div>
                 </div>
 
-                <input type="text" id="searchTeacherAssign" class="form-control" style="margin-bottom: 10px; font-size: 13px;" placeholder="🔍 ค้นหารหัสประจำตัว หรือชื่อครู..." oninput="filterTeacherCheckboxes()">
+                <input type="text" id="searchTeacherAssign" class="form-control" style="margin-bottom: 10px; font-size: 13px;" placeholder="ค้นหารหัสประจำตัว หรือชื่อครู..." oninput="filterTeacherCheckboxes()">
                 
                 <div id="teacherCheckboxesList" style="max-height: 200px; overflow-y: auto; border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; background: #FFFFFF;">
                   <!-- Checkboxes populated via JS -->
@@ -462,7 +462,7 @@
           <!-- Filters Bar -->
           <div class="content-card-body" style="padding-bottom: 8px;">
             <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px;">
-              <input type="text" id="inputTaskSearch" class="form-control" placeholder="🔍 ค้นหารหัสงาน, ชื่องาน, หรือชื่อครู..." oninput="handleSearchTasks()">
+              <input type="text" id="inputTaskSearch" class="form-control" placeholder="ค้นหารหัสงาน, ชื่องาน, หรือชื่อครู..." oninput="handleSearchTasks()">
               <select id="filterTaskStatus" class="form-control" onchange="handleSearchTasks()">
                 <option value="">ทุกสถานะงาน</option>
                 <option value="รอดำเนินการ">รอดำเนินการ</option>
@@ -660,7 +660,7 @@
                     </h4>
 
                     <div style="min-width: 240px;">
-                      <input type="text" id="inputPortalTaskSearch" class="form-control" placeholder="🔍 ค้นหาภาระงานของฉัน..." oninput="filterPortalTasksByTab()" style="padding: 6px 12px; font-size: 13px;">
+                      <input type="text" id="inputPortalTaskSearch" class="form-control" placeholder="ค้นหาภาระงานของฉัน..." oninput="filterPortalTasksByTab()" style="padding: 6px 12px; font-size: 13px;">
                     </div>
                   </div>
 
@@ -1408,13 +1408,13 @@
               <div class="form-group">
                 <label class="form-label" for="tplSelectIcon" style="font-size: 12.5px; font-weight: 600;">ไอคอนสัญลักษณ์</label>
                 <select id="tplSelectIcon" class="form-control" style="background: #FFF; font-size: 13px;">
-                  <option value="fa-book-open">📚 แผนการสอน / วิชาการ (fa-book-open)</option>
-                  <option value="fa-chart-pie">📊 ปพ.5 / วัดผล (fa-chart-pie)</option>
-                  <option value="fa-file-lines">📝 ข้อสอบ / เอกสาร (fa-file-lines)</option>
-                  <option value="fa-shield-halved">🏫 เวรประจำวัน / ปลอดภัย (fa-shield-halved)</option>
-                  <option value="fa-flag-checkered">🎯 โครงการ / กิจกรรม (fa-flag-checkered)</option>
-                  <option value="fa-briefcase">💼 งานบริหาร / สำนักงาน (fa-briefcase)</option>
-                  <option value="fa-bookmark" selected>🔖 แม่แบบทั่วไป (fa-bookmark)</option>
+                  <option value="fa-book-open"> แผนการสอน / วิชาการ (fa-book-open)</option>
+                  <option value="fa-chart-pie">ปพ.5 / วัดผล (fa-chart-pie)</option>
+                  <option value="fa-file-lines">ข้อสอบ / เอกสาร (fa-file-lines)</option>
+                  <option value="fa-shield-halved">เวรประจำวัน / ปลอดภัย (fa-shield-halved)</option>
+                  <option value="fa-flag-checkered"> โครงการ / กิจกรรม (fa-flag-checkered)</option>
+                  <option value="fa-briefcase"> งานบริหาร / สำนักงาน (fa-briefcase)</option>
+                  <option value="fa-bookmark" selected> แม่แบบทั่วไป (fa-bookmark)</option>
                 </select>
               </div>
             </div>
@@ -1694,7 +1694,7 @@
         </div>
 
         <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 12px 14px; font-size: 12px; color: #1E40AF; line-height: 1.5;">
-          <strong>💡 คำแนะนำในการดาวน์โหลดลงเครื่อง:</strong>
+          <strong> คำแนะนำในการดาวน์โหลดลงเครื่อง:</strong>
           <div style="margin-top: 4px;">
             เมื่อคลิกเปิดโฟลเดอร์แล้ว ท่านสามารถเปิดดูงานของครูแต่ละท่านได้ทันที หรือหากต้องการโหลดเป็นไฟล์ ZIP รวมทั้งหมดลงเครื่อง ให้คลิกที่ <strong>ชื่อโฟลเดอร์ด้านบนใน Google Drive</strong> แล้วเลือก <strong>"ดาวน์โหลด (Download)"</strong> Google จะ zip รวมไฟล์ทั้งหมดให้ทันทีครับ
           </div>

@@ -300,11 +300,11 @@ function renderDashboardTransactions(transactions) {
     let typeBadge = `<span class="ui-badge ui-badge-primary">${t.TxType || 'ธุรกรรม'}</span>`;
     const txTypeStr = String(t.TxType || t.txType || '');
     if (txTypeStr.includes('เติมเงิน') || txTypeStr.includes('TOPUP')) {
-      typeBadge = `<span class="ui-badge ui-badge-success" style="background:#e0f2fe; color:#0284c7; font-weight:600;">⚡ เติมเงิน QR</span>`;
+      typeBadge = `<span class="ui-badge ui-badge-success" style="background:#e0f2fe; color:#0284c7; font-weight:600;"> เติมเงิน QR</span>`;
     } else if (txTypeStr.includes('โอนเงิน (ออก)') || txTypeStr.includes('TRANSFER_OUT') || txTypeStr.includes('โอนเงินให้') || txTypeStr.includes('(ออก)')) {
-      typeBadge = `<span class="ui-badge ui-badge-warning" style="background:#fffbeb; color:#d97706; font-weight:600;">📤 โอนเงินออก</span>`;
+      typeBadge = `<span class="ui-badge ui-badge-warning" style="background:#fffbeb; color:#d97706; font-weight:600;"> โอนเงินออก</span>`;
     } else if (txTypeStr.includes('รับโอน') || txTypeStr.includes('TRANSFER_IN') || txTypeStr.includes('รับโอนเงินจาก') || txTypeStr.includes('(เข้า)')) {
-      typeBadge = `<span class="ui-badge ui-badge-success" style="background:#ecfdf5; color:#059669; font-weight:600;">📥 รับโอนเงิน</span>`;
+      typeBadge = `<span class="ui-badge ui-badge-success" style="background:#ecfdf5; color:#059669; font-weight:600;"> รับโอนเงิน</span>`;
     }
 
     const holder = t.HolderName || t.holderName || (t.TargetStudentId ? `รหัส ${t.TargetStudentId}` : (t.StudentId ? `รหัส ${t.StudentId}` : '-'));
@@ -718,7 +718,7 @@ function startQRStatusPoller(requestId) {
           playBeep(1600);
 
           document.getElementById('qrPollingStatus').innerHTML = `
-            <span style="color:#16a34a; font-weight:700;">✅ ได้รับยอดเงินเรียบร้อย! ระบบเติมเงินเข้าบัตรอัตโนมัติแล้ว</span>
+            <span style="color:#16a34a; font-weight:700;">ได้รับยอดเงินเรียบร้อย! ระบบเติมเงินเข้าบัตรอัตโนมัติแล้ว</span>
           `;
 
           Swal.fire({
@@ -812,7 +812,7 @@ function openBankApp(scheme, bankName) {
     title: `เปิดแอป ${bankName}`,
     html: `
       <div style="font-size: 0.95rem; line-height: 1.6; text-align: left; background: #f8fafc; padding: 0.85rem; border-radius: 8px; border: 1px solid #e2e8f0;">
-        <div style="color: #16a34a; font-weight: 700; margin-bottom: 0.25rem;">✅ บันทึกรูป QR ลงคลังภาพแล้ว</div>
+        <div style="color: #16a34a; font-weight: 700; margin-bottom: 0.25rem;">บันทึกรูป QR ลงคลังภาพแล้ว</div>
         <div>1. ระบบกำลังเปิดแอป <strong>${bankName}</strong></div>
         <div>2. ในแอปธนาคาร กด <strong>"สแกน"</strong> แล้วเลือกรูป QR จากอัลบั้มภาพ</div>
         <div>3. กดยืนยันโอนเงิน แล้วสลับกลับมาแนบสลิปที่นี่</div>

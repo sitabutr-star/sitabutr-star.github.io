@@ -829,7 +829,7 @@
                 top: 2px;
             }
             input[type="checkbox"]:checked::after {
-                content: '✔';
+                content: '';
                 font-size: 12px;
                 position: absolute;
                 top: -4px;

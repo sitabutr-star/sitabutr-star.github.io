@@ -393,13 +393,13 @@ const App = {
     if (enInput) enInput.value = tpl.schoolEn || 'Sitabutr bamrung School';
 
     if (frontBadge) {
-      frontBadge.innerText = tpl.frontBgUrl ? '✓ นำเข้าไฟล์แล้ว' : 'ใช้ค่าเริ่มต้น';
+      frontBadge.innerText = tpl.frontBgUrl ? ' นำเข้าไฟล์แล้ว' : 'ใช้ค่าเริ่มต้น';
       frontBadge.style.color = tpl.frontBgUrl ? '#16a34a' : 'var(--text-muted)';
       frontBadge.style.fontWeight = tpl.frontBgUrl ? '600' : 'normal';
     }
 
     if (backBadge) {
-      backBadge.innerText = tpl.backBgUrl ? '✓ นำเข้าไฟล์แล้ว' : 'ใช้ค่าเริ่มต้น';
+      backBadge.innerText = tpl.backBgUrl ? ' นำเข้าไฟล์แล้ว' : 'ใช้ค่าเริ่มต้น';
       backBadge.style.color = tpl.backBgUrl ? '#16a34a' : 'var(--text-muted)';
       backBadge.style.fontWeight = tpl.backBgUrl ? '600' : 'normal';
     }
@@ -544,7 +544,7 @@ const App = {
     const frontBadge = document.getElementById('genFrontBgBadge');
     if (frontBadge && tpl) {
       if (tpl.frontBgUrl) {
-        frontBadge.innerText = '✓ มีเทมเพลต';
+        frontBadge.innerText = ' มีเทมเพลต';
         frontBadge.style.background = '#dcfce7';
         frontBadge.style.color = '#15803d';
         frontBadge.style.fontWeight = '600';
@@ -559,7 +559,7 @@ const App = {
     const backBadge = document.getElementById('genBackBgBadge');
     if (backBadge && tpl) {
       if (tpl.backBgUrl) {
-        backBadge.innerText = '✓ มีเทมเพลต';
+        backBadge.innerText = ' มีเทมเพลต';
         backBadge.style.background = '#dcfce7';
         backBadge.style.color = '#15803d';
         backBadge.style.fontWeight = '600';
@@ -1375,7 +1375,7 @@ const App = {
           html += '</optgroup>';
         }
         if (teachers.length > 0) {
-          html += '<optgroup label="👩‍🏫 ครูและบุคลากร">';
+          html += '<optgroup label="ครูและบุคลากร">';
           html += teachers.map(p =>
             `<option value="${p.id}">
               ${p.fullName} (รหัส: ${p.teacherId || '-'} | ${p.position || '-'})
@@ -1384,7 +1384,7 @@ const App = {
           html += '</optgroup>';
         }
         if (students.length > 0) {
-          html += '<optgroup label="🎒 นักเรียน">';
+          html += '<optgroup label=" นักเรียน">';
           html += students.map(p =>
             `<option value="${p.id}">
               ${p.fullName} (เลขประจำตัว: ${p.studentId} | ห้อง: ${p.classroom || '-'})
@@ -1787,7 +1787,7 @@ const App = {
     `;
 
     if (btnPrint) {
-      btnPrint.innerHTML = `<svg class="svg-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>🚀 สั่งพิมพ์ (${count} บัตร)</span>`;
+      btnPrint.innerHTML = `<svg class="svg-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span> สั่งพิมพ์ (${count} บัตร)</span>`;
     }
   },
 

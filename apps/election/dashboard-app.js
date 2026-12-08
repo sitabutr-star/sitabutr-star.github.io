@@ -126,11 +126,11 @@
         if (totalVotes === 0 || score === 0) {
           badgeTitle = `<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1 fw-bold mb-2"><i class="fas fa-hourglass-start me-1"></i> เบอร์ ${escapeHtml(c.number)} • รอผลคะแนน (0 เสียง)</span>`;
         } else if (isWinner) {
-          badgeTitle = '<span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold mb-2 shadow-sm"><i class="fas fa-crown text-warning-emphasis me-1"></i> 🏆 อันดับ 1 (LEADER)</span>';
+          badgeTitle = '<span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold mb-2 shadow-sm"><i class="fas fa-crown text-warning-emphasis me-1"></i> อันดับ 1 (LEADER)</span>';
         } else if (rankIndex === 1) {
-          badgeTitle = '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1 fw-bold mb-2">🥈 อันดับ 2</span>';
+          badgeTitle = '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1 fw-bold mb-2"> อันดับ 2</span>';
         } else if (rankIndex === 2) {
-          badgeTitle = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 fw-bold mb-2">🥉 อันดับ 3</span>';
+          badgeTitle = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 fw-bold mb-2"> อันดับ 3</span>';
         } else {
           badgeTitle = `<span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-bold mb-2">อันดับ ${rankIndex + 1}</span>`;
         }

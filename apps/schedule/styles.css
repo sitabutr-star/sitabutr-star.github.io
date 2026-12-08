@@ -29,7 +29,7 @@
       box-sizing: border-box;
     }
 
-    /* 🌟 Split-Screen Login Page Architecture */
+    /*  Split-Screen Login Page Architecture */
     .sita-login-split-container {
       display: flex;
       width: 780px;
@@ -395,7 +395,7 @@
     .filter-tab-btn:hover { background: #f1f5f9; color: #1e293b; }
     .filter-tab-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
 
-    /* 🌟 Sidebar Level Filter Tabs & Education Level Workload Grouping (Enterprise Lean v3) */
+    /*  Sidebar Level Filter Tabs & Education Level Workload Grouping (Enterprise Lean v3) */
     .sidebar-level-tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-shrink: 0; }
     .sidebar-level-btn { flex: 1; padding: 6px 4px; border: 1px solid #cbd5e1; background: white; color: #475569; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer; text-align: center; font-family: 'Sarabun', sans-serif; transition: all 0.15s ease-in-out; display: flex; align-items: center; justify-content: center; gap: 3px; }
     .sidebar-level-btn:hover { background: #f8fafc; color: #1e293b; border-color: #94a3b8; }
@@ -1366,7 +1366,7 @@
     /* Supporting Portrait and Landscape Orientations                */
     /* ============================================================= */
 
-    /* 📱 Tablet Landscape & Standard Tablet (769px to 1024px) */
+    /*  Tablet Landscape & Standard Tablet (769px to 1024px) */
     @media (min-width: 769px) and (max-width: 1024px) {
       body { padding: 12px; }
       .header-controls { padding: 14px; margin-bottom: 14px; }
@@ -1379,7 +1379,7 @@
       .filter-section select, .filter-section input { font-size: 12px; }
     }
 
-    /* 📱 Tablet Portrait (769px to 1024px, Portrait Mode) */
+    /*  Tablet Portrait (769px to 1024px, Portrait Mode) */
     @media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
       .main-layout { grid-template-columns: 1fr; gap: 16px; }
       .sidebar { height: auto; max-height: 340px; }
@@ -1388,7 +1388,7 @@
 
     .mobile-scroll-hint { display: none; }
 
-    /* 📱 Mobile Responsive Engine (@media max-width: 768px) - Both Portrait & Landscape */
+    /*  Mobile Responsive Engine (@media max-width: 768px) - Both Portrait & Landscape */
     @media (max-width: 768px) {
       body { padding: 8px; }
       .main-layout {
@@ -1513,7 +1513,7 @@
       }
     }
 
-    /* 📱 Mobile Portrait (<= 480px, Small Phones) */
+    /*  Mobile Portrait (<= 480px, Small Phones) */
     @media (max-width: 480px) {
       .btn-group { grid-template-columns: 1fr 1fr; }
       .btn-auto { grid-column: span 2; }
@@ -1524,7 +1524,7 @@
       .sidebar h3 { font-size: 13.5px; }
     }
 
-    /* 🔄 Landscape Orientation on Mobile / Short Screens (e.g. Phone/Small Tablet rotated horizontally) */
+    /* Landscape Orientation on Mobile / Short Screens (e.g. Phone/Small Tablet rotated horizontally) */
     @media (max-height: 520px) and (orientation: landscape) {
       body { padding: 6px 10px; }
       .header-controls { padding: 8px 12px; margin-bottom: 8px; }

@@ -188,8 +188,8 @@
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.84rem; color: #166534; line-height: 1.6;">
           <div style="font-weight: 700; color: #15803d; margin-bottom: 4px;"><i class="fa-solid fa-circle-check" style="color: #16a34a;"></i> <strong>คำชี้แจงการเลือกวันทำงาน (จันทร์ - อาทิตย์):</strong></div>
           <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-            <span><span style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 4px; font-weight: 700;">✓ ติ๊กถูก</span> = <strong>วันทำงานปกติ</strong> (ระบบเปิดรับการสแกน)</span>
-            <span><span style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 4px; font-weight: 700;">✗ ไม่ติ๊ก</span> = <strong>วันหยุดประจำสัปดาห์</strong> (ระบบปฏิเสธการสแกน)</span>
+            <span><span style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 4px; font-weight: 700;"> ติ๊กถูก</span> = <strong>วันทำงานปกติ</strong> (ระบบเปิดรับการสแกน)</span>
+            <span><span style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 4px; font-weight: 700;"> ไม่ติ๊ก</span> = <strong>วันหยุดประจำสัปดาห์</strong> (ระบบปฏิเสธการสแกน)</span>
           </div>
         </div>
 
@@ -277,7 +277,7 @@
               <i class="fa-solid fa-business-time" style="color: #7c3aed;"></i> 2.2 กำหนดเวลาพิเศษเฉพาะวัน (เช่น วันอาทิตย์, วันเสาร์ หรือกะพิเศษ)
             </div>
             <span style="font-size: 0.8rem; color: #64748b; background: #f8fafc; padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-              💡 วันที่ไม่ได้เปิดใช้เวลาพิเศษ จะใช้เวลามาตรฐาน 2.1 อัตโนมัติ
+               วันที่ไม่ได้เปิดใช้เวลาพิเศษ จะใช้เวลามาตรฐาน 2.1 อัตโนมัติ
             </span>
           </div>
 
@@ -287,7 +287,7 @@
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #6b21a8; font-size: 0.92rem;">
                   <input type="checkbox" id="chk_custom_SUN" onchange="toggleCustomDayTime('SUN')" style="width: 16px; height: 16px; accent-color: #7c3aed; cursor: pointer;">
-                  <span>☀️ วันอาทิตย์ (Sunday) — กำหนดเวลาเข้า-ออกงานพิเศษ</span>
+                  <span> วันอาทิตย์ (Sunday) — กำหนดเวลาเข้า-ออกงานพิเศษ</span>
                 </label>
                 <span id="badge_custom_SUN" style="font-size: 0.78rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; background: #e2e8f0; color: #64748b;">ใช้เวลามาตรฐาน</span>
               </div>
@@ -318,7 +318,7 @@
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #1e40af; font-size: 0.92rem;">
                   <input type="checkbox" id="chk_custom_SAT" onchange="toggleCustomDayTime('SAT')" style="width: 16px; height: 16px; accent-color: #2563eb; cursor: pointer;">
-                  <span>🪐 วันเสาร์ (Saturday) — กำหนดเวลาเข้า-ออกงานพิเศษ</span>
+                  <span> วันเสาร์ (Saturday) — กำหนดเวลาเข้า-ออกงานพิเศษ</span>
                 </label>
                 <span id="badge_custom_SAT" style="font-size: 0.78rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; background: #e2e8f0; color: #64748b;">ใช้เวลามาตรฐาน</span>
               </div>
@@ -358,11 +358,11 @@
         <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.84rem; color: #991b1b; line-height: 1.6;">
           <div style="font-weight: 700; color: #b91c1c; margin-bottom: 4px;"><i class="fa-solid fa-circle-exclamation" style="color: #dc2626;"></i> <strong>คำชี้แจงการกำหนดวันหยุดตามปฏิทิน (ปีใหม่, ตรุษจีน, สงกรานต์ ฯลฯ):</strong></div>
           <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-            <span><span style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 4px; font-weight: 700;">✓ ติ๊กถูก</span> = <strong>กำหนดให้เป็น "วันหยุด"</strong> (ระบบจะไม่บันทึกและไม่อนุญาตให้สแกน)</span>
-            <span><span style="background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 4px; font-weight: 700;">✗ ไม่ติ๊ก</span> = <strong>วันทำงานปกติ</strong> (โรงเรียนเปิดทำงาน สแกนได้ตามปกติ)</span>
+            <span><span style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 4px; font-weight: 700;"> ติ๊กถูก</span> = <strong>กำหนดให้เป็น "วันหยุด"</strong> (ระบบจะไม่บันทึกและไม่อนุญาตให้สแกน)</span>
+            <span><span style="background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 4px; font-weight: 700;"> ไม่ติ๊ก</span> = <strong>วันทำงานปกติ</strong> (โรงเรียนเปิดทำงาน สแกนได้ตามปกติ)</span>
           </div>
           <div style="margin-top: 4px; font-size: 0.8rem; color: #7f1d1d;">
-            💡 สามารถติ๊กเลือกจากรายการวันหยุดสำคัญประจำปีด้านล่าง หรือคลิกเลือกวันที่บนปฏิทินรายวันได้โดยตรง (ระบบบันทึกอัตโนมัติ Real-Time)
+             สามารถติ๊กเลือกจากรายการวันหยุดสำคัญประจำปีด้านล่าง หรือคลิกเลือกวันที่บนปฏิทินรายวันได้โดยตรง (ระบบบันทึกอัตโนมัติ Real-Time)
           </div>
         </div>
 
@@ -440,9 +440,9 @@
                 <i class="fa-solid fa-layer-group" style="color: #2563eb;"></i> ประเภทรายงาน:
               </label>
               <select id="reportTypeSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;" onchange="toggleReportDateInput()">
-                <option value="monthly" selected>📊 รายงานสรุปรายบุคคลประจำเดือน (1 คน / 1 แถว)</option>
-                <option value="daily">📅 รายงานประจำวัน (Daily Report - ละเอียดรายครั้ง)</option>
-                <option value="monthly_detailed">📋 รายงานประจำเดือน (ละเอียดรายครั้ง)</option>
+                <option value="monthly" selected>รายงานสรุปรายบุคคลประจำเดือน (1 คน / 1 แถว)</option>
+                <option value="daily">รายงานประจำวัน (Daily Report - ละเอียดรายครั้ง)</option>
+                <option value="monthly_detailed">รายงานประจำเดือน (ละเอียดรายครั้ง)</option>
               </select>
             </div>
 
@@ -577,19 +577,19 @@
                 <i class="fa-brands fa-google-drive"></i>
               </div>
               <div>
-                <h3 style="margin: 0; font-size: 1.08rem; font-weight: 700; color: #ffffff;">⚡ ซิงค์รูปภาพและโครงสร้างใบหน้าอัตโนมัติจาก Google Drive (Smart Delta Sync)</h3>
+                <h3 style="margin: 0; font-size: 1.08rem; font-weight: 700; color: #ffffff;"> ซิงค์รูปภาพและโครงสร้างใบหน้าอัตโนมัติจาก Google Drive (Smart Delta Sync)</h3>
                 <div style="font-size: 0.84rem; color: #94a3b8; margin-top: 3px;">อ่านรหัสประจำตัวจากชื่อไฟล์ภาพใน Drive (เช่น 00129.jpg) สกัด AI Face Vector และบันทึกลงชีตอัตโนมัติ</div>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
               <select id="driveSyncModeSelect" style="padding: 10px 14px; border-radius: 10px; border: 1.5px solid #38bdf8; background: #0f172a; color: #38bdf8; font-family: 'Prompt', sans-serif; font-size: 0.88rem; font-weight: 600; outline: none; cursor: pointer;">
-                <option value="SMART">⚡ Smart Sync (ซิงค์เฉพาะรูปใหม่ + รูปที่เปลี่ยนใหม่)</option>
+                <option value="SMART"> Smart Sync (ซิงค์เฉพาะรูปใหม่ + รูปที่เปลี่ยนใหม่)</option>
                 <option value="UNREGISTERED">🆕 ซิงค์เฉพาะคนที่ยังไม่เคยลงทะเบียน</option>
-                <option value="ALL">🔄 บังคับซิงค์ใหม่ทุกคน (Force Sync All)</option>
+                <option value="ALL">บังคับซิงค์ใหม่ทุกคน (Force Sync All)</option>
               </select>
               <input type="text" id="driveFolderIdInput" value="16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw" placeholder="ระบุ Google Drive Folder ID..." style="padding: 10px 14px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #38bdf8; font-family: monospace; font-size: 0.9rem; width: 280px; outline: none;">
               <button type="button" id="btnStartDriveSync" onclick="startBulkDriveSync()" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 11px 22px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(2,132,199,0.45);">
-                <i class="fa-solid fa-cloud-arrow-down"></i> 🚀 เริ่มการซิงค์ใบหน้าอัตโนมัติ
+                <i class="fa-solid fa-cloud-arrow-down"></i>  เริ่มการซิงค์ใบหน้าอัตโนมัติ
               </button>
             </div>
           </div>
@@ -607,16 +607,16 @@
 
             <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
               <div style="background: #1e293b; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; color: #e2e8f0; border: 1px solid #475569;">
-                📦 ทั้งหมดในโฟลเดอร์: <strong id="driveMetricTotal" style="color: #38bdf8;">0</strong> รูป
+                 ทั้งหมดในโฟลเดอร์: <strong id="driveMetricTotal" style="color: #38bdf8;">0</strong> รูป
               </div>
               <div style="background: #1e293b; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; color: #e2e8f0; border: 1px solid #475569;">
-                🟢 สกัด/อัปเดตสำเร็จ: <strong id="driveMetricSuccess" style="color: #22c55e;">0</strong> คน
+                 สกัด/อัปเดตสำเร็จ: <strong id="driveMetricSuccess" style="color: #22c55e;">0</strong> คน
               </div>
               <div style="background: #1e293b; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; color: #e2e8f0; border: 1px solid #475569;">
                 ⏩ ข้าม (ข้อมูลล่าสุดแล้ว): <strong id="driveMetricSkipped" style="color: #94a3b8;">0</strong> คน
               </div>
               <div style="background: #1e293b; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; color: #e2e8f0; border: 1px solid #475569;">
-                🔴 ไม่พบใบหน้า: <strong id="driveMetricNoFace" style="color: #f87171;">0</strong> รูป
+                 ไม่พบใบหน้า: <strong id="driveMetricNoFace" style="color: #f87171;">0</strong> รูป
               </div>
             </div>
 
@@ -731,7 +731,7 @@
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #0284c7;">
             <div>
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: #e0f2fe; color: #0369a1; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;">📋</div>
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #e0f2fe; color: #0369a1; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;"></div>
                 <div>
                   <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin: 0;">ประวัติสแกนลงเวลา</h3>
                   <div style="font-size: 0.78rem; color: #64748b;">แผ่นงาน AttendanceLogs</div>
@@ -751,7 +751,7 @@
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #16a34a;">
             <div>
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: #dcfce7; color: #15803d; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;">👥</div>
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #dcfce7; color: #15803d; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;"></div>
                 <div>
                   <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin: 0;">ฐานข้อมูลนักเรียน</h3>
                   <div style="font-size: 0.78rem; color: #64748b;">แผ่นงาน Student</div>
@@ -771,7 +771,7 @@
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #ea580c;">
             <div>
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: #fff7ed; color: #c2410c; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;">⚙️</div>
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #fff7ed; color: #c2410c; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700;"></div>
                 <div>
                   <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin: 0;">การตั้งค่าระบบเข้างาน</h3>
                   <div style="font-size: 0.78rem; color: #64748b;">System Work Schedule Settings</div>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Sitabutr Parent Portal | ระบบสารสนเทศผู้ปกครอง</title>
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://gpnbwowqvbwevxcooqte.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com data: blob:; img-src 'self' https://gpnbwowqvbwevxcooqte.supabase.co data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#112d4e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sitabutr Parent">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <link rel="preconnect" href="https://gpnbwowqvbwevxcooqte.supabase.co">
+  <link rel="icon" type="image/png" href="../assets/school-logo.png">
+  <link rel="apple-touch-icon" href="../assets/school-logo.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="./styles.css">
+
+  <script src="../shared/security.js"></script>
+  <script src="../shared/sb-client.js"></script>
+</head>
+<body>
+  <div class="campus-bg" aria-hidden="true"></div>
+
+  <!-- 1. SPLIT-SCREEN PARENT LOGIN -->
+  <section id="login-gate" class="login-gate">
+    <div class="split-card">
+      <aside class="split-left">
+        <div>
+          <div class="brand-row">
+            <div class="brand-logo-wrap">
+              <img src="../assets/school-logo.png" alt="ตราโรงเรียนสีตบุตรบำรุง">
+            </div>
+            <div>
+              <div class="brand-title">Sitabutr Parent</div>
+              <div class="brand-sub">PARENT &amp; STUDENT CARE PORTAL</div>
+            </div>
+          </div>
+
+          <div class="hero-pill">
+            <i class="fas fa-house-user"></i>
+            <span>ระบบสารสนเทศผู้ปกครอง</span>
+          </div>
+
+          <h1 class="hero-heading">ดูแลบุตรหลาน<br>ใกล้ชิดทุกวัน</h1>
+          <p class="hero-desc">
+            ติดตามผลการเรียน ปพ.6 การมาเรียน ตารางสอน และยอดเงินสวัสดิการเชื่อมตรงกับฐานข้อมูลกลางของโรงเรียน
+          </p>
+
+          <div class="glass-grid">
+            <div class="glass-card">
+              <div class="glass-icon"><i class="fas fa-award"></i></div>
+              <div>
+                <div class="glass-title">ผลการเรียน ปพ.6</div>
+                <div class="glass-desc">ตรวจสอบคะแนนและรายงานผล</div>
+              </div>
+            </div>
+            <div class="glass-card">
+              <div class="glass-icon"><i class="fas fa-wallet"></i></div>
+              <div>
+                <div class="glass-title">Smart Wallet</div>
+                <div class="glass-desc">เช็กยอดเงินและรายการใช้จ่าย</div>
+              </div>
+            </div>
+            <div class="glass-card">
+              <div class="glass-icon"><i class="fas fa-calendar-check"></i></div>
+              <div>
+                <div class="glass-title">เวลาเรียน &amp; ตารางสอน</div>
+                <div class="glass-desc">ติดตามการเข้าเรียนรายวัน</div>
+              </div>
+            </div>
+            <div class="glass-card">
+              <div class="glass-icon"><i class="fas fa-file-signature"></i></div>
+              <div>
+                <div class="glass-title">ข่าวสาร &amp; คำร้อง</div>
+                <div class="glass-desc">ประกาศโรงเรียนและยื่นเอกสาร</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="left-status">
+          <span class="status-dot"></span>
+          <span>เชื่อมต่อฐานข้อมูลกลางโรงเรียนสีตบุตรบำรุง</span>
+        </div>
+      </aside>
+
+      <main class="split-right">
+        <div class="form-wrap">
+          <div class="eyebrow">
+            <i class="fas fa-shield-alt"></i>
+            <span>PARENT SECURE SIGN IN</span>
+          </div>
+          <h2 class="form-title">เข้าสู่ระบบผู้ปกครอง</h2>
+          <p class="form-subtitle">กรอกเลขประจำตัวนักเรียนและรหัสผ่าน (เลขบัตรประชาชน / เบอร์โทรผู้ปกครอง / วันเดือนปีเกิด)</p>
+
+          <form id="parent-login-form">
+            <div class="field-group">
+              <div class="field-head">
+                <label for="p-student-id">เลขประจำตัวนักเรียน</label>
+                <span class="field-hint">Student ID</span>
+              </div>
+              <div class="input-shell">
+                <div class="input-addon"><i class="fas fa-id-card"></i></div>
+                <input id="p-student-id" type="text" placeholder="เช่น 31444" autocomplete="username" required>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-head">
+                <label for="p-password">รหัสผ่าน</label>
+                <span class="field-hint">National ID / Phone / DOB</span>
+              </div>
+              <div class="input-shell">
+                <div class="input-addon"><i class="fas fa-key"></i></div>
+                <input id="p-password" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required>
+                <button type="button" id="p-toggle-pwd" class="pwd-toggle" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="p-btn-submit" class="btn-primary-login">
+              <i class="fas fa-sign-in-alt"></i>
+              <span>เข้าสู่ระบบผู้ปกครอง</span>
+            </button>
+
+            <div id="p-login-error" class="login-error" role="alert"></div>
+          </form>
+
+          <div class="divider-row"><span>จุดเด่นของระบบผู้ปกครอง</span></div>
+
+          <div class="role-cards">
+            <div class="role-mini">
+              <div class="role-mini-icon"><i class="fas fa-database"></i></div>
+              <div>
+                <div class="role-mini-title">ฐานข้อมูลกลางเดียวกัน</div>
+                <div class="role-mini-desc">ข้อมูลตรงกับโรงเรียนแบบเรียลไทม์</div>
+              </div>
+            </div>
+            <div class="role-mini">
+              <div class="role-mini-icon"><i class="fas fa-mobile-alt"></i></div>
+              <div>
+                <div class="role-mini-title">ติดตั้งเป็นแอป PWA ได้</div>
+                <div class="role-mini-desc">รองรับ iOS, Android และ PC</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="p-btn-pwa" class="btn-secondary-full">
+            <i class="fas fa-download"></i>
+            <span>ดูวิธีติดตั้งแอปบนหน้าจอมือถือ (PWA Install Guide)</span>
+          </button>
+
+          <a href="../" class="btn-secondary-full">
+            <i class="fas fa-arrow-left"></i>
+            <span>กลับไปหน้าหลักสำหรับเจ้าหน้าที่และนักเรียน</span>
+          </a>
+        </div>
+
+        <footer class="login-footer">
+          <div><i class="fas fa-lock" style="color:#047857;"></i> เชื่อมต่อปลอดภัยด้วย Encrypted Session</div>
+          <div>Designed &amp; Developed by <span class="dev-highlight">Narubed Kaeokonchon</span></div>
+        </footer>
+      </main>
+    </div>
+  </section>
+
+  <!-- 2. PARENT DASHBOARD SHELL -->
+  <section id="parent-shell" class="parent-shell">
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <div class="stu-chip">
+          <div class="stu-avatar"><i class="fas fa-user-graduate"></i></div>
+          <div>
+            <div id="nav-stu-name" style="font-weight:700;font-size:0.9rem;">นักเรียน</div>
+            <div id="nav-stu-room" style="font-size:0.75rem;color:#475569;">-</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="p-btn-nav-pwa" class="bar-btn bar-btn-primary">
+            <i class="fas fa-download"></i> <span>ติดตั้งแอป PWA</span>
+          </button>
+          <button type="button" id="p-btn-logout" class="bar-btn bar-btn-danger">
+            <i class="fas fa-sign-out-alt"></i> <span>ออกจากระบบ</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="dash-container">
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="overview"><i class="fas fa-home"></i> ภาพรวม</button>
+        <button type="button" class="tab-btn" data-tab="grades"><i class="fas fa-award"></i> ผลการเรียน ปพ.6</button>
+        <button type="button" class="tab-btn" data-tab="wallet"><i class="fas fa-wallet"></i> กระเป๋าเงิน</button>
+        <button type="button" class="tab-btn" data-tab="timetable"><i class="fas fa-calendar-alt"></i> ตารางเรียน</button>
+        <button type="button" class="tab-btn" data-tab="pr"><i class="fas fa-bullhorn"></i> ข่าวประชาสัมพันธ์</button>
+        <button type="button" class="tab-btn" data-tab="requests"><i class="fas fa-file-alt"></i> ยื่นคำร้องเอกสาร</button>
+      </div>
+
+      <div id="dash-content"></div>
+
+      <footer style="margin-top:28px;text-align:center;font-size:0.84rem;color:#475569;">
+        Designed &amp; Developed by <span class="dev-highlight">Narubed Kaeokonchon</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- PWA INSTALL MODAL -->
+  <div id="p-pwa-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3><i class="fas fa-mobile-alt"></i> วิธีติดตั้งแอปผู้ปกครอง (PWA)</h3>
+        <button type="button" class="modal-close" onclick="closeParentPwaModal()" aria-label="ปิด"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="p-pwa-native-box" style="display:none;margin-bottom:12px;padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;">
+          <button type="button" class="bar-btn bar-btn-primary" onclick="triggerParentPwaInstall()">
+            <i class="fas fa-download"></i> กดติดตั้งแอปลงเครื่องทันที
+          </button>
+        </div>
+        <p style="margin:0 0 8px;"><strong>1. Android (Chrome / Edge):</strong> กดเมนู 3 จุดมุมขวาบน แล้วเลือก <strong>"ติดตั้งแอป"</strong></p>
+        <p style="margin:0 0 8px;"><strong>2. iPhone / iPad (Safari):</strong> กดปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง แล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม"</strong></p>
+        <p style="margin:0;"><strong>3. PC / Mac:</strong> กดไอคอนติดตั้งบนแถบ URL ของ Chrome หรือ Edge</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

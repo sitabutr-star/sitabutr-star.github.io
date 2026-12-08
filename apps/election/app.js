@@ -791,8 +791,8 @@
                       '<div class="p-2 bg-light rounded-2 border mb-3 small">' +
                       '<strong>วิธีเปิดสิทธิ์ (ทำครั้งเดียว):</strong><br>' +
                       '1. เปิด Google Sheets เลือกระบบเลือกตั้ง<br>' +
-                      '2. ไปที่เมนู <strong>⚡ ระบบเลือกตั้ง</strong> ด้านบน<br>' +
-                      '3. กด <strong>🔐 อนุญาตสิทธิ์ Google Drive (อัปโหลดรูป)</strong> แล้วกดยืนยันสิทธิ์' +
+                      '2. ไปที่เมนู <strong> ระบบเลือกตั้ง</strong> ด้านบน<br>' +
+                      '3. กด <strong> อนุญาตสิทธิ์ Google Drive (อัปโหลดรูป)</strong> แล้วกดยืนยันสิทธิ์' +
                       '</div>' +
                       '<p class="mb-0 text-muted">หรือท่านสามารถเลือก <strong>"ใช้วิธีวางลิงก์ URL รูปภาพแทน"</strong> เพื่อบันทึกผู้สมัครท่านนี้ได้ทันทีโดยไม่ต้องรอเปิดสิทธิ์ครับ</p>' +
                       '</div>',
@@ -873,7 +873,7 @@
       const totalCands = loadedCandidates.length;
 
       Swal.fire({
-        title: '🧹 ยืนยันการรีเซ็ตคะแนนโหวต?',
+        title: ' ยืนยันการรีเซ็ตคะแนนโหวต?',
         html: `
           <div class="text-start p-3 bg-light rounded-3 border mb-3">
             <div class="mb-2"><i class="fas fa-info-circle text-primary me-2"></i><b>สถานะปัจจุบัน:</b></div>
@@ -931,7 +931,7 @@
       const totalCands = loadedCandidates.length;
 
       Swal.fire({
-        title: '🔄 ล้างข้อมูลเพื่อเริ่มรอบการเลือกตั้งใหม่',
+        title: 'ล้างข้อมูลเพื่อเริ่มรอบการเลือกตั้งใหม่',
         html: `
           <div class="alert alert-danger text-start small mb-3 p-3">
             <div class="fw-bold fs-6 mb-2"><i class="fas fa-radiation-alt me-2"></i>คำเตือนความปลอดภัยขั้นสูงสุด!</div>

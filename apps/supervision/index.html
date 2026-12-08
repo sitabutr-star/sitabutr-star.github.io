@@ -418,7 +418,7 @@
                 </div>
               </div>
 
-              <!-- 🔔 แถบแจ้งเตือนสถานะการประเมิน (กรณีเคยประเมินแล้ว หรือยังไม่ประเมิน) -->
+              <!-- แถบแจ้งเตือนสถานะการประเมิน (กรณีเคยประเมินแล้ว หรือยังไม่ประเมิน) -->
               <div id="evalStatusAlert" class="mb-4" style="display: none;"></div>
 
               <div class="sbt-form-group mb-4">
@@ -556,7 +556,7 @@
                   </label>
                   <textarea id="admin_comment" class="form-control" rows="4" placeholder="กรุณาระบุคำแนะนำ หรือข้อเสนอแนะในการปรับปรุงแก้ไข เพื่อแจ้งให้ผู้รับการนิเทศและคณะกรรมการทราบ..." style="border-radius: 12px; border: 1.5px solid #fca5a5; font-size: 0.95rem; line-height: 1.5;"></textarea>
                   <div class="form-text mt-2 text-muted" style="font-size: 0.85rem;">
-                    💡 ในกรณีไม่อนุมัติ ไม่จำเป็นต้องลงลายมือชื่อ ระบบจะบันทึกผลและส่งกลับคำแนะนำให้ครูผู้รับการนิเทศทันที
+                     ในกรณีไม่อนุมัติ ไม่จำเป็นต้องลงลายมือชื่อ ระบบจะบันทึกผลและส่งกลับคำแนะนำให้ครูผู้รับการนิเทศทันที
                   </div>
                 </div>
                 <button type="button" onclick="confirmApprove()" class="sbt-btn w-100 py-3 fs-5" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff; border: none; border-radius: 12px; font-weight: 600; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);">
@@ -944,10 +944,10 @@
           </div>
           <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-sm btn-success fw-bold px-3 d-inline-flex align-items-center gap-1" onclick="printEvaluationReport()" style="border-radius: 8px; font-size: 0.82rem;">
-              <span>🖨️ สั่งพิมพ์ / บันทึกเป็น PDF</span>
+              <span> สั่งพิมพ์ / บันทึกเป็น PDF</span>
             </button>
             <a id="btnReportNewTab" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1" style="border-radius: 8px; font-size: 0.82rem; text-decoration: none;">
-              <span>↗️ เปิดแท็บใหม่</span>
+              <span>↗ เปิดแท็บใหม่</span>
             </a>
             <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
@@ -955,7 +955,7 @@
         <div class="px-3 pt-2 pb-0" style="background: #f1f5f9;">
           <div class="alert alert-light border shadow-sm py-2 px-3 mb-0 d-flex align-items-center justify-content-between flex-wrap gap-2" style="font-size: 0.8rem; border-radius: 8px; background-color: #ffffff; border-color: #cbd5e1 !important; color: #334155;">
             <div class="d-flex align-items-center gap-2">
-              <span style="font-size: 1.1rem;">💡</span>
+              <span style="font-size: 1.1rem;"></span>
               <span><b>การพิมพ์ขนาด A4 หน้าเดียว (ระยะขอบ 1 ซม. ทั้ง 4 ด้าน):</b> ระบบปรับขนาดให้พอดีหน้า A4 แล้ว | ขนาดกระดาษ: <b>A4</b> | ระยะขอบ: <b>ค่าเริ่มต้น (Default)</b> | มาตราส่วน (Scale): <b>ค่าเริ่มต้น (Default / 100%)</b> | ไม่ติ๊ก <b>หัวกระดาษและท้ายกระดาษ</b></span>
             </div>
           </div>
@@ -967,7 +967,7 @@
           <span class="text-muted small" id="reportFooterInfo">โรงเรียนสีตบุตรบำรุง • เอกสาร A4 หน้าเดียว</span>
           <div class="d-flex gap-2">
             <a id="btnReportDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="sbt-btn sbt-btn-outline" style="padding: 4px 12px; font-size: 0.82rem; text-decoration: none; display: none;">
-              <span>📥 ดาวน์โหลดไฟล์ Drive</span>
+              <span> ดาวน์โหลดไฟล์ Drive</span>
             </a>
             <button type="button" class="sbt-btn sbt-btn-secondary" style="padding: 4px 14px; font-size: 0.82rem;" data-bs-dismiss="modal">
               ปิดหน้าต่าง

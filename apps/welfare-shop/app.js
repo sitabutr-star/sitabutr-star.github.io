@@ -401,12 +401,12 @@ function renderDashboardLowStockAlert() {
   listEl.innerHTML = items.map(it => `
     <div class="low-stock-chip ${it.isOutOfStock ? 'out-of-stock' : ''}" onclick="openManageStockModal('${it.shopId}')" title="คลิกเพื่อจัดการสต็อกร้าน ${it.shopName}">
       ${it.isOutOfStock 
-        ? `<span class="badge-out-tag">❌ หมดสต็อก</span>` 
-        : `<span class="badge-low-tag">⚠️ เหลือ ${it.stock}/${it.totalIntake} ${it.unit} (${it.remainingPercent}%)</span>`
+        ? `<span class="badge-out-tag">หมดสต็อก</span>` 
+        : `<span class="badge-low-tag">เหลือ ${it.stock}/${it.totalIntake} ${it.unit} (${it.remainingPercent}%)</span>`
       }
       <b style="color: var(--text-main); font-size: 0.85rem;">${it.name}</b>
       <span style="font-size: 0.75rem; color: var(--text-muted);">(${it.shopName})</span>
-      <span style="font-size: 0.72rem; color: var(--primary-600); font-weight: 600;">เติมสต็อก ➔</span>
+      <span style="font-size: 0.72rem; color: var(--primary-600); font-weight: 600;">เติมสต็อก </span>
     </div>
   `).join('');
 }
@@ -1054,8 +1054,8 @@ function renderProductGrid() {
     return `
     <div class="product-card-pos ${isOut ? 'out-of-stock' : ''}" onclick="addProductToCart('${p.sku}')">
       ${isOut 
-        ? `<span class="pos-stock-badge-out">❌ หมด</span>` 
-        : (isLow ? `<span class="pos-stock-badge-low">⚠️ เหลือ ${stockNum} (${percent}%)</span>` : '')
+        ? `<span class="pos-stock-badge-out">หมด</span>` 
+        : (isLow ? `<span class="pos-stock-badge-low">เหลือ ${stockNum} (${percent}%)</span>` : '')
       }
       <div class="p-img-box">
         ${p.imageUrl ? `
@@ -1083,7 +1083,7 @@ function renderProductGrid() {
       </div>
       <div class="p-stock-tag">
         ${isOut 
-          ? `<b style="color: var(--status-danger-text);">❌ สินค้าหมดสต็อก</b>` 
+          ? `<b style="color: var(--status-danger-text);">สินค้าหมดสต็อก</b>` 
           : `คงเหลือ: <b style="color: ${isLow ? '#b45309' : 'var(--status-success-text)'};">${stockNum}</b> ${p.unit || 'ชิ้น'} ${isLow ? `(${percent}%)` : ''}`
         }
       </div>
@@ -1140,14 +1140,14 @@ function addProductToCart(sku) {
 
   const currentStock = Number(prod.stock || 0);
   if (currentStock <= 0) {
-    showToast(`⚠️ ไม่สามารถเลือกได้: สินค้า "${prod.name}" หมดสต็อกแล้ว`, 'warning');
+    showToast(`ไม่สามารถเลือกได้: สินค้า "${prod.name}" หมดสต็อกแล้ว`, 'warning');
     return;
   }
 
   const existing = AppState.cart.find(c => c.sku === sku);
   if (existing) {
     if (existing.qty >= currentStock) {
-      showToast(`⚠️ สต็อกไม่เพียงพอ: สินค้า "${prod.name}" มีคงเหลือในคลังเพียง ${currentStock} ${prod.unit || 'ชิ้น'}`, 'warning');
+      showToast(`สต็อกไม่เพียงพอ: สินค้า "${prod.name}" มีคงเหลือในคลังเพียง ${currentStock} ${prod.unit || 'ชิ้น'}`, 'warning');
       return;
     }
     existing.qty += 1;
@@ -1175,7 +1175,7 @@ function updateCartQty(sku, delta) {
   if (delta > 0) {
     const prod = AppState.products.find(p => p.sku === sku);
     if (prod && item.qty + delta > Number(prod.stock || 0)) {
-      showToast(`⚠️ สต็อกไม่เพียงพอ: สินค้า "${prod.name}" มีคงเหลือในคลังเพียง ${prod.stock} ${prod.unit || 'ชิ้น'}`, 'warning');
+      showToast(`สต็อกไม่เพียงพอ: สินค้า "${prod.name}" มีคงเหลือในคลังเพียง ${prod.stock} ${prod.unit || 'ชิ้น'}`, 'warning');
       return;
     }
   }
@@ -1575,7 +1575,7 @@ function confirmQrPayment() {
     setTimeout(() => {
       showToast(`ชำระเงินผ่าน QR Code สำเร็จ ฿${totalAmount.toFixed(2)} (${payerName})`, 'success');
       closeModal('modal-pos-qr-payment');
-      if (btnConfirm) btnConfirm.textContent = '✅ ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)';
+      if (btnConfirm) btnConfirm.textContent = 'ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)';
       resetPosToStep2();
     }, 200);
     return;
@@ -1583,7 +1583,7 @@ function confirmQrPayment() {
 
   google.script.run
     .withSuccessHandler(res => {
-      if (btnConfirm) btnConfirm.textContent = '✅ ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)';
+      if (btnConfirm) btnConfirm.textContent = 'ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)';
       closeModal('modal-pos-qr-payment');
       if (res && res.success) {
         showToast(`ชำระเงินผ่าน QR Code สำเร็จ ฿${res.totalAmount.toFixed(2)} (${res.payerName})`, 'success');
@@ -1594,7 +1594,7 @@ function confirmQrPayment() {
       }
     })
     .withFailureHandler(err => {
-      if (btnConfirm) btnConfirm.textContent = '✅ ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)';
+      if (btnConfirm) btnConfirm.textContent = 'ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)';
       showToast('เกิดข้อผิดพลาด: ' + err.message, 'danger');
     })
     .apiProcessPosPayment(payload);
@@ -1681,7 +1681,7 @@ function populateReportsShopFilter() {
   if (!filterEl) return;
   const currentVal = filterEl.value || 'ALL';
 
-  let optionsHtml = `<option value="ALL">🏢 แสดงร้านค้าทั้งหมด</option>`;
+  let optionsHtml = `<option value="ALL"> แสดงร้านค้าทั้งหมด</option>`;
   if (AppState.shops && AppState.shops.length > 0) {
     optionsHtml += AppState.shops.map(s => `
       <option value="${s.shopId}">${s.name} (${s.category})</option>
@@ -1955,7 +1955,7 @@ function renderReportsView() {
               </svg>
 
               <!-- Clear Search Button -->
-              <button id="report-tx-clear-${rep.shopId}" type="button" style="position: absolute; right: 8px; top: 9px; width: 20px; height: 20px; border-radius: 50%; background: #e2e8f0; border: none; cursor: pointer; display: ${savedKw ? 'flex' : 'none'}; align-items: center; justify-content: center; font-size: 11px; color: #475569; padding: 0; line-height: 1;" onclick="const inp=document.getElementById('report-tx-search-${rep.shopId}'); if(inp){ inp.value=''; filterShopTransactions('${rep.shopId}', '', inp); this.style.display='none'; inp.focus(); }">✕</button>
+              <button id="report-tx-clear-${rep.shopId}" type="button" style="position: absolute; right: 8px; top: 9px; width: 20px; height: 20px; border-radius: 50%; background: #e2e8f0; border: none; cursor: pointer; display: ${savedKw ? 'flex' : 'none'}; align-items: center; justify-content: center; font-size: 11px; color: #475569; padding: 0; line-height: 1;" onclick="const inp=document.getElementById('report-tx-search-${rep.shopId}'); if(inp){ inp.value=''; filterShopTransactions('${rep.shopId}', '', inp); this.style.display='none'; inp.focus(); }"></button>
             </div>
           </div>
 
@@ -1982,7 +1982,7 @@ function renderReportsView() {
               </button>
 
               <button class="btn btn-subtle" style="padding: 6px 14px; font-size: 0.8rem; border-radius: 12px;" onclick="openManageStockModal('${rep.shopId}')">
-                ⚙️ จัดการสต็อกสินค้า
+                 จัดการสต็อกสินค้า
               </button>
             </div>
 
@@ -2107,7 +2107,7 @@ function renderShopTransactionsTableHtml(rep, txList, isStockShop) {
   if (!txList || txList.length === 0) {
     return `
       <div style="background: var(--bg-surface-subtle); border-radius: var(--radius-xs); padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.88rem;">
-        🔍 ไม่พบรายการชำระเงินที่ตรงกับคำค้นหา
+        ไม่พบรายการชำระเงินที่ตรงกับคำค้นหา
       </div>
     `;
   }
@@ -3265,7 +3265,7 @@ function renderLowStockSummaryTable() {
               </svg>
             </div>
             <div style="font-size: 1.15rem; font-weight: 800; color: #065f46;">
-              ${rawItems.length === 0 ? '🎉 ยอดเยี่ยม! สต็อกสินค้าทุกรายการอยู่ในระดับปกติ สมบูรณ์ 100%' : 'ไม่พบรายการสินค้าที่ตรงกับเงื่อนไขการค้นหา/ตัวกรอง'}
+              ${rawItems.length === 0 ? 'ยอดเยี่ยม! สต็อกสินค้าทุกรายการอยู่ในระดับปกติ สมบูรณ์ 100%' : 'ไม่พบรายการสินค้าที่ตรงกับเงื่อนไขการค้นหา/ตัวกรอง'}
             </div>
             <div style="font-size: 0.85rem; color: #047857; max-width: 480px;">
               ${rawItems.length === 0 ? 'ไม่มีสินค้ารายการใดในระบบที่อยู่ในเกณฑ์ใกล้หมดหรือหมดสต็อกในขณะนี้ • สามารถเลือกจัดการสต็อกสินค้าของแต่ละร้านค้าได้ตามต้องการ' : 'กรุณาลองเปลี่ยนคำค้นหาหรือตัวกรองสถานะด้านบน'}
@@ -3287,13 +3287,13 @@ function renderLowStockSummaryTable() {
     let urgencyBadge = '';
     let rowBg = '';
     if (isOut) {
-      urgencyBadge = '<span class="badge-urgency-out">🚨 หมดสต็อก</span>';
+      urgencyBadge = '<span class="badge-urgency-out"> หมดสต็อก</span>';
       rowBg = 'background: #fff5f5;';
     } else if (isCrit) {
-      urgencyBadge = `<span class="badge-urgency-critical">⚠️ วิกฤต (${remPercent}%)</span>`;
+      urgencyBadge = `<span class="badge-urgency-critical">วิกฤต (${remPercent}%)</span>`;
       rowBg = 'background: #fffdf5;';
     } else {
-      urgencyBadge = `<span class="badge-urgency-warn">🟡 ใกล้หมด (${remPercent}%)</span>`;
+      urgencyBadge = `<span class="badge-urgency-warn"> ใกล้หมด (${remPercent}%)</span>`;
     }
 
     return `
@@ -3333,7 +3333,7 @@ function renderLowStockSummaryTable() {
         <td style="text-align: center;">${urgencyBadge}</td>
         <td style="text-align: center;">
           <button class="btn btn-primary" style="padding: 4px 10px; font-size: 0.76rem; border-radius: var(--radius-xs);" onclick="quickOpenStockFromSummary('${it.shopId}')">
-            ➕ เติมสต็อก
+             เติมสต็อก
           </button>
         </td>
       </tr>
@@ -3774,7 +3774,7 @@ function renderRecentTransactionsTable() {
       <td><b>${t.shopName}</b></td>
       <td>${t.payerName}</td>
       <td style="font-weight: 700; color: var(--primary-700);">฿${Number(t.amount).toFixed(2)}</td>
-      <td><span style="font-size: 0.8rem; background: var(--bg-app); padding: 2px 8px; border-radius: 4px;">${t.paymentMethod === 'PROMPTPAY_QR' ? '📲 QR Code' : t.paymentMethod}</span></td>
+      <td><span style="font-size: 0.8rem; background: var(--bg-app); padding: 2px 8px; border-radius: 4px;">${t.paymentMethod === 'PROMPTPAY_QR' ? ' QR Code' : t.paymentMethod}</span></td>
       <td style="color: var(--status-success-text); font-weight: 600;">${(t.paymentMethod === 'PROMPTPAY_QR' || t.cardUid === 'PROMPTPAY_QR') ? '<span style="color: var(--text-muted);">-</span>' : `฿${Number(t.remainingBalance).toFixed(2)}`}</td>
     </tr>
   `).join('');
@@ -3800,11 +3800,11 @@ function populateImportQrShopDropdown(preserveSelectedId) {
   const currentVal = preserveSelectedId !== undefined ? preserveSelectedId : (selectEl.value || 'ALL');
 
   if (!AppState.shops || AppState.shops.length === 0) {
-    selectEl.innerHTML = `<option value="ALL">🏢 ทุกร้านค้า / ร้านค้าทั้งหมด (ใช้ QR Code กลางร่วมกันทุกร้าน)</option>`;
+    selectEl.innerHTML = `<option value="ALL"> ทุกร้านค้า / ร้านค้าทั้งหมด (ใช้ QR Code กลางร่วมกันทุกร้าน)</option>`;
     return;
   }
 
-  let optionsHtml = `<option value="ALL">🏢 ทุกร้านค้า / ร้านค้าทั้งหมด (ใช้ QR Code กลางร่วมกันทุกร้าน)</option>`;
+  let optionsHtml = `<option value="ALL"> ทุกร้านค้า / ร้านค้าทั้งหมด (ใช้ QR Code กลางร่วมกันทุกร้าน)</option>`;
   optionsHtml += AppState.shops.map(s => {
     return `<option value="${s.shopId}">${s.name} (${s.category})</option>`;
   }).join('');
@@ -3882,7 +3882,7 @@ function handleImportQrFileSelected(input) {
 
   const btnSave = document.getElementById('btn-save-import-qr');
   if (btnSave) {
-    btnSave.textContent = '⏳ กำลังประมวลผลรูปภาพ...';
+    btnSave.textContent = 'กำลังประมวลผลรูปภาพ...';
     btnSave.disabled = true;
   }
 
@@ -3930,14 +3930,14 @@ function handleImportQrFileSelected(input) {
       if (urlInput) urlInput.value = '';
 
       if (btnSave) {
-        btnSave.textContent = '💾 บันทึกรูป QR Code';
+        btnSave.textContent = ' บันทึกรูป QR Code';
         btnSave.disabled = false;
       }
       showToast('เลือกรูปภาพสำเร็จ พร้อมบันทึก', 'success');
     };
     img.onerror = function() {
       if (btnSave) {
-        btnSave.textContent = '💾 บันทึกรูป QR Code';
+        btnSave.textContent = ' บันทึกรูป QR Code';
         btnSave.disabled = false;
       }
       showToast('ไม่สามารถเปิดไฟล์รูปภาพนี้ได้', 'danger');
@@ -3946,7 +3946,7 @@ function handleImportQrFileSelected(input) {
   };
   reader.onerror = function() {
     if (btnSave) {
-      btnSave.textContent = '💾 บันทึกรูป QR Code';
+      btnSave.textContent = ' บันทึกรูป QR Code';
       btnSave.disabled = false;
     }
     showToast('อ่านไฟล์ไม่สำเร็จ', 'danger');
@@ -4015,7 +4015,7 @@ function submitSaveImportQr() {
 
   if (shopId === 'ALL') {
     if (btnSave) {
-      btnSave.textContent = '⏳ กำลังอัปโหลดลง Drive และบันทึกทุกร้าน...';
+      btnSave.textContent = 'กำลังอัปโหลดลง Drive และบันทึกทุกร้าน...';
       btnSave.disabled = true;
     }
 
@@ -4028,7 +4028,7 @@ function submitSaveImportQr() {
       closeModal('modal-import-qr');
       showToast('บันทึกรูป QR Code ให้กับทุกร้านค้าเรียบร้อยแล้ว', 'success');
       if (btnSave) {
-        btnSave.textContent = '💾 บันทึกรูป QR Code';
+        btnSave.textContent = ' บันทึกรูป QR Code';
         btnSave.disabled = false;
       }
       return;
@@ -4037,7 +4037,7 @@ function submitSaveImportQr() {
     google.script.run
       .withSuccessHandler(res => {
         if (btnSave) {
-          btnSave.textContent = '💾 บันทึกรูป QR Code';
+          btnSave.textContent = ' บันทึกรูป QR Code';
           btnSave.disabled = false;
         }
         if (res && res.success === false) {
@@ -4054,12 +4054,12 @@ function submitSaveImportQr() {
         populateReportsShopFilter();
 
         closeModal('modal-import-qr');
-        showToast('✅ บันทึกและอัปโหลดรูป QR Code ให้กับทุกร้านค้าเรียบร้อยแล้ว', 'success');
+        showToast('บันทึกและอัปโหลดรูป QR Code ให้กับทุกร้านค้าเรียบร้อยแล้ว', 'success');
         loadInitialData();
       })
       .withFailureHandler(err => {
         if (btnSave) {
-          btnSave.textContent = '💾 บันทึกรูป QR Code';
+          btnSave.textContent = ' บันทึกรูป QR Code';
           btnSave.disabled = false;
         }
         showToast('บันทึกรูป QR Code ไม่สำเร็จ: ' + err.message, 'danger');
@@ -4074,7 +4074,7 @@ function submitSaveImportQr() {
     }
 
     if (btnSave) {
-      btnSave.textContent = '⏳ กำลังอัปโหลดลง Drive และบันทึก...';
+      btnSave.textContent = 'กำลังอัปโหลดลง Drive และบันทึก...';
       btnSave.disabled = true;
     }
 
@@ -4094,7 +4094,7 @@ function submitSaveImportQr() {
       closeModal('modal-import-qr');
       showToast(`บันทึกรูป QR Code สำหรับร้าน ${shop.name} เรียบร้อยแล้ว`, 'success');
       if (btnSave) {
-        btnSave.textContent = '💾 บันทึกรูป QR Code';
+        btnSave.textContent = ' บันทึกรูป QR Code';
         btnSave.disabled = false;
       }
       return;
@@ -4103,7 +4103,7 @@ function submitSaveImportQr() {
     google.script.run
       .withSuccessHandler(res => {
         if (btnSave) {
-          btnSave.textContent = '💾 บันทึกรูป QR Code';
+          btnSave.textContent = ' บันทึกรูป QR Code';
           btnSave.disabled = false;
         }
         if (res && res.success === false) {
@@ -4122,12 +4122,12 @@ function submitSaveImportQr() {
         populateReportsShopFilter();
 
         closeModal('modal-import-qr');
-        showToast(`✅ บันทึกรูป QR Code สำหรับร้าน ${shop.name} เรียบร้อยแล้ว`, 'success');
+        showToast(`บันทึกรูป QR Code สำหรับร้าน ${shop.name} เรียบร้อยแล้ว`, 'success');
         loadInitialData();
       })
       .withFailureHandler(err => {
         if (btnSave) {
-          btnSave.textContent = '💾 บันทึกรูป QR Code';
+          btnSave.textContent = ' บันทึกรูป QR Code';
           btnSave.disabled = false;
         }
         showToast('บันทึกรูป QR Code ไม่สำเร็จ: ' + err.message, 'danger');

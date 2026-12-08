@@ -93,7 +93,7 @@
       <div style="display: inline-flex; align-items: center; gap: 8px;">
         <label for="reportFilter" style="font-weight: bold; font-size: 13px; margin: 0;">เลือกข้อมูลที่ต้องการดู:</label>
         <div id="teacherSearchContainer" style="display: none; align-items: center; gap: 6px;">
-          <input type="text" id="teacherSearchInput" list="filterTeachersDatalist" placeholder="🔍 พิมพ์ชื่อครูค้นหา..." style="padding: 5px 10px; font-size: 13px; border-radius: 6px; border: 1px solid #38bdf8; background: #f0f9ff; color: #0369a1; width: 180px; max-width: 100%; font-weight: 600;" oninput="onTeacherSearchInput(this.value)" onchange="onTeacherSearchChange(this.value)">
+          <input type="text" id="teacherSearchInput" list="filterTeachersDatalist" placeholder="พิมพ์ชื่อครูค้นหา..." style="padding: 5px 10px; font-size: 13px; border-radius: 6px; border: 1px solid #38bdf8; background: #f0f9ff; color: #0369a1; width: 180px; max-width: 100%; font-weight: 600;" oninput="onTeacherSearchInput(this.value)" onchange="onTeacherSearchChange(this.value)">
           <datalist id="filterTeachersDatalist"></datalist>
         </div>
         <select id="reportFilter" onchange="onReportFilterChange()">
@@ -252,7 +252,7 @@
           <div id="sidebarProgressBar" class="sidebar-progress-fill" style="width: 0%;"></div>
         </div>
       </div>
-      <!-- 🌟 แถบตัวกรองระดับชั้นสำหรับวิชาที่ต้องจัดสอน (Level Filter Tabs) -->
+      <!--  แถบตัวกรองระดับชั้นสำหรับวิชาที่ต้องจัดสอน (Level Filter Tabs) -->
       <div class="sidebar-level-tabs sita-wall-level-tabs" id="sidebarLevelTabs">
         <button type="button" id="sidebarLevelAll" class="sidebar-level-btn active" onclick="setSidebarLevelFilter('all')">
           <i class="fa-solid fa-layer-group"></i> ทั้งหมด
@@ -295,7 +295,7 @@
       <input type="hidden" id="modalOldGroupId">
 
       <div style="flex-grow: 1; overflow-y: auto; padding-right: 4px;">
-        <!-- 📚 ส่วนระบุรายวิชา (Dynamic Multi-Subject) -->
+        <!--  ส่วนระบุรายวิชา (Dynamic Multi-Subject) -->
         <div class="smart-section-card">
           <div class="smart-section-header">
             <label class="smart-section-title">
@@ -326,7 +326,7 @@
           </div>
         </div>
 
-        <!-- 👥 ส่วนระบุครูผู้สอน (Dynamic Multi-Teacher) -->
+        <!--  ส่วนระบุครูผู้สอน (Dynamic Multi-Teacher) -->
         <div class="smart-section-card">
           <div class="smart-section-header">
             <label class="smart-section-title">
@@ -342,7 +342,7 @@
           </div>
         </div>
 
-        <!-- 🏫 ส่วนระบุห้องเรียน (Dynamic Multi-Room) -->
+        <!-- ส่วนระบุห้องเรียน (Dynamic Multi-Room) -->
         <div class="smart-section-card">
           <div class="smart-section-header">
             <label class="smart-section-title">
@@ -390,7 +390,7 @@
           </div>
         </div>
 
-        <!-- ✨ ป้ายแนะนำ Group ID อัตโนมัติ (Dynamic Group Helper Badge for Edit) -->
+        <!-- ป้ายแนะนำ Group ID อัตโนมัติ (Dynamic Group Helper Badge for Edit) -->
         <div id="editGroupHelperBadge" class="group-helper-badge mode-single">
           <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 16px; margin-top: 2px;"></i>
           <div>
@@ -399,7 +399,7 @@
           </div>
         </div>
 
-        <!-- ⚠️ กล่องแจ้งเตือนการชนแบบเรียลไทม์ (Live Conflict Warning Box for Edit) -->
+        <!-- กล่องแจ้งเตือนการชนแบบเรียลไทม์ (Live Conflict Warning Box for Edit) -->
         <div id="editLiveConflictWarningBox" class="conflict-warning-box">
           <div style="font-weight: 700; display: flex; align-items: center; gap: 5px; margin-bottom: 4px;">
             <i class="fa-solid fa-triangle-exclamation"></i> ตรวจพบคาบชนกับตารางปัจจุบัน:
@@ -475,7 +475,7 @@
       <h3 style="flex-shrink: 0; margin-bottom: 12px;"><i class="fa-solid fa-circle-plus" style="color: #059669;"></i> เพิ่มรายวิชาและจัดกลุ่มอัจฉริยะ</h3>
       
       <div style="flex-grow: 1; overflow-y: auto; padding-right: 4px;">
-        <!-- 📚 ส่วนระบุรายวิชา (Dynamic Multi-Subject & Two-way Autocomplete) -->
+        <!--  ส่วนระบุรายวิชา (Dynamic Multi-Subject & Two-way Autocomplete) -->
         <div class="smart-section-card">
           <div class="smart-section-header">
             <label class="smart-section-title">
@@ -506,7 +506,7 @@
           </div>
         </div>
 
-        <!-- 👥 ส่วนระบุครูผู้สอน (Dynamic Multi-Teacher) -->
+        <!--  ส่วนระบุครูผู้สอน (Dynamic Multi-Teacher) -->
         <div class="smart-section-card">
           <div class="smart-section-header">
             <label class="smart-section-title">
@@ -522,7 +522,7 @@
           </div>
         </div>
 
-        <!-- 🏫 ส่วนระบุห้องเรียน (Dynamic Multi-Room) -->
+        <!-- ส่วนระบุห้องเรียน (Dynamic Multi-Room) -->
         <div class="smart-section-card">
           <div class="smart-section-header">
             <label class="smart-section-title">
@@ -570,7 +570,7 @@
           </div>
         </div>
 
-        <!-- ✨ ป้ายแนะนำ Group ID อัตโนมัติ (Dynamic Group Helper Badge) -->
+        <!-- ป้ายแนะนำ Group ID อัตโนมัติ (Dynamic Group Helper Badge) -->
         <div id="groupHelperBadge" class="group-helper-badge mode-single">
           <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 16px; margin-top: 2px;"></i>
           <div>
@@ -579,7 +579,7 @@
           </div>
         </div>
 
-        <!-- ⚠️ กล่องแจ้งเตือนการชนแบบเรียลไทม์ (Live Conflict Warning Box) -->
+        <!-- กล่องแจ้งเตือนการชนแบบเรียลไทม์ (Live Conflict Warning Box) -->
         <div id="liveConflictWarningBox" class="conflict-warning-box">
           <div style="font-weight: 700; display: flex; align-items: center; gap: 5px; margin-bottom: 4px;">
             <i class="fa-solid fa-triangle-exclamation"></i> ตรวจพบคาบชนกับตารางปัจจุบัน:

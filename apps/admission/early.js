@@ -112,7 +112,7 @@
                         item.name.includes(targetText)
                     );
                     
-                    const boxHtml = isMatch ? '<span class="custom-box">✔</span>' : '<span class="custom-box"></span>';
+                    const boxHtml = isMatch ? '<span class="custom-box"></span>' : '<span class="custom-box"></span>';
                     const lbl = document.createElement('span');
                     lbl.style.cssText = 'display:inline-flex; align-items:center; gap:4px; margin:0; cursor:default; font-size:0.88em; font-weight:500; color:#000;';
                     lbl.innerHTML = `${boxHtml} ${item.name}`;
@@ -403,7 +403,7 @@
 
     function goToDashboard() {
         const btn = document.getElementById('btnBack');
-        btn.innerHTML = "กำลังกลับหน้าหลัก... ⏳";
+        btn.innerHTML = "กำลังกลับหน้าหลัก... ";
         google.script.run.withSuccessHandler(url => { window.top.location.href = url; }).getAppUrl();
     }
 
@@ -415,22 +415,22 @@
 
         // ตรวจสอบความถูกต้องของข้อมูลจำเป็น (Client Pre-validation)
         if (!payload.level) {
-            toastWarning(getT("⚠️ กรุณาเลือกระดับชั้นที่ต้องการสมัครเรียน"));
+            toastWarning(getT("กรุณาเลือกระดับชั้นที่ต้องการสมัครเรียน"));
             return;
         }
         const studentId = (payload.student_id || "").trim();
         if (!studentId || studentId.length < 13) {
-            toastWarning(getT("⚠️ กรุณากรอกเลขประจำตัวประชาชน 13 หลักให้ครบถ้วนถูกต้อง"));
+            toastWarning(getT("กรุณากรอกเลขประจำตัวประชาชน 13 หลักให้ครบถ้วนถูกต้อง"));
             return;
         }
         const studentName = (payload.student_name_th || "").trim();
         if (!studentName) {
-            toastWarning(getT("⚠️ กรุณากรอกชื่อ-นามสกุลของผู้สมัครเรียน"));
+            toastWarning(getT("กรุณากรอกชื่อ-นามสกุลของผู้สมัครเรียน"));
             return;
         }
         let sigData = cvs.toDataURL("image/png");
         if (!isSigDrawn && (!sigData || sigData.length < 1000)) {
-            toastWarning(getT("⚠️ กรุณาลงลายมือชื่อผู้ปกครองในช่องลายเซ็นก่อนส่งใบสมัคร"));
+            toastWarning(getT("กรุณาลงลายมือชื่อผู้ปกครองในช่องลายเซ็นก่อนส่งใบสมัคร"));
             return;
         }
 
@@ -509,7 +509,7 @@
             loaderDismissed = true;
 
             if (pId !== "") {
-                document.getElementById('loaderTitle').innerHTML = 'กำลังสร้างเอกสารรายงาน PDF... ⏳';
+                document.getElementById('loaderTitle').innerHTML = 'กำลังสร้างเอกสารรายงาน PDF... ';
                 document.getElementById('loaderSubtitle').innerHTML = 'ระบบกำลังรวบรวมไฟล์และจัดหน้ากระดาษ A4 ครับ';
 
                 document.getElementById('submitBtn').style.display = 'none';
@@ -525,7 +525,7 @@
 
                 google.script.run.withSuccessHandler(data => {
                     if(!data || Object.keys(data).length === 0) {
-                        document.getElementById('mainLoader').innerHTML = '<h2 style="color:red;">❌ ไม่พบฐานข้อมูลผู้สมัคร!</h2><p>รหัสอ้างอิง: ' + pId + '</p>';
+                        document.getElementById('mainLoader').innerHTML = '<h2 style="color:red;">ไม่พบฐานข้อมูลผู้สมัคร!</h2><p>รหัสอ้างอิง: ' + pId + '</p>';
                         return;
                     }
                     populateForm(data);
@@ -565,15 +565,15 @@
                     const nameText = (data.student_name_th || data.student_id || 'ใบสมัครนักเรียน');
                     toolbar.innerHTML = `
                         <div style="display:flex;align-items:center;gap:10px;">
-                            <span style="font-size:1.3em;">📄</span>
+                            <span style="font-size:1.3em;"></span>
                             <div>
                                 <div style="font-weight:700;font-size:1em;color:#f8fafc;">PDF Viewer - ${docTitle}</div>
                                 <div style="font-size:0.78em;color:#94a3b8;">${nameText}</div>
                             </div>
                         </div>
                         <div style="display:flex;gap:10px;align-items:center;">
-                            <button onclick="window.print()" style="background:#3b82f6;border:none;color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.92em;font-family:Sarabun,sans-serif;display:inline-flex;align-items:center;gap:6px;font-weight:600;">🖨️ พิมพ์ / บันทึก PDF</button>
-                            <button onclick="window.close()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#f1f5f9;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.92em;font-family:Sarabun,sans-serif;">✕ ปิด</button>
+                            <button onclick="window.print()" style="background:#3b82f6;border:none;color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.92em;font-family:Sarabun,sans-serif;display:inline-flex;align-items:center;gap:6px;font-weight:600;"> พิมพ์ / บันทึก PDF</button>
+                            <button onclick="window.close()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#f1f5f9;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.92em;font-family:Sarabun,sans-serif;"> ปิด</button>
                         </div>
                     `;
                     document.body.insertBefore(toolbar, document.body.firstChild);
@@ -582,30 +582,30 @@
                     document.body.style.paddingTop = '60px';
 
                 }).withFailureHandler(err => {
-                    document.getElementById('mainLoader').innerHTML = '<h2 style="color:red;">❌ เกิดข้อผิดพลาด</h2><p>' + err.message + '</p>';
+                    document.getElementById('mainLoader').innerHTML = '<h2 style="color:red;">เกิดข้อผิดพลาด</h2><p>' + err.message + '</p>';
                 }).getRawDataForPrint(pId);
             } 
             else if (eId !== "" && aId !== "") {
-                document.getElementById('loaderTitle').innerHTML = 'กำลังดึงประวัติการสมัคร... ⏳';
+                document.getElementById('loaderTitle').innerHTML = 'กำลังดึงประวัติการสมัคร... ';
                 document.getElementById('loaderSubtitle').innerHTML = 'ระบบกำลังเตรียมช่องข้อมูลเดิมเพื่อแก้ไขครับ';
                 
                 document.getElementById('mainFormTitle').innerText = "แก้ไขข้อมูลใบสมัคร";
                 document.title = "แก้ไขข้อมูล - โรงเรียนสีตบุตรบำรุง";
                 const btn = document.getElementById('submitBtn');
-                btn.innerHTML = "💾 บันทึกแก้ไขและเขียนทับข้อมูลเดิม";
+                btn.innerHTML = " บันทึกแก้ไขและเขียนทับข้อมูลเดิม";
                 btn.classList.remove('btn-green');
                 btn.classList.add('btn-yellow');
                 btn.onclick = () => saveEditData(aId, eId);
 
                 google.script.run.withSuccessHandler(data => {
                     if(!data || Object.keys(data).length === 0) {
-                        document.getElementById('mainLoader').innerHTML = '<h2 style="color:red;">❌ ไม่พบข้อมูลนักเรียนคนดังกล่าว!</h2><p>รหัสอ้างอิง: ' + eId + '</p>';
+                        document.getElementById('mainLoader').innerHTML = '<h2 style="color:red;">ไม่พบข้อมูลนักเรียนคนดังกล่าว!</h2><p>รหัสอ้างอิง: ' + eId + '</p>';
                         return;
                     }
                     populateForm(data); 
                     document.getElementById('mainLoader').style.display = 'none';
                 }).withFailureHandler(err => {
-                    document.getElementById('mainLoader').innerHTML = '<h2 style="color:red;">❌ เกิดข้อผิดพลาดในการโหลดข้อมูล</h2><p>' + err.message + '</p>';
+                    document.getElementById('mainLoader').innerHTML = '<h2 style="color:red;">เกิดข้อผิดพลาดในการโหลดข้อมูล</h2><p>' + err.message + '</p>';
                 }).getRawDataForPrint(eId);
             } else {
                 hideMainLoader();
@@ -727,18 +727,18 @@
             if(d) { d.src = dirSigSrc; d.style.display = 'block'; }
         }
 
-        // Check off [✔] Director decision
+        // Check off [] Director decision
         if (data.dirStatus === 'อนุมัติให้รับเข้าเรียน') {
-            let el = document.getElementById('chk_dir_approve'); if(el) el.innerHTML = '✔';
+            let el = document.getElementById('chk_dir_approve'); if(el) el.innerHTML = '';
         } else if (data.dirStatus === 'ไม่อนุมัติ') {
-            let el = document.getElementById('chk_dir_reject'); if(el) el.innerHTML = '✔';
+            let el = document.getElementById('chk_dir_reject'); if(el) el.innerHTML = '';
         }
 
         // Check off documents completed
         if (data.docStatus === 'เอกสารครบถ้วน') {
-            let el = document.getElementById('chk_status_complete'); if(el) el.innerHTML = '✔';
+            let el = document.getElementById('chk_status_complete'); if(el) el.innerHTML = '';
         } else if (data.docStatus === 'เอกสารไม่ครบ') {
-            let el = document.getElementById('chk_status_incomplete'); if(el) el.innerHTML = '✔';
+            let el = document.getElementById('chk_status_incomplete'); if(el) el.innerHTML = '';
         }
 
         // Check off attached document grids
@@ -746,14 +746,14 @@
         docFieldsCheck.forEach(field => {
             if(data[field + '_url'] || data[field]) { 
                  let el = document.getElementById(`chk_${field}`);
-                 if(el) el.innerHTML = '✔';
+                 if(el) el.innerHTML = '';
             }
         });
 
         if(data.photoUrl || data.student_photo) {
-            let el = document.getElementById('chk_doc_photo_yes'); if(el) el.innerHTML = '✔';
+            let el = document.getElementById('chk_doc_photo_yes'); if(el) el.innerHTML = '';
         } else {
-            let el = document.getElementById('chk_doc_photo_no'); if(el) el.innerHTML = '✔';
+            let el = document.getElementById('chk_doc_photo_no'); if(el) el.innerHTML = '';
         }
 
         safeSetValue('input[name="reg_parent"]', data.consent_parent);
@@ -800,11 +800,11 @@
         const boxOld = document.getElementById('box_student_old');
         if (boxNew && boxOld) {
             if (data.staffStudentType === 'นักเรียนใหม่') {
-                boxNew.innerHTML = '✔';
+                boxNew.innerHTML = '';
                 boxOld.innerHTML = '';
             } else if (data.staffStudentType === 'นักเรียนเก่า') {
                 boxNew.innerHTML = '';
-                boxOld.innerHTML = '✔';
+                boxOld.innerHTML = '';
             }
         }
 
@@ -899,7 +899,7 @@
 
     async function saveEditData(autoId, studentIdCard) {
         const btn = document.getElementById('submitBtn');
-        btn.innerHTML = "กำลังบันทึกการแก้ไข... ⏳"; btn.disabled = true;
+        btn.innerHTML = "กำลังบันทึกการแก้ไข... "; btn.disabled = true;
         try {
             const form = document.getElementById('applicationForm'), formData = new FormData(form);
             let payload = { edit_auto_id: autoId, student_id: studentIdCard };
@@ -913,9 +913,9 @@
             }
 
             google.script.run.withSuccessHandler(()=>{
-                alert("✅ บันทึกการแก้ไขข้อมูลผู้สมัครเสร็จสมบูรณ์! สามารถปิดแท็บนี้ได้ครับ"); window.close(); 
+                alert("บันทึกการแก้ไขข้อมูลผู้สมัครเสร็จสมบูรณ์! สามารถปิดแท็บนี้ได้ครับ"); window.close(); 
             }).withFailureHandler(e=>{
-                alert("❌ เกิดข้อผิดพลาด: "+e.message); btn.innerHTML = "💾 บันทึกแก้ไขและเขียนทับข้อมูลเดิม"; btn.disabled = false;
+                alert("เกิดข้อผิดพลาด: "+e.message); btn.innerHTML = " บันทึกแก้ไขและเขียนทับข้อมูลเดิม"; btn.disabled = false;
             }).updateRegistrationData(payload);
-        } catch(e) { alert("เกิดข้อผิดพลาด กรุณาลองใหม่"); btn.innerHTML = "💾 บันทึกแก้ไขและเขียนทับข้อมูลเดิม"; btn.disabled = false; }
+        } catch(e) { alert("เกิดข้อผิดพลาด กรุณาลองใหม่"); btn.innerHTML = " บันทึกแก้ไขและเขียนทับข้อมูลเดิม"; btn.disabled = false; }
     }

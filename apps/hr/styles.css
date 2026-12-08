@@ -172,7 +172,7 @@
     }
 
     /* ===================================================================
-       🌟 A4 PDF Viewer & Printable Styles (1 cm Margins on 4 Sides)
+        A4 PDF Viewer & Printable Styles (1 cm Margins on 4 Sides)
        =================================================================== */
     @page {
       size: A4 portrait;

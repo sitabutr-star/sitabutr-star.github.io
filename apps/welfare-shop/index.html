@@ -689,7 +689,7 @@
             </div>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
               <select id="reports-shop-filter" class="card-input-field" style="width: auto; margin-top: 0; padding: 8px 14px; font-size: 0.86rem; text-align: left;" onchange="onReportsShopFilterChanged()">
-                <option value="ALL">🏢 แสดงร้านค้าทั้งหมด</option>
+                <option value="ALL"> แสดงร้านค้าทั้งหมด</option>
               </select>
               <button class="btn btn-primary" onclick="loadAndRenderReports()">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -720,7 +720,7 @@
             </svg>
             ยอดเงินในบัตรไม่เพียงพอ
           </h3>
-          <button class="modal-close-btn" onclick="closeModal('modal-insufficient-balance')">✕</button>
+          <button class="modal-close-btn" onclick="closeModal('modal-insufficient-balance')"></button>
         </div>
         
         <div class="insufficient-box">
@@ -764,7 +764,7 @@
             </svg>
             เติมเงินเข้าบัตร Mifare 1K
           </h3>
-          <button class="modal-close-btn" onclick="closeModal('modal-topup-card')">✕</button>
+          <button class="modal-close-btn" onclick="closeModal('modal-topup-card')"></button>
         </div>
         
         <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px;">
@@ -796,7 +796,7 @@
             </svg>
             เพิ่มร้านค้าใหม่ในระบบ
           </h3>
-          <button class="modal-close-btn" onclick="closeModal('modal-add-shop')">✕</button>
+          <button class="modal-close-btn" onclick="closeModal('modal-add-shop')"></button>
         </div>
         
         <input type="hidden" id="shop-input-id" value="">
@@ -942,7 +942,7 @@
               <span id="modal-stock-shop-name" style="font-size: 0.86rem; color: var(--text-muted); font-weight: 500;">ร้านค้า: -</span>
             </div>
           </div>
-          <button class="modal-close-btn" onclick="closeModal('modal-manage-shop-stock')">✕</button>
+          <button class="modal-close-btn" onclick="closeModal('modal-manage-shop-stock')"></button>
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 0 14px 0; flex-wrap: wrap; gap: 12px;">
@@ -984,7 +984,7 @@
           </div>
           <div style="font-size: 0.82rem; line-height: 1.5; color: #334155; width: 100%;">
             <b style="color: #0f172a; font-weight: 800; font-size: 0.86rem; display: block; margin-bottom: 4px;">
-              💡 เกณฑ์การแจ้งเตือนระดับสินค้าคงเหลือในสต็อก:
+               เกณฑ์การแจ้งเตือนระดับสินค้าคงเหลือในสต็อก:
             </b>
             ระบบประเมินจากยอดสินค้าคงเหลือจริงในคลังเพื่อความแม่นยำและไม่แจ้งเตือนเกินจริง:
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 12px; margin-top: 6px; background: #ffffff; padding: 8px 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
@@ -1145,7 +1145,7 @@
                 <span style="font-size: 0.7rem; font-weight: 600; color: #e11d48; opacity: 0.85;">A4 • ส่งต่อฝ่ายจัดซื้อ</span>
               </div>
             </button>
-            <button class="modal-close-btn" onclick="closeModal('modal-low-stock-summary')">✕</button>
+            <button class="modal-close-btn" onclick="closeModal('modal-low-stock-summary')"></button>
           </div>
         </div>
 
@@ -1160,7 +1160,7 @@
               </svg>
             </div>
             <div>
-              <span style="font-size: 0.74rem; font-weight: 700; color: #991b1b; display: block;">🚨 หมดสต็อก (0 ชิ้น)</span>
+              <span style="font-size: 0.74rem; font-weight: 700; color: #991b1b; display: block;"> หมดสต็อก (0 ชิ้น)</span>
               <div id="sum-kpi-out" style="font-size: 1.35rem; font-weight: 800; color: #dc2626; margin-top: 1px;">0 รายการ</div>
             </div>
           </div>
@@ -1175,7 +1175,7 @@
               </svg>
             </div>
             <div>
-              <span style="font-size: 0.74rem; font-weight: 700; color: #92400e; display: block;">⚠️ วิกฤต (≤ 10% นำเข้า)</span>
+              <span style="font-size: 0.74rem; font-weight: 700; color: #92400e; display: block;">วิกฤต (≤ 10% นำเข้า)</span>
               <div id="sum-kpi-critical" style="font-size: 1.35rem; font-weight: 800; color: #d97706; margin-top: 1px;">0 รายการ</div>
             </div>
           </div>
@@ -1189,7 +1189,7 @@
               </svg>
             </div>
             <div>
-              <span style="font-size: 0.74rem; font-weight: 700; color: #1e40af; display: block;">🟡 เฝ้าระวัง (11-20% นำเข้า)</span>
+              <span style="font-size: 0.74rem; font-weight: 700; color: #1e40af; display: block;"> เฝ้าระวัง (11-20% นำเข้า)</span>
               <div id="sum-kpi-warning" style="font-size: 1.35rem; font-weight: 800; color: #2563eb; margin-top: 1px;">0 รายการ</div>
             </div>
           </div>
@@ -1203,7 +1203,7 @@
               </svg>
             </div>
             <div>
-              <span style="font-size: 0.74rem; font-weight: 700; color: #166534; display: block;">🏪 ร้านค้าที่ต้องเติม</span>
+              <span style="font-size: 0.74rem; font-weight: 700; color: #166534; display: block;"> ร้านค้าที่ต้องเติม</span>
               <div id="sum-kpi-shops" style="font-size: 1.35rem; font-weight: 800; color: #16a34a; margin-top: 1px;">0 ร้าน</div>
             </div>
           </div>
@@ -1220,14 +1220,14 @@
           </div>
           <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); width: 100%;">
             <b style="color: var(--primary-950); font-weight: 700; font-size: 0.85rem; display: block; margin-bottom: 3px;">
-              💡 หมายเหตุ: เกณฑ์การแจ้งเตือนระดับสินค้าคงเหลือในสต็อก
+               หมายเหตุ: เกณฑ์การแจ้งเตือนระดับสินค้าคงเหลือในสต็อก
             </b>
             ระบบประเมินจากยอดสินค้าคงเหลือจริงในคลังเพื่อความแม่นยำและไม่แจ้งเตือนเกินจริง:
             <div style="margin-top: 5px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 16px; background: #ffffff; padding: 8px 12px; border-radius: var(--radius-xs); border: 1px solid #e2e8f0;">
-              <div><span style="color: #dc2626; font-weight: 700;">🚨 หมดสต็อก:</span> 0 ชิ้น</div>
-              <div><span style="color: #dc2626; font-weight: 700;">⚠️ วิกฤต:</span> 1 - 5 ชิ้น</div>
-              <div><span style="color: #d97706; font-weight: 700;">🟡 ใกล้หมด:</span> 6 - 10 ชิ้น</div>
-              <div><span style="color: #16a34a; font-weight: 700;">✅ ปกติ:</span> มากกว่า 10 ชิ้น</div>
+              <div><span style="color: #dc2626; font-weight: 700;"> หมดสต็อก:</span> 0 ชิ้น</div>
+              <div><span style="color: #dc2626; font-weight: 700;">วิกฤต:</span> 1 - 5 ชิ้น</div>
+              <div><span style="color: #d97706; font-weight: 700;"> ใกล้หมด:</span> 6 - 10 ชิ้น</div>
+              <div><span style="color: #16a34a; font-weight: 700;">ปกติ:</span> มากกว่า 10 ชิ้น</div>
             </div>
           </div>
         </div>
@@ -1346,7 +1346,7 @@
               <div id="prod-modal-shop-display" style="font-size: 0.84rem; color: var(--primary-700); font-weight: 600; margin-top: 1px;">ร้านค้า: -</div>
             </div>
           </div>
-          <button class="modal-close-btn" onclick="closeModal('modal-add-product')">✕</button>
+          <button class="modal-close-btn" onclick="closeModal('modal-add-product')"></button>
         </div>
         
         <input type="hidden" id="prod-input-sku" value="">
@@ -1458,7 +1458,7 @@
               <span style="font-size: 0.76rem; color: var(--text-muted);">ระบบ PromptPay & QR Payment</span>
             </div>
           </div>
-          <button class="modal-close-btn" onclick="closeModal('modal-pos-qr-payment')">✕</button>
+          <button class="modal-close-btn" onclick="closeModal('modal-pos-qr-payment')"></button>
         </div>
 
         <div style="background: #f8fafc; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); padding: 18px 14px; margin-bottom: 18px;">
@@ -1496,7 +1496,7 @@
               </svg>
               <div style="font-weight: 700; color: var(--primary-900); margin-bottom: 4px;">ยังไม่ได้ตั้งค่ารูป QR Code ของร้านนี้</div>
               <button class="btn btn-primary" style="margin-top: 8px; font-size: 0.82rem; padding: 7px 14px;" onclick="document.getElementById('pos-quick-qr-file-input').click()">
-                📷 เลือกรูป QR Code ตอนนี้
+                 เลือกรูป QR Code ตอนนี้
               </button>
             </div>
           </div>
@@ -1506,14 +1506,14 @@
 
           <div style="display: flex; justify-content: center; margin-top: 10px;">
             <button class="btn btn-subtle" style="font-size: 0.76rem; padding: 4px 10px;" onclick="document.getElementById('pos-quick-qr-file-input').click()">
-              📷 เปลี่ยน/เลือกรูป QR Code ร้านนี้
+               เปลี่ยน/เลือกรูป QR Code ร้านนี้
             </button>
           </div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <button class="btn btn-primary" id="btn-confirm-qr-payment" style="padding: 14px; font-size: 1.05rem; background: linear-gradient(135deg, #059669 0%, #10b981 100%); font-weight: 700;" onclick="confirmQrPayment()">
-            ✅ ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)
+            ลูกค้ายืนยันโอนเงินเรียบร้อย (บันทึกบิล)
           </button>
           <button class="btn btn-subtle" onclick="closeModal('modal-pos-qr-payment')">
             ยกเลิก
@@ -1547,7 +1547,7 @@
               <span style="font-size: 0.78rem; color: var(--text-muted);">ระบบ PromptPay & QR Code ชำระเงิน</span>
             </div>
           </div>
-          <button class="modal-close-btn" onclick="closeModal('modal-import-qr')">✕</button>
+          <button class="modal-close-btn" onclick="closeModal('modal-import-qr')"></button>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 22px;">
@@ -1644,7 +1644,7 @@
                   <polyline points="17 8 12 3 7 8"/>
                   <line x1="12" y1="3" x2="12" y2="15"/>
                 </svg>
-                📁 เลือกรูป QR Code จากเครื่อง (Choose File)
+                 เลือกรูป QR Code จากเครื่อง (Choose File)
               </button>
               <button type="button" class="btn btn-subtle" id="btn-delete-import-qr" style="font-size: 0.84rem; padding: 9px 12px; color: var(--status-danger-text); display: none;" onclick="deleteShopQrFromImportModal()">
                 ลบรูป QR
@@ -1662,7 +1662,7 @@
 
         <div style="display: flex; gap: 12px;">
           <button class="btn btn-subtle" style="flex: 1;" onclick="closeModal('modal-import-qr')">ยกเลิก</button>
-          <button class="btn btn-primary" id="btn-save-import-qr" style="flex: 1;" onclick="submitSaveImportQr()">💾 บันทึกรูป QR Code</button>
+          <button class="btn btn-primary" id="btn-save-import-qr" style="flex: 1;" onclick="submitSaveImportQr()"> บันทึกรูป QR Code</button>
         </div>
       </div>
     </div>
@@ -1738,7 +1738,7 @@
               </div>
             </button>
             <button class="btn btn-subtle" style="padding: 9px 14px; font-size: 0.85rem; background: #334155; color: #f8fafc; border-color: #475569;" onclick="closeModal('modal-report-pdf-viewer')">
-              ✕ ปิด
+               ปิด
             </button>
           </div>
         </div>

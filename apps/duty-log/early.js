@@ -158,7 +158,7 @@
               <span style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85;">จุดเวรประจำการที่ท่านเลือก</span>
               <div style="font-size: 1.25rem; font-weight: 700; margin-top: 2px; display: flex; align-items: center; gap: 8px;">
                 <img src="${slot.imageUrl || (typeof DUTY_STATION_IMAGES !== 'undefined' ? DUTY_STATION_IMAGES.gate_one : '')}" alt="" class="duty-slot-icon-circle duty-slot-icon-circle--active" style="width: 30px; height: 30px;">
-                <span>${slot.name} &nbsp;<span style="font-size: 0.95rem; font-weight: 500; opacity: 0.92;">(🕒 ${slot.time})</span></span>
+                <span>${slot.name} &nbsp;<span style="font-size: 0.95rem; font-weight: 500; opacity: 0.92;">( ${slot.time})</span></span>
               </div>
               <div style="font-size: 0.8rem; opacity: 0.85; margin-top: 2px;">เทียบเวลามาตรฐาน ทร.</div>
             </div>
@@ -204,20 +204,20 @@
         statusUpcoming: 'ยังไม่ถึงเวลา',
         statusExpired: 'หมดเวลาเวรแล้ว',
         statusFull: 'ครบ 3 ท่าน',
-        btnCheckIn: '📝 บันทึกลงเวร',
-        quotaRecorded: '👥 บันทึกแล้ว:',
+        btnCheckIn: 'บันทึกลงเวร',
+        quotaRecorded: ' บันทึกแล้ว:',
         quotaLeft: 'รับได้อีก',
         unitPersons: 'ท่าน',
         kioskFormTitle: 'จุดเวรประจำการที่ท่านเลือก',
         kioskFormSubtitle: 'กรุณากรอกรหัสพนักงาน หรือ เบอร์โทรศัพท์ ตรวจสอบชื่อ และถ่ายภาพประกอบ',
         btnChangeSlot: '‹ เปลี่ยนจุดเวร',
         lblDutyStatus: 'สถานะการปฏิบัติหน้าที่เวร:',
-        statusNormalRadio: '🔘 สถานะปกติ',
-        statusSubRadio: '🔄 สถานะเข้าเวรแทน',
+        statusNormalRadio: ' สถานะปกติ',
+        statusSubRadio: 'สถานะเข้าเวรแทน',
         lblSubFor: 'ระบุว่าปฏิบัติหน้าที่แทนใคร (พิมพ์ค้นหาจากรหัสพนักงาน, เบอร์โทรศัพท์ หรือ ชื่อ):',
         lblSubForHint: '* พิมพ์รหัสพนักงาน, เบอร์โทร หรือชื่อเพื่อนครู',
-        placeholderSubSearch: '🔍 พิมพ์รหัสพนักงาน (เช่น SBS09, SB019, FD002), เบอร์โทร หรือชื่อ-สกุล...',
-        btnSubClear: '✕ ล้าง',
+        placeholderSubSearch: 'พิมพ์รหัสพนักงาน (เช่น SBS09, SB019, FD002), เบอร์โทร หรือชื่อ-สกุล...',
+        btnSubClear: ' ล้าง',
         lblSubForSelected: 'ปฏิบัติหน้าที่แทนบุคลากร:',
         btnSubChange: 'เปลี่ยน',
         lblPhotoReqTitle: 'ข้อกำหนดสำคัญเรื่องการถ่ายภาพ:',
@@ -232,7 +232,7 @@
         placeholderDept: 'ฝ่ายสังกัด',
         lblPhone: 'เบอร์โทรศัพท์ (ห้ามตัดศูนย์)',
         placeholderPhone: 'จะแสดงอัตโนมัติ (เช่น 0877055090)',
-        lblSlotStation: '🔒 จุดประจำการ (ล็อคตามจุดเวร)',
+        lblSlotStation: 'จุดประจำการ (ล็อคตามจุดเวร)',
         lblNotes: 'บันทึกเหตุการณ์เวร (ครูบันทึก):',
         placeholderNotes: 'เช่น ปกติ, มีผู้ปกครองมาติดต่อ, ส่งสิ่งของ หรือเหตุการณ์สำคัญ',
         chipNormal: '+ เหตุการณ์ปกติ',
@@ -248,15 +248,15 @@
         rulesModalSub: 'โรงเรียนสีตบุตรบำรุง • กรุณาอ่านทำความเข้าใจก่อนบันทึกลงเวร',
         rule1Title: '⏰ 1. ช่วงเวลาบันทึก (เปิดตามเวลาเวร):',
         rule1Text: 'ลงเวลาได้เฉพาะในช่วงเวลาเวรของจุดนั้นๆ เท่านั้น (หากยังไม่ถึงเวลาเวร หรือเลยเวลาเวรแล้ว ระบบจะล็อคไม่อนุญาตให้ลงเวร) อ้างอิงเวลามาตรฐานประเทศไทย กรมอุทกศาสตร์ กองทัพเรือ',
-        rule2Title: '👥 2. โควตาประจำจุด (จำกัดจุดละ 3 ท่าน):',
+        rule2Title: ' 2. โควตาประจำจุด (จำกัดจุดละ 3 ท่าน):',
         rule2Text: 'แต่ละจุดประจำการจำกัดคุณครูไม่เกิน 3 ท่าน เมื่อบันทึกครบ 3 ท่านแล้ว ระบบจะปิดรับของจุดนั้นทันที',
         rule3Title: '🆔 3. รหัสพนักงาน หรือ เบอร์โทรศัพท์ (ค้นหาอัตโนมัติ):',
         rule3Text: 'กรอกรหัสพนักงาน (เช่น SBS09, SB019, FD002) หรือ เบอร์โทรศัพท์ ระบบจะดึงชื่อ-สกุล และฝ่ายให้อัตโนมัติใน 0.3 วินาที',
-        rule4Title: '📷 4. ภาพถ่ายสด (สำคัญมาก - กฎระเบียบโรงเรียน):',
+        rule4Title: ' 4. ภาพถ่ายสด (สำคัญมาก - กฎระเบียบโรงเรียน):',
         rule4Text: 'คุณครูต้องถ่ายภาพสดให้ติดตนเองขณะปฏิบัติหน้าที่ ณ จุดประจำการจริง (หากไม่ถ่ายติดตนเองจะถือว่าขาดเวร)',
-        rule5Title: '🔄 5. การเข้าเวรแทน (ระบุชื่อเพื่อนครู):',
+        rule5Title: '5. การเข้าเวรแทน (ระบุชื่อเพื่อนครู):',
         rule5Text: 'หากมาปฏิบัติหน้าที่แทนเพื่อนครู ให้เลือกสถานะ "เข้าเวรแทน" และระบุชื่อเพื่อนครูที่ท่านมาปฏิบัติหน้าที่แทน',
-        btnModalClose: '✅ รับทราบและเข้าใจข้อกำหนด (เข้าสู่การบันทึกเวร)',
+        btnModalClose: 'รับทราบและเข้าใจข้อกำหนด (เข้าสู่การบันทึกเวร)',
         reportCardTitle: 'รายงานเวรประจำเดือน (Monthly Duty Report)',
         reportCardSubtitle: 'แบบบันทึกและสรุปการปฏิบัติหน้าที่เวรประจำเดือน โรงเรียนสีตบุตรบำรุง พร้อมภาพถ่ายสดและระบุวันเวลาประเทศไทย',
         reportRetentionTitle: 'หมายเหตุการจัดเก็บข้อมูลรายงานเวร:',
@@ -264,13 +264,13 @@
         signPreparedLabel: 'ลงชื่อผู้จัดทำรายงาน:',
         signDirectorLabel: 'ลงชื่อผู้อำนวยการโรงเรียน:',
         signClearBtn: 'ล้างลายเซ็น',
-        signHint: '✍️ วาดลายเซ็นที่นี่ (นิ้ว / ปากกา / เมาส์)',
+        signHint: ' วาดลายเซ็นที่นี่ (นิ้ว / ปากกา / เมาส์)',
         signNamePreparedPlaceholder: 'พิมพ์ชื่อ-นามสกุลผู้จัดทำ',
         signNameDirectorPlaceholder: 'พิมพ์ชื่อ-นามสกุลผู้อำนวยการ',
         reportPaperRetentionNote: '* หมายเหตุ: เอกสารรายงานนี้ดึงข้อมูลจากระบบบันทึกเวลาปฏิบัติหน้าที่เวรประจำวัน โรงเรียนสีตบุตรบำรุง ซึ่งมีนโยบายจัดเก็บและแสดงผลข้อมูลย้อนหลัง 3 เดือน',
-        reportLangLabel: '🌐 ภาษาเอกสารรายงาน:',
-        btnReportModeDaily: '📅 รายงานประจำวัน',
-        btnReportModeMonthly: '🗓️ รายงานสรุปประจำเดือน',
+        reportLangLabel: ' ภาษาเอกสารรายงาน:',
+        btnReportModeDaily: 'รายงานประจำวัน',
+        btnReportModeMonthly: ' รายงานสรุปประจำเดือน',
         reportThaiCalendarLabel: 'ปฏิทินไทย:',
         reportDayFilterLabel: 'เลือกวันที่:',
         reportAllDaysOption: 'ทุกวัน (ทั้งเดือน)',
@@ -305,9 +305,9 @@
         btnBackHomeBottom: '‹ กลับสู่หน้าหลักบันทึกเวร',
         btnDeleteRow: 'ลบ',
         btnDeleteRowTitle: 'ลบรายการนี้และรูปภาพใน Drive',
-        livePhotoLabel: '📸 ถ่ายสด',
+        livePhotoLabel: ' ถ่ายสด',
         defaultDutyNotes: 'เหตุการณ์ปกติ',
-        loadingReportText: '⏳ กำลังดึงข้อมูลรายงานเวรประจำเดือน กรุณารอสักครู่...',
+        loadingReportText: 'กำลังดึงข้อมูลรายงานเวรประจำเดือน กรุณารอสักครู่...',
         modalCancel: 'ยกเลิก',
         modalConfirm: 'ยืนยันดำเนินการ'
       },
@@ -328,20 +328,20 @@
         statusUpcoming: '尚未开放',
         statusExpired: '打卡已截止',
         statusFull: '已满额 (3人)',
-        btnCheckIn: '📝 登记值班',
-        quotaRecorded: '👥 已打卡:',
+        btnCheckIn: '登记值班',
+        quotaRecorded: ' 已打卡:',
         quotaLeft: '剩余名额',
         unitPersons: '人',
         kioskFormTitle: '您所选择的值班岗位',
         kioskFormSubtitle: '请输入教师工号或手机号，核对姓名并拍摄现场执勤照片',
         btnChangeSlot: '‹ 更改岗位',
         lblDutyStatus: '值班出勤状态:',
-        statusNormalRadio: '🔘 正常执勤',
-        statusSubRadio: '🔄 代他人值班',
+        statusNormalRadio: ' 正常执勤',
+        statusSubRadio: '代他人值班',
         lblSubFor: '注明代班对象（输入教师工号、手机号或姓名搜索）:',
         lblSubForHint: '* 请输入工号、手机号或教师姓名',
-        placeholderSubSearch: '🔍 输入工号 (如 SBS09, SB019, FD002)、手机号或姓名...',
-        btnSubClear: '✕ 清除',
+        placeholderSubSearch: '输入工号 (如 SBS09, SB019, FD002)、手机号或姓名...',
+        btnSubClear: ' 清除',
         lblSubForSelected: '代班执勤对象:',
         btnSubChange: '更改',
         lblPhotoReqTitle: '照片拍照重要要求:',
@@ -356,7 +356,7 @@
         placeholderDept: '所属部门',
         lblPhone: '联络电话（保留首位0）',
         placeholderPhone: '自动显示 (如 0877055090)',
-        lblSlotStation: '🔒 值班岗位 (按所选岗位锁定)',
+        lblSlotStation: '值班岗位 (按所选岗位锁定)',
         lblNotes: '执勤事件记录（教师填写）:',
         placeholderNotes: '如：一切正常、有家长来校、接收物品或重要事件',
         chipNormal: '+ 一切正常',
@@ -372,15 +372,15 @@
         rulesModalSub: '喜达武学校 • 请在打卡前仔细阅读以下要求',
         rule1Title: '⏰ 1. 打卡时间段（按值班时间开放）:',
         rule1Text: '仅能在该岗位的具体值班时间段内进行打卡（若未到时间或已超时，系统将自动锁定禁止打卡），时间依据泰国海军水文局标准时间校准。',
-        rule2Title: '👥 2. 岗位配额（每处限额 3 人）:',
+        rule2Title: ' 2. 岗位配额（每处限额 3 人）:',
         rule2Text: '每个值班岗位限制执勤教师不超过 3 人，打卡满 3 人后系统将立即截止该岗位的打卡。',
         rule3Title: '🆔 3. 教师工号或手机号（自动检索）:',
         rule3Text: '输入工号（如 SBS09, SB019, FD002）或手机号，系统将在 0.3 秒内自动检索出教师姓名与所属部门。',
-        rule4Title: '📷 4. 现场实拍照片（极其重要 - 学校纪律）:',
+        rule4Title: ' 4. 现场实拍照片（极其重要 - 学校纪律）:',
         rule4Text: '教师打卡必须现场自拍且本人入镜，背景为真实执勤岗位（未按要求拍到本人者一律视作缺勤处理）。',
-        rule5Title: '🔄 5. 代班考勤（注明被代班教师）:',
+        rule5Title: '5. 代班考勤（注明被代班教师）:',
         rule5Text: '若代表其他教师值班，请勾选“代他人值班”状态，并搜索选择您所代班的教师姓名。',
-        btnModalClose: '✅ 我已知晓并进入系统',
+        btnModalClose: '我已知晓并进入系统',
         reportCardTitle: '月度值班考勤报表 (Monthly Duty Report)',
         reportCardSubtitle: '喜达武学校教师每月值班出勤汇总报表，附现场实拍照及泰国标准时间',
         reportRetentionTitle: '值班考勤数据存储说明:',
@@ -388,13 +388,13 @@
         signPreparedLabel: '制表人签名:',
         signDirectorLabel: '校长签名:',
         signClearBtn: '清除签名',
-        signHint: '✍️ 请在此处签名 (手指 / 触控笔 / 鼠标)',
+        signHint: ' 请在此处签名 (手指 / 触控笔 / 鼠标)',
         signNamePreparedPlaceholder: '输入制表人姓名',
         signNameDirectorPlaceholder: '输入校长姓名',
         reportPaperRetentionNote: '* 备注：此考勤报表由喜达武学校教师日常值班系统生成，系统依据校规设定保留近 3 个月的考勤档案记录。',
-        reportLangLabel: '🌐 报表语言选择:',
-        btnReportModeDaily: '📅 每日值班报表',
-        btnReportModeMonthly: '🗓️ 月度汇总报表',
+        reportLangLabel: ' 报表语言选择:',
+        btnReportModeDaily: '每日值班报表',
+        btnReportModeMonthly: ' 月度汇总报表',
         reportThaiCalendarLabel: '日历筛选:',
         reportDayFilterLabel: '选择日期:',
         reportAllDaysOption: '全天 (整个月)',
@@ -429,9 +429,9 @@
         btnBackHomeBottom: '‹ 返回值班打卡首页',
         btnDeleteRow: '删除',
         btnDeleteRowTitle: '从云端硬盘删除此条目与照片',
-        livePhotoLabel: '📸 现场实拍',
+        livePhotoLabel: ' 现场实拍',
         defaultDutyNotes: '执勤情况良好，一切正常',
-        loadingReportText: '⏳ 正在获取月度值班考勤数据，请稍候...',
+        loadingReportText: '正在获取月度值班考勤数据，请稍候...',
         modalCancel: '取消',
         modalConfirm: '确认执行'
       },
@@ -452,20 +452,20 @@
         statusUpcoming: 'Upcoming',
         statusExpired: 'Expired',
         statusFull: 'Full (3 Staff)',
-        btnCheckIn: '📝 Check-In Duty',
-        quotaRecorded: '👥 Checked-in:',
+        btnCheckIn: 'Check-In Duty',
+        quotaRecorded: ' Checked-in:',
         quotaLeft: 'Available',
         unitPersons: 'staff',
         kioskFormTitle: 'Selected Duty Station',
         kioskFormSubtitle: 'Please enter Staff ID or Phone Number, verify name, and capture photo',
         btnChangeSlot: '‹ Change Station',
         lblDutyStatus: 'Duty Attendance Status:',
-        statusNormalRadio: '🔘 Regular Duty',
-        statusSubRadio: '🔄 Substitute Duty',
+        statusNormalRadio: ' Regular Duty',
+        statusSubRadio: 'Substitute Duty',
         lblSubFor: 'Specify Covered Teacher (Search by Staff ID, Phone, or Name):',
         lblSubForHint: '* Type Staff ID, Phone, or Teacher Name',
-        placeholderSubSearch: '🔍 Type Staff ID (e.g. SBS09, SB019, FD002), phone, or name...',
-        btnSubClear: '✕ Clear',
+        placeholderSubSearch: 'Type Staff ID (e.g. SBS09, SB019, FD002), phone, or name...',
+        btnSubClear: ' Clear',
         lblSubForSelected: 'Covering Duty For:',
         btnSubChange: 'Change',
         lblPhotoReqTitle: 'Important Photo Verification Requirement:',
@@ -480,7 +480,7 @@
         placeholderDept: 'Department',
         lblPhone: 'Phone Number',
         placeholderPhone: 'Auto-populated (e.g. 0877055090)',
-        lblSlotStation: '🔒 Duty Station (Locked to selected station)',
+        lblSlotStation: 'Duty Station (Locked to selected station)',
         lblNotes: 'Duty Incident Notes (Teacher Log):',
         placeholderNotes: 'e.g., Normal, parents visited, delivery received, or incidents',
         chipNormal: '+ Normal',
@@ -496,15 +496,15 @@
         rulesModalSub: 'Sitabutr Bumrung School • Please read carefully before check-in',
         rule1Title: '⏰ 1. Check-In Window (Open per shift schedule):',
         rule1Text: 'Check-in is permitted only during the designated station hours (before or after shift hours, check-in is locked). Calibrated with Royal Thai Navy standard time.',
-        rule2Title: '👥 2. Station Quota (Limited to 3 staff per station):',
+        rule2Title: ' 2. Station Quota (Limited to 3 staff per station):',
         rule2Text: 'Each duty station is limited to a maximum of 3 teachers. Once 3 entries are submitted, check-in for that station closes immediately.',
         rule3Title: '🆔 3. Staff ID or Phone (Instant Lookup):',
         rule3Text: 'Enter Staff ID (e.g. SBS09, SB019, FD002) or phone number; system auto-fills your name and department in 0.3 seconds.',
-        rule4Title: '📷 4. Live Photo (Strict School Policy):',
+        rule4Title: ' 4. Live Photo (Strict School Policy):',
         rule4Text: 'Teachers must capture a live photo clearly showing themselves on duty at the actual station (failure to include self counts as absent).',
-        rule5Title: '🔄 5. Substitute Duty (Identify covered teacher):',
+        rule5Title: '5. Substitute Duty (Identify covered teacher):',
         rule5Text: 'If substituting for a colleague, select "Substitute Duty" and search for the teacher you are covering for.',
-        btnModalClose: '✅ I Understand & Continue',
+        btnModalClose: 'I Understand & Continue',
         reportCardTitle: 'Monthly Duty Report',
         reportCardSubtitle: 'Monthly duty attendance summary for Sitabutr Bumrung School with live photos and standard timestamps',
         reportRetentionTitle: 'Duty Attendance Data Retention Policy:',
@@ -512,13 +512,13 @@
         signPreparedLabel: 'Prepared by (Signature):',
         signDirectorLabel: 'School Director (Signature):',
         signClearBtn: 'Clear Signature',
-        signHint: '✍️ Sign here (Touch / Stylus / Mouse)',
+        signHint: ' Sign here (Touch / Stylus / Mouse)',
         signNamePreparedPlaceholder: 'Enter preparer name',
         signNameDirectorPlaceholder: 'Enter director name',
         reportPaperRetentionNote: '* Note: This duty report is generated by the Daily Duty Attendance System of Sitabutr Bumrung School, which maintains a 3-month rolling archive policy.',
-        reportLangLabel: '🌐 Report Language:',
-        btnReportModeDaily: '📅 Daily Duty Report',
-        btnReportModeMonthly: '🗓️ Monthly Summary Report',
+        reportLangLabel: ' Report Language:',
+        btnReportModeDaily: 'Daily Duty Report',
+        btnReportModeMonthly: ' Monthly Summary Report',
         reportThaiCalendarLabel: 'Calendar:',
         reportDayFilterLabel: 'Select Date:',
         reportAllDaysOption: 'All Days (Full Month)',
@@ -553,9 +553,9 @@
         btnBackHomeBottom: '‹ Back to Main Duty Page',
         btnDeleteRow: 'Delete',
         btnDeleteRowTitle: 'Delete this record and photo from Google Drive',
-        livePhotoLabel: '📸 Live Photo',
+        livePhotoLabel: ' Live Photo',
         defaultDutyNotes: 'All duties performed normally and properly',
-        loadingReportText: '⏳ Loading monthly duty attendance report data, please wait...',
+        loadingReportText: 'Loading monthly duty attendance report data, please wait...',
         modalCancel: 'Cancel',
         modalConfirm: 'Confirm Action'
       }
@@ -867,7 +867,7 @@
             banner.innerHTML = '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">' +
               '<div>' +
                 '<span style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85;">' + (dict.kioskFormTitle || 'จุดเวรประจำการที่ท่านเลือก') + '</span>' +
-                '<div style="font-size: 1.25rem; font-weight: 700; margin-top: 2px;">📍 ' + escapeHtml(slotName) + ' &nbsp;<span style="font-size: 0.95rem; font-weight: 500; opacity: 0.92;">(🕒 ' + escapeHtml(slotTime) + ')</span></div>' +
+                '<div style="font-size: 1.25rem; font-weight: 700; margin-top: 2px;"> ' + escapeHtml(slotName) + ' &nbsp;<span style="font-size: 0.95rem; font-weight: 500; opacity: 0.92;">( ' + escapeHtml(slotTime) + ')</span></div>' +
                 '<div style="font-size: 0.8rem; opacity: 0.85; margin-top: 2px;">' + (dict.quotaRecorded || 'บันทึกแล้ว') + ' ' + (slot.currentCount || 0) + '/' + slot.maxStaff + ' ' + (dict.unitPersons || 'ท่าน') + ' • ' + (dict.navyTimeLabel || 'เวลามาตรฐาน ทร.') + '</div>' +
               '</div>' +
               '<button type="button" class="duty-btn duty-btn--outline" onclick="backToSlotSelection()" style="padding: 6px 14px; font-size: 0.85rem; background: rgba(255,255,255,0.92); min-height: 36px; color: #0F172A;">' +
@@ -988,7 +988,7 @@
       if (elPhone) elPhone.placeholder = dict.placeholderPhone;
 
       var lblShift = document.querySelector('label[for="kioskDutyShift"]');
-      if (lblShift) lblShift.innerText = dict.lblSlotStation || '🔒 จุดประจำการ (ล็อคตามจุดเวร)';
+      if (lblShift) lblShift.innerText = dict.lblSlotStation || 'จุดประจำการ (ล็อคตามจุดเวร)';
       var kioskShift = document.getElementById('kioskDutyShift');
       if (kioskShift) {
         var canonical = kioskShift.getAttribute('data-canonical-name') || kioskShift.value;
@@ -1005,9 +1005,9 @@
       var elDutyHeading = document.getElementById('lblDutyStatusHeading');
       if (elDutyHeading) elDutyHeading.innerText = dict.lblDutyStatus || 'สถานะการปฏิบัติหน้าที่เวร:';
       var elNormalRadio = document.querySelector('#labelDutyNormal span');
-      if (elNormalRadio) elNormalRadio.innerText = dict.statusNormalRadio || '🔘 สถานะปกติ';
+      if (elNormalRadio) elNormalRadio.innerText = dict.statusNormalRadio || ' สถานะปกติ';
       var elSubRadio = document.querySelector('#labelDutySub span');
-      if (elSubRadio) elSubRadio.innerText = dict.statusSubRadio || '🔄 สถานะเข้าเวรแทน';
+      if (elSubRadio) elSubRadio.innerText = dict.statusSubRadio || 'สถานะเข้าเวรแทน';
 
       // 8. Substitute Search & Requirements
       var elSubForTitle = document.getElementById('lblSubForTitle');
@@ -1017,7 +1017,7 @@
       var elSubSearch = document.getElementById('kioskSubstituteSearch');
       if (elSubSearch) elSubSearch.placeholder = dict.placeholderSubSearch;
       var elSubClear = document.getElementById('btnSubstituteClear');
-      if (elSubClear) elSubClear.innerText = dict.btnSubClear || '✕ ล้าง';
+      if (elSubClear) elSubClear.innerText = dict.btnSubClear || ' ล้าง';
       var elSubSelectedText = document.getElementById('lblSubForSelectedText');
       if (elSubSelectedText) elSubSelectedText.innerText = dict.lblSubForSelected || 'ปฏิบัติหน้าที่แทนบุคลากร:';
       var elSubChange = document.getElementById('btnSubstituteChange');
@@ -1095,9 +1095,9 @@
 
       // Calendar & Filter Toolbar
       const elModeDaily = document.getElementById('btnReportModeDailyText');
-      if (elModeDaily) elModeDaily.innerText = dict.btnReportModeDaily || '📅 รายงานประจำวัน';
+      if (elModeDaily) elModeDaily.innerText = dict.btnReportModeDaily || 'รายงานประจำวัน';
       const elModeMonthly = document.getElementById('btnReportModeMonthlyText');
-      if (elModeMonthly) elModeMonthly.innerText = dict.btnReportModeMonthly || '🗓️ รายงานสรุปประจำเดือน';
+      if (elModeMonthly) elModeMonthly.innerText = dict.btnReportModeMonthly || ' รายงานสรุปประจำเดือน';
 
       const elRepCalLabel = document.getElementById('repCalendarLabel');
       if (elRepCalLabel) elRepCalLabel.innerText = dict.reportThaiCalendarLabel || 'ปฏิทินไทย:';
@@ -1175,9 +1175,9 @@
       const elClearDir = document.getElementById('btnSignClearDirectorText');
       if (elClearDir) elClearDir.innerText = dict.signClearBtn || 'ล้างลายเซ็น';
       const elHintPrep = document.getElementById('hintSignPrepared');
-      if (elHintPrep) elHintPrep.innerText = dict.signHint || '✍️ วาดลายเซ็นที่นี่ (นิ้ว / ปากกา / เมาส์)';
+      if (elHintPrep) elHintPrep.innerText = dict.signHint || ' วาดลายเซ็นที่นี่ (นิ้ว / ปากกา / เมาส์)';
       const elHintDir = document.getElementById('hintSignDirector');
-      if (elHintDir) elHintDir.innerText = dict.signHint || '✍️ วาดลายเซ็นที่นี่ (นิ้ว / ปากกา / เมาส์)';
+      if (elHintDir) elHintDir.innerText = dict.signHint || ' วาดลายเซ็นที่นี่ (นิ้ว / ปากกา / เมาส์)';
       const elNamePrep = document.getElementById('signNamePrepared');
       if (elNamePrep) elNamePrep.placeholder = dict.signNamePreparedPlaceholder || 'พิมพ์ชื่อ-นามสกุลผู้จัดทำ';
       const elNameDir = document.getElementById('signNameDirector');

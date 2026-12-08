@@ -325,7 +325,7 @@
                 <i class="bi bi-grid-3x3-gap-fill text-primary"></i> รายงานคะแนนสอบภาพรวม (Admin)
               </h5>
               <div class="d-flex gap-2 align-items-center flex-wrap">
-                <input type="text" id="admin-search-student" class="form-control form-control-sm rounded-xl bg-light border-0 text-dark font-medium" style="min-width: 170px; max-width: 220px;" placeholder="🔍 ค้นหารหัสนักเรียน / ชื่อ..." oninput="filterAdminReport()">
+                <input type="text" id="admin-search-student" class="form-control form-control-sm rounded-xl bg-light border-0 text-dark font-medium" style="min-width: 170px; max-width: 220px;" placeholder="ค้นหารหัสนักเรียน / ชื่อ..." oninput="filterAdminReport()">
                 <select id="admin-filter-subj" class="form-select form-select-sm rounded-xl bg-light border-0 text-dark font-medium" style="min-width: 130px;" onchange="filterAdminReport()"><option value="ALL">ทุกวิชา</option></select>
                 <select id="admin-filter-room" class="form-select form-select-sm rounded-xl bg-light border-0 text-dark font-medium" style="min-width: 110px;" onchange="filterAdminReport()"><option value="ALL">ทุกห้อง</option></select>
                 <button class="btn btn-sm btn-outline-danger px-3 border-0 bg-light text-danger rounded-xl fw-semibold" onclick="printAdminReportToPDF()"><i class="bi bi-filetype-pdf"></i> PDF</button>
@@ -626,7 +626,7 @@
               </div>
               <div class="d-flex align-items-center gap-2">
                 <span id="auto-save-indicator" class="badge bg-success bg-opacity-75 text-white px-3 py-1.5 rounded-pill small" style="opacity: 0; transform: translateY(-4px); transition: opacity 0.3s ease, transform 0.3s ease;">
-                  <i class="bi bi-cloud-check-fill me-1"></i> บันทึกอัตโนมัติแล้ว ✓
+                  <i class="bi bi-cloud-check-fill me-1"></i> บันทึกอัตโนมัติแล้ว 
                 </span>
               </div>
             </div>
@@ -887,21 +887,21 @@
         <button type="button" class="btn btn-sm fw-bold px-3" style="background: #1e293b; color: #ffffff; border: 1px solid #475569;" onclick="zoomExamLightbox(-0.5)" title="ย่อรูป"><i class="bi bi-dash-lg"></i></button>
         <button type="button" class="btn btn-sm fw-bold px-3" style="background: #1e293b; color: #ffffff; border: 1px solid #475569;" onclick="zoomExamLightbox(0.5)" title="ขยายรูป"><i class="bi bi-plus-lg"></i></button>
         <button type="button" class="btn btn-sm fw-semibold px-3" style="background: #1e293b; color: #ffffff; border: 1px solid #475569;" onclick="resetExamLightbox()">100%</button>
-        <button type="button" id="btn-close-exam-lightbox" class="btn btn-sm fw-bold px-3" style="background: #dc2626; color: #ffffff; border: none;" onclick="closeExamImageLightbox()">✕ ปิด</button>
+        <button type="button" id="btn-close-exam-lightbox" class="btn btn-sm fw-bold px-3" style="background: #dc2626; color: #ffffff; border: none;" onclick="closeExamImageLightbox()"> ปิด</button>
       </div>
     </div>
     <div id="exam-lb-stage" class="lightbox-stage">
       <img id="exam-lightbox-img" src="" alt="รูปภาพข้อสอบแบบขยาย" draggable="false">
     </div>
     <div class="lightbox-footer-hint">
-      ลากเพื่อเลื่อนดูรายละเอียด • ใช้ล้อเมาส์หรือสองนิ้วถ่างเพื่อซูม (กดปุ่ม "✕ ปิด" หรือแตะพื้นหลังเพื่อปิด — หลีกเลี่ยงการกด Esc)
+      ลากเพื่อเลื่อนดูรายละเอียด • ใช้ล้อเมาส์หรือสองนิ้วถ่างเพื่อซูม (กดปุ่ม " ปิด" หรือแตะพื้นหลังเพื่อปิด — หลีกเลี่ยงการกด Esc)
     </div>
   </div>
 
   <!-- Smart Anti-Cheat Focus Guard Overlay (Click/Tap Anywhere to Auto-Resume Fullscreen) -->
   <div id="exam-focus-guard-overlay" role="dialog" aria-modal="true" aria-labelledby="focus-guard-title">
     <div class="focus-guard-card">
-      <div class="fs-1 mb-2">🛡️</div>
+      <div class="fs-1 mb-2"></div>
       <h4 id="focus-guard-title" class="fw-bold mb-2" style="color: #0f172a;">หน้าจอสอบหลุดโฟกัสชั่วคราว</h4>
       <p id="focus-guard-reason" class="small mb-2" style="color: #334155;">ระบบตรวจพบการหลุดออกจากหน้าจอเต็ม (เช่น การแจ้งเตือนจากโปรแกรมอื่น)</p>
       <div class="focus-guard-countdown" id="focus-guard-timer">5</div>

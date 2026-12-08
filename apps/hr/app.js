@@ -1,4 +1,4 @@
-// 🌟 ฟังก์ชันแปลง Date เป็น วัน/เดือน/ปี พ.ศ. (Thai Buddhist Era dd/mm/yyyy) สำหรับใช้งานทุกโมดูล
+//  ฟังก์ชันแปลง Date เป็น วัน/เดือน/ปี พ.ศ. (Thai Buddhist Era dd/mm/yyyy) สำหรับใช้งานทุกโมดูล
 function toThaiBEString(date) {
   if (!date) return '';
   if (typeof date === 'string') {
@@ -20,7 +20,7 @@ const STB_I18N = {
   th: {
     form_main_title: 'แบบฟอร์มรับสมัครงานออนไลน์ (โรงเรียนสีตบุตรบำรุง)',
     back_home: 'กลับหน้าหลัก',
-    guidance_title: '📌 คำแนะนำ: ระบบการกำหนดรหัสพนักงานอัตโนมัติ (Auto Staff ID)',
+    guidance_title: 'คำแนะนำ: ระบบการกำหนดรหัสพนักงานอัตโนมัติ (Auto Staff ID)',
     guidance_oca_title: '1. Oriental Culture Academy',
     guidance_oca_desc: 'ขึ้นต้นด้วย <strong class="font-mono text-sky-800">OCA</strong> ตามด้วยตัวเลข 5 หลัก เช่น <code class="bg-sky-50 text-sky-800 px-1 py-0.5 rounded font-mono font-bold">OCA00001</code>',
     guidance_k_title: '2. ชมรมนักร้องส่งเสริมศิลปิน',
@@ -81,7 +81,7 @@ const STB_I18N = {
   en: {
     form_main_title: 'Online Job Application Form (Sitabutr Bamrung School)',
     back_home: 'Back to Home',
-    guidance_title: '📌 Guidance: Automatic Staff ID Numbering System (Auto Staff ID)',
+    guidance_title: 'Guidance: Automatic Staff ID Numbering System (Auto Staff ID)',
     guidance_oca_title: '1. Oriental Culture Academy',
     guidance_oca_desc: 'Prefix <strong class="font-mono text-sky-800">OCA</strong> followed by 5 digits (e.g. <code class="bg-sky-50 text-sky-800 px-1 py-0.5 rounded font-mono font-bold">OCA00001</code>)',
     guidance_k_title: '2. Artist Promotion Choir Club',
@@ -142,7 +142,7 @@ const STB_I18N = {
   zh: {
     form_main_title: '在线求职招聘申请表（色打越明中学校）',
     back_home: '返回首页',
-    guidance_title: '📌 指南：教职员工自动编号规则 (Auto Staff ID)',
+    guidance_title: '指南：教职员工自动编号规则 (Auto Staff ID)',
     guidance_oca_title: '1. 东方文化书院 (OCA)',
     guidance_oca_desc: '以 <strong class="font-mono text-sky-800">OCA</strong> 开头，后接 5 位数字，例如 <code class="bg-sky-50 text-sky-800 px-1 py-0.5 rounded font-mono font-bold">OCA00001</code>',
     guidance_k_title: '2. 艺术促进合唱俱乐部',
@@ -379,7 +379,7 @@ function getDeptDisplayName(deptName, lang) {
     }
   }
 
-  // 3. 🌟 Intelligent Keyword / Substring Fallback Engine (ครอบคลุมทุกคำย่อ / ตำแหน่งที่มาจากชีต)
+  // 3.  Intelligent Keyword / Substring Fallback Engine (ครอบคลุมทุกคำย่อ / ตำแหน่งที่มาจากชีต)
   const isEn = (lang === 'en');
   if (d.includes('Oriental') || d.includes('OCA')) {
     return isEn ? 'Oriental Culture Academy (ID: OCA00001)' : '东方文化书院 (编号: OCA00001)';
@@ -472,7 +472,7 @@ function getDeptDisplayName(deptName, lang) {
   return d;
 }
 
-// 🛡️ DOM XSS Sanitizer Utility
+//  DOM XSS Sanitizer Utility
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -483,7 +483,7 @@ function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-// 🛡️ Safe Storage Wrapper (Handles Sandboxed Iframes & Blocked Storage with In-Memory Fallback)
+//  Safe Storage Wrapper (Handles Sandboxed Iframes & Blocked Storage with In-Memory Fallback)
 const SafeStorage = {
   memory: {},
   getItem: function(key) {
@@ -567,7 +567,7 @@ const STB_APP = {
       this.loadDashboard();
       this.initThaiDatePickers();
       
-      // ⚡ Smart Visibility Polling (Pause when inactive tab to save quota, resume immediately when active)
+      //  Smart Visibility Polling (Pause when inactive tab to save quota, resume immediately when active)
       document.addEventListener('visibilitychange', () => {
         this.isSyncPaused = document.hidden;
         if (!this.isSyncPaused) {
@@ -575,14 +575,14 @@ const STB_APP = {
         }
       });
 
-      // ⚡ Real-Time Auto Polling (Every 6 seconds)
+      //  Real-Time Auto Polling (Every 6 seconds)
       setInterval(() => {
         if (!this.isSyncPaused) {
           this.backgroundSync();
         }
       }, 6000);
 
-      // ⚡ Multi-Tab Real-time BroadcastChannel & Storage Event
+      //  Multi-Tab Real-time BroadcastChannel & Storage Event
       if (typeof window !== 'undefined') {
         if (typeof window.BroadcastChannel !== 'undefined') {
           try {
@@ -757,7 +757,7 @@ const STB_APP = {
       }
     }
 
-    // 🌟 สลับภาษาสำหรับหัวตารางและข้อความกลุ่มงาน / ฝ่าย
+    //  สลับภาษาสำหรับหัวตารางและข้อความกลุ่มงาน / ฝ่าย
     setText('stb-txt-filter-dept-label', (lang === 'en') ? 'Department / Division:' : ((lang === 'zh') ? '所属部门 / 教研组:' : 'กลุ่มงาน / ฝ่าย:'));
     setText('stb-th-dept', (lang === 'en') ? 'Department / Division' : ((lang === 'zh') ? '所属部门 / 教研组' : 'กลุ่มงาน / ฝ่าย'));
     setText('stb-th-alert-dept', (lang === 'en') ? 'Position / Department' : ((lang === 'zh') ? '职位 / 所属部门' : 'ตำแหน่ง / ฝ่าย'));
@@ -765,7 +765,7 @@ const STB_APP = {
     setPh('stb-form-dept', (lang === 'en') ? 'Department / Division' : ((lang === 'zh') ? '所属部门 / 教研组' : 'กลุ่มงาน / ฝ่าย'));
     setText('stb-txt-modal-sec1', (lang === 'en') ? '1. Position & Department Info' : ((lang === 'zh') ? '1. 职位与部门信息' : '1. ข้อมูลตำแหน่งและกลุ่มงาน'));
 
-    // 🌟 สลับภาษาสำหรับช่องใบประกอบวิชาชีพในแบบฟอร์ม
+    //  สลับภาษาสำหรับช่องใบประกอบวิชาชีพในแบบฟอร์ม
     setText('stb-lbl-app-license-no', (lang === 'en') ? 'License Number' : ((lang === 'zh') ? '教师资格证号' : 'เลขที่ใบอนุญาต'));
     setText('stb-lbl-app-license-issue', (lang === 'en') ? 'Issue Date' : ((lang === 'zh') ? '签发日期' : 'วันออกใบอนุญาต'));
     setText('stb-lbl-app-license-expire', (lang === 'en') ? 'Expiration Date' : ((lang === 'zh') ? '到期日期' : 'วันหมดอายุ'));
@@ -773,16 +773,16 @@ const STB_APP = {
     setPh('stb-app-license-issue-date', (lang === 'en') ? 'DD/MM/YYYY' : ((lang === 'zh') ? '日/月/年' : 'วว/ดด/ปปปป'));
     setPh('stb-app-license-expire-date', (lang === 'en') ? 'DD/MM/YYYY' : ((lang === 'zh') ? '日/月/年' : 'วว/ดด/ปปปป'));
 
-    // 🌟 สลับภาษาสำหรับตัวเลือกกลุ่มงาน / ฝ่าย และกลุ่มสาระ ทันที
+    //  สลับภาษาสำหรับตัวเลือกกลุ่มงาน / ฝ่าย และกลุ่มสาระ ทันที
     this.updateDeptSelects(this.cachedDepartments);
     this.updatePositionAndSubjectSelects(this.cachedPositions);
 
-    // 🌟 หากตารางบุคลากรเปิดอยู่ ให้รีเฟรชตารางเพื่ออัปเดตภาษาของกลุ่มงาน/ฝ่ายทันที
+    //  หากตารางบุคลากรเปิดอยู่ ให้รีเฟรชตารางเพื่ออัปเดตภาษาของกลุ่มงาน/ฝ่ายทันที
     if (this.currentStaffList && this.currentStaffList.length > 0) {
       this.renderStaffTable(this.currentStaffList);
     }
 
-    // 🌟 สลับภาษาของปฏิทิน Flatpickr ให้ตรงตามภาษาที่เลือกทันที
+    //  สลับภาษาของปฏิทิน Flatpickr ให้ตรงตามภาษาที่เลือกทันที
     this.initThaiDatePickers(true);
   },
 
@@ -794,7 +794,7 @@ const STB_APP = {
       }
       const file = input.files[0];
 
-      // 🌟 หากเป็นรูปภาพ ให้บีบอัดขนาดภาพฝั่งเบราว์เซอร์อัตโนมัติ (ลดขนาดจาก 8-10MB เหลือ ~300KB)
+      //  หากเป็นรูปภาพ ให้บีบอัดขนาดภาพฝั่งเบราว์เซอร์อัตโนมัติ (ลดขนาดจาก 8-10MB เหลือ ~300KB)
       // ป้องกัน google.script.run เกินขีดจำกัดขนาด Payload และช่วยให้อัปโหลดเข้า Google Drive ได้เร็ว 100%
       if (file.type && file.type.startsWith('image/')) {
         const reader = new FileReader();
@@ -864,7 +864,7 @@ const STB_APP = {
     });
   },
 
-  // 🌟 ระบบปฏิทินภาษาไทย Flatpickr (บังคับลำดับ วัน / เดือน / ปี พ.ศ. เสมอ 100% ทุกเครื่อง)
+  //  ระบบปฏิทินภาษาไทย Flatpickr (บังคับลำดับ วัน / เดือน / ปี พ.ศ. เสมอ 100% ทุกเครื่อง)
   initThaiDatePickers: function(forceReinit = false) {
     if (typeof flatpickr === 'undefined') return;
 
@@ -1227,7 +1227,7 @@ const STB_APP = {
           }
         }
         
-        // 🌟 If currently in staff view and modal is NOT open, silently refresh staff list
+        //  If currently in staff view and modal is NOT open, silently refresh staff list
         if (this.currentView === 'staff' && !this.currentEditingStaffId) {
           this.loadStaff(this.currentPage, true, onComplete);
         } else {
@@ -1299,7 +1299,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 ดึงข้อมูลตำแหน่งและกลุ่มสาระจากฐานข้อมูลมาแสดงในตัวเลือกกลุ่มสาระ (Dropdown)
+  //  ดึงข้อมูลตำแหน่งและกลุ่มสาระจากฐานข้อมูลมาแสดงในตัวเลือกกลุ่มสาระ (Dropdown)
   updatePositionAndSubjectSelects: function(positions) {
     if (!positions || positions.length === 0) {
       positions = [
@@ -1467,7 +1467,7 @@ const STB_APP = {
     const btnSubmit = document.getElementById('stb-btn-submit-app');
     const consentCheck = document.getElementById('stb-app-consent-check');
 
-    // 🛡️ บังคับติ๊กยินยอม PDPA ก่อน จึงจะบันทึกข้อมูลได้
+    //  บังคับติ๊กยินยอม PDPA ก่อน จึงจะบันทึกข้อมูลได้
     if (!consentCheck || !consentCheck.checked) {
       this.showToast('กรุณาทำเครื่องหมายถูกที่ช่อง "การยินยอมให้เปิดเผยข้อมูล (PDPA)" ก่อนส่งใบสมัครงาน', false, 'แจ้งเตือนข้อกำหนด PDPA');
       const pdpaBox = consentCheck?.closest('div');
@@ -1492,7 +1492,7 @@ const STB_APP = {
       }
     };
 
-    // ⚡ ประมวลผลและแปลงไฟล์แนบทั้งหมดแบบขนาน (Parallel Processing) เพื่อลดเวลาทำงานลงสูงสุด 80%
+    //  ประมวลผลและแปลงไฟล์แนบทั้งหมดแบบขนาน (Parallel Processing) เพื่อลดเวลาทำงานลงสูงสุด 80%
     const [
       photoFile,
       houseRegFile,
@@ -1587,7 +1587,7 @@ const STB_APP = {
       otherDocFile
     };
 
-    // ⚡ 45-Second Client Request Timeout Protection
+    //  45-Second Client Request Timeout Protection
     const requestTimeout = setTimeout(() => {
       resetSubmitBtn();
       this.showToast('การส่งข้อมูลใช้เวลานานเกินไป กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง', false, 'แจ้งเตือน Timeout');
@@ -1635,7 +1635,7 @@ const STB_APP = {
     const table = document.getElementById('stb-staff-table');
     const colCount = table ? (table.querySelectorAll('thead th').length || 7) : 7;
     
-    // 🌟 แสดงสถานะโหลดเฉพาะเมื่อไม่ได้เป็นการซิงค์เบื้องหลัง (ป้องกันหน้าจอกระพริบ)
+    //  แสดงสถานะโหลดเฉพาะเมื่อไม่ได้เป็นการซิงค์เบื้องหลัง (ป้องกันหน้าจอกระพริบ)
     if (!silent && tbody) {
       tbody.innerHTML = '<tr><td colspan="' + colCount + '" class="text-center py-10 text-slate-400"><i class="fa-solid fa-spinner animate-spin text-blue-600 mr-2"></i>กำลังค้นหาข้อมูล...</td></tr>';
     }
@@ -1670,7 +1670,7 @@ const STB_APP = {
           this.updateRealtimeSyncDisplay();
           this.updateLicenseStats(res.data);
 
-          // 🌟 ตรวจสอบแจ้งเตือนเมื่อเข้าสู่ระบบ: ถ้าไม่มีรายชื่อไหนใบประกอบวิชาชีพใกล้หมด ไม่ต้องแจ้งเตือน
+          //  ตรวจสอบแจ้งเตือนเมื่อเข้าสู่ระบบ: ถ้าไม่มีรายชื่อไหนใบประกอบวิชาชีพใกล้หมด ไม่ต้องแจ้งเตือน
           if (this.pendingLicenseAlertOnLogin) {
             this.pendingLicenseAlertOnLogin = false;
             setTimeout(() => {
@@ -1678,7 +1678,7 @@ const STB_APP = {
             }, 300);
           }
 
-          // 🌟 หาก Modal แจ้งเตือนใบประกอบวิชาชีพเปิดอยู่ ให้อัปเดตข้อมูลล่าสุดในตารางทันที
+          //  หาก Modal แจ้งเตือนใบประกอบวิชาชีพเปิดอยู่ ให้อัปเดตข้อมูลล่าสุดในตารางทันที
           const licModal = document.getElementById('stb-license-alert-modal');
           if (licModal && licModal.classList.contains('active')) {
             this.renderLicenseAlertModal(this.licenseActiveFilterType || 'all');
@@ -1696,7 +1696,7 @@ const STB_APP = {
       .getStaffPaged({ page: this.currentPage, pageSize: this.pageSize, search, department: dept, status });
   },
 
-  // 🛡️ Safe DOM XSS Escaped Rendering with License Expiration Warning Highlights
+  //  Safe DOM XSS Escaped Rendering with License Expiration Warning Highlights
   renderStaffTable: function(staffList) {
     const tbody = document.getElementById('stb-staff-tbody');
     if (!tbody) return;
@@ -1716,7 +1716,7 @@ const STB_APP = {
     }
 
     if (!displayList || displayList.length === 0) {
-      const msg = this.licenseFilterOnly ? '✨ ไม่พบบุคลากรที่ใบประกอบวิชาชีพใกล้หมดอายุในหน้านี้' : 'ไม่พบข้อมูลตามเงื่อนไขที่ระบุ';
+      const msg = this.licenseFilterOnly ? 'ไม่พบบุคลากรที่ใบประกอบวิชาชีพใกล้หมดอายุในหน้านี้' : 'ไม่พบข้อมูลตามเงื่อนไขที่ระบุ';
       tbody.innerHTML = '<tr><td colspan="' + colCount + '" class="text-center py-10 text-slate-400 font-medium">' + msg + '</td></tr>';
       return;
     }
@@ -1769,7 +1769,7 @@ const STB_APP = {
     }).join('');
   },
 
-  // 🌟 ฟังก์ชันแปลงลิงก์รูปภาพ Drive / Direct URL ให้แสดงผลได้ 100%
+  //  ฟังก์ชันแปลงลิงก์รูปภาพ Drive / Direct URL ให้แสดงผลได้ 100%
   resolveDirectImageUrl: function(url) {
     if (!url) return '';
     url = String(url).trim();
@@ -1784,7 +1784,7 @@ const STB_APP = {
     return url;
   },
 
-  // 🌟 ฟังก์ชันคำนวณอายุจากสตริงวันเกิด
+  //  ฟังก์ชันคำนวณอายุจากสตริงวันเกิด
   calculateAgeFromBirthDate: function(birthDateStr) {
     if (!birthDateStr) return '-';
     let y = 0, m = 0, d = 0;
@@ -1811,7 +1811,7 @@ const STB_APP = {
     return age > 0 ? String(age) : '-';
   },
 
-  // 🌟 ฟังก์ชันสร้างเอกสาร HTML สำหรับพิมพ์ A4 (ระยะขอบ 1 ซม. 4 ด้าน และตรวจรูปภาพ/ข้อความครบถ้วน)
+  //  ฟังก์ชันสร้างเอกสาร HTML สำหรับพิมพ์ A4 (ระยะขอบ 1 ซม. 4 ด้าน และตรวจรูปภาพ/ข้อความครบถ้วน)
   generateA4ReportHtml: function(staff) {
     const isApplicant = staff.status && (staff.status.includes('ผู้สมัคร') || staff.status.includes('รอการ'));
     let targetPhoto = staff.photoUrl || staff.documents?.photo || '';
@@ -1826,7 +1826,7 @@ const STB_APP = {
     const rawNotes = (staff.notes && staff.notes.trim()) ? staff.notes.trim() : '';
     const notesDisplay = (rawNotes && rawNotes !== '-' && rawNotes !== 'เพชรเกษม') ? escapeHtml(rawNotes) : 'ไม่มีข้อความแนะนำตัวเพิ่มเติม';
 
-    // 🌟 ข้อมูลหนังสือเดินทาง (Passport)
+    //  ข้อมูลหนังสือเดินทาง (Passport)
     const passportNo = (staff.passportNo || '').trim();
     const passportCountry = (staff.passportCountry || '').trim();
     let passportDisplay = '-';
@@ -1834,7 +1834,7 @@ const STB_APP = {
       passportDisplay = escapeHtml(passportNo) + (passportCountry ? ' (' + escapeHtml(passportCountry) + ')' : '');
     }
 
-    // 🌟 ข้อมูลใบอนุญาตประกอบวิชาชีพครู (เลขที่, วันออก, วันหมดอายุ)
+    //  ข้อมูลใบอนุญาตประกอบวิชาชีพครู (เลขที่, วันออก, วันหมดอายุ)
     const licNo = (staff.licenseNo || '').trim();
     const licIssue = (staff.licenseIssueDate || '').trim();
     const licExp = (staff.licenseExpireDate || '').trim();
@@ -1846,7 +1846,7 @@ const STB_APP = {
       licenseDisplay += ' <span style="color: #64748b; font-size: 8.5pt;">(' + licMeta.join(' | ') + ')</span>';
     }
 
-    // 🌟 ร้อยเรียงที่อยู่ 10 ช่องคอลัมน์มาตรฐาน
+    //  ร้อยเรียงที่อยู่ 10 ช่องคอลัมน์มาตรฐาน
     const d = staff.addressDetails || {};
     const addrComponents = [];
     if (d.houseNo) addrComponents.push('เลขที่ ' + d.houseNo);
@@ -1861,7 +1861,7 @@ const STB_APP = {
     if (d.postcode) addrComponents.push(d.postcode);
     const fullFormattedAddress = addrComponents.length > 0 ? addrComponents.join(' ') : (staff.address || '-');
 
-    // 🌟 ตรวจสอบเฉพาะไฟล์ที่มีการอัปโหลดจริง (ต้องเป็น URL http/https หรือ Drive หรือ Data URI)
+    //  ตรวจสอบเฉพาะไฟล์ที่มีการอัปโหลดจริง (ต้องเป็น URL http/https หรือ Drive หรือ Data URI)
     const isUploadedDoc = (url) => {
       if (!url || typeof url !== 'string') return false;
       const s = url.trim();
@@ -1889,7 +1889,7 @@ const STB_APP = {
 
     const docRows = docs.map(d => 
       '<div style="padding: 4px 6px; background: ' + (d.has ? '#ecfdf5' : '#f8fafc') + '; border: 1px solid ' + (d.has ? '#a7f3d0' : '#e2e8f0') + '; border-radius: 4px; color: ' + (d.has ? '#065f46' : '#64748b') + ';">' +
-        '<span style="font-weight: 700;">' + (d.has ? '✓' : '✗') + '</span> ' + escapeHtml(d.name) +
+        '<span style="font-weight: 700;">' + (d.has ? '' : '') + '</span> ' + escapeHtml(d.name) +
       '</div>'
     ).join('');
 
@@ -1934,7 +1934,7 @@ const STB_APP = {
       '    </div>\n' +
       '    <div style="display: flex; gap: 8px;">\n' +
       '      <button class="btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> สั่งพิมพ์เอกสาร (Print / PDF)</button>\n' +
-      '      <button class="btn-close" onclick="window.close()">✕ ปิดแท็บ</button>\n' +
+      '      <button class="btn-close" onclick="window.close()"> ปิดแท็บ</button>\n' +
       '    </div>\n' +
       '  </div>\n' +
       '  <div class="a4-wrapper">\n' +
@@ -2016,7 +2016,7 @@ const STB_APP = {
       '<' + '/html>';
   },
 
-  // 🌟 เปิดพิมพ์รายงาน A4 ในแท็บใหม่ (Standalone Top-Level Window พร้อมดึงรูปภาพจากไดรฟ์ 16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw และอัปเดตไฟล์แนบสด)
+  //  เปิดพิมพ์รายงาน A4 ในแท็บใหม่ (Standalone Top-Level Window พร้อมดึงรูปภาพจากไดรฟ์ 16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw และอัปเดตไฟล์แนบสด)
   openReportViewerInNewTab: function(staffId) {
     let staff = (this.currentStaffList || []).find(s => s.staffId === staffId);
     if (!staff && this.allLicenseStaffList) {
@@ -2027,7 +2027,7 @@ const STB_APP = {
     // เปิดหน้าต่างใหม่ทันทีเพื่อป้องกัน Browser Popup Blocker บล็อก
     const printWindow = window.open('', '_blank');
     if (printWindow) {
-      printWindow.document.write('<!DOCTYPE html><html><head><title>กำลังจัดเตรียมเอกสาร A4...</title><meta charset="utf-8"><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#0369a1;font-size:16px;}</style></head><body><div style="text-align:center;"><div style="margin-bottom:12px;font-weight:bold;font-size:18px;">📄 กำลังจัดเตรียมเอกสารรายงาน A4...</div><div style="font-size:13px;color:#64748b;">กำลังดึงรูปถ่ายจากโฟลเดอร์ 16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw และตรวจสอบสถานะไฟล์แนบล่าสุด (รหัส ' + escapeHtml(staff.staffId) + ' | ' + escapeHtml(staff.fullName) + ')</div></div></body></html>');
+      printWindow.document.write('<!DOCTYPE html><html><head><title>กำลังจัดเตรียมเอกสาร A4...</title><meta charset="utf-8"><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#0369a1;font-size:16px;}</style></head><body><div style="text-align:center;"><div style="margin-bottom:12px;font-weight:bold;font-size:18px;"> กำลังจัดเตรียมเอกสารรายงาน A4...</div><div style="font-size:13px;color:#64748b;">กำลังดึงรูปถ่ายจากโฟลเดอร์ 16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw และตรวจสอบสถานะไฟล์แนบล่าสุด (รหัส ' + escapeHtml(staff.staffId) + ' | ' + escapeHtml(staff.fullName) + ')</div></div></body></html>');
     }
 
     if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -2063,7 +2063,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 พรีวิวรายงาน A4 ใน Modal (รองรับทั้งดูในหน้าและสั่งเปิดแท็บใหม่)
+  //  พรีวิวรายงาน A4 ใน Modal (รองรับทั้งดูในหน้าและสั่งเปิดแท็บใหม่)
   openReportViewerModal: function(staffId) {
     this.openReportViewerInNewTab(staffId);
   },
@@ -2439,7 +2439,7 @@ const STB_APP = {
     setDateFieldValue('stb-form-birthdate', staff.birthDate);
     setDateFieldValue('stb-form-license-issue-date', staff.licenseIssueDate);
     
-    // 🌟 หากมีวันออกบัตรแต่ไม่มีวันหมดอายุ หรือวันหมดอายุเท่ากับวันออกบัตร (ข้อมูลเดิมที่ยังไม่ได้คำนวณ +5 ปี):
+    //  หากมีวันออกบัตรแต่ไม่มีวันหมดอายุ หรือวันหมดอายุเท่ากับวันออกบัตร (ข้อมูลเดิมที่ยังไม่ได้คำนวณ +5 ปี):
     // คำนวณวันหมดอายุมาตรฐานคุรุสภา +5 ปี ให้อัตโนมัติลงในช่องฟอร์มทันที
     let resolvedExpireDate = staff.licenseExpireDate;
     if (staff.licenseIssueDate && (!resolvedExpireDate || String(resolvedExpireDate).trim() === String(staff.licenseIssueDate).trim())) {
@@ -2499,7 +2499,7 @@ const STB_APP = {
     return str;
   },
 
-  // 🌟 ฟังก์ชันคำนวณสถานะและจำนวนวันคงเหลือของใบประกอบวิชาชีพ โดยคำนวณจากวันออกบัตร และวันหมดอายุ
+  //  ฟังก์ชันคำนวณสถานะและจำนวนวันคงเหลือของใบประกอบวิชาชีพ โดยคำนวณจากวันออกบัตร และวันหมดอายุ
   getLicenseStatus: function(expireDateStr, issueDateStr = null) {
     if (!expireDateStr && !issueDateStr) {
       return { status: 'none', text: 'ไม่มีข้อมูลวันหมดอายุ', days: null, badgeClass: 'bg-slate-100 text-slate-500 border-slate-200' };
@@ -2531,7 +2531,7 @@ const STB_APP = {
     let expDate = parseDateHelper(expireDateStr);
     const issDate = parseDateHelper(issueDateStr);
 
-    // 🌟 หากไม่ได้ระบุวันหมดอายุ แต่มีวันออกบัตร: คำนวณวันหมดอายุมาตรฐานคุรุสภา +5 ปี จากวันออกบัตร
+    //  หากไม่ได้ระบุวันหมดอายุ แต่มีวันออกบัตร: คำนวณวันหมดอายุมาตรฐานคุรุสภา +5 ปี จากวันออกบัตร
     if (!expDate && issDate) {
       expDate = new Date(issDate.getFullYear() + 5, issDate.getMonth(), issDate.getDate());
     }
@@ -2652,7 +2652,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 ตั้งค่าเกณฑ์แจ้งเตือนล่วงหน้า 3 เดือน หรือ 6 เดือน
+  //  ตั้งค่าเกณฑ์แจ้งเตือนล่วงหน้า 3 เดือน หรือ 6 เดือน
   setLicenseAlertMonths: function(months) {
     this.licenseAlertMonths = parseInt(months, 10) === 6 ? 6 : 3;
     SafeStorage.setItem('STB_LICENSE_ALERT_MONTHS', this.licenseAlertMonths.toString());
@@ -2688,7 +2688,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 Toggle กรองเฉพาะผู้ที่ใบอนุญาตใกล้หมดอายุในหน้าตาราง
+  //  Toggle กรองเฉพาะผู้ที่ใบอนุญาตใกล้หมดอายุในหน้าตาราง
   toggleExpiringFilter: function() {
     this.licenseFilterOnly = !this.licenseFilterOnly;
     const btn = document.getElementById('stb-btn-filter-expiring');
@@ -2705,7 +2705,7 @@ const STB_APP = {
     this.renderStaffTable(this.currentStaffList);
   },
 
-  // 🌟 อัปเดตตัวเลขนับและสถานะการแจ้งเตือน
+  //  อัปเดตตัวเลขนับและสถานะการแจ้งเตือน
   updateLicenseStats: function(staffList) {
     let expiredCount = 0;
     let warningCount = 0;
@@ -2733,13 +2733,13 @@ const STB_APP = {
     if (modalGood) modalGood.textContent = goodCount;
   },
 
-  // 🌟 เปิด Popup สรุปรายชื่อที่ใบประกอบวิชาชีพใกล้หมดอายุ
+  //  เปิด Popup สรุปรายชื่อที่ใบประกอบวิชาชีพใกล้หมดอายุ
   // onlyIfNeedsRenewal = true: เมื่อเข้าสู่ระบบ หากไม่มีรายชื่อไหนใบประกอบวิชาชีพใกล้หมด ไม่ต้องแจ้งเตือน
   openLicenseAlertModal: function(onlyIfNeedsRenewal = false) {
     const modal = document.getElementById('stb-license-alert-modal');
     if (!modal) return;
 
-    // 🌟 ตรวจสอบ: ถ้าเข้าสู่ระบบแล้วไม่มีรายชื่อใดที่ใกล้หมดอายุหรือหมดอายุเลย ไม่ต้องเด้ง Popup แจ้งเตือน
+    //  ตรวจสอบ: ถ้าเข้าสู่ระบบแล้วไม่มีรายชื่อใดที่ใกล้หมดอายุหรือหมดอายุเลย ไม่ต้องเด้ง Popup แจ้งเตือน
     if (onlyIfNeedsRenewal) {
       const sourceList = (this.allLicenseStaffList && this.allLicenseStaffList.length > 0) ? this.allLicenseStaffList : (this.currentStaffList || []);
       const hasExpiring = sourceList.some(s => {
@@ -2769,7 +2769,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 เรนเดอร์ตารางสรุปรายชื่อใน Modal Popup
+  //  เรนเดอร์ตารางสรุปรายชื่อใน Modal Popup
   renderLicenseAlertModal: function(filterType = 'all') {
     this.licenseActiveFilterType = filterType;
     const tbody = document.getElementById('stb-license-alert-tbody');
@@ -2821,12 +2821,12 @@ const STB_APP = {
       if (filterType === 'all' || filterType === 'expired' || filterType === 'warning') {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center py-10 text-slate-500 font-medium">' +
           '<div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 text-xl border border-emerald-200"><i class="fa-solid fa-circle-check"></i></div>' +
-          '<div class="font-bold text-slate-800 text-sm">✨ ยอดเยี่ยม! ไม่มีใบประกอบวิชาชีพที่หมดอายุหรือใกล้หมดอายุในขณะนี้</div>' +
+          '<div class="font-bold text-slate-800 text-sm">ยอดเยี่ยม! ไม่มีใบประกอบวิชาชีพที่หมดอายุหรือใกล้หมดอายุในขณะนี้</div>' +
           '<div class="text-xs text-slate-400 mt-1">บุคลากรทุกคนมีสถานะใบอนุญาตเป็นปัจจุบัน</div>' +
           (noneList.length > 0 ? '<div class="mt-3"><button type="button" onclick="STB_APP.renderLicenseAlertModal(\'none\')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold border border-slate-300">ตรวจดูรายชื่อที่ยังไม่ได้ระบุวันหมดอายุ (' + noneList.length + ' คน)</button></div>' : '') +
           '</td></tr>';
       } else {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-10 text-slate-400 font-medium">✨ ไม่มีบุคลากรที่อยู่ในเกณฑ์ที่เลือกในขณะนี้</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-10 text-slate-400 font-medium">ไม่มีบุคลากรที่อยู่ในเกณฑ์ที่เลือกในขณะนี้</td></tr>';
       }
       return;
     }
@@ -2869,7 +2869,7 @@ const STB_APP = {
     const expireInput = document.getElementById(isModal ? 'stb-form-license-expire-date' : 'stb-app-license-expire-date');
     if (!expireInput) return;
 
-    // 🌟 คำนวณวันหมดอายุมาตรฐานคุรุสภา +5 ปี อัตโนมัติทันที
+    //  คำนวณวันหมดอายุมาตรฐานคุรุสภา +5 ปี อัตโนมัติทันที
     const s = String(issueDateVal).trim();
     let autoExpireStr = '';
     let ceTargetDate = null;
@@ -3076,7 +3076,7 @@ const STB_APP = {
     }
   },
 
-  // ⚡ Double-click protection & Loading State on Delete Confirmation
+  //  Double-click protection & Loading State on Delete Confirmation
   confirmDeleteStaff: function() {
     if (!this.pendingDeleteId) return;
     const btnDelete = document.getElementById('stb-btn-confirm-delete');
@@ -3117,7 +3117,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 เปิดหน้าต่างเลือกกลุ่มบุคลากรสำหรับส่งออก Excel และพิมพ์ PDF (A4 แนวนอน)
+  //  เปิดหน้าต่างเลือกกลุ่มบุคลากรสำหรับส่งออก Excel และพิมพ์ PDF (A4 แนวนอน)
   openExportModal: function(defaultAction = 'all') {
     const modal = document.getElementById('stb-export-modal');
     if (!modal) return;
@@ -3367,7 +3367,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 ฟังก์ชันส่งออกชุดข้อมูลบุคลากรที่ระบุเป็นไฟล์ Excel (.xlsx)
+  //  ฟังก์ชันส่งออกชุดข้อมูลบุคลากรที่ระบุเป็นไฟล์ Excel (.xlsx)
   exportStaffListToExcelFile: function(list, titlePrefix = 'รายงานสรุปบุคลากร') {
     if (!list || list.length === 0) {
       this.showToast('ไม่มีข้อมูลบุคลากรสำหรับส่งออก Excel', false);
@@ -3494,7 +3494,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 ฟังก์ชันพิมพ์เอกสารสรุป PDF สำหรับชุดข้อมูลบุคลากรที่ระบุ
+  //  ฟังก์ชันพิมพ์เอกสารสรุป PDF สำหรับชุดข้อมูลบุคลากรที่ระบุ
   printStaffListToSummaryPdf: function(list) {
     if (!list || list.length === 0) {
       this.showToast('ไม่มีข้อมูลบุคลากรสำหรับพิมพ์รายงานสรุป', false);
@@ -3503,7 +3503,7 @@ const STB_APP = {
 
     const printWindow = window.open('', '_blank');
     if (printWindow) {
-      printWindow.document.write('<!DOCTYPE html><html><head><title>กำลังจัดเตรียมรายงานสรุป...</title><meta charset="utf-8"><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#0369a1;font-size:16px;}</style></head><body><div style="text-align:center;"><div style="margin-bottom:12px;font-weight:bold;font-size:18px;">📄 กำลังจัดเตรียมเอกสารรายงานสรุปตามกลุ่มที่เลือก...</div><div style="font-size:13px;color:#64748b;">กำลังจัดพิมพ์เอกสาร A4 แนวนอน (' + list.length + ' รายการ)</div></div></body></html>');
+      printWindow.document.write('<!DOCTYPE html><html><head><title>กำลังจัดเตรียมรายงานสรุป...</title><meta charset="utf-8"><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#0369a1;font-size:16px;}</style></head><body><div style="text-align:center;"><div style="margin-bottom:12px;font-weight:bold;font-size:18px;"> กำลังจัดเตรียมเอกสารรายงานสรุปตามกลุ่มที่เลือก...</div><div style="font-size:13px;color:#64748b;">กำลังจัดพิมพ์เอกสาร A4 แนวนอน (' + list.length + ' รายการ)</div></div></body></html>');
       const htmlContent = this.generateAllStaffSummaryPdfHtml(list);
       printWindow.document.open();
       printWindow.document.write(htmlContent);
@@ -3513,17 +3513,17 @@ const STB_APP = {
     }
   },
 
-  // 🌟 ปุ่มส่งออก Excel บน Toolbar (เปิด Modal เลือกกลุ่ม)
+  //  ปุ่มส่งออก Excel บน Toolbar (เปิด Modal เลือกกลุ่ม)
   exportAllStaffToExcel: function() {
     this.openExportModal('excel');
   },
 
-  // 🌟 ปุ่มพิมพ์สรุป PDF บน Toolbar (เปิด Modal เลือกกลุ่ม)
+  //  ปุ่มพิมพ์สรุป PDF บน Toolbar (เปิด Modal เลือกกลุ่ม)
   openAllStaffSummaryPDF: function() {
     this.openExportModal('pdf');
   },
 
-  // 🌟 ฟังก์ชันสร้างเอกสาร HTML รายงานสรุปภาพรวมบุคลากรทั้งโรงเรียน (A4 Landscape พร้อมสถิติ KPI และตราโรงเรียน)
+  //  ฟังก์ชันสร้างเอกสาร HTML รายงานสรุปภาพรวมบุคลากรทั้งโรงเรียน (A4 Landscape พร้อมสถิติ KPI และตราโรงเรียน)
   generateAllStaffSummaryPdfHtml: function(list) {
     const todayBE = toThaiBEString(new Date());
     const totalCount = list.length;
@@ -3619,7 +3619,7 @@ const STB_APP = {
       '    </div>\n' +
       '    <div style="display: flex; gap: 8px;">\n' +
       '      <button class="btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> สั่งพิมพ์เอกสาร / บันทึก PDF</button>\n' +
-      '      <button class="btn-close" onclick="window.close()">✕ ปิดแท็บ</button>\n' +
+      '      <button class="btn-close" onclick="window.close()"> ปิดแท็บ</button>\n' +
       '    </div>\n' +
       '  </div>\n' +
       '  <div class="report-wrapper">\n' +
@@ -3700,7 +3700,7 @@ const STB_APP = {
       '<' + '/html>';
   },
 
-  // 🌟 ส่งออกรายงานแจ้งเตือนใบอนุญาตประกอบวิชาชีพเป็นไฟล์ Excel
+  //  ส่งออกรายงานแจ้งเตือนใบอนุญาตประกอบวิชาชีพเป็นไฟล์ Excel
   exportLicenseAlertToExcel: function() {
     const list = this.allLicenseStaffList || this.currentStaffList || [];
     if (!list || list.length === 0) {
@@ -3797,7 +3797,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 พิมพ์รายงานแจ้งเตือนใบอนุญาตประกอบวิชาชีพเป็น PDF (A4 แนวนอน)
+  //  พิมพ์รายงานแจ้งเตือนใบอนุญาตประกอบวิชาชีพเป็น PDF (A4 แนวนอน)
   openLicenseAlertSummaryPDF: function() {
     const list = this.allLicenseStaffList || this.currentStaffList || [];
     if (!list || list.length === 0) {
@@ -3830,7 +3830,7 @@ const STB_APP = {
     }
   },
 
-  // 🌟 ฟังก์ชันสร้างเอกสาร HTML รายงานติดตามใบประกอบวิชาชีพ (A4 Landscape พร้อมสถิติ KPI)
+  //  ฟังก์ชันสร้างเอกสาร HTML รายงานติดตามใบประกอบวิชาชีพ (A4 Landscape พร้อมสถิติ KPI)
   generateLicenseAlertSummaryPdfHtml: function(list) {
     const todayBE = toThaiBEString(new Date());
     const thresholdText = (this.licenseAlertMonths === 6) ? 'เตือนล่วงหน้า 6 เดือน (180 วัน)' : 'เตือนล่วงหน้า 3 เดือน (90 วัน)';
@@ -3904,7 +3904,7 @@ const STB_APP = {
       '    </div>\n' +
       '    <div style="display: flex; gap: 8px;">\n' +
       '      <button class="btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> สั่งพิมพ์เอกสาร / บันทึก PDF</button>\n' +
-      '      <button class="btn-close" onclick="window.close()">✕ ปิดแท็บ</button>\n' +
+      '      <button class="btn-close" onclick="window.close()"> ปิดแท็บ</button>\n' +
       '    </div>\n' +
       '  </div>\n' +
       '  <div class="report-wrapper">\n' +
@@ -3984,7 +3984,7 @@ const STB_APP = {
 
 window.STB_APP = STB_APP;
 
-// 🌟 UNIVERSAL ZERO-FAILURE EVENT DELEGATOR (Capture Phase)
+//  UNIVERSAL ZERO-FAILURE EVENT DELEGATOR (Capture Phase)
 // Intercepts all clicks on buttons, cards, navigation, and language switchers
 // Bypasses any iframe sandbox, CSP, or inline onclick restrictions 100%
 document.addEventListener('click', function(e) {

@@ -6,7 +6,7 @@
  */
 
 // ==============================================================================
-// ⚙️ เกณฑ์ประเมินรูบริค (Rubric Criteria 3 ส่วน 16 ตัวชี้วัด)
+//  เกณฑ์ประเมินรูบริค (Rubric Criteria 3 ส่วน 16 ตัวชี้วัด)
 // ==============================================================================
 const EVAL_CRITERIA = [
   { 
@@ -114,7 +114,7 @@ function compressImage(file, maxWidth, quality, callback) {
 }
 
 // ==============================================================================
-// 🚀 เริ่มต้นระบบเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+//  เริ่มต้นระบบเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
 // ==============================================================================
 window.addEventListener('DOMContentLoaded', () => {
   // เริ่มต้นโมดูลแจ้งเตือน Toast และ Popup Modal
@@ -241,7 +241,7 @@ function showSec(id, el) {
   // เลื่อนหน้าจอขึ้นบนสุดอย่างนุ่มนวล
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // 🔔 แจ้งเตือนผู้นิเทศก่อนเริ่มการประเมินทุกครั้งที่เข้ามาประเมิน
+  // แจ้งเตือนผู้นิเทศก่อนเริ่มการประเมินทุกครั้งที่เข้ามาประเมิน
   if (id === 'eval') {
     showEvalNoticeModal();
   }
@@ -272,7 +272,7 @@ function showEvalNoticeModal() {
           '<p class="text-secondary small mb-3">ระบบนิเทศการสอน โรงเรียนสีตบุตรบำรุง</p>' +
           '<div class="p-3 rounded-3 text-start mb-3" style="background: #fff8e1; border: 1px solid #ffe082; font-size: 0.88rem; line-height: 1.6;">' +
             '<div class="fw-bold mb-1" style="color: #b45309;">' +
-              '⚠️ <strong>ข้อควรระวังสำคัญก่อนเริ่มประเมิน:</strong>' +
+              '<strong>ข้อควรระวังสำคัญก่อนเริ่มประเมิน:</strong>' +
             '</div>' +
             '<ul class="mb-0 ps-3 text-dark">' +
               '<li>เมื่อท่านกด <strong>"บันทึกและส่งผลการประเมิน"</strong> แล้ว ระบบจะทำการบันทึกข้อมูลเข้าสู่ฐานข้อมูลทันที และ <strong><span class="text-danger fw-bold">"ห้ามกลับมาแก้ไขข้อมูลได้ในทุกกรณี"</span></strong></li>' +
@@ -398,7 +398,7 @@ function showLoadingSpinner(show, titleMsg, subtitleMsg) {
 }
 
 // ==============================================================================
-// 📊 โมดูลที่ 1: แผงควบคุม (DASHBOARD)
+// โมดูลที่ 1: แผงควบคุม (DASHBOARD)
 // ==============================================================================
 let dashUpcomingCache = {};
 let isDashLoading = false;
@@ -651,7 +651,7 @@ setInterval(() => {
 }, 5000);
 
 // ==============================================================================
-// 📂 โมดูลที่ 2: ส่งแผนการสอน (TEACH)
+//  โมดูลที่ 2: ส่งแผนการสอน (TEACH)
 // ==============================================================================
 function processUpload() {
   const f = document.getElementById('t_file').files[0];
@@ -700,7 +700,7 @@ function processUpload() {
 }
 
 // ==============================================================================
-// 📋 โมดูลที่ 3: ตรวจแผนการสอน (ACADEMIC REVIEW)
+// โมดูลที่ 3: ตรวจแผนการสอน (ACADEMIC REVIEW)
 // ==============================================================================
 let plansCache = {};
 
@@ -848,7 +848,7 @@ function deleteSelectedPlans() {
 
   const message = '<p style="margin: 0; font-size: 1.05rem; color: #1e293b; font-weight: 500;">คุณกำลังจะลบข้อมูลแผนการสอนจำนวน <strong style="color: #b91c1c;">' + ids.length + ' รายการ</strong></p>' +
     '<div style="background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 12px; padding: 12px 16px; margin: 14px 0; max-height: 150px; overflow-y: auto; font-size: 0.92rem; color: #1e293b;">' +
-    '<div style="font-weight: 700; color: #9f1239; margin-bottom: 6px;">📋 รายการที่เลือก:</div>' +
+    '<div style="font-weight: 700; color: #9f1239; margin-bottom: 6px;">รายการที่เลือก:</div>' +
     '<ul style="margin: 0; padding-left: 20px; color: #0f2b5c;">' +
     teachersList.map(t => '<li style="margin-bottom: 3px;">' + t + '</li>').join('') +
     '</ul>' +
@@ -1105,7 +1105,7 @@ function submitReuploadPlan() {
 }
 
 // ==============================================================================
-// 📅 โมดูลที่ 4: ปฏิทินนัดหมายการนิเทศ (CALENDAR)
+// โมดูลที่ 4: ปฏิทินนัดหมายการนิเทศ (CALENDAR)
 // ==============================================================================
 function loadCal() {
   if (fullCal) fullCal.destroy();
@@ -1551,7 +1551,7 @@ function loadEvals(targetId, targetEvaluatorName) {
         });
 
         if (pendingGroup.length > 0) {
-          let g1 = '<optgroup label="📋 นัดหมายที่รอการประเมิน">';
+          let g1 = '<optgroup label="นัดหมายที่รอการประเมิน">';
           pendingGroup.forEach(item => {
             g1 += '<option value="' + item.id + '">' + escapeHtml(item.text) + '</option>';
           });
@@ -1560,7 +1560,7 @@ function loadEvals(targetId, targetEvaluatorName) {
         }
 
         if (completedGroup.length > 0) {
-          let g2 = '<optgroup label="✅ ประเมินครบแล้ว (ดูประวัติ/ตรวจสอบ)">';
+          let g2 = '<optgroup label="ประเมินครบแล้ว (ดูประวัติ/ตรวจสอบ)">';
           completedGroup.forEach(item => {
             g2 += '<option value="' + item.id + '">' + escapeHtml(item.text) + '</option>';
           });
@@ -1593,7 +1593,7 @@ function updateSupervisorOptionsForSelectedAppointment(targetEvaluatorName) {
     nameSelect.innerHTML = '<option value="">-- เลือกชื่อผู้นิเทศ (กรรมการ 3 ท่าน) --</option>';
     item.evaluators.forEach(ev => {
       const isDone = ev.done;
-      const statusSuffix = isDone ? ' (ประเมินแล้ว ✅)' : ' (ยังไม่ประเมิน ⏳)';
+      const statusSuffix = isDone ? ' (ประเมินแล้ว )' : ' (ยังไม่ประเมิน )';
       const opt = document.createElement('option');
       opt.value = ev.name;
       opt.textContent = 'คนที่ ' + ev.no + ': ' + ev.name + statusSuffix;
@@ -1681,13 +1681,13 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
 
         calcScore();
 
-        // 🔒 ล็อกตัวเลือกรวมถึงเรดิโอรูบริกทั้ง 16 ข้อ (ห้ามแก้ไข)
+        // ล็อกตัวเลือกรวมถึงเรดิโอรูบริกทั้ง 16 ข้อ (ห้ามแก้ไข)
         document.querySelectorAll('.sbt-radio-score').forEach(r => {
           r.disabled = true;
           r.style.cursor = 'not-allowed';
         });
 
-        // 🔒 ล็อกกล่องข้อเสนอแนะ (Read-only)
+        // ล็อกกล่องข้อเสนอแนะ (Read-only)
         const feedElem = document.getElementById('ev_feed');
         if (feedElem) {
           feedElem.value = res.feedback || '';
@@ -1697,7 +1697,7 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
           feedElem.style.cursor = 'not-allowed';
         }
 
-        // 🔒 ล็อกลายเซ็น (ปิดการวาด และซ่อนปุ่มล้างลายเซ็น)
+        // ล็อกลายเซ็น (ปิดการวาด และซ่อนปุ่มล้างลายเซ็น)
         if (res.signature && sigPadEval) {
           try {
             sigPadEval.fromDataURL(res.signature);
@@ -1714,7 +1714,7 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
           clearSigBtn.style.display = 'none';
         }
 
-        // 🔒 ล็อกกล่องอัปโหลดรูปภาพ
+        // ล็อกกล่องอัปโหลดรูปภาพ
         const imgInput = document.getElementById('ev_img');
         if (imgInput) {
           imgInput.disabled = true;
@@ -1729,7 +1729,7 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
               '<div class="d-flex align-items-center gap-2 p-2 rounded border bg-light mt-2" style="max-width: 450px;">' +
                 '<img src="' + escapeHtml(res.imageUrl) + '" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;" alt="Thumbnail" onerror="this.style.display=\'none\'">' +
                 '<div class="small">' +
-                  '<div class="fw-bold text-success">📷 ภาพหลักฐานการจัดกิจกรรมการเรียนรู้</div>' +
+                  '<div class="fw-bold text-success"> ภาพหลักฐานการจัดกิจกรรมการเรียนรู้</div>' +
                   '<a href="' + escapeHtml(res.imageUrl) + '" target="_blank" class="text-primary text-decoration-none" style="font-size: 0.8rem;">คลิกเพื่อดูรูปภาพขนาดเต็ม (แท็บใหม่)</a>' +
                 '</div>' +
               '</div>';
@@ -1739,7 +1739,7 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
           }
         }
 
-        // 🔒 ล็อกปุ่มล้างข้อมูลฟอร์ม
+        // ล็อกปุ่มล้างข้อมูลฟอร์ม
         const resetBtn = document.getElementById('evalResetBtn');
         if (resetBtn) {
           resetBtn.disabled = true;
@@ -1747,7 +1747,7 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
           resetBtn.style.cursor = 'not-allowed';
         }
 
-        // 🔒 แสดงแบนเนอร์แจ้งเตือนล็อกการประเมิน
+        // แสดงแบนเนอร์แจ้งเตือนล็อกการประเมิน
         const alertBanner = document.getElementById('evalStatusAlert');
         if (alertBanner) {
           alertBanner.style.display = 'block';
@@ -1756,15 +1756,15 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
               '<div class="d-flex align-items-center gap-2">' +
                 '<img src="https://cdn-icons-png.flaticon.com/512/3064/3064155.png" style="width: 28px; height: 28px;" alt="Lock">' +
                 '<div>' +
-                  '<div class="fw-bold text-danger fs-6">🔒 ท่านได้ส่งผลการประเมินเรียบร้อยแล้ว (คะแนนที่บันทึกไว้: ' + escapeHtml(res.score || '0') + '%)</div>' +
+                  '<div class="fw-bold text-danger fs-6">ท่านได้ส่งผลการประเมินเรียบร้อยแล้ว (คะแนนที่บันทึกไว้: ' + escapeHtml(res.score || '0') + '%)</div>' +
                   '<div class="text-secondary small">ตามระเบียบระบบนิเทศ เมื่อผู้นิเทศส่งประเมินแล้ว <b>"ห้ามกลับมาแก้ไขในทุกกรณี"</b> แบบฟอร์มถูกล็อกไว้เป็นข้อมูลแบบอ่านอย่างเดียว (Read-only)</div>' +
                 '</div>' +
               '</div>' +
-              '<span class="badge bg-danger rounded-pill px-3 py-2 fs-6">ห้ามแก้ไข 🔒</span>' +
+              '<span class="badge bg-danger rounded-pill px-3 py-2 fs-6">ห้ามแก้ไข </span>' +
             '</div>';
         }
 
-        // 🔒 ล็อกปุ่มส่งผลการประเมิน
+        // ล็อกปุ่มส่งผลการประเมิน
         const submitText = document.getElementById('evalSubmitText');
         if (submitText) submitText.innerText = 'บันทึกผลการประเมินแล้ว (ไม่สามารถแก้ไขได้)';
         const submitIcon = document.getElementById('evalSubmitIcon');
@@ -1778,7 +1778,7 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
           submitBtn.style.opacity = '0.65';
         }
 
-        // 🔔 แสดง Popup แจ้งเตือนว่าบันทึกแล้วและห้ามแก้ไข
+        // แสดง Popup แจ้งเตือนว่าบันทึกแล้วและห้ามแก้ไข
         if (typeof SbtModal !== 'undefined' && SbtModal.show) {
           SbtModal.show({
             title: 'ส่งผลการประเมินเรียบร้อยแล้ว (ห้ามแก้ไข)',
@@ -1792,7 +1792,7 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
                   '<span class="fs-2 fw-bold text-success">' + escapeHtml(res.score || '0') + '%</span>' +
                 '</div>' +
                 '<div class="p-2 rounded-2 bg-danger bg-opacity-10 text-danger small fw-semibold mt-2">' +
-                  '🔒 ระบบได้ทำการล็อกแบบฟอร์มไว้ ไม่สามารถแก้ไข เปลี่ยนแปลงคะแนน หรือส่งซ้ำได้' +
+                  'ระบบได้ทำการล็อกแบบฟอร์มไว้ ไม่สามารถแก้ไข เปลี่ยนแปลงคะแนน หรือส่งซ้ำได้' +
                 '</div>' +
               '</div>',
             confirmText: 'รับทราบ (ดูข้อมูลเดิม)',
@@ -1814,7 +1814,7 @@ function checkAndLoadExistingEval(evId, evaluatorName) {
               '<img src="https://cdn-icons-png.flaticon.com/512/2089/2089784.png" style="width: 22px; height: 22px;" alt="Warning">' +
               '<div class="small">' +
                 '<span class="fw-bold text-dark">สถานะ: ยังไม่ได้ประเมิน</span> ' +
-                '<span class="text-secondary">(กรุณาให้คะแนนรูบริกทั้ง 16 ข้อ, ระบุข้อเสนอแนะ และลงลายมือชื่อด้านล่าง &bull; ⚠️ ส่งแล้วห้ามแก้ไข)</span>' +
+                '<span class="text-secondary">(กรุณาให้คะแนนรูบริกทั้ง 16 ข้อ, ระบุข้อเสนอแนะ และลงลายมือชื่อด้านล่าง &bull; ส่งแล้วห้ามแก้ไข)</span>' +
               '</div>' +
             '</div>';
         }
@@ -1880,7 +1880,7 @@ function submitEval() {
   const evSelect = document.getElementById('ev_id');
   const selectedTeacherText = (evSelect && evSelect.selectedOptions[0]) ? evSelect.selectedOptions[0].text : 'ครูผู้รับการนิเทศ';
 
-  // 🔔 Popup ยืนยันการส่งผลการประเมิน (เตือนว่าส่งแล้วห้ามแก้ไข)
+  // Popup ยืนยันการส่งผลการประเมิน (เตือนว่าส่งแล้วห้ามแก้ไข)
   if (typeof SbtModal !== 'undefined' && SbtModal.show) {
     SbtModal.show({
       title: 'ยืนยันการส่งผลการประเมินการนิเทศ',
@@ -1890,7 +1890,7 @@ function submitEval() {
           '<p class="fs-6 mb-1 text-secondary">ท่านกำลังจะบันทึกผลการประเมินของ</p>' +
           '<div class="fw-bold text-navy fs-6 mb-2">' + escapeHtml(selectedTeacherText) + '</div>' +
           '<div class="p-3 rounded-3 text-start my-3" style="background: #fff8e1; border: 1px solid #ffe082; font-size: 0.86rem; line-height: 1.5;">' +
-            '<div class="fw-bold text-danger mb-1">⚠️ คำเตือนสำคัญ (ห้ามแก้ไข):</div>' +
+            '<div class="fw-bold text-danger mb-1">คำเตือนสำคัญ (ห้ามแก้ไข):</div>' +
             '<div class="text-dark">เมื่อท่านกดส่งผลการประเมินแล้ว ระบบจะทำการบันทึกข้อมูลและ <strong><span class="text-danger">"ห้ามกลับมาแก้ไขข้อมูลได้อีกในทุกกรณี"</span></strong> กรุณาตรวจสอบคะแนนรูบริกและข้อเสนอแนะให้ถูกต้องครบถ้วน</div>' +
           '</div>' +
           '<p class="text-muted small mb-0">ท่านต้องการยืนยันการบันทึกและส่งผลการประเมินใช่หรือไม่?</p>' +
@@ -1943,7 +1943,7 @@ function sendEvalData(o) {
 }
 
 // ==============================================================================
-// 🖋️ โมดูลที่ 6: อนุมัติผล (ผู้บริหาร) (APPROVE)
+//  โมดูลที่ 6: อนุมัติผล (ผู้บริหาร) (APPROVE)
 // ==============================================================================
 function loadApprovals() {
   showLoadingSpinner(true, 'กำลังโหลดรายงานรออนุมัติ...', 'ระบบกำลังดึงข้อมูลผลการประเมินที่รอผู้บริหารลงนาม');
@@ -2090,7 +2090,7 @@ function confirmApprove() {
 }
 
 // ==============================================================================
-// ⚙️ โมดูลที่ 7: ตั้งค่าคณะกรรมการ (SETTINGS)
+//  โมดูลที่ 7: ตั้งค่าคณะกรรมการ (SETTINGS)
 // ==============================================================================
 function loadSupervisorMgmt(isSilent) {
   if (!isSilent) {
@@ -2187,19 +2187,19 @@ function deleteSup(id) {
 }
 
 // ==============================================================================
-// 🧪 โมดูลที่ 8: ตรวจสอบและทดสอบระบบนิเทศ (TESTS & DIAGNOSTICS)
+//  โมดูลที่ 8: ตรวจสอบและทดสอบระบบนิเทศ (TESTS & DIAGNOSTICS)
 // ==============================================================================
 function loadSystemDiagnostics() {
   const out = document.getElementById('testOutputArea');
   if (out) {
     out.innerText = '=== ข้อมูลความพร้อมระบบนิเทศการสอน โรงเรียนสีตบุตรบำรุง ===\n' +
-      '[✓] ระบบนิเทศการสอน: เชื่อมต่อฐานข้อมูล Google Sheets ถูกต้อง ปลอดภัย\n' +
-      '[✓] การประมวลผลงานนิเทศ: กลไกทำงานต่อเนื่อง ป้องกันระบบหยุดชะงัก (Batch Engine)\n' +
-      '[✓] คลังเอกสารแผนการสอนและรายงาน PDF: Google Drive พร้อมใช้งานสมบูรณ์\n' +
-      '[✓] การรักษาความถูกต้องรหัสวิชาและข้อมูลครู: คงรูปเลขศูนย์นำหน้า 100% (Zero Preserved)\n' +
-      '[✓] กำแพงความปลอดภัยหน้าจอ: .sbt-scope ปกป้องการแสดงผลและข้อมูล\n' +
-      '[✓] ระบบแจ้งเตือนผล: Real-time Toast Notification พร้อมใช้งาน\n\n' +
-      '👉 กดปุ่ม "ตรวจสอบความพร้อมระบบนิเทศ" ด้านบนเพื่อเริ่มการทดสอบสด';
+      '[] ระบบนิเทศการสอน: เชื่อมต่อฐานข้อมูล Google Sheets ถูกต้อง ปลอดภัย\n' +
+      '[] การประมวลผลงานนิเทศ: กลไกทำงานต่อเนื่อง ป้องกันระบบหยุดชะงัก (Batch Engine)\n' +
+      '[] คลังเอกสารแผนการสอนและรายงาน PDF: Google Drive พร้อมใช้งานสมบูรณ์\n' +
+      '[] การรักษาความถูกต้องรหัสวิชาและข้อมูลครู: คงรูปเลขศูนย์นำหน้า 100% (Zero Preserved)\n' +
+      '[] กำแพงความปลอดภัยหน้าจอ: .sbt-scope ปกป้องการแสดงผลและข้อมูล\n' +
+      '[] ระบบแจ้งเตือนผล: Real-time Toast Notification พร้อมใช้งาน\n\n' +
+      ' กดปุ่ม "ตรวจสอบความพร้อมระบบนิเทศ" ด้านบนเพื่อเริ่มการทดสอบสด';
   }
 }
 
@@ -2219,11 +2219,11 @@ function runAutomatedTests() {
 
       if (out && res && res.results) {
         let text = '==================================================================\n' +
-          '📊 ผลการตรวจสอบและทดสอบระบบนิเทศการสอน (System Verification Summary)\n' +
+          'ผลการตรวจสอบและทดสอบระบบนิเทศการสอน (System Verification Summary)\n' +
           '==================================================================\n' +
           'ผลลัพธ์: ผ่าน ' + res.summary.passed + ' / ทั้งหมด ' + res.summary.total + ' รายการ (' + res.summary.passRate + '%)\n\n';
         res.results.forEach(t => {
-          text += (t.passed ? '  ✅ [PASS] ' : '  ❌ [FAIL] ') + t.suite + ' - ' + t.testName + ' (' + t.durationMs + 'ms)\n';
+          text += (t.passed ? '  [PASS] ' : '  [FAIL] ') + t.suite + ' - ' + t.testName + ' (' + t.durationMs + 'ms)\n';
           if (!t.passed) text += '       ข้อผิดพลาด: ' + t.message + '\n';
         });
         out.innerText = text;
@@ -2240,7 +2240,7 @@ function runAutomatedTests() {
 }
 
 // ==============================================================================
-// 📄 ระบบเปิดดูรายงานผลการนิเทศในเบราว์เซอร์ (Browser Report Viewer)
+//  ระบบเปิดดูรายงานผลการนิเทศในเบราว์เซอร์ (Browser Report Viewer)
 // ==============================================================================
 let currentReportHtml = '';
 let currentReportId = '';

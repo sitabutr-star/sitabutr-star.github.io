@@ -121,7 +121,7 @@
             <span>เทมเพลตพื้นหลังบัตร (<span id="genTemplateRoleText">บัตรนักเรียน</span>)</span>
           </span>
           <button type="button" class="btn-secondary" style="padding: 2px 8px; font-size: 11px; color: var(--color-primary); border-color: #bfdbfe; background: #ffffff;" onclick="App.openTemplateGuideModal()" title="ดูคำแนะนำและรูปแบบการตั้งชื่อไฟล์">
-            ℹ️ หมายเหตุ & คำแนะนำ
+            หมายเหตุ & คำแนะนำ
           </button>
         </label>
 
@@ -150,9 +150,9 @@
         </div>
 
         <div style="margin: 8px 0 0 0; font-size: 11.5px; color: #64748b; text-align: center; display: flex; flex-direction: column; gap: 2px;">
-          <span>📁 บันทึกใน Google Drive &nbsp;|&nbsp; แนะนำ 638x1012 px (&lt; 1MB)</span>
+          <span> บันทึกใน Google Drive &nbsp;|&nbsp; แนะนำ 638x1012 px (&lt; 1MB)</span>
           <button type="button" style="background: none; border: none; color: var(--color-primary); font-size: 11.5px; cursor: pointer; text-decoration: underline; padding: 2px;" onclick="App.openTemplateGuideModal()">
-            📖 ดูหมายเหตุและรูปแบบการตั้งชื่อไฟล์เทมเพลตใน Drive
+             ดูหมายเหตุและรูปแบบการตั้งชื่อไฟล์เทมเพลตใน Drive
           </button>
         </div>
       </div>
@@ -190,7 +190,7 @@
           <span>เปลี่ยนรูปเฉพาะบุคคลนี้ (Google Drive)</span>
         </button>
         <p style="margin: 0; font-size: 11px; color: #6b7280; text-align: center;">
-          📎 รองรับ JPG, PNG, WEBP &nbsp;|&nbsp; <strong style="color: #dc2626;">ขนาดไฟล์ไม่เกิน 1 MB</strong>
+           รองรับ JPG, PNG, WEBP &nbsp;|&nbsp; <strong style="color: #dc2626;">ขนาดไฟล์ไม่เกิน 1 MB</strong>
         </p>
 
         <button class="btn-secondary" style="justify-content: center; width: 100%; background: #f0fdf4; border-color: #86efac; color: #166534; font-weight: 600;" onclick="App.openBatchUploadModal()">
@@ -198,7 +198,7 @@
           <span>อัปโหลดรูปภาพชุดใหญ่ (หลายไฟล์พร้อมกัน)</span>
         </button>
         <p style="margin: 0; font-size: 11px; color: #6b7280; text-align: center;">
-          📎 ตั้งชื่อไฟล์ตามรหัส เช่น <strong>00118.jpg</strong> &nbsp;|&nbsp; <strong style="color: #dc2626;">ขนาดไฟล์ไม่เกิน 1 MB ต่อรูป</strong>
+           ตั้งชื่อไฟล์ตามรหัส เช่น <strong>00118.jpg</strong> &nbsp;|&nbsp; <strong style="color: #dc2626;">ขนาดไฟล์ไม่เกิน 1 MB ต่อรูป</strong>
         </p>
       </div>
 
@@ -352,9 +352,9 @@
           <div class="form-group" style="margin-bottom: 12px;">
             <label class="form-label" style="font-weight: 700; color: var(--color-navy-header);">1. เลือกขอบเขตการพิมพ์</label>
             <select id="printScopeSelect" class="form-control" onchange="App.updatePrintSummary()" style="font-weight: 600;">
-              <option value="single">👤 เฉพาะบุคคลที่เลือก (1 ใบ)</option>
-              <option value="room">🏫 พิมพ์ยกห้อง / ยกตำแหน่ง (กลุ่มที่กรองอยู่)</option>
-              <option value="all">👥 พิมพ์ทั้งหมดในระบบ (ทุกคน)</option>
+              <option value="single"> เฉพาะบุคคลที่เลือก (1 ใบ)</option>
+              <option value="room">พิมพ์ยกห้อง / ยกตำแหน่ง (กลุ่มที่กรองอยู่)</option>
+              <option value="all"> พิมพ์ทั้งหมดในระบบ (ทุกคน)</option>
             </select>
           </div>
 
@@ -362,12 +362,12 @@
           <div class="form-group" style="margin-bottom: 12px;">
             <label class="form-label" style="font-weight: 700; color: var(--color-navy-header);">2. เลือกเครื่องพิมพ์ / รูปแบบกระดาษ</label>
             <select id="printTargetSelect" class="form-control" onchange="App.updatePrintSummary()">
-              <optgroup label="🖨️ เครื่องพิมพ์บัตร PVC (Mifare CR80 54x85.6mm)">
+              <optgroup label=" เครื่องพิมพ์บัตร PVC (Mifare CR80 54x85.6mm)">
                 <option value="cr80_duplex">พิมพ์ 2 หน้าอัตโนมัติ (Duplex หน้า-หลัง)</option>
                 <option value="cr80_front">พิมพ์เฉพาะด้านหน้า (Front Side)</option>
                 <option value="cr80_back">พิมพ์เฉพาะด้านหลัง (Back Side)</option>
               </optgroup>
-              <optgroup label="📄 เครื่องพิมพ์เอกสาร A4 (8-10 บัตร/แผ่น)">
+              <optgroup label=" เครื่องพิมพ์เอกสาร A4 (8-10 บัตร/แผ่น)">
                 <option value="a4_front">พิมพ์ชุดรวมด้านหน้าลงกระดาษ A4</option>
                 <option value="a4_back">พิมพ์ชุดรวมด้านหลังลงกระดาษ A4</option>
               </optgroup>
@@ -386,7 +386,7 @@
           <!-- Zebra / Edge-to-Edge Print Setting Tip -->
           <div style="background: #fefce8; border: 1px solid #fde047; border-radius: var(--border-radius-sm); padding: 10px 12px; font-size: 11.5px; color: #854d0e; line-height: 1.45; margin-bottom: 14px;">
             <div style="font-weight: 700; margin-bottom: 3px; display: flex; align-items: center; gap: 4px; color: #713f12;">
-              <span>💡 คำแนะนำการตั้งค่าให้พิมพ์เต็มขอบบัตร (Full Bleed):</span>
+              <span> คำแนะนำการตั้งค่าให้พิมพ์เต็มขอบบัตร (Full Bleed):</span>
             </div>
             <div>• <strong>ระยะขอบ (Margins):</strong> เลือก <u>"ไม่มี" (None)</u></div>
             <div>• <strong>มาตราส่วน (Scale):</strong> เลือก <u>"100%" (กำหนดเอง 100)</u></div>
@@ -397,7 +397,7 @@
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <button class="btn-primary" id="btnExecutePrint" style="justify-content: center; width: 100%; padding: 11px; font-size: 15px;" onclick="App.executeUnifiedPrint()">
               <svg class="svg-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              <span>🚀 สั่งพิมพ์ทันที</span>
+              <span> สั่งพิมพ์ทันที</span>
             </button>
             <button class="btn-secondary" style="justify-content: center; width: 100%;" onclick="App.closeMifarePrintModal()">
               <span>ยกเลิก</span>
@@ -518,22 +518,22 @@
             </thead>
             <tbody>
               <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 6px 10px; font-weight: 600;">🎒 บัตรนักเรียน</td>
+                <td style="padding: 6px 10px; font-weight: 600;"> บัตรนักเรียน</td>
                 <td style="padding: 6px 10px; color: #1d4ed8;">ด้านหน้า</td>
                 <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_student_portrait_front.png / student_front.png / บัตรนักเรียน_หน้า.png</td>
               </tr>
               <tr style="border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
-                <td style="padding: 6px 10px; font-weight: 600;">🎒 บัตรนักเรียน</td>
+                <td style="padding: 6px 10px; font-weight: 600;"> บัตรนักเรียน</td>
                 <td style="padding: 6px 10px; color: #475569;">ด้านหลัง</td>
                 <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_student_portrait_back.png / student_back.png / บัตรนักเรียน_หลัง.png</td>
               </tr>
               <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 6px 10px; font-weight: 600;">👩‍🏫 บัตรครู/บุคลากร</td>
+                <td style="padding: 6px 10px; font-weight: 600;">บัตรครู/บุคลากร</td>
                 <td style="padding: 6px 10px; color: #1d4ed8;">ด้านหน้า</td>
                 <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_teacher_portrait_front.png / teacher_front.png / บัตรครู_หน้า.png</td>
               </tr>
               <tr style="border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
-                <td style="padding: 6px 10px; font-weight: 600;">👩‍🏫 บัตรครู/บุคลากร</td>
+                <td style="padding: 6px 10px; font-weight: 600;">บัตรครู/บุคลากร</td>
                 <td style="padding: 6px 10px; color: #475569;">ด้านหลัง</td>
                 <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_teacher_portrait_back.png / teacher_back.png / บัตรครู_หลัง.png</td>
               </tr>

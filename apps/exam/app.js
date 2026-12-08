@@ -904,7 +904,7 @@ function logout() {
   if (examInProgress) {
     Swal.fire({
       icon: 'warning',
-      title: '⚠️ ไม่สามารถออกจากระบบได้',
+      title: 'ไม่สามารถออกจากระบบได้',
       html: 'ขณะนี้คุณกำลังอยู่ในระหว่างการสอบ<br>กรุณา<b>ส่งข้อสอบก่อน</b>จึงจะออกจากระบบได้',
       confirmButtonText: 'รับทราบ',
       confirmButtonColor: '#4f46e5'
@@ -1839,8 +1839,8 @@ function addNewQuestionField(data) {
       <div class="mb-2">
         <label class="form-label small fw-bold question-text-label">${qType==='section_header'?'คำชี้แจงหัวข้อตอน <span class="text-muted fw-normal small">(ระบุชื่อตอน เช่น ตอนที่ 1: ข้อสอบแบบเลือกตอบ)</span>':'โจทย์คำถาม <span class="text-muted fw-normal small">(รองรับ Markdown และสูตรคณิต <code>$x^2$</code> หรือ <code>$$\\frac{a}{b}$$</code>)</span>'}</label>
         <ul class="nav nav-tabs mb-1" style="font-size:0.82rem;">
-          <li class="nav-item"><a class="nav-link active py-1 px-3 tab-write-btn" href="#" onclick="switchQTab(this,'write'); return false;">✏️ พิมพ์</a></li>
-          <li class="nav-item"><a class="nav-link py-1 px-3 tab-preview-btn" href="#" onclick="switchQTab(this,'preview'); return false;">👁️ ดูตัวอย่าง</a></li>
+          <li class="nav-item"><a class="nav-link active py-1 px-3 tab-write-btn" href="#" onclick="switchQTab(this,'write'); return false;"> พิมพ์</a></li>
+          <li class="nav-item"><a class="nav-link py-1 px-3 tab-preview-btn" href="#" onclick="switchQTab(this,'preview'); return false;"> ดูตัวอย่าง</a></li>
         </ul>
         <div class="border rounded p-2 mb-2 bg-light panel-textarea-wrapper">
           ${renderTextFormattingToolbar()}
@@ -1867,8 +1867,8 @@ function addNewQuestionField(data) {
           <label class="form-label small fw-bold text-success mb-0"><i class="bi bi-book-half me-1"></i> บทความ (Passage) สำหรับให้นักเรียนอ่านประกอบ</label>
           <div class="d-flex align-items-center gap-1">
             <ul class="nav nav-tabs border-0" style="font-size:0.82rem;">
-              <li class="nav-item"><a class="nav-link active py-0.5 px-2.5 tab-passage-write-btn" href="#" onclick="switchPassageTab(this,'write'); return false;">✏️ พิมพ์</a></li>
-              <li class="nav-item"><a class="nav-link py-0.5 px-2.5 tab-passage-prev-btn" href="#" onclick="switchPassageTab(this,'preview'); return false;">👁️ ดูตัวอย่าง</a></li>
+              <li class="nav-item"><a class="nav-link active py-0.5 px-2.5 tab-passage-write-btn" href="#" onclick="switchPassageTab(this,'write'); return false;"> พิมพ์</a></li>
+              <li class="nav-item"><a class="nav-link py-0.5 px-2.5 tab-passage-prev-btn" href="#" onclick="switchPassageTab(this,'preview'); return false;"> ดูตัวอย่าง</a></li>
             </ul>
             <button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill fw-semibold ms-2" onclick="copyPassageFromPreviousQ(this)">
               <i class="bi bi-copy me-1"></i> ดึงบทความจากข้อก่อนหน้า
@@ -1886,7 +1886,7 @@ function addNewQuestionField(data) {
       <!-- OBJECTIVE / STANDARD CHOICES -->
       <div class="section-wrapper section-choices-wrapper mb-2 ${['objective','reading','listening','imagebased'].indexOf(qType)!==-1?'':'hidden'}">
         <div class="d-flex justify-content-between align-items-center mb-1">
-          <label class="form-label small fw-bold text-success mb-0">ตัวเลือกคำตอบ และ สื่อประกอบ (ติ๊ก ✓ หน้าคำตอบที่ถูกต้อง)</label>
+          <label class="form-label small fw-bold text-success mb-0">ตัวเลือกคำตอบ และ สื่อประกอบ (ติ๊ก  หน้าคำตอบที่ถูกต้อง)</label>
           <span class="badge bg-light text-secondary border small"><i class="bi bi-info-circle"></i> ติ๊กถูกได้มากกว่า 1 ข้อสำหรับข้อที่มีหลายคำตอบ (เฉลี่ยคะแนนตามสัดส่วน)</span>
         </div>
         <div class="row g-2">
@@ -1935,11 +1935,11 @@ function addNewQuestionField(data) {
           <div class="d-flex gap-4">
             <div class="form-check">
               <input class="form-check-input radio-tf-correct" type="radio" name="tf_correct_for_${qId}" id="tf_t_${qId}" value="true" ${isTrueCorrect?'checked':''}>
-              <label class="form-check-label fw-bold text-success" for="tf_t_${qId}">✔️ ถูก (True)</label>
+              <label class="form-check-label fw-bold text-success" for="tf_t_${qId}"> ถูก (True)</label>
             </div>
             <div class="form-check">
               <input class="form-check-input radio-tf-correct" type="radio" name="tf_correct_for_${qId}" id="tf_f_${qId}" value="false" ${isFalseCorrect?'checked':''}>
-              <label class="form-check-label fw-bold text-danger" for="tf_f_${qId}">❌ ผิด (False)</label>
+              <label class="form-check-label fw-bold text-danger" for="tf_f_${qId}">ผิด (False)</label>
             </div>
           </div>
         </div>
@@ -2590,7 +2590,7 @@ function openChoiceMathModal(btn) {
   const selectedText = currentVal.substring(selStart, selEnd).trim();
 
   Swal.fire({
-    title: '📐 ตัวช่วยใส่สูตรคณิตศาสตร์ในตัวเลือก (LaTeX)',
+    title: ' ตัวช่วยใส่สูตรคณิตศาสตร์ในตัวเลือก (LaTeX)',
     width: '680px',
     html: `
       <div class="text-start" style="font-family:inherit; font-size:0.9rem;">
@@ -2646,7 +2646,7 @@ function openChoiceMathModal(btn) {
       </div>
     `,
     showCancelButton: true,
-    confirmButtonText: '✅ แทรกในตัวเลือก',
+    confirmButtonText: 'แทรกในตัวเลือก',
     cancelButtonText: 'ยกเลิก',
     confirmButtonColor: '#4f46e5',
     didOpen: function() {
@@ -3295,12 +3295,12 @@ function openMarkdownMathGuide() {
       </div>
 
       <ul class="nav nav-pills nav-justified mb-3 gap-1 flex-wrap" id="math-guide-tabs" role="tablist" style="font-size:0.78rem;">
-        <li class="nav-item"><button class="nav-link active py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-basic" type="button">📝 จัดข้อความ</button></li>
-        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-algebra" type="button">📐 คณิต/แคลคูลัส</button></li>
-        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-logic" type="button">📊 ตรรก/เมทริกซ์</button></li>
-        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-chem" type="button">🧪 เคมี</button></li>
-        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-physics" type="button">⚡ ฟิสิกส์</button></li>
-        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-trig" type="button">📏 ตรีโกณ</button></li>
+        <li class="nav-item"><button class="nav-link active py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-basic" type="button">จัดข้อความ</button></li>
+        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-algebra" type="button"> คณิต/แคลคูลัส</button></li>
+        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-logic" type="button">ตรรก/เมทริกซ์</button></li>
+        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-chem" type="button"> เคมี</button></li>
+        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-physics" type="button"> ฟิสิกส์</button></li>
+        <li class="nav-item"><button class="nav-link py-1 px-2 fw-bold" data-bs-toggle="tab" data-bs-target="#mg-trig" type="button"> ตรีโกณ</button></li>
       </ul>
 
       <div class="tab-content border rounded p-3 bg-white" style="max-height:420px; overflow-y:auto; font-size:0.8rem;">
@@ -4182,7 +4182,7 @@ function startExam(exam) {
   if (exam.hasPin) {
     // มีรหัสผ่าน → ขอกรอก แล้วส่งยืนยันที่เซิร์ฟเวอร์
     Swal.fire({
-      title: '🔒 ยืนยันรหัสเข้าสอบ (PIN 4 หลัก)',
+      title: 'ยืนยันรหัสเข้าสอบ (PIN 4 หลัก)',
       html: announceHtml + '<div class="text-start small fw-bold text-secondary mt-3 mb-1">กรุณากรอกรหัส PIN ตัวเลข 4 หลักจากครูผู้สอน:</div>',
       input: 'text',
       inputAttributes: {
@@ -4377,7 +4377,7 @@ function debouncedAutoSaveAnswers() {
   }, 400);
 }
 
-/** แสดงไอคอน "บันทึกอัตโนมัติแล้ว ✓" */
+/** แสดงไอคอน "บันทึกอัตโนมัติแล้ว " */
 function showAutoSaveIndicator() {
   var el = document.getElementById('auto-save-indicator');
   if (!el) return;
@@ -4663,10 +4663,10 @@ function handleExamViolation(reason) {
     removeAntiCheatListeners();
     Swal.fire({
       icon: 'error',
-      title: '⛔ ส่งข้อสอบอัตโนมัติ',
+      title: ' ส่งข้อสอบอัตโนมัติ',
       html: `<div style="font-size:1.05rem; line-height:1.9">
         <div style="background:#fff3f3; border-left:4px solid #dc3545; padding:12px 16px; border-radius:8px; margin-bottom:12px;">
-          ⚠️ ตรวจพบการ <b>ออกจากหน้าจอสอบ ครบ ${examViolationCount} ครั้ง</b><br>
+          ตรวจพบการ <b>ออกจากหน้าจอสอบ ครบ ${examViolationCount} ครั้ง</b><br>
           สาเหตุล่าสุด: ${reason}
         </div>
         ระบบจะ<b>ส่งกระดาษคำตอบอัตโนมัติ</b>ในอีก 4 วินาที...
@@ -4679,24 +4679,24 @@ function handleExamViolation(reason) {
   } else {
     // เตือนและให้โอกาสกลับเข้าสอบ
     var warnFooterText = (remaining === 1)
-      ? '⚠️ หากออกจากหน้าจอสอบอีก <b>1 ครั้ง</b> ระบบจะ<u>ส่งข้อสอบทันที</u>'
-      : `⚠️ เหลือโอกาสอีก <b>${remaining} ครั้ง</b> ก่อนระบบจะ<u>ส่งข้อสอบอัตโนมัติ</u>`;
+      ? 'หากออกจากหน้าจอสอบอีก <b>1 ครั้ง</b> ระบบจะ<u>ส่งข้อสอบทันที</u>'
+      : `เหลือโอกาสอีก <b>${remaining} ครั้ง</b> ก่อนระบบจะ<u>ส่งข้อสอบอัตโนมัติ</u>`;
     Swal.fire({
       icon: 'warning',
-      title: '⚠️ คำเตือน: ออกจากหน้าจอสอบ!',
+      title: 'คำเตือน: ออกจากหน้าจอสอบ!',
       html: `<div style="font-size:1.05rem; line-height:1.9">
         <div style="background:#fffbea; border-left:4px solid #f59e0b; padding:12px 16px; border-radius:8px; margin-bottom:12px;">
-          📋 <b>ระบบตรวจพบการ: ${reason}</b>
+          <b>ระบบตรวจพบการ: ${reason}</b>
         </div>
         <table style="width:100%; font-size:0.95rem;">
-          <tr><td>🔴 ทำผิดครั้งที่</td><td><b>${examViolationCount}</b> / ${examMaxViolations} ครั้ง</td></tr>
-          <tr><td>🟡 เหลือโอกาส</td><td><b style="color:#dc3545">อีก ${remaining} ครั้ง เท่านั้น!</b></td></tr>
+          <tr><td> ทำผิดครั้งที่</td><td><b>${examViolationCount}</b> / ${examMaxViolations} ครั้ง</td></tr>
+          <tr><td> เหลือโอกาส</td><td><b style="color:#dc3545">อีก ${remaining} ครั้ง เท่านั้น!</b></td></tr>
         </table>
         <div style="margin-top:10px; padding:10px; background:#fee2e2; border-radius:8px; color:#991b1b; font-size:0.9rem;">
           ${warnFooterText}
         </div>
       </div>`,
-      confirmButtonText: '✅ รับทราบ กลับเข้าสอบ',
+      confirmButtonText: 'รับทราบ กลับเข้าสอบ',
       confirmButtonColor: '#4f46e5',
       allowOutsideClick: false,
       timer: 10000,
@@ -5375,7 +5375,7 @@ function _startExamProcess(exam) {
         if (typeof res.violationCount === 'number' && res.violationCount > examViolationCount) {
           examViolationCount = res.violationCount;
           if (examViolationCount >= examMaxViolations) {
-            Swal.fire({ icon: 'error', title: '⛔ ส่งข้อสอบอัตโนมัติ', text: 'ตรวจพบประวัติการออกจากหน้าจอครบกำหนดแล้ว ระบบกำลังส่งคำตอบ', showConfirmButton: false, allowOutsideClick: false, timer: 2500 }).then(function() {
+            Swal.fire({ icon: 'error', title: ' ส่งข้อสอบอัตโนมัติ', text: 'ตรวจพบประวัติการออกจากหน้าจอครบกำหนดแล้ว ระบบกำลังส่งคำตอบ', showConfirmButton: false, allowOutsideClick: false, timer: 2500 }).then(function() {
               submitExam(true);
             });
             return;
@@ -6478,7 +6478,7 @@ function printAdminExam(examId) {
   </head>
   <body>
     <div class="container">
-      <button class="btn-print" onclick="window.print()">🖨️ พิมพ์ / โหลดเป็น PDF</button>
+      <button class="btn-print" onclick="window.print()"> พิมพ์ / โหลดเป็น PDF</button>
       <div class="header-info">
         <h2>เฉลยชุดข้อสอบ: ${escapeHtml(exam.ExamName || '-')}</h2>
         <h3>วิชา: ${escapeHtml(exam.SubjectID || '-')}</h3>
@@ -6495,7 +6495,7 @@ function printAdminExam(examId) {
       }
       html += `
         <div style="background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; margin-top: 30px; font-weight: bold; font-size: 20px; page-break-after: avoid; page-break-inside: avoid;">
-          📖 ${escapeHtml(q.question)}
+           ${escapeHtml(q.question)}
           ${mediaHtml}
         </div>
       `;
@@ -6516,7 +6516,7 @@ function printAdminExam(examId) {
        
         let isCorrect = (parseInt(q.correct) === oIdx);
         let cls = isCorrect ? 'correct-answer' : '';
-        let icon = isCorrect ? '✅ (คำตอบที่ถูกต้อง)' : '';
+        let icon = isCorrect ? '(คำตอบที่ถูกต้อง)' : '';
         html += `<li class="opt-item ${cls}">${oIdx + 1}) <span class="math-content">${renderMathMarkdown(opt)}</span> <strong>${icon}</strong></li>`;
         
         // ตรวจสอบรูปภาพตัวเลือก
@@ -6526,7 +6526,7 @@ function printAdminExam(examId) {
       });
       html += `</ul>`;
     } else {
-      html += `<div style="margin-top: 15px; padding: 15px; background: #f0f9ff; border: 1px dashed #0284c7; border-radius: 8px; color: #0284c7; font-weight: 500;">✏️ [ ข้อสอบอัตนัย / แบบเขียนตอบ ] - ตรวจคำตอบตามดุลยพินิจของผู้สอน</div>`;
+      html += `<div style="margin-top: 15px; padding: 15px; background: #f0f9ff; border: 1px dashed #0284c7; border-radius: 8px; color: #0284c7; font-weight: 500;"> [ ข้อสอบอัตนัย / แบบเขียนตอบ ] - ตรวจคำตอบตามดุลยพินิจของผู้สอน</div>`;
     }
     html += `</div>`;
     qNum++;
@@ -7127,10 +7127,10 @@ function previewQuestionFromBank(qbId) {
     answerHtml += `
       <div class="d-flex gap-2 mt-2">
         <div class="p-3 border rounded flex-grow-1 text-center ${qObj.correct === true ? 'border-success bg-success bg-opacity-10 text-success fw-bold' : 'bg-white'}">
-          <i class="bi bi-check-circle-fill"></i> ถูก (True) ${qObj.correct === true ? '✓ (เฉลย)' : ''}
+          <i class="bi bi-check-circle-fill"></i> ถูก (True) ${qObj.correct === true ? ' (เฉลย)' : ''}
         </div>
         <div class="p-3 border rounded flex-grow-1 text-center ${qObj.correct === false ? 'border-success bg-success bg-opacity-10 text-success fw-bold' : 'bg-white'}">
-          <i class="bi bi-x-circle-fill"></i> ผิด (False) ${qObj.correct === false ? '✓ (เฉลย)' : ''}
+          <i class="bi bi-x-circle-fill"></i> ผิด (False) ${qObj.correct === false ? ' (เฉลย)' : ''}
         </div>
       </div>`;
   } else if (qType === 'fillinblank') {
@@ -7223,7 +7223,7 @@ function previewQuestionFromBank(qbId) {
       answerHtml += `<tr><td class="fw-bold align-middle text-start ps-2">${escapeHtml(r)}</td>`;
       qObj.columns.forEach((c, cIdx) => {
         const checked = qObj.correct[rIdx] && qObj.correct[rIdx][cIdx];
-        answerHtml += `<td class="align-middle">${checked ? '<span class="text-success fw-bold fs-5">✓</span>' : '-'}</td>`;
+        answerHtml += `<td class="align-middle">${checked ? '<span class="text-success fw-bold fs-5"></span>' : '-'}</td>`;
       });
       answerHtml += '</tr>';
     });

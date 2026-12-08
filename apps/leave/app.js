@@ -47,10 +47,10 @@
     }
 
     const icons = {
-      success: '✓',
-      error: '✕',
-      warning: '⚠',
-      info: 'ℹ'
+      success: '',
+      error: '',
+      warning: '',
+      info: ''
     };
     const defaultTitles = {
       success: 'ดำเนินการสำเร็จ',
@@ -62,7 +62,7 @@
     const toast = document.createElement('div');
     toast.className = 'toast-card';
     toast.innerHTML = `
-      <div class="toast-icon-circle toast-icon-${type}">${icons[type] || 'ℹ'}</div>
+      <div class="toast-icon-circle toast-icon-${type}">${icons[type] || ''}</div>
       <div class="toast-content">
         <div class="toast-title">${title || defaultTitles[type] || ''}</div>
         <div class="toast-desc">${message}</div>
@@ -96,7 +96,7 @@
       danger: 'linear-gradient(135deg, #ef4444, #dc2626)',
       info: 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
     };
-    const iconSymbol = iconType === 'danger' ? '✕' : iconType === 'warning' ? '⚠' : 'ℹ';
+    const iconSymbol = iconType === 'danger' ? '' : iconType === 'warning' ? '' : '';
 
     const backdrop = document.createElement('div');
     backdrop.id = 'customConfirmModal';
@@ -184,12 +184,12 @@
   let allStatuses = [];
   function getStatusBadge(status) {
     if (status.includes("ไม่อนุมัติ") || status.includes("ยุติ") || status.includes("ปฏิเสธ")) {
-      return `<span class="badge-status badge-reject"><span class="circle-icon" style="background:#dc2626; color:#fff;">✕</span>${status}</span>`;
+      return `<span class="badge-status badge-reject"><span class="circle-icon" style="background:#dc2626; color:#fff;"></span>${status}</span>`;
     }
     if (status.includes("อนุมัติเสร็จสิ้น")) {
-      return `<span class="badge-status badge-approve"><span class="circle-icon" style="background:#10b981; color:#fff;">✓</span>อนุมัติสำเร็จ</span>`;
+      return `<span class="badge-status badge-approve"><span class="circle-icon" style="background:#10b981; color:#fff;"></span>อนุมัติสำเร็จ</span>`;
     }
-    return `<span class="badge-status badge-wait"><span class="circle-icon" style="background:#f59e0b; color:#fff;">⏳</span>${status}</span>`;
+    return `<span class="badge-status badge-wait"><span class="circle-icon" style="background:#f59e0b; color:#fff;"></span>${status}</span>`;
   }
 
   function getTypeBadge(type) {

@@ -1156,7 +1156,7 @@ function copyNotSubmittedTeachers(taskId) {
   }
 
   var lines = [];
-  lines.push('📋 รายชื่อผู้ยังไม่ส่งงาน');
+  lines.push('รายชื่อผู้ยังไม่ส่งงาน');
   lines.push('รหัสงาน: ' + task.taskId);
   lines.push('ชื่องาน: ' + task.title);
   if (task.dueDate) lines.push('กำหนดส่ง: ' + task.dueDate);
@@ -1425,7 +1425,7 @@ function updateDateDisplayBadges() {
 
   if (startInput && startBadge) {
     if (startInput.value) {
-      startBadge.innerText = '🗓️ ' + formatThaiDate(startInput.value);
+      startBadge.innerText = ' ' + formatThaiDate(startInput.value);
     } else {
       startBadge.innerText = '';
     }
@@ -1433,7 +1433,7 @@ function updateDateDisplayBadges() {
 
   if (dueInput && dueBadge) {
     if (dueInput.value) {
-      dueBadge.innerText = '🗓️ ' + formatThaiDate(dueInput.value);
+      dueBadge.innerText = ' ' + formatThaiDate(dueInput.value);
     } else {
       dueBadge.innerText = '';
     }
@@ -2125,15 +2125,15 @@ function generateGoogleCalendarUrl(task) {
 
   var dateParam = startDateFormatted + '/' + endDateFormatted;
 
-  var detailsText = '📋 ภาระงาน: ' + (task.title || '-') + '\n' +
+  var detailsText = 'ภาระงาน: ' + (task.title || '-') + '\n' +
     '🆔 รหัสงาน: ' + (task.taskId || '-') + '\n' +
-    '🏷️ หมวดหมู่: ' + (task.category || '-') + '\n' +
-    '🚨 ระดับความสำคัญ: ' + (task.priority || '-') + '\n' +
-    '👤 ผู้มอบหมาย: ' + (task.assignedBy || task.assignerName || '-') + '\n' +
-    '👥 ผู้รับผิดชอบ: ' + (task.assigneeNames || '-') + '\n' +
+    ' หมวดหมู่: ' + (task.category || '-') + '\n' +
+    ' ระดับความสำคัญ: ' + (task.priority || '-') + '\n' +
+    ' ผู้มอบหมาย: ' + (task.assignedBy || task.assignerName || '-') + '\n' +
+    ' ผู้รับผิดชอบ: ' + (task.assigneeNames || '-') + '\n' +
     '⏰ กำหนดส่ง: ' + formatThaiDate(task.dueDate, true) + '\n' +
-    '📝 รายละเอียด: ' + (task.description || '-') + '\n\n' +
-    '🔗 ระบบบริหารจัดการและมอบหมายงานครู โรงเรียนสีตบุตรบำรุง';
+    'รายละเอียด: ' + (task.description || '-') + '\n\n' +
+    ' ระบบบริหารจัดการและมอบหมายงานครู โรงเรียนสีตบุตรบำรุง';
 
   var details = encodeURIComponent(detailsText);
   var location = encodeURIComponent('โรงเรียนสีตบุตรบำรุง');
@@ -2260,7 +2260,7 @@ function renderAllTasksTable(tasks, pagination) {
         '<i class="fa-solid fa-trash"></i>' +
       '</button>';
     } else {
-      deleteBtnHtml = '<button type="button" class="btn btn-secondary btn-sm" style="color: #94A3B8; opacity: 0.6;" title="🔒 เฉพาะผู้สร้างงาน (' + escapeHtml(byStr || 'ผู้มอบหมาย') + ') เท่านั้นที่สามารถลบได้" onclick=\x27deleteTaskConfirm("' + safeId + '", this)\x27>' +
+      deleteBtnHtml = '<button type="button" class="btn btn-secondary btn-sm" style="color: #94A3B8; opacity: 0.6;" title="เฉพาะผู้สร้างงาน (' + escapeHtml(byStr || 'ผู้มอบหมาย') + ') เท่านั้นที่สามารถลบได้" onclick=\x27deleteTaskConfirm("' + safeId + '", this)\x27>' +
         '<i class="fa-solid fa-lock"></i>' +
       '</button>';
     }
@@ -3121,7 +3121,7 @@ function startPreloadSubmissionsParts(info) {
     for (var p = 1; p <= totalParts; p++) {
       markPartAsReadyInUI(p, res);
     }
-    showToast('🎉 ไฟล์รวมทุก Part พร้อมแล้ว! สามารถกด "บันทึกทุก Part ลงเครื่องทีเดียว" ได้ทันทีครับ', 'success');
+    showToast('ไฟล์รวมทุก Part พร้อมแล้ว! สามารถกด "บันทึกทุก Part ลงเครื่องทีเดียว" ได้ทันทีครับ', 'success');
   }
 
   // หากเตรียมไฟล์รวม Part 0 ไว้แล้ว
@@ -3190,7 +3190,7 @@ function preloadIndividualPartsSequentially(info) {
     if (btnBatch) {
       btnBatch.style.display = 'none';
     }
-    showToast('🎉 ทุก Part เตรียมไฟล์พร้อมแล้ว! สามารถกดบันทึกลงเครื่องได้ทันทีครับ', 'success');
+    showToast('ทุก Part เตรียมไฟล์พร้อมแล้ว! สามารถกดบันทึกลงเครื่องได้ทันทีครับ', 'success');
   }
 
   for (var i = 0; i < totalParts; i++) {
@@ -3257,7 +3257,7 @@ function markPartAsDownloadedInUI(pIndex) {
     partBadge.style.background = '#F0FDF4';
     partBadge.style.color = '#15803D';
     partBadge.style.borderColor = '#86EFAC';
-    partBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกแล้ว ✅';
+    partBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกแล้ว ';
   }
   var partBtn = document.getElementById('downloadPartBtn_' + pIndex);
   if (partBtn) {
@@ -3306,9 +3306,9 @@ function saveAllPartsToMachineNow() {
     for (var p = 1; p <= totalParts; p++) {
       markPartAsDownloadedInUI(p);
     }
-    showToast('🎉 บันทึกผลงานรวมทุก Part ครบ 100% ลงเครื่องเรียบร้อยแล้ว!', 'success');
+    showToast('บันทึกผลงานรวมทุก Part ครบ 100% ลงเครื่องเรียบร้อยแล้ว!', 'success');
     if (btnSaveAll) {
-      btnSaveAll.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกครบทุก Part แล้ว ✅ (กดโหลดซ้ำ)';
+      btnSaveAll.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกครบทุก Part แล้ว (กดโหลดซ้ำ)';
     }
     return;
   }
@@ -3319,9 +3319,9 @@ function saveAllPartsToMachineNow() {
     if (p1Res) {
       triggerSinglePartDownload(p1Res);
       markPartAsDownloadedInUI(1);
-      showToast('🎉 บันทึกผลงานลงเครื่องเรียบร้อยแล้ว!', 'success');
+      showToast('บันทึกผลงานลงเครื่องเรียบร้อยแล้ว!', 'success');
       if (btnSaveAll) {
-        btnSaveAll.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกแล้ว ✅ (กดโหลดซ้ำ)';
+        btnSaveAll.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกแล้ว (กดโหลดซ้ำ)';
       }
       return;
     }
@@ -3336,7 +3336,7 @@ function saveAllPartsToMachineNow() {
   // Strategy 4: หากไฟล์รวมยังโหลดไม่เสร็จ ให้ดึง Part 0 ทันที
   setButtonLoading(btnSaveAll, true, null, 'กำลังรวบรวมไฟล์ทุก Part...');
   if (btnCancelBatch) btnCancelBatch.style.display = 'inline-flex';
-  showToast('📦 กำลังจัดเตรียมไฟล์ ZIP รวมทุก Part เพื่อดาวน์โหลดในคลิกเดียว...', 'info');
+  showToast(' กำลังจัดเตรียมไฟล์ ZIP รวมทุก Part เพื่อดาวน์โหลดในคลิกเดียว...', 'info');
 
   fetchTaskPartWithCache(taskId, 0, function(success, res) {
     setButtonLoading(btnSaveAll, false);
@@ -3349,13 +3349,13 @@ function saveAllPartsToMachineNow() {
         for (var p = 1; p <= totalParts; p++) {
           markPartAsDownloadedInUI(p);
         }
-        showToast('🎉 ' + (res.message || 'บันทึกไฟล์รวมทุก Part ครบ 100% เรียบร้อยแล้ว!'), 'success');
+        showToast('' + (res.message || 'บันทึกไฟล์รวมทุก Part ครบ 100% เรียบร้อยแล้ว!'), 'success');
         if (btnSaveAll) {
-          btnSaveAll.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกครบทุก Part แล้ว ✅ (กดโหลดซ้ำ)';
+          btnSaveAll.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกครบทุก Part แล้ว (กดโหลดซ้ำ)';
         }
       } else if (res.mode === 'drive_folder' && res.folderUrl) {
         window.open(res.folderUrl, '_blank');
-        showToast('📁 ไฟล์รวมมีขนาดใหญ่เกินกว่าจะดาวน์โหลดเป็น ZIP ก้อนเดียว ระบบเปิดโฟลเดอร์บน Google Drive ให้เรียบร้อยแล้วครับ', 'info');
+        showToast(' ไฟล์รวมมีขนาดใหญ่เกินกว่าจะดาวน์โหลดเป็น ZIP ก้อนเดียว ระบบเปิดโฟลเดอร์บน Google Drive ให้เรียบร้อยแล้วครับ', 'info');
       }
     } else {
       executeNextPartInteractiveStep(info, btnSaveAll);
@@ -3384,16 +3384,16 @@ function executeNextPartInteractiveStep(info, btnElement) {
     if (remaining > 0) {
       var nextP = nextPartToSave + 1;
       if (btnElement) {
-        btnElement.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> 👉 บันทึก Part ' + nextP + ' ต่อทันที (คลิกเลย 0 วิ)';
+        btnElement.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i>  บันทึก Part ' + nextP + ' ต่อทันที (คลิกเลย 0 วิ)';
         btnElement.style.background = '#059669';
         btnElement.style.color = '#FFFFFF';
       }
-      showToast('📦 บันทึก Part ' + nextPartToSave + ' สำเร็จ! กรุณาคลิกปุ่มเพื่อบันทึก Part ' + nextP + ' ต่อได้ทันที 0 วินาที หรือคลิก "เปิดศูนย์ดาวน์โหลด (แท็บใหม่)" ด้านบนครับ', 'info');
+      showToast(' บันทึก Part ' + nextPartToSave + ' สำเร็จ! กรุณาคลิกปุ่มเพื่อบันทึก Part ' + nextP + ' ต่อได้ทันที 0 วินาที หรือคลิก "เปิดศูนย์ดาวน์โหลด (แท็บใหม่)" ด้านบนครับ', 'info');
     } else {
       if (btnElement) {
-        btnElement.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกครบทุก ' + totalParts + ' Part แล้ว ✅ (กดโหลดซ้ำ)';
+        btnElement.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกครบทุก ' + totalParts + ' Part แล้ว (กดโหลดซ้ำ)';
       }
-      showToast('🎉 บันทึกครบทุก Part เรียบร้อยแล้ว 100%!', 'success');
+      showToast('บันทึกครบทุก Part เรียบร้อยแล้ว 100%!', 'success');
     }
   } else {
     downloadSpecificTaskPart(nextPartToSave, btnElement, function(success) {
@@ -3401,10 +3401,10 @@ function executeNextPartInteractiveStep(info, btnElement) {
         var remainingAfter = totalParts - nextPartToSave;
         if (remainingAfter > 0 && btnElement) {
           var nextP2 = nextPartToSave + 1;
-          btnElement.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> 👉 บันทึก Part ' + nextP2 + ' ต่อทันที (คลิกเลย 0 วิ)';
+          btnElement.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i>  บันทึก Part ' + nextP2 + ' ต่อทันที (คลิกเลย 0 วิ)';
           btnElement.style.background = '#059669';
           btnElement.style.color = '#FFFFFF';
-          showToast('📦 บันทึก Part ' + nextPartToSave + ' สำเร็จ! กรุณาคลิกปุ่มเพื่อบันทึก Part ' + nextP2 + ' ต่อได้ทันทีครับ', 'info');
+          showToast(' บันทึก Part ' + nextPartToSave + ' สำเร็จ! กรุณาคลิกปุ่มเพื่อบันทึก Part ' + nextP2 + ' ต่อได้ทันทีครับ', 'info');
         }
       }
     });
@@ -3426,7 +3426,7 @@ function downloadSpecificTaskPart(partIndex, btnElement, onCompleteCallback) {
   if (pIdx > 0 && appState.downloadPreloadCache && appState.downloadPreloadCache[cacheKey]) {
     var cachedRes = appState.downloadPreloadCache[cacheKey];
     triggerSinglePartDownload(cachedRes);
-    showToast('🎉 บันทึกไฟล์ Part ' + pIdx + ' เรียบร้อยแล้ว (โหลดทันที)', 'success');
+    showToast('บันทึกไฟล์ Part ' + pIdx + ' เรียบร้อยแล้ว (โหลดทันที)', 'success');
     markPartAsDownloadedInUI(pIdx);
     if (typeof onCompleteCallback === 'function') onCompleteCallback(true, cachedRes);
     return;
@@ -3434,14 +3434,14 @@ function downloadSpecificTaskPart(partIndex, btnElement, onCompleteCallback) {
 
   var loadingText = pIdx > 0 ? ('กำลังเตรียม Part ' + pIdx + '...') : 'กำลังรวบรวมไฟล์ ZIP...';
   setButtonLoading(btnElement, true, null, loadingText);
-  showToast(pIdx > 0 ? ('📦 กำลังเตรียมไฟล์ ZIP Part ' + pIdx + '...') : '📦 กำลังรวบรวมไฟล์ ZIP...', 'info');
+  showToast(pIdx > 0 ? (' กำลังเตรียมไฟล์ ZIP Part ' + pIdx + '...') : ' กำลังรวบรวมไฟล์ ZIP...', 'info');
 
   fetchTaskPartWithCache(taskId, pIdx, function(success, res) {
     setButtonLoading(btnElement, false);
     if (success && res) {
       triggerSinglePartDownload(res);
       if (pIdx > 0) markPartAsDownloadedInUI(pIdx);
-      showToast('🎉 ' + (res.message || ('ดาวน์โหลดไฟล์ ' + (pIdx > 0 ? ('Part ' + pIdx) : 'ZIP รวม') + ' สำเร็จ')), 'success');
+      showToast('' + (res.message || ('ดาวน์โหลดไฟล์ ' + (pIdx > 0 ? ('Part ' + pIdx) : 'ZIP รวม') + ' สำเร็จ')), 'success');
       if (typeof onCompleteCallback === 'function') onCompleteCallback(true, res);
     } else {
       showToast(res && res.message ? res.message : 'เกิดข้อผิดพลาดในการดาวน์โหลด', 'error');
@@ -3522,7 +3522,7 @@ function downloadAllPartsSequentially() {
     for (var p = 1; p <= totalParts; p++) {
       markPartAsDownloadedInUI(p);
     }
-    showToast('🎉 ดาวน์โหลดผลงานรวมทุก Part ครบ 100% เรียบร้อยแล้ว!', 'success');
+    showToast('ดาวน์โหลดผลงานรวมทุก Part ครบ 100% เรียบร้อยแล้ว!', 'success');
     return;
   }
 
@@ -3633,22 +3633,22 @@ function openStandaloneMultiPartDownloadHub() {
       '<div class="container">' +
         '<div class="hero-header">' +
           '<div class="hero-title">' +
-            '<span>🚀 ศูนย์ดาวน์โหลดไฟล์ผลงาน (Top-Level Station)</span>' +
+            '<span> ศูนย์ดาวน์โหลดไฟล์ผลงาน (Top-Level Station)</span>' +
           '</div>' +
           '<div class="hero-subtitle">' +
             'ภาระงาน: <strong>' + escapeHtml(taskTitle) + '</strong> (' + escapeHtml(taskId) + ')' +
           '</div>' +
           '<div class="badge-group">' +
-            '<span class="hero-badge">📦 ' + totalParts + ' Parts</span>' +
-            '<span class="hero-badge">👥 ครู ' + totalSubmitters + ' ท่าน</span>' +
-            '<span class="hero-badge">📄 ' + totalFiles + ' ไฟล์</span>' +
-            '<span class="hero-badge">👤 ' + escapeHtml(assignedBy) + '</span>' +
+            '<span class="hero-badge"> ' + totalParts + ' Parts</span>' +
+            '<span class="hero-badge"> ครู ' + totalSubmitters + ' ท่าน</span>' +
+            '<span class="hero-badge"> ' + totalFiles + ' ไฟล์</span>' +
+            '<span class="hero-badge"> ' + escapeHtml(assignedBy) + '</span>' +
           '</div>' +
         '</div>' +
         '<div class="body-content">' +
           '<div class="master-bar">' +
             '<div class="master-desc">' +
-              '<strong>⚡ แนะนำ:</strong> หน้านี้เปิดในแท็บแยกของเบราว์เซอร์โดยตรง (Top-Level Window) ปราศจากการบล็อกของ iframe sandbox ท่านสามารถคลิกปุ่มด้านล่างเพื่อเริ่มดาวน์โหลดทุก Part ลงเครื่องได้ทันทีครับ' +
+              '<strong> แนะนำ:</strong> หน้านี้เปิดในแท็บแยกของเบราว์เซอร์โดยตรง (Top-Level Window) ปราศจากการบล็อกของ iframe sandbox ท่านสามารถคลิกปุ่มด้านล่างเพื่อเริ่มดาวน์โหลดทุก Part ลงเครื่องได้ทันทีครับ' +
             '</div>' +
             '<div class="master-actions">' +
               '<button type="button" id="btnMasterDownloadAll" class="btn-master" onclick="downloadAllPartsNow()">' +
@@ -3672,7 +3672,7 @@ function openStandaloneMultiPartDownloadHub() {
       '<' + 'script>' +
         'function recordPartDownloaded(partNum) {' +
           'var b = document.getElementById("part-status-" + partNum);' +
-          'if (b) { b.className = "status-badge status-success"; b.innerHTML = "✅ ดาวน์โหลดแล้ว"; }' +
+          'if (b) { b.className = "status-badge status-success"; b.innerHTML = "ดาวน์โหลดแล้ว"; }' +
         '}\n' +
         'function copyDownloadUrl(url, btn) {' +
           'navigator.clipboard.writeText(url).then(function() {' +
@@ -3686,11 +3686,11 @@ function openStandaloneMultiPartDownloadHub() {
           'if (!links || links.length === 0) return;' +
           'var btn = document.querySelector("#btnMasterDownloadAll");' +
           'btn.disabled = true;' +
-          'btn.innerHTML = "⏳ กำลังดาวน์โหลดทุก Part... (หากเบราว์เซอร์ถาม ให้กด อนุญาต/Allow)";' +
+          'btn.innerHTML = "กำลังดาวน์โหลดทุก Part... (หากเบราว์เซอร์ถาม ให้กด อนุญาต/Allow)";' +
           'var idx = 0;' +
           'function next() {' +
             'if (idx >= links.length) {' +
-              'btn.innerHTML = "✅ สั่งดาวน์โหลดครบทุก Part เรียบร้อยแล้ว!";' +
+              'btn.innerHTML = "สั่งดาวน์โหลดครบทุก Part เรียบร้อยแล้ว!";' +
               'btn.style.background = "#059669";' +
               'btn.disabled = false;' +
               'return;' +
@@ -3700,7 +3700,7 @@ function openStandaloneMultiPartDownloadHub() {
             'var name = a.getAttribute("data-filename");' +
             'var pNum = idx + 1;' +
             'var b = document.getElementById("part-status-" + pNum);' +
-            'if (b) { b.className = "status-badge status-downloading"; b.innerHTML = "⏳ กำลังโหลด..."; }' +
+            'if (b) { b.className = "status-badge status-downloading"; b.innerHTML = "กำลังโหลด..."; }' +
             'if (url && url !== "#") {' +
               'var tempA = document.createElement("a");' +
               'tempA.href = url;' +
@@ -3734,7 +3734,7 @@ function openStandaloneMultiPartDownloadHub() {
     a.click();
     setTimeout(function() { document.body.removeChild(a); }, 2000);
   }
-  showToast('🚀 เปิดศูนย์ดาวน์โหลดทุก Part ในแท็บใหม่เรียบร้อยแล้ว', 'success');
+  showToast(' เปิดศูนย์ดาวน์โหลดทุก Part ในแท็บใหม่เรียบร้อยแล้ว', 'success');
 }
 
 function openUrlInNewTabSafely(url) {
@@ -3793,7 +3793,7 @@ function copyDriveReadyLink() {
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(function() {
-      showToast('📋 คัดลอกลิงก์โฟลเดอร์ Google Drive เรียบร้อยแล้ว', 'success');
+      showToast('คัดลอกลิงก์โฟลเดอร์ Google Drive เรียบร้อยแล้ว', 'success');
     }).catch(function() {
       showToast('ลิงก์: ' + url, 'info');
     });
@@ -3816,7 +3816,7 @@ function exportAndOpenDriveFolder(btnElement, optTaskId) {
   var isIconOnly = btnElement && btnElement.innerText.trim() === '';
   var loadText = isIconOnly ? '' : 'กำลังจัดเตรียม Drive...';
   setButtonLoading(btnElement, true, null, loadText);
-  showToast('📁 กำลังจัดเตรียมโฟลเดอร์ Google Drive ความเร็วสูง...', 'info');
+  showToast(' กำลังจัดเตรียมโฟลเดอร์ Google Drive ความเร็วสูง...', 'info');
 
   // Guard 1: Synchronously open blank tab within user click gesture to eliminate popup blocker
   var preOpenedTab = null;
@@ -3828,7 +3828,7 @@ function exportAndOpenDriveFolder(btnElement, optTaskId) {
         '<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">' +
         '</head><body style="font-family:Prompt,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:85vh;margin:0;background:#F8FAFC;color:#1E293B;">' +
         '<div style="background:#FFF;border:1px solid #E2E8F0;border-radius:18px;padding:32px 36px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.06);max-width:440px;width:90%;">' +
-        '<div style="font-size:42px;margin-bottom:12px;">📁</div>' +
+        '<div style="font-size:42px;margin-bottom:12px;"></div>' +
         '<h3 style="margin:0 0 8px 0;color:#1E3A8A;font-size:17px;font-weight:700;">กำลังเปิด Google Drive...</h3>' +
         '<p style="margin:0 0 16px 0;color:#64748B;font-size:13px;line-height:1.5;">ระบบจัดเตรียมโฟลเดอร์ผลงานเรียบร้อยแล้ว<br>กำลังนำท่านเข้าสู่ Google Drive ในสักครู่ครับ</p>' +
         '<div style="display:inline-block;width:26px;height:26px;border:3px solid #E2E8F0;border-top-color:#2563EB;border-radius:50%;animation:spin 0.8s linear infinite;"></div>' +
@@ -3867,7 +3867,7 @@ function exportAndOpenDriveFolder(btnElement, optTaskId) {
         if (summaryEl) {
           summaryEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> เปิดโฟลเดอร์สำเร็จ กำลังซิงค์ไฟล์ผลงาน...';
         }
-        showToast('🚀 เปิดโฟลเดอร์ Google Drive สำเร็จ กำลังซิงค์ไฟล์ผลงาน...', 'info');
+        showToast(' เปิดโฟลเดอร์ Google Drive สำเร็จ กำลังซิงค์ไฟล์ผลงาน...', 'info');
 
         // Phase 2: Asynchronously sync all submissions into Google Drive subfolders
         if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -3880,7 +3880,7 @@ function exportAndOpenDriveFolder(btnElement, optTaskId) {
                 if (summEl) {
                   summEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> ซิงค์ไฟล์ผลงานทั้งหมดเรียบร้อยแล้ว (รวบรวมได้ ' + total + ' ไฟล์)';
                 }
-                showToast('🎉 ซิงค์ไฟล์ผลงานทั้งหมดบน Google Drive เรียบร้อยแล้ว (' + total + ' ไฟล์)', 'success');
+                showToast('ซิงค์ไฟล์ผลงานทั้งหมดบน Google Drive เรียบร้อยแล้ว (' + total + ' ไฟล์)', 'success');
               }
             })
             .withFailureHandler(function(syncErr) {
@@ -3893,7 +3893,7 @@ function exportAndOpenDriveFolder(btnElement, optTaskId) {
         }
       } else {
         setButtonLoading(btnElement, false);
-        showToast('🎉 ' + (res.message || 'เปิดโฟลเดอร์ผลงานบน Google Drive สำเร็จ'), 'success');
+        showToast('' + (res.message || 'เปิดโฟลเดอร์ผลงานบน Google Drive สำเร็จ'), 'success');
       }
     } else {
       setButtonLoading(btnElement, false);
@@ -4584,7 +4584,7 @@ function handleConfirmUpdateProgress(e) {
   var btn = document.getElementById('btnSaveQuickProgress');
 
   if (!appState.loggedTeacher || !appState.loggedTeacher.empId) {
-    showToast('🔒 ไม่อนุญาตให้อัปเดตคำแนะนำ: กรุณาเข้าสู่ระบบในแถบ "พอร์ทัลครู" ก่อนทำรายการ', 'warning');
+    showToast('ไม่อนุญาตให้อัปเดตคำแนะนำ: กรุณาเข้าสู่ระบบในแถบ "พอร์ทัลครู" ก่อนทำรายการ', 'warning');
     return;
   }
 
@@ -4635,7 +4635,7 @@ function handleConfirmUpdateProgress(e) {
 function deleteTaskConfirm(taskId, btnElement) {
   var logged = appState.loggedTeacher;
   if (!logged || !logged.empId) {
-    showToast('🔒 ไม่อนุญาตให้ลบ: เฉพาะผู้สร้างงานท่านนี้เท่านั้นที่สามารถลบได้ (กรุณาเข้าสู่ระบบในแถบ "พอร์ทัลครู" ก่อน)', 'warning');
+    showToast('ไม่อนุญาตให้ลบ: เฉพาะผู้สร้างงานท่านนี้เท่านั้นที่สามารถลบได้ (กรุณาเข้าสู่ระบบในแถบ "พอร์ทัลครู" ก่อน)', 'warning');
     return;
   }
 
@@ -4663,7 +4663,7 @@ function deleteTaskConfirm(taskId, btnElement) {
                   (fnNorm && fnNorm.length >= 3 && byNorm.indexOf(fnNorm) !== -1);
 
     if (!matched) {
-      showToast('🔒 ท่านไม่มีสิทธิ์ลบภาระงานนี้: ภาระงานนี้สร้างโดย "' + task.assignedBy + '" (เฉพาะผู้สร้างงานเท่านั้นที่มีสิทธิ์ลบ)', 'error');
+      showToast('ท่านไม่มีสิทธิ์ลบภาระงานนี้: ภาระงานนี้สร้างโดย "' + task.assignedBy + '" (เฉพาะผู้สร้างงานเท่านั้นที่มีสิทธิ์ลบ)', 'error');
       return;
     }
   }
@@ -4902,7 +4902,7 @@ function openEditTaskForm(taskId) {
                   (fnNorm && fnNorm.length >= 3 && byNorm.indexOf(fnNorm) !== -1);
 
     if (!isOwner) {
-      showToast('🔒 ท่านไม่มีสิทธิ์แก้ไขภาระงานนี้: ภาระงานนี้สร้างโดย "' + task.assignedBy + '" (เฉพาะผู้สร้างงานเท่านั้นที่มีสิทธิ์แก้ไข)', 'error');
+      showToast('ท่านไม่มีสิทธิ์แก้ไขภาระงานนี้: ภาระงานนี้สร้างโดย "' + task.assignedBy + '" (เฉพาะผู้สร้างงานเท่านั้นที่มีสิทธิ์แก้ไข)', 'error');
       return;
     }
   }
@@ -5578,7 +5578,7 @@ function checkAndShowGuidanceNotifications(tasks, teacher) {
   var newGuidanceTasks = [];
   for (var i = 0; i < tasks.length; i++) {
     var t = tasks[i];
-    // 🔒 งานที่หมดเวลาส่ง ไม่ต้องแสดงขึ้นมาใน Smart Notifications จนกว่าจะมีการขยายเวลา
+    // งานที่หมดเวลาส่ง ไม่ต้องแสดงขึ้นมาใน Smart Notifications จนกว่าจะมีการขยายเวลา
     if (isTaskOverdueFrontend(t.dueDate) && t.status !== 'เสร็จสมบูรณ์' && t.status !== 'ส่งงานแล้ว') {
       continue;
     }
@@ -5614,7 +5614,7 @@ function checkAndShowSmartNotifications(tasks, teacher, optAssignerSubs) {
   for (var i = 0; i < tasks.length; i++) {
     var t = tasks[i];
 
-    // 🔒 สถานะ: หมดเวลาส่ง -> ไม่ต้องแสดงขึ้นมาในศูนย์แจ้งเตือนภาระงานและคำแนะนำ (Smart Notifications)
+    // สถานะ: หมดเวลาส่ง -> ไม่ต้องแสดงขึ้นมาในศูนย์แจ้งเตือนภาระงานและคำแนะนำ (Smart Notifications)
     // จนกว่าครูผู้มอบหมายงานจะทำการขยายเวลา จึงจะกลับมาแสดงอีกครั้ง
     var isOverdue = isTaskOverdueFrontend(t.dueDate);
     if (isOverdue && t.status !== 'เสร็จสมบูรณ์' && t.status !== 'ส่งงานแล้ว') {
@@ -5634,7 +5634,7 @@ function checkAndShowSmartNotifications(tasks, teacher, optAssignerSubs) {
       notifyTasks.push(t);
     }
 
-    // 🚨 Deadline urgency: แจ้งเตือนภาระงานใกล้ถึงกำหนดส่ง (0 - 3 วันก่อนครบกำหนด)
+    //  Deadline urgency: แจ้งเตือนภาระงานใกล้ถึงกำหนดส่ง (0 - 3 วันก่อนครบกำหนด)
     // เงื่อนไขสำคัญ: ถ้าผู้ส่งงานคนนั้นส่งงานนั้นแล้ว (isSubmitted) ไม่ต้องแจ้งเตือนภาระงานใกล้กำหนดส่งงานนั้นแล้ว
     if (!isSubmitted && t.status !== 'เสร็จสมบูรณ์' && t.status !== 'อนุมัติแล้ว' && t.status !== 'ส่งงานแล้ว' && !isOverdue && t.dueDate) {
       var diffDays = getTaskDueDiffDays(t.dueDate);
@@ -6485,7 +6485,7 @@ function handleConfirmReviewSubmission(e) {
   var btn = document.getElementById('btnSaveReviewSubmission');
 
   if (!appState.loggedTeacher || !appState.loggedTeacher.empId) {
-    showToast('🔒 ไม่อนุญาตให้ตรวจงาน: กรุณาเข้าสู่ระบบในแถบ "พอร์ทัลครู" ก่อนทำรายการ', 'warning');
+    showToast('ไม่อนุญาตให้ตรวจงาน: กรุณาเข้าสู่ระบบในแถบ "พอร์ทัลครู" ก่อนทำรายการ', 'warning');
     return;
   }
 
@@ -6601,7 +6601,7 @@ function deleteSubmissionConfirm(submissionId, btnElement) {
   if (!cleanSubId) return;
 
   if (!appState.loggedTeacher || !appState.loggedTeacher.empId) {
-    showToast('🔒 ไม่อนุญาตให้ลบ: กรุณาเข้าสู่ระบบในแถบ "พอร์ทัลครู" ก่อนทำรายการ', 'warning');
+    showToast('ไม่อนุญาตให้ลบ: กรุณาเข้าสู่ระบบในแถบ "พอร์ทัลครู" ก่อนทำรายการ', 'warning');
     return;
   }
 
@@ -6760,7 +6760,7 @@ function openSubmitWorkDialog(taskId) {
   var resubmitContainer = document.getElementById('resubmitModeContainer');
 
   if (isOverdue) {
-    // 🔒 OVERDUE LOCK MODE: Block submission completely
+    // OVERDUE LOCK MODE: Block submission completely
     if (modalTitle) modalTitle.innerHTML = '<i class="fa-solid fa-lock" style="color:#DC2626;"></i> ปิดรับการส่งงาน (เลยกำหนดส่งแล้ว)';
     if (submitBtn) {
       submitBtn.innerHTML = '<i class="fa-solid fa-lock"></i> ปิดรับการส่งงานแล้ว (เกินกำหนด)';
@@ -6931,8 +6931,8 @@ function previewSelectedFiles(input) {
     var color = itemHasError ? '#DC2626' : '#2563EB';
     var bg = itemHasError ? '#FEF2F2' : '#EFF6FF';
     var warn = '';
-    if (!isAllowed) warn = '<span style="color:#DC2626;font-size:11px;font-weight:600;"> ⚠️ ประเภทไฟล์ไม่รองรับ</span>';
-    else if (isTooBig) warn = '<span style="color:#DC2626;font-size:11px;font-weight:600;"> ⚠️ เกิน 15 MB</span>';
+    if (!isAllowed) warn = '<span style="color:#DC2626;font-size:11px;font-weight:600;"> ประเภทไฟล์ไม่รองรับ</span>';
+    else if (isTooBig) warn = '<span style="color:#DC2626;font-size:11px;font-weight:600;"> เกิน 15 MB</span>';
 
     html += '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:' + bg + ';border-radius:8px;border:1px solid ' + (itemHasError ? '#FECACA' : '#BFDBFE') + ';">' +
       '<i class="fa-solid ' + icon + '" style="color:' + color + ';font-size:16px;flex-shrink:0;"></i>' +
@@ -7021,7 +7021,7 @@ function handleSubmitWorkForm(e) {
   try {
     var taskId = (document.getElementById('submitTaskId').value || '').trim();
 
-    // 🔒 Overdue Guard: Block submission if task is past deadline
+    // Overdue Guard: Block submission if task is past deadline
     var targetTask = null;
     if (appState.tasks) targetTask = appState.tasks.find(function(t) { return String(t.taskId).trim() === String(taskId).trim(); });
     if (!targetTask && appState.portalTasks) targetTask = appState.portalTasks.find(function(t) { return String(t.taskId).trim() === String(taskId).trim(); });
@@ -7085,7 +7085,7 @@ function handleSubmitWorkForm(e) {
 
     if (selectedFiles.length > MAX_SUBMIT_FILES) {
       setButtonLoading(btn, false);
-      showToast('⚠️ จำนวนไฟล์เกินกำหนด: อนุญาตให้แนบได้สูงสุดไม่เกิน ' + MAX_SUBMIT_FILES + ' ไฟล์ต่อครั้ง (เลือกมา ' + selectedFiles.length + ' ไฟล์) กรุณาลดจำนวนไฟล์หรือบีบอัดเป็นไฟล์ ZIP', 'warning');
+      showToast('จำนวนไฟล์เกินกำหนด: อนุญาตให้แนบได้สูงสุดไม่เกิน ' + MAX_SUBMIT_FILES + ' ไฟล์ต่อครั้ง (เลือกมา ' + selectedFiles.length + ' ไฟล์) กรุณาลดจำนวนไฟล์หรือบีบอัดเป็นไฟล์ ZIP', 'warning');
       return;
     }
 
@@ -7109,7 +7109,7 @@ function handleSubmitWorkForm(e) {
     if (totalBytes > MAX_TOTAL_FILES_BYTES) {
       setButtonLoading(btn, false);
       var totalMb = (totalBytes / (1024 * 1024)).toFixed(1);
-      showToast('⚠️ ขนาดไฟล์รวมเกินกำหนด (' + totalMb + ' MB): ระบบจำกัดขนาดรวมทุกไฟล์ไม่เกิน 25 MB เพื่อป้องกันระบบขัดข้อง กรุณาลดขนาดไฟล์หรือบีบอัดเป็นไฟล์ ZIP', 'warning');
+      showToast('ขนาดไฟล์รวมเกินกำหนด (' + totalMb + ' MB): ระบบจำกัดขนาดรวมทุกไฟล์ไม่เกิน 25 MB เพื่อป้องกันระบบขัดข้อง กรุณาลดขนาดไฟล์หรือบีบอัดเป็นไฟล์ ZIP', 'warning');
       return;
     }
 

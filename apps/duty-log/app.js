@@ -10,17 +10,17 @@
     };
 
     const OFFICIAL_DUTY_SHIFTS_DEFAULT = [
-      { id: 'SLOT_1', name: 'หน้าประตู 1', time: '07.00 - 08.00 น.', startTime: '07:00', endTime: '08:00', location: 'หน้าประตู 1', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.gate_one, icon: '🚪' },
-      { id: 'SLOT_2', name: 'หน้าเสาธง', time: '07.50 - 09.00 น.', startTime: '07:50', endTime: '09:00', location: 'หน้าเสาธง', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.courtyard, icon: '🚩' },
-      { id: 'SLOT_3', name: 'หน้าตึกปรีชาฯ (เช้า)', time: '07.00 - 08.00 น.', startTime: '07:00', endTime: '08:00', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '🏫' },
-      { id: 'SLOT_4', name: 'หน้าตึกปรีชาฯ (สาย)', time: '08.00 - 10.00 น.', startTime: '08:00', endTime: '10:00', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '🏢' },
-      { id: 'SLOT_5', name: 'โรงอาหาร', time: '11.50 - 12.40 น.', startTime: '11:50', endTime: '12:40', location: 'โรงอาหาร', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.canteen, icon: '🍽️' },
-      { id: 'SLOT_6', name: 'สนามหน้าอาคารเรียน', time: '11.50 - 12.40 น.', startTime: '11:50', endTime: '12:40', location: 'สนามหน้าอาคารเรียน', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.courtyard, icon: '⚽' },
-      { id: 'SLOT_7', name: 'หน้าตึกปรีชาฯ (เย็นช่วง 1)', time: '16.00 - 16.30 น.', startTime: '16:00', endTime: '16:30', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '🌇' },
-      { id: 'SLOT_8', name: 'ประตู 1 (เย็นช่วง 1)', time: '16.00 - 16.30 น.', startTime: '16:00', endTime: '16:30', location: 'ประตู 1', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.gate_one, icon: '🚪' },
-      { id: 'SLOT_9', name: 'หน้าตึกปรีชาฯ (เย็นช่วง 2)', time: '16.30 - 17.00 น.', startTime: '16:30', endTime: '17:00', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '🌆' },
-      { id: 'SLOT_10', name: 'ประตู 1 (เย็นช่วง 2)', time: '16.30 - 17.00 น.', startTime: '16:30', endTime: '17:00', location: 'ประตู 1', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.gate_one, icon: '🚪' },
-      { id: 'SLOT_11', name: 'หน้าตึกปรีชาฯ (ครูสอนคาบ 10)', time: '17.00 - 17.30 น.', startTime: '17:00', endTime: '17:30', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '📚' }
+      { id: 'SLOT_1', name: 'หน้าประตู 1', time: '07.00 - 08.00 น.', startTime: '07:00', endTime: '08:00', location: 'หน้าประตู 1', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.gate_one, icon: '' },
+      { id: 'SLOT_2', name: 'หน้าเสาธง', time: '07.50 - 09.00 น.', startTime: '07:50', endTime: '09:00', location: 'หน้าเสาธง', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.courtyard, icon: '' },
+      { id: 'SLOT_3', name: 'หน้าตึกปรีชาฯ (เช้า)', time: '07.00 - 08.00 น.', startTime: '07:00', endTime: '08:00', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '' },
+      { id: 'SLOT_4', name: 'หน้าตึกปรีชาฯ (สาย)', time: '08.00 - 10.00 น.', startTime: '08:00', endTime: '10:00', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '' },
+      { id: 'SLOT_5', name: 'โรงอาหาร', time: '11.50 - 12.40 น.', startTime: '11:50', endTime: '12:40', location: 'โรงอาหาร', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.canteen, icon: '' },
+      { id: 'SLOT_6', name: 'สนามหน้าอาคารเรียน', time: '11.50 - 12.40 น.', startTime: '11:50', endTime: '12:40', location: 'สนามหน้าอาคารเรียน', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.courtyard, icon: '' },
+      { id: 'SLOT_7', name: 'หน้าตึกปรีชาฯ (เย็นช่วง 1)', time: '16.00 - 16.30 น.', startTime: '16:00', endTime: '16:30', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '' },
+      { id: 'SLOT_8', name: 'ประตู 1 (เย็นช่วง 1)', time: '16.00 - 16.30 น.', startTime: '16:00', endTime: '16:30', location: 'ประตู 1', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.gate_one, icon: '' },
+      { id: 'SLOT_9', name: 'หน้าตึกปรีชาฯ (เย็นช่วง 2)', time: '16.30 - 17.00 น.', startTime: '16:30', endTime: '17:00', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '' },
+      { id: 'SLOT_10', name: 'ประตู 1 (เย็นช่วง 2)', time: '16.30 - 17.00 น.', startTime: '16:30', endTime: '17:00', location: 'ประตู 1', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.gate_one, icon: '' },
+      { id: 'SLOT_11', name: 'หน้าตึกปรีชาฯ (ครูสอนคาบ 10)', time: '17.00 - 17.30 น.', startTime: '17:00', endTime: '17:30', location: 'หน้าตึกปรีชาฯ', maxStaff: 3, currentCount: 0, imageUrl: DUTY_STATION_IMAGES.preecha, icon: '' }
     ];
 
     // State Management
@@ -71,7 +71,7 @@
       const btn = document.getElementById('btnSyncStaffLive');
       if (btn) {
         btn.disabled = true;
-        btn.innerText = '⏳ กำลังซิงค์...';
+        btn.innerText = 'กำลังซิงค์...';
       }
       showToast('กำลังซิงค์เรียลไทม์', 'กำลังตรวจสอบและผสานข้อมูลล่าสุดจาก Google Sheets...', 'info', 2500);
 
@@ -79,7 +79,7 @@
         fetchStaffListRealtime(true, function(success, count) {
           if (btn) {
             btn.disabled = false;
-            btn.innerText = '🔄 ซิงค์ฐานข้อมูลสดเรียลไทม์';
+            btn.innerText = 'ซิงค์ฐานข้อมูลสดเรียลไทม์';
           }
         });
       });
@@ -335,10 +335,10 @@
       const toast = document.createElement('div');
       toast.className = `duty-toast duty-toast--${type}`;
 
-      const iconMap = { success: '✓', warning: '⚠', danger: '✕', info: 'ℹ' };
+      const iconMap = { success: '', warning: '', danger: '', info: '' };
 
       toast.innerHTML = `
-        <div class="duty-toast__icon">${iconMap[type] || 'ℹ'}</div>
+        <div class="duty-toast__icon">${iconMap[type] || ''}</div>
         <div class="duty-toast__content">
           <div class="duty-toast__title">${escapeHtml(title)}</div>
           <div class="duty-toast__message">${escapeHtml(message)}</div>
@@ -409,10 +409,10 @@
       if (!el) return;
       if (el.type === 'password') {
         el.type = 'text';
-        if (btnEl) btnEl.innerText = '🙈';
+        if (btnEl) btnEl.innerText = '';
       } else {
         el.type = 'password';
-        if (btnEl) btnEl.innerText = '👁️';
+        if (btnEl) btnEl.innerText = '';
       }
     }
 
@@ -547,7 +547,7 @@
       const matches = staffList.filter(matchesStaff);
 
       if (matches.length === 0) {
-        dropdown.innerHTML = '<div class="substitute-item-nomatch">🔍 ไม่พบข้อมูลบุคลากรที่ตรงกับ "' + escapeHtml(query) + '"</div>';
+        dropdown.innerHTML = '<div class="substitute-item-nomatch">ไม่พบข้อมูลบุคลากรที่ตรงกับ "' + escapeHtml(query) + '"</div>';
         dropdown.style.display = 'block';
 
         // ลองค้นหาเซิร์ฟเวอร์แบบสด (Server Fallback) หากพิมพ์ 3 หลักขึ้นไป
@@ -1093,18 +1093,18 @@
           ? slot.imageUrl
           : (defSlot && defSlot.imageUrl ? defSlot.imageUrl : (typeof DUTY_STATION_IMAGES !== 'undefined' ? DUTY_STATION_IMAGES.gate_one : ''));
 
-        const miniThumb = slotImg ? `<img src="${slotImg}" alt="" class="duty-slot-icon-circle ${iconStatusClass}">` : '📍 ';
+        const miniThumb = slotImg ? `<img src="${slotImg}" alt="" class="duty-slot-icon-circle ${iconStatusClass}">` : ' ';
 
         html += `
           <div class="duty-slot-card ${statusClass} ${isSelected}" onclick="selectDutySlot('${slot.id}', event)" id="slotCard_${slot.id}">
             <div class="duty-slot-card__image-box">
               <img src="${slotImg}" alt="${escapeHtml(displayName)}" class="duty-slot-card__img" loading="lazy" onerror="if(typeof DUTY_STATION_IMAGES!=='undefined'&&this.src!==DUTY_STATION_IMAGES.gate_one){this.src=DUTY_STATION_IMAGES.gate_one;}">
-              <div class="duty-slot-card__badge-time">🕒 ${escapeHtml(displayTime)}</div>
+              <div class="duty-slot-card__badge-time"> ${escapeHtml(displayTime)}</div>
               ${statusBadge}
             </div>
             <div class="duty-slot-card__content">
               <div class="duty-slot-card__title">${miniThumb}${escapeHtml(displayName)}</div>
-              <div class="duty-slot-card__location">📍 ${escapeHtml(displayLocation)}</div>
+              <div class="duty-slot-card__location"> ${escapeHtml(displayLocation)}</div>
               <div class="duty-slot-card__meta">
                 <span class="duty-slot-card__quota">${dict.quotaRecorded} <strong>${slot.currentCount || 0}/${slot.maxStaff} ${dict.unitPersons}</strong></span>
                 ${isFull ? '<span class="duty-badge duty-badge--danger">' + dict.statusFull + '</span>' : '<span style="font-size:0.75rem; color:var(--duty-success); font-weight:600;">' + dict.quotaLeft + ' ' + (slot.maxStaff - (slot.currentCount || 0)) + ' ' + dict.unitPersons + '</span>'}
@@ -1170,7 +1170,7 @@
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div>
               <span style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85;">${((I18N_DICTIONARY[(window.APP_STATE && window.APP_STATE.currentLang) || 'th'] || {}).kioskFormTitle) || 'จุดเวรประจำการที่ท่านเลือก'}</span>
-              <div style="font-size: 1.25rem; font-weight: 700; margin-top: 2px;">📍 ${escapeHtml(translateSlotName(slot.name))} &nbsp;<span style="font-size: 0.95rem; font-weight: 500; opacity: 0.92;">(🕒 ${escapeHtml((SLOT_TRANSLATIONS[slot.id] && SLOT_TRANSLATIONS[slot.id][(window.APP_STATE && window.APP_STATE.currentLang) || 'th'] && SLOT_TRANSLATIONS[slot.id][(window.APP_STATE && window.APP_STATE.currentLang) || 'th'].time) || slot.time)})</span></div>
+              <div style="font-size: 1.25rem; font-weight: 700; margin-top: 2px;"> ${escapeHtml(translateSlotName(slot.name))} &nbsp;<span style="font-size: 0.95rem; font-weight: 500; opacity: 0.92;">( ${escapeHtml((SLOT_TRANSLATIONS[slot.id] && SLOT_TRANSLATIONS[slot.id][(window.APP_STATE && window.APP_STATE.currentLang) || 'th'] && SLOT_TRANSLATIONS[slot.id][(window.APP_STATE && window.APP_STATE.currentLang) || 'th'].time) || slot.time)})</span></div>
               <div style="font-size: 0.8rem; opacity: 0.85; margin-top: 2px;">${((I18N_DICTIONARY[(window.APP_STATE && window.APP_STATE.currentLang) || 'th'] || {}).quotaRecorded) || 'บันทึกแล้ว'} ${slot.currentCount || 0}/${slot.maxStaff} ${((I18N_DICTIONARY[(window.APP_STATE && window.APP_STATE.currentLang) || 'th'] || {}).unitPersons) || 'ท่าน'} • ${((I18N_DICTIONARY[(window.APP_STATE && window.APP_STATE.currentLang) || 'th'] || {}).navyTimeLabel) || 'เวลามาตรฐาน ทร.'}</div>
             </div>
             <button type="button" class="duty-btn duty-btn--outline" onclick="backToSlotSelection()" style="padding: 6px 14px; font-size: 0.85rem; background: rgba(255,255,255,0.92); min-height: 36px; color: #0F172A;">
@@ -1553,7 +1553,7 @@
       const origBtnText = btnSubmit ? btnSubmit.innerHTML : '';
       if (btnSubmit) {
         btnSubmit.disabled = true;
-        btnSubmit.innerHTML = '<span>⏳ กำลังบันทึกเวลาเวร...</span>';
+        btnSubmit.innerHTML = '<span>กำลังบันทึกเวลาเวร...</span>';
       }
 
       appendAdminLog(`กำลังบันทึกเวลาเวร ${staffName} (${staffId})...`);
@@ -1580,7 +1580,7 @@
         }
 
         if (res && res.success) {
-          showToast('⚡ บันทึกสำเร็จ', res.message || `ลงเวลาเวรเรียบร้อย (${staffName})`, 'success', 3000);
+          showToast(' บันทึกสำเร็จ', res.message || `ลงเวลาเวรเรียบร้อย (${staffName})`, 'success', 3000);
           appendAdminLog(`บันทึกสำเร็จ ID: ${res.data ? res.data.logId : 'N/A'}`);
 
           // Optimistic Quota Update: อัปเดตตัวนับโควตาทันทีในหน่วยความจำโดยซิงค์กับค่าจริงจากเซิร์ฟเวอร์
@@ -1922,7 +1922,7 @@
       if (tbody) {
         const lang = (window.APP_STATE && window.APP_STATE.reportLang) || (window.APP_STATE && window.APP_STATE.currentLang) || 'th';
         const dict = I18N_DICTIONARY[lang] || I18N_DICTIONARY.th;
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 26px; color: #2563EB; font-weight: 500;">' + (dict.loadingReportText || '⏳ กำลังดึงข้อมูลรายงานเวรประจำเดือน กรุณารอสักครู่...') + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 26px; color: #2563EB; font-weight: 500;">' + (dict.loadingReportText || 'กำลังดึงข้อมูลรายงานเวรประจำเดือน กรุณารอสักครู่...') + '</td></tr>';
       }
 
       appendAdminLog(`กำลังดึงข้อมูลรายงานเวรประจำเดือน ${selectedMonth}...`);
@@ -2153,7 +2153,7 @@
                          style="width: 76px; height: 56px; object-fit: cover; border-radius: 6px; border: 1.5px solid #CBD5E1; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer; background: #F8FAFC;"
                          onerror="handleDutyPhotoError(this, '${escapeHtml(driveId)}')">
                   </a>
-                  <span style="font-size: 0.68rem; color: #64748B; font-weight: 500;">${repDict.livePhotoLabel || '📸 ถ่ายสด'} ${escapeHtml(formatDisplayTime(r.checkInTime) || '')}</span>
+                  <span style="font-size: 0.68rem; color: #64748B; font-weight: 500;">${repDict.livePhotoLabel || ' ถ่ายสด'} ${escapeHtml(formatDisplayTime(r.checkInTime) || '')}</span>
                 </div>
               `;
             } else {
@@ -2177,7 +2177,7 @@
                 <td style="text-align: center; font-weight: 600; white-space: nowrap;">${idx + 1}</td>
                 <td style="text-align: center; font-weight: 600; color: #1E3A8A;">
                   ${escapeHtml(formatLocalizedDate(r.dutyDate, repLang))}<br>
-                  <span style="font-size: 0.76rem; color: #64748B; font-weight: 500;">🕒 ${escapeHtml(formatDisplayTime(r.checkInTime) || '-')}</span>
+                  <span style="font-size: 0.76rem; color: #64748B; font-weight: 500;"> ${escapeHtml(formatDisplayTime(r.checkInTime) || '-')}</span>
                 </td>
                 <td style="text-align: center;">
                   <strong>${escapeHtml(translateSlotLocation(r.dutyLocation || r.dutyShift, repLang))}</strong><br>
@@ -2228,9 +2228,9 @@
       CURRENT_MONTHLY_REPORT_DATA = null;
       const tbody = document.getElementById('reportTableBody');
       if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 32px; color: #DC2626; font-weight: 500;">⚠️ ' +
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 32px; color: #DC2626; font-weight: 500;">' +
           escapeHtml(errMsg || 'ไม่สามารถโหลดข้อมูลรายงานเวรประจำเดือนได้ กรุณาลองใหม่อีกครั้ง') +
-          '<div style="margin-top: 12px;"><button type="button" class="duty-btn duty-btn--primary" style="min-height: 36px; padding: 6px 16px; font-size: 0.85rem;" onclick="loadMonthlyReport()">🔄 โหลดข้อมูลใหม่</button></div></td></tr>';
+          '<div style="margin-top: 12px;"><button type="button" class="duty-btn duty-btn--primary" style="min-height: 36px; padding: 6px 16px; font-size: 0.85rem;" onclick="loadMonthlyReport()">โหลดข้อมูลใหม่</button></div></td></tr>';
       }
       const statLogs = document.getElementById('repStatTotalLogs');
       const statStaff = document.getElementById('repStatTotalStaff');
@@ -2587,33 +2587,33 @@
         return;
       }
 
-      let title = '🔐 ยืนยันการลบข้อมูลเวรและรูปภาพประจำเดือน (ต้องใช้ Admin PIN)';
+      let title = ' ยืนยันการลบข้อมูลเวรและรูปภาพประจำเดือน (ต้องใช้ Admin PIN)';
       let heading = `คุณกำลังจะลบข้อมูลการบันทึกเวรและรูปภาพทั้งหมดในเดือน <u>${escapeHtml(monthName)} ${escapeHtml(yearText)}</u> (${escapeHtml(monthVal)})`;
-      let lblLogs = '📋 จำนวนรายการบันทึกเวร:';
-      let lblPhotos = '📸 จำนวนภาพถ่ายใน Google Drive:';
-      let lblPin = '🔑 กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Admin PIN):';
+      let lblLogs = 'จำนวนรายการบันทึกเวร:';
+      let lblPhotos = ' จำนวนภาพถ่ายใน Google Drive:';
+      let lblPin = ' กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Admin PIN):';
       let placeholderPin = '';
       let hintCase = '';
-      let warnText = '⚠️ <strong>คำเตือน:</strong> แถวข้อมูลใน Google Sheets และไฟล์ภาพถ่ายใน Google Drive จะถูกย้ายลงถังขยะทันที และไม่สามารถกู้คืนได้';
+      let warnText = '<strong>คำเตือน:</strong> แถวข้อมูลใน Google Sheets และไฟล์ภาพถ่ายใน Google Drive จะถูกย้ายลงถังขยะทันที และไม่สามารถกู้คืนได้';
 
       if (lang === 'zh') {
-        title = '🔐 确认删除本月所有值班记录与照片 (需管理员 PIN 码)';
+        title = ' 确认删除本月所有值班记录与照片 (需管理员 PIN 码)';
         heading = `您即将删除 <u>${escapeHtml(monthName)}</u> (${escapeHtml(monthVal)}) 的所有值班打卡记录与现场照片`;
-        lblLogs = '📋 值班考勤记录总数:';
-        lblPhotos = '📸 Google Drive 现场照片数:';
-        lblPin = '🔑 请输入管理员密码 (Admin PIN):';
+        lblLogs = '值班考勤记录总数:';
+        lblPhotos = ' Google Drive 现场照片数:';
+        lblPin = ' 请输入管理员密码 (Admin PIN):';
         placeholderPin = '';
         hintCase = '';
-        warnText = '⚠️ <strong>警告:</strong> Google Sheets 中的考勤数据行与 Google Drive 中的照片文件将被永久移至回收站，无法撤销。';
+        warnText = '<strong>警告:</strong> Google Sheets 中的考勤数据行与 Google Drive 中的照片文件将被永久移至回收站，无法撤销。';
       } else if (lang === 'en') {
-        title = '🔐 Confirm Monthly Duty Records Deletion (Admin PIN Required)';
+        title = ' Confirm Monthly Duty Records Deletion (Admin PIN Required)';
         heading = `You are about to delete all duty records and photos for <u>${escapeHtml(monthName)}</u> (${escapeHtml(monthVal)})`;
-        lblLogs = '📋 Total Duty Records:';
-        lblPhotos = '📸 Photos in Google Drive:';
-        lblPin = '🔑 Enter Admin PIN:';
+        lblLogs = 'Total Duty Records:';
+        lblPhotos = ' Photos in Google Drive:';
+        lblPin = ' Enter Admin PIN:';
         placeholderPin = '';
         hintCase = '';
-        warnText = '⚠️ <strong>Warning:</strong> Rows in Google Sheets and photo files in Google Drive will be permanently trashed and cannot be restored.';
+        warnText = '<strong>Warning:</strong> Rows in Google Sheets and photo files in Google Drive will be permanently trashed and cannot be restored.';
       }
 
       const messageHtml = `
@@ -2643,7 +2643,7 @@
               <button type="button" onclick="togglePinInputVisibility('deleteMonthlyAdminPin', this)" 
                       title="แสดง/ซ่อนรหัส PIN"
                       style="position: absolute; right: 8px; background: transparent; border: none; cursor: pointer; font-size: 1.15rem; color: #64748B; padding: 4px; display: inline-flex; align-items: center; justify-content: center; z-index: 5;">
-                👁️
+                
               </button>
             </div>
 
@@ -2698,13 +2698,13 @@
 
     function confirmDeleteSingleRecord(logId, staffName, dutyDate) {
       if (!logId) return;
-      const title = '🔐 ยืนยันการลบรายการบันทึกเวร (ต้องใช้ Admin PIN)';
+      const title = ' ยืนยันการลบรายการบันทึกเวร (ต้องใช้ Admin PIN)';
       const msg = `
         <div style="color: #1E293B;">
           <p style="margin-bottom: 8px;">ต้องการลบรายการบันทึกเวรของ <strong>${escapeHtml(staffName)}</strong> วันที่ <strong>${escapeHtml(formatShortThaiDate(dutyDate))}</strong> ใช่หรือไม่?</p>
           <div style="margin-bottom: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 12px;">
             <label for="deleteSingleAdminPin" style="display: block; font-size: 0.85rem; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
-              🔑 กรุณากรอกรหัส Admin PIN:
+               กรุณากรอกรหัส Admin PIN:
             </label>
             <div style="position: relative; display: flex; align-items: center;">
               <input type="password" id="deleteSingleAdminPin" class="duty-form-input" 
@@ -2714,7 +2714,7 @@
               <button type="button" onclick="togglePinInputVisibility('deleteSingleAdminPin', this)" 
                       title="แสดง/ซ่อนรหัส PIN"
                       style="position: absolute; right: 6px; background: transparent; border: none; cursor: pointer; font-size: 1.1rem; color: #64748B; padding: 4px; display: inline-flex; align-items: center; justify-content: center; z-index: 5;">
-                👁️
+                
               </button>
             </div>
           </div>
@@ -2982,7 +2982,7 @@
           <p>ท่านต้องการลบรายการบันทึกเวร ID: <strong>${escapeHtml(logId)}</strong> ใช่หรือไม่?</p>
           <div style="margin: 14px 0 10px 0;">
             <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px;">
-              🔑 กรุณากรอกรหัส Admin PIN เพื่อยืนยันสิทธิ์:
+               กรุณากรอกรหัส Admin PIN เพื่อยืนยันสิทธิ์:
             </label>
             <div style="position: relative; display: flex; align-items: center;">
               <input type="password" id="deleteLogAdminPin" class="duty-form-input" 
@@ -2992,7 +2992,7 @@
               <button type="button" onclick="togglePinInputVisibility('deleteLogAdminPin', this)" 
                       title="แสดง/ซ่อนรหัส PIN"
                       style="position: absolute; right: 6px; background: transparent; border: none; cursor: pointer; font-size: 1.1rem; color: #64748B; padding: 4px; display: inline-flex; align-items: center; justify-content: center; z-index: 5;">
-                👁️
+                
               </button>
             </div>
           </div>
@@ -3127,13 +3127,13 @@
     }
 
     function testRecycleOrNewShard() {
-      const title = '🔐 ทดสอบระบบ Shard Capacity (ต้องใช้ Admin PIN)';
+      const title = ' ทดสอบระบบ Shard Capacity (ต้องใช้ Admin PIN)';
       const msg = `
         <div style="color: #1E293B;">
           <p style="margin-bottom: 8px;">ระบบจะจำลองการตรวจสอบความจุชีต หากมีชีตเดิมที่ถูกลบจนว่างจะหมุนเวียนกลับมาใช้ (Recycle-First) ต้องการทดสอบหรือไม่?</p>
           <div style="margin-bottom: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 12px;">
             <label for="shardTestAdminPin" style="display: block; font-size: 0.85rem; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
-              🔑 กรุณากรอกรหัส Admin PIN:
+               กรุณากรอกรหัส Admin PIN:
             </label>
             <input type="password" id="shardTestAdminPin" class="duty-form-input" 
                    placeholder="" 
@@ -3165,13 +3165,13 @@
      * Admin Tools
      */
     function triggerClearCache() {
-      const title = '🔐 ยืนยันล้างข้อมูลแคช (ต้องใช้ Admin PIN)';
+      const title = ' ยืนยันล้างข้อมูลแคช (ต้องใช้ Admin PIN)';
       const msg = `
         <div style="color: #1E293B;">
           <p style="margin-bottom: 8px;">คุณต้องการล้าง CacheService ของระบบหรือไม่? ข้อมูลบุคลากรและโครงสร้างชีตจะถูกดึงใหม่จาก Google Sheets ทันที</p>
           <div style="margin-bottom: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 12px;">
             <label for="clearCacheAdminPin" style="display: block; font-size: 0.85rem; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
-              🔑 กรุณากรอกรหัส Admin PIN:
+               กรุณากรอกรหัส Admin PIN:
             </label>
             <input type="password" id="clearCacheAdminPin" class="duty-form-input" 
                    placeholder="" 

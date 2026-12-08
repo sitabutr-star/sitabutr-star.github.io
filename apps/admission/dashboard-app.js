@@ -49,13 +49,13 @@
                         isStudentIdDuplicate = true;
                         inputEl.style.borderColor = '#ef4444';
                         inputEl.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.25)';
-                        updateStudentIdBadge('⚠️ เลขซ้ำกับ: ' + res.studentName, 'danger');
+                        updateStudentIdBadge('เลขซ้ำกับ: ' + res.studentName, 'danger');
                         showSitaToast(res.message, 'error', 'ตรวจพบเลขประจำตัวซ้ำในฐานข้อมูล');
                     } else {
                         isStudentIdDuplicate = false;
                         inputEl.style.borderColor = '#10b981';
                         inputEl.style.boxShadow = '0 0 0 3px rgba(16, 185, 129, 0.25)';
-                        updateStudentIdBadge('✅ ใช้งานได้ (ไม่ซ้ำ)', 'success');
+                        updateStudentIdBadge('ใช้งานได้ (ไม่ซ้ำ)', 'success');
                     }
                 })
                 .withFailureHandler(err => {
@@ -737,10 +737,10 @@ function openModal(idx) {
                 payload.staffEnrollDate = document.getElementById('staffEnrollDate').value;
                 let sIdVal = (document.getElementById('staffStudentID').value || '').trim();
                 if (!sIdVal) {
-                    return alert("⚠️ กรุณาระบุเลขประจำตัวนักเรียนก่อนบันทึกข้อมูลครับ");
+                    return alert("กรุณาระบุเลขประจำตัวนักเรียนก่อนบันทึกข้อมูลครับ");
                 }
                 if (isStudentIdDuplicate) {
-                    return alert("⚠️ ไม่สามารถบันทึกข้อมูลได้: เลขประจำตัว " + sIdVal + " นี้ซ้ำกับนักเรียนในฐานข้อมูล\nกรุณาแก้ไขเป็นเลขอื่นก่อนบันทึกครับ");
+                    return alert("ไม่สามารถบันทึกข้อมูลได้: เลขประจำตัว " + sIdVal + " นี้ซ้ำกับนักเรียนในฐานข้อมูล\nกรุณาแก้ไขเป็นเลขอื่นก่อนบันทึกครับ");
                 }
                 if (/^\d{1,5}$/.test(sIdVal)) {
                     sIdVal = ("00000" + sIdVal).slice(-5);
@@ -783,10 +783,10 @@ function openModal(idx) {
             let sIdVal = (document.getElementById('staffStudentID').value || '').trim();
 
             if (!sIdVal) {
-                return alert("⚠️ ไม่สามารถส่งเข้าฐานข้อมูลได้: กรุณาระบุเลขประจำตัวนักเรียนก่อนครับ");
+                return alert("ไม่สามารถส่งเข้าฐานข้อมูลได้: กรุณาระบุเลขประจำตัวนักเรียนก่อนครับ");
             }
             if (isStudentIdDuplicate) {
-                return alert("⚠️ ไม่สามารถส่งเข้าฐานข้อมูลได้: เลขประจำตัว " + sIdVal + " นี้ซ้ำกับนักเรียนในฐานข้อมูล\nกรุณาแก้ไขเป็นเลขอื่นก่อนส่งเข้าฐานข้อมูลครับ");
+                return alert("ไม่สามารถส่งเข้าฐานข้อมูลได้: เลขประจำตัว " + sIdVal + " นี้ซ้ำกับนักเรียนในฐานข้อมูล\nกรุณาแก้ไขเป็นเลขอื่นก่อนส่งเข้าฐานข้อมูลครับ");
             }
             if (!gradeLevel || !classRoom) {
                 return alert("ยังไม่มีข้อมูล 'ระดับชั้น / ห้องเรียน'\nกรุณาระบุข้อมูลงานวิชาการให้ครบถ้วนก่อนส่งเข้าฐานข้อมูลครับ");

@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return selector;
         }
 
-        // ⛔ Helper function to get elements with level suffix
+        //  Helper function to get elements with level suffix
         window.currentPP1Level = 'primary';
         function getPP1El(id) {
             if (window.currentPP1Level === 'junior') { var e = document.getElementById(id + 'Junior'); if (e) return e; }
@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return document.getElementById(id);
         }
         window.onerror = function(message, source, lineno, colno, error) {
-            alert("🚨 Global JS Error: " + message + " at line " + lineno + ":" + colno + "\n\nStack: " + (error ? error.stack : 'N/A'));
+            alert(" Global JS Error: " + message + " at line " + lineno + ":" + colno + "\n\nStack: " + (error ? error.stack : 'N/A'));
             return false;
         };
         
@@ -1492,7 +1492,7 @@ document.addEventListener('DOMContentLoaded', () => {
             switchPP1Tab('tab-editor');
             logPP1Debug("renderPP1GradePanel completed successfully");
             } catch (err) {
-                alert("🚨 เกิดข้อผิดพลาดใน renderPP1GradePanel:\n" + err.message);
+                alert(" เกิดข้อผิดพลาดใน renderPP1GradePanel:\n" + err.message);
                 console.error(err);
             }
         }
@@ -1682,7 +1682,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
             } catch (err) {
-                alert("🚨 เกิดข้อผิดพลาดใน buildEditorTables:\n" + err.message);
+                alert(" เกิดข้อผิดพลาดใน buildEditorTables:\n" + err.message);
                 console.error(err);
             }
         }
@@ -2630,7 +2630,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (result && result.status === 'success') {
                         let msg = "บันทึกวิชาย้ายโรงเรียนสำหรับนักเรียนคนนี้เรียบร้อยแล้วครับ!<br>(บันทึกเฉพาะ " + customCount + " ปีการศึกษา, จำนวนทั้งหมด " + customData.length + " วิชา)";
                         if (skippedCount > 0) {
-                            msg += "<br><br><span style='color:red;'><b>⚠️ หมายเหตุ:</b> มี " + skippedCount + " แถวที่ถูกละเว้นไม่ได้บันทึก เนื่องจากไม่ได้ระบุรหัสวิชาหรือชื่อวิชาครับ</span>";
+                            msg += "<br><br><span style='color:red;'><b>หมายเหตุ:</b> มี " + skippedCount + " แถวที่ถูกละเว้นไม่ได้บันทึก เนื่องจากไม่ได้ระบุรหัสวิชาหรือชื่อวิชาครับ</span>";
                         }
                         showModal("สำเร็จ", msg);
                     } else {
@@ -2744,7 +2744,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Restore PP1 back page heights
             _pp1BackRestore();
         });
-        // ⛔ PP1 มัธยมต้น — Wrapper + Event Listeners (Clone จาก Primary)
+        //  PP1 มัธยมต้น — Wrapper + Event Listeners (Clone จาก Primary)
         function logPP1DebugJunior(msg) { console.log('[PP1 มัธยมต้น]', msg); }
 
 
@@ -2791,7 +2791,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         function loadAndOpenJunior(studentInfo) { selectedStudentDetails = studentInfo; renderPP1GradePanel('junior'); showLoading(false); }
 
-        // ⛔ PP1 มัธยมปลาย — Wrapper + Event Listeners (Clone จาก Primary)
+        //  PP1 มัธยมปลาย — Wrapper + Event Listeners (Clone จาก Primary)
         function logPP1DebugSenior(msg) { console.log('[PP1 มัธยมปลาย]', msg); }
 
 
@@ -3693,10 +3693,10 @@ function openPDFViewer(htmlContent, title) {
         </div>
         <div style="display:flex; gap:10px; align-items:center;">
             <button id="btnDlPdfStandalone" onclick="downloadAsPdfFile()" style="background:#dc2626; color:#fff; border:none; padding:6px 16px; border-radius:6px; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                <span>📄 ดาวน์โหลดเป็นไฟล์ PDF</span>
+                <span> ดาวน์โหลดเป็นไฟล์ PDF</span>
             </button>
             <button onclick="window.print()" style="background:#0284c7; color:#fff; border:none; padding:6px 16px; border-radius:6px; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                <span>🖨️ สั่งพิมพ์ (A4)</span>
+                <span> สั่งพิมพ์ (A4)</span>
             </button>
         </div>
     </div>
@@ -3719,10 +3719,10 @@ function openPDFViewer(htmlContent, title) {
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
             html2pdf().set(opt).from(target).save().then(function() {
-                if (btn) { btn.disabled = false; btn.innerText = '📄 ดาวน์โหลดเป็นไฟล์ PDF'; }
+                if (btn) { btn.disabled = false; btn.innerText = ' ดาวน์โหลดเป็นไฟล์ PDF'; }
             }).catch(function(err) {
                 alert('เกิดข้อผิดพลาดในการสร้าง PDF: ' + err);
-                if (btn) { btn.disabled = false; btn.innerText = '📄 ดาวน์โหลดเป็นไฟล์ PDF'; }
+                if (btn) { btn.disabled = false; btn.innerText = ' ดาวน์โหลดเป็นไฟล์ PDF'; }
             });
         }
         function triggerPrint() {
@@ -3965,7 +3965,7 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                         if (area.innerHTML !== temp.innerHTML) {
                             area.innerHTML = temp.innerHTML;
                         }
-                        if (info) info.textContent = 'แสดง ' + uniquePages.length + ' หน้า (อัปเดตอัตโนมัติ 🟢)';
+                        if (info) info.textContent = 'แสดง ' + uniquePages.length + ' หน้า (อัปเดตอัตโนมัติ )';
                     }).withFailureHandler(function() {
                         isPP6Fetching = false;
                     }).getPP6CommentsData(lastPP6Params.ids, lastPP6Params.room, lastPP6Params.term, lastPP6Params.year, lastPP6Params.grade);
@@ -3999,7 +3999,7 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                         if (area.innerHTML !== temp.innerHTML) {
                             area.innerHTML = temp.innerHTML;
                         }
-                        if (info) info.textContent = 'แสดง ' + uniquePages.length + ' หน้า (อัปเดตอัตโนมัติ 🟢)';
+                        if (info) info.textContent = 'แสดง ' + uniquePages.length + ' หน้า (อัปเดตอัตโนมัติ )';
                     }).withFailureHandler(function() {
                         isPP6Fetching = false;
                     }).getPP6Data(lastPP6Params.ids, lastPP6Params.room, termParam, lastPP6Params.year, lastPP6Params.grade);
@@ -4177,7 +4177,7 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                             area.appendChild(buildPP6Page(p, term, stuRoom, isLast));
                         }
                     });
-                    document.getElementById('pp6PageInfo').textContent = 'แสดง ' + uniquePages.length + ' หน้า (อัปเดตอัตโนมัติ 🟢)';
+                    document.getElementById('pp6PageInfo').textContent = 'แสดง ' + uniquePages.length + ' หน้า (อัปเดตอัตโนมัติ )';
                     startPP6AutoSync();
                     const stuName = uniquePages.length === 1 ? (uniquePages[0].name || '') : '';
                     const docTitle = 'รายงาน ปพ.6 ' + (stuName ? stuName : (room === 'ALL' ? (grade || 'ทั้งหมด') : ('ชั้น ' + room)));
@@ -4223,7 +4223,7 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                         const isLast = (index === uniquePages.length - 1);
                         area.appendChild(buildPP6CommentsPage(p, term, room, year, isLast));
                     });
-                    document.getElementById('pp6PageInfo').textContent = 'แสดง ' + uniquePages.length + ' หน้า (อัปเดตอัตโนมัติ 🟢)';
+                    document.getElementById('pp6PageInfo').textContent = 'แสดง ' + uniquePages.length + ' หน้า (อัปเดตอัตโนมัติ )';
                     startPP6AutoSync();
                     const docTitle = 'รายงานความคิดเห็นเกี่ยวกับนักเรียน ' + (room === 'ALL' ? (grade || '') : ('ห้อง ' + room));
                     if (printAfter) setTimeout(() => openPDFViewer(area.innerHTML, docTitle), 400);

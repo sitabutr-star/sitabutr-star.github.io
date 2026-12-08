@@ -1,0 +1,27 @@
+{
+  "id": "/parent/",
+  "name": "Sitabutr Parent Portal",
+  "short_name": "Sitabutr Parent",
+  "description": "ระบบสารสนเทศผู้ปกครอง โรงเรียนสีตบุตรบำรุง",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#112d4e",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "../assets/school-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../assets/school-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

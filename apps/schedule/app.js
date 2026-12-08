@@ -1,10 +1,10 @@
-    // 🌟 โลโก้ทางการโรงเรียนสีตบุตรบำรุง (Official School Logo URL Link)
+    //  โลโก้ทางการโรงเรียนสีตบุตรบำรุง (Official School Logo URL Link)
     const OFFICIAL_SCHOOL_LOGO_URL = 'https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-';
     function getOfficialSchoolLogo() {
       return OFFICIAL_SCHOOL_LOGO_URL;
     }
 
-    // 🌟 Split-Screen Login Modal Controller (Enterprise Architecture)
+    //  Split-Screen Login Modal Controller (Enterprise Architecture)
     function openSplitScreenLogin() {
       const modal = document.getElementById('splitScreenLoginModal');
       if (modal) {
@@ -47,10 +47,10 @@
     };
     let previousScheduleState = null;
     
-    // 🌟 คำสำคัญสำหรับจับกลุ่มวิชาอัตโนมัติแบบที่คุณเคยสร้างไว้ (โดยไม่ต้องพิมพ์ GroupID เอง)
+    //  คำสำคัญสำหรับจับกลุ่มวิชาอัตโนมัติแบบที่คุณเคยสร้างไว้ (โดยไม่ต้องพิมพ์ GroupID เอง)
     const hybridKeywords = ["ลูกเสือ", "คหกรรม", "การงาน", "ศิลป", "ว่ายน้ำ", "กิจกรรม"];
 
-    // 🌟 แคชข้อมูลบุคลากรครู, ห้องเรียน, และรายวิชาจากฐานข้อมูลกลาง
+    //  แคชข้อมูลบุคลากรครู, ห้องเรียน, และรายวิชาจากฐานข้อมูลกลาง
     let externalEntities = { teachers: [], rooms: [], courseCatalog: [] };
 
     /**
@@ -133,7 +133,7 @@
      * ดึงข้อมูลบุคลากรและห้องเรียนสดจาก Google Sheets กลาง
      */
     function syncSchoolEntities(showToastNotification) {
-      showStatus('⏳ กำลังซิงค์ข้อมูลบุคลากรและห้องเรียน...');
+      showStatus('กำลังซิงค์ข้อมูลบุคลากรและห้องเรียน...');
       if (showToastNotification) showToast('กำลังซิงค์', 'กำลังดึงข้อมูลครูและห้องเรียนล่าสุดจากฐานข้อมูล...', 'info', 2500);
       google.script.run.withSuccessHandler(function(res) {
         initExternalEntities(res);
@@ -142,14 +142,14 @@
         }
         updateFilterOptions();
         renderTableDisplay();
-        showStatus('✅ ซิงค์ฐานข้อมูลสำเร็จ');
+        showStatus('ซิงค์ฐานข้อมูลสำเร็จ');
         if (showToastNotification) {
           const tCount = (res && res.teachers) ? res.teachers.length : 0;
           const rCount = (res && res.rooms) ? res.rooms.length : 0;
           showToast('สำเร็จ', `ซิงค์ข้อมูลเรียบร้อย (ครู ${tCount} ท่าน, ห้องเรียน ${rCount} ห้อง)`, 'success', 3500);
         }
       }).withFailureHandler(function(err) {
-        showStatus('❌ ซิงค์ข้อมูลไม่สำเร็จ');
+        showStatus('ซิงค์ข้อมูลไม่สำเร็จ');
         if (showToastNotification) showToast('ข้อผิดพลาด', 'ไม่สามารถซิงค์ข้อมูล: ' + err.message, 'error', 5000);
       }).refreshExternalSchoolEntities();
     }
@@ -857,7 +857,7 @@
       }, 250);
     }
 
-    // 🌟 Premium Custom Dialog Engine (แทนที่ confirm() พื้นฐานของเบราว์เซอร์ 100%)
+    //  Premium Custom Dialog Engine (แทนที่ confirm() พื้นฐานของเบราว์เซอร์ 100%)
     let currentDialogResolve = null;
 
     function closeCustomDialog(result) {
@@ -1046,9 +1046,9 @@
       }
       window.addEventListener('dragend', clearDropZoneHighlights);
       refreshDataFromServer(false);
-      // 🌟 Auto-Sync External Database: ซิงค์ฐานข้อมูลบุคลากรและห้องเรียนในพื้นหลังอัตโนมัติ
+      //  Auto-Sync External Database: ซิงค์ฐานข้อมูลบุคลากรและห้องเรียนในพื้นหลังอัตโนมัติ
       syncSchoolEntities(false);
-      // 🌟 Real-time Database Auto-Sync Listeners (Tab Focus & Background Heartbeat)
+      //  Real-time Database Auto-Sync Listeners (Tab Focus & Background Heartbeat)
       document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'visible') {
           triggerRealtimeBackgroundSync(false);
@@ -1123,7 +1123,7 @@
       }
     }
 
-    // 🌟 ระบบบันทึกอัตโนมัติลงฐานข้อมูล Google Sheets (Auto-Save to Database Engine)
+    //  ระบบบันทึกอัตโนมัติลงฐานข้อมูล Google Sheets (Auto-Save to Database Engine)
     let autoSaveTimer = null;
     let isAutoSaving = false;
     let isRestoringInitialData = false;
@@ -1147,16 +1147,16 @@
       }
       isAutoSaving = true;
       const targetTermSheet = getAcademicYear() + " เทอม " + getAcademicSemester();
-      showStatus('💾 กำลังบันทึกตารางลงชีต ' + targetTermSheet + ' อัตโนมัติ...');
+      showStatus(' กำลังบันทึกตารางลงชีต ' + targetTermSheet + ' อัตโนมัติ...');
       google.script.run
         .withSuccessHandler(function(m) {
           isAutoSaving = false;
-          showStatus('✅ บันทึกลงชีต ' + targetTermSheet + ' อัตโนมัติเรียบร้อย');
+          showStatus('บันทึกลงชีต ' + targetTermSheet + ' อัตโนมัติเรียบร้อย');
         })
         .withFailureHandler(function(err) {
           isAutoSaving = false;
           console.warn('Auto-save error:', err);
-          showStatus('⚠️ บันทึกอัตโนมัติไม่สำเร็จ: ' + err.message);
+          showStatus('บันทึกอัตโนมัติไม่สำเร็จ: ' + err.message);
         })
         .saveResultToSheet(schedule, serverData.periodsConfig, serverData.days, getAcademicYear(), getAcademicSemester());
     }
@@ -1169,7 +1169,7 @@
       }
     }
 
-    // 🌟 ระบบย้อนกลับการกระทำ 1 สเต็ป (Undo History)
+    //  ระบบย้อนกลับการกระทำ 1 สเต็ป (Undo History)
     function saveUndoSnapshot() {
       previousScheduleState = JSON.stringify(schedule);
       var btn = document.getElementById('btnUndo');
@@ -1188,7 +1188,7 @@
       showToast('ย้อนกลับสำเร็จ', 'กู้คืนตารางก่อนหน้าเรียบร้อยแล้ว', 'info', 3000);
     }
 
-    // 🌟 ระบบตรวจสอบความขัดแย้งของตารางสอนทั้งโรงเรียนใน 1 คลิก (Conflict Inspector)
+    //  ระบบตรวจสอบความขัดแย้งของตารางสอนทั้งโรงเรียนใน 1 คลิก (Conflict Inspector)
     function openAuditModal() { document.getElementById('auditModal').style.display = 'flex'; }
     function closeAuditModal() { document.getElementById('auditModal').style.display = 'none'; }
 
@@ -1352,14 +1352,14 @@
               <div style="font-size: 48px; color: #16a34a; margin-bottom: 12px;"><i class="fa-solid fa-circle-check"></i></div>
               <h4 style="margin: 0; font-size: 16px; color: #15803d;">ยอดเยี่ยม! ไม่พบข้อขัดแย้งในตารางสอน</h4>
               <p style="margin: 8px 0 0 0; color: #64748b; font-size: 13px; line-height: 1.6;">
-                ✅ ครูทุกคนไม่มีตารางสอนซ้ำซ้อนในคาบเดียวกัน<br>
-                ✅ ห้องเรียนทุกห้องไม่มีวิชาทับซ้อนกัน<br>
-                ✅ ทุกวิชาได้รับการจัดลงตารางครบถ้วน 100%
+                ครูทุกคนไม่มีตารางสอนซ้ำซ้อนในคาบเดียวกัน<br>
+                ห้องเรียนทุกห้องไม่มีวิชาทับซ้อนกัน<br>
+                ทุกวิชาได้รับการจัดลงตารางครบถ้วน 100%
               </p>
             </div>
           `;
         }
-        showToast('สมบูรณ์แบบ', '✅ ตรวจสอบครบทุกห้องและครูทุกคน: ไม่พบวิชาชนกัน (0 ข้อขัดแย้ง)', 'success', 4500);
+        showToast('สมบูรณ์แบบ', 'ตรวจสอบครบทุกห้องและครูทุกคน: ไม่พบวิชาชนกัน (0 ข้อขัดแย้ง)', 'success', 4500);
       } else {
         if (badge) {
           badge.textContent = `พบ ${conflicts.length} ข้อขัดแย้ง`;
@@ -1382,13 +1382,13 @@
           `;
         });
         if (body) body.innerHTML = html;
-        showToast('ตรวจพบข้อขัดแย้ง', `⚠️ พบ ${conflicts.length} ข้อขัดแย้งในตาราง กรุณาตรวจสอบรายละเอียด`, 'warning', 4500);
+        showToast('ตรวจพบข้อขัดแย้ง', `พบ ${conflicts.length} ข้อขัดแย้งในตาราง กรุณาตรวจสอบรายละเอียด`, 'warning', 4500);
       }
 
       openAuditModal();
     }
 
-    // 🌟 ระบบกรองแท็บวิชาในแถบซ้าย (ทั้งหมด / ยังไม่ครบ / ครบแล้ว)
+    //  ระบบกรองแท็บวิชาในแถบซ้าย (ทั้งหมด / ยังไม่ครบ / ครบแล้ว)
     function setWorkloadFilter(filterMode) {
       currentWorkloadFilter = filterMode;
       var tabAll = document.getElementById('tabAll');
@@ -1400,7 +1400,7 @@
       renderWorkloadList();
     }
 
-    // 🌟 ระบบกรองแท็บระดับชั้นสำหรับวิชาที่ต้องจัดสอน (ทั้งหมด / ปฐมวัย / ประถม / มัธยม)
+    //  ระบบกรองแท็บระดับชั้นสำหรับวิชาที่ต้องจัดสอน (ทั้งหมด / ปฐมวัย / ประถม / มัธยม)
     function setSidebarLevelFilter(lvl) {
       currentSidebarLevelFilter = lvl;
       var buttons = [
@@ -1418,7 +1418,7 @@
       renderWorkloadList();
     }
 
-    // 🌟 ยุบ/ขยายกลุ่มระดับชั้นในรายการวิชาที่ต้องจัดสอน
+    //  ยุบ/ขยายกลุ่มระดับชั้นในรายการวิชาที่ต้องจัดสอน
     function toggleLevelCollapse(lvlKey) {
       collapsedLevels[lvlKey] = !collapsedLevels[lvlKey];
       var bodyEl = document.getElementById('level_body_' + lvlKey);
@@ -1437,7 +1437,7 @@
       }
     }
 
-    // 🌟 ระบบไฟนำทางตอนลากวาง (Smart Drop Highlight & Visual Conflict Guide)
+    //  ระบบไฟนำทางตอนลากวาง (Smart Drop Highlight & Visual Conflict Guide)
     function highlightValidDropZones(id, source, oldDay, oldPeriodIndex) {
       clearDropZoneHighlights();
       if (!serverData || !serverData.workload) return;
@@ -1565,7 +1565,7 @@
       });
     }
 
-    // 🌟 ระบบป้องกัน XSS และ Sanitization
+    //  ระบบป้องกัน XSS และ Sanitization
     function escapeHtml(text) {
       if (text === null || text === undefined) return '';
       return String(text)
@@ -1576,7 +1576,7 @@
         .replace(/'/g, '&#039;');
     }
 
-    // 🌟 Escape String สำหรับส่งเข้า inline JavaScript handler ป้องกัน SyntaxError จากเครื่องหมายคำพูด (')
+    //  Escape String สำหรับส่งเข้า inline JavaScript handler ป้องกัน SyntaxError จากเครื่องหมายคำพูด (')
     function escapeJsArg(text) {
       if (text === null || text === undefined) return '';
       return String(text)
@@ -1585,7 +1585,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    // 🌟 ระบบ Normalize ชื่อครูผู้สอนเพื่อการเปรียบเทียบข้ามโมดูลอย่างแม่นยำ 100%
+    //  ระบบ Normalize ชื่อครูผู้สอนเพื่อการเปรียบเทียบข้ามโมดูลอย่างแม่นยำ 100%
     function normalizeTeacher(str) {
       if (!str) return '';
       return String(str)
@@ -1595,7 +1595,7 @@
         .toLowerCase();
     }
 
-    // 🌟 Smart Real-time Multi-Device Synchronization Engine
+    //  Smart Real-time Multi-Device Synchronization Engine
     let lastBackgroundSyncTime = Date.now();
     const REALTIME_SYNC_COOLDOWN_MS = 45000;
 
@@ -1662,7 +1662,7 @@
             schedule = [];
             localStorage.removeItem('school_timetable_cache');
           } else if (data && Array.isArray(data.savedSchedule)) {
-            // 🌟 Auto-Restore: กู้คืนตารางเรียนล่าสุดจากชีต schedule_db อัตโนมัติเมื่อเปิดจากเครื่องอื่นหรือล้างแคช
+            //  Auto-Restore: กู้คืนตารางเรียนล่าสุดจากชีต schedule_db อัตโนมัติเมื่อเปิดจากเครื่องอื่นหรือล้างแคช
             // Central Database Authority: ให้ข้อมูลจากฐานข้อมูล Google Sheets เป็นหลักเสมอ ป้องกันเครื่องอื่นติดแคชเก่า
             const serverSched = data.savedSchedule;
             const isDifferent = JSON.stringify(schedule) !== JSON.stringify(serverSched);
@@ -1670,12 +1670,12 @@
               schedule = serverSched;
               saveStateToLocal(false);
               if (serverSched.length > 0) {
-                showToast('กู้คืนตารางสำเร็จ', `📥 โหลดตารางเรียนล่าสุดจากชีตเรียบร้อยแล้ว (${schedule.length} คาบ)`, 'info', 4000);
+                showToast('กู้คืนตารางสำเร็จ', ` โหลดตารางเรียนล่าสุดจากชีตเรียบร้อยแล้ว (${schedule.length} คาบ)`, 'info', 4000);
               }
             }
           }
 
-          // 🌟 Auto-Place Locked Subjects: วิชาไหนที่ล็อคไว้ในชีต data ให้ใส่ในตารางทันทีอัตโนมัติ 100%
+          //  Auto-Place Locked Subjects: วิชาไหนที่ล็อคไว้ในชีต data ให้ใส่ในตารางทันทีอัตโนมัติ 100%
           if (!shouldClearSchedule && data && data.workload && data.periodsConfig) {
             applyLockedTasksToSchedule(data.workload, data.periodsConfig);
           }
@@ -1690,7 +1690,7 @@
         })
         .withFailureHandler(err => {
           isRestoringInitialData = false;
-          showStatus('❌ โหลดข้อมูลไม่สำเร็จ: ' + err.message);
+          showStatus('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
           showToast('ข้อผิดพลาด', 'ไม่สามารถโหลดข้อมูลจากเซิร์ฟเวอร์: ' + err.message, 'error', 5500);
         })
         .loadSpreadsheetData();
@@ -1701,7 +1701,7 @@
       return schedule.filter(s => (s.subjectCode || "") === tCode && s.subject === task.subject && s.teacher === task.teacher && s.room === task.room).length;
     }
 
-    // 🌟 ระบบจัดการวันและคาบแบบหลายวัน (Multi-Day & Multi-Period Fixed Engine)
+    //  ระบบจัดการวันและคาบแบบหลายวัน (Multi-Day & Multi-Period Fixed Engine)
     function expandPeriodRange(str) {
       if (str === undefined || str === null) return [];
       const s = String(str).trim();
@@ -1728,7 +1728,7 @@
       return [...new Set(results)].sort((a, b) => a - b);
     }
 
-    // 🌟 ระบบจับคู่เลขคาบอัจฉริยะ (Smart Period Resolution Engine)
+    //  ระบบจับคู่เลขคาบอัจฉริยะ (Smart Period Resolution Engine)
     // จับคู่เลขคาบที่ครูระบุ (เช่น 6, 7, "6-7") เข้ากับแถวหรือคาบสอนจริงในตาราง (เช่น คาบ 6, คาบ 7) โดยอัตโนมัติ ไม่สับสนกับช่วงกิจกรรมหรือพักกลางวัน
     function resolvePeriodConfig(pVal, periodsConfig) {
       if (!periodsConfig || !Array.isArray(periodsConfig) || periodsConfig.length === 0) return null;
@@ -1881,7 +1881,7 @@
       return `ล็อค: ${parts.join(', ')}`;
     }
 
-    // 🌟 ระบบดึงและลงวิชาที่ล็อคไว้ลงในตารางทันทีอัตโนมัติ (Instant Auto-Placement Engine for Locked Subjects)
+    //  ระบบดึงและลงวิชาที่ล็อคไว้ลงในตารางทันทีอัตโนมัติ (Instant Auto-Placement Engine for Locked Subjects)
     // วิชาไหนที่ระบุ fixedDay และ fixedPeriod ในชีต data จะถูกดึงและวางลงในตารางทันทีอัตโนมัติ 100% พร้อมล็อคตำแหน่ง (isLocked: true)
     function applyLockedTasksToSchedule(workload, periodsConfig) {
       if (!workload || !periodsConfig) return 0;
@@ -1963,7 +1963,7 @@
       let count = applyLockedTasksToSchedule(serverData.workload, serverData.periodsConfig);
       renderTableDisplay();
       renderWorkloadList();
-      showToast('ลงคาบล็อคสำเร็จ', `🔒 นำวิชาที่ล็อคในชีต data ลงตารางเรียบร้อยแล้ว (${count} คาบ)`, 'success', 4000);
+      showToast('ลงคาบล็อคสำเร็จ', `นำวิชาที่ล็อคในชีต data ลงตารางเรียบร้อยแล้ว (${count} คาบ)`, 'success', 4000);
       showStatus(`ลงคาบล็อคเรียบร้อย (${count} คาบ)`);
     }
 
@@ -2562,7 +2562,7 @@
       showToast('ปลดกลุ่มเรียบร้อย', 'เมื่อกด "บันทึกข้อมูล" ระบบจะแยกวิชานี้เป็นอิสระของแต่ละห้องทันที', 'info', 4000);
     }
 
-    // 🌟 บันทึกการแก้ไขข้อมูลวิชาและเงื่อนไขฉบับสมบูรณ์ลงใน Google Sheets
+    //  บันทึกการแก้ไขข้อมูลวิชาและเงื่อนไขฉบับสมบูรณ์ลงใน Google Sheets
     function saveSettingsModal() {
       const id = parseInt(document.getElementById('modalTaskId').value);
       const sheetRow = parseInt(document.getElementById('modalSheetRow').value) || (id + 2);
@@ -2709,7 +2709,7 @@
       renderTableDisplay();
       renderWorkloadList();
 
-      showStatus('⏳ กำลังบันทึกการแก้ไขลง Google Sheets...');
+      showStatus('กำลังบันทึกการแก้ไขลง Google Sheets...');
       showToast('กำลังบันทึก', 'กำลังบันทึกการแก้ไขข้อมูลวิชาลงชีต data...', 'info', 2500);
 
       // ถ้าเป็นกลุ่ม (ครูหลายคน หรือ ห้องหลายห้อง หรือ วิชาหลายวิชา) ให้ใช้ updateWorkloadGroupBatch
@@ -2742,12 +2742,12 @@
 
         google.script.run
           .withSuccessHandler(res => {
-            showStatus('✅ บันทึกการแก้ไขวิชาและกลุ่มเรียบร้อย');
+            showStatus('บันทึกการแก้ไขวิชาและกลุ่มเรียบร้อย');
             showToast('สำเร็จ', res && res.message ? res.message : 'อัปเดตข้อมูลวิชาและกลุ่มสำเร็จ!', 'success', 3500);
             refreshDataFromServer(false);
           })
           .withFailureHandler(err => {
-            showStatus('❌ บันทึกไม่สำเร็จ: ' + err.message);
+            showStatus('บันทึกไม่สำเร็จ: ' + err.message);
             showToast('บันทึกไม่สำเร็จ', err.message, 'error', 5000);
           })
           .updateWorkloadGroupBatch(groupPayload);
@@ -2768,19 +2768,19 @@
 
         google.script.run
           .withSuccessHandler(res => {
-            showStatus('✅ บันทึกการแก้ไขวิชาเรียบร้อย');
+            showStatus('บันทึกการแก้ไขวิชาเรียบร้อย');
             showToast('สำเร็จ', res && res.message ? res.message : 'บันทึกการแก้ไขวิชาลง Google Sheets สำเร็จ!', 'success', 3500);
             refreshDataFromServer(false);
           })
           .withFailureHandler(err => {
-            showStatus('❌ บันทึกไม่สำเร็จ: ' + err.message);
+            showStatus('บันทึกไม่สำเร็จ: ' + err.message);
             showToast('บันทึกไม่สำเร็จ', err.message, 'error', 5000);
           })
           .updateFullWorkloadEntry(payload);
       }
     }
 
-    // 🌟 ลบรายวิชาผ่านปุ่มลบในหน้าต่าง Modal
+    //  ลบรายวิชาผ่านปุ่มลบในหน้าต่าง Modal
     function deleteWorkloadFromModal() {
       const id = parseInt(document.getElementById('modalTaskId').value);
       const sheetRow = parseInt(document.getElementById('modalSheetRow').value) || (id + 2);
@@ -2790,7 +2790,7 @@
       executeWorkloadDeletion(task, sheetRow);
     }
 
-    // 🌟 ลบรายวิชาโดยตรงจากการ์ดใน Sidebar
+    //  ลบรายวิชาโดยตรงจากการ์ดใน Sidebar
     function deleteWorkloadDirect(event, id) {
       if (event && event.stopPropagation) event.stopPropagation();
       const task = serverData.workload.find(w => w.id === id);
@@ -2799,7 +2799,7 @@
       executeWorkloadDeletion(task, sheetRow);
     }
 
-    // 🌟 ประมวลผลการลบวิชา (Cascade Delete ออกจาก schedule + ลบแถวใน Sheet data)
+    //  ประมวลผลการลบวิชา (Cascade Delete ออกจาก schedule + ลบแถวใน Sheet data)
     async function executeWorkloadDeletion(task, sheetRow) {
       let groupMembers = [];
       if (task.groupId && task.groupId.trim() !== "") {
@@ -2820,8 +2820,8 @@
         title: 'ยืนยันการลบวิชา',
         message: `คุณต้องการลบวิชา <b>"${displayName}"</b> ออกจากฐานข้อมูลและตารางสอนใช่หรือไม่?`,
         subtext: isGroup 
-          ? `⚠️ <b>วิชานี้เป็นกลุ่มวิชา (${groupMembers.length} คน):</b> คาบของวิชานี้จะถูกถอนออกทั้งหมด และลบข้อมูลของครูทุกคนในกลุ่มออกจากชีต <code>data</code>`
-          : '⚠️ <b>คำเตือน:</b> คาบของวิชานี้ที่จัดไว้ในตารางจะถูกถอนออกทั้งหมด และแถวข้อมูลในชีต <code>data</code> จะถูกลบถาวร',
+          ? `<b>วิชานี้เป็นกลุ่มวิชา (${groupMembers.length} คน):</b> คาบของวิชานี้จะถูกถอนออกทั้งหมด และลบข้อมูลของครูทุกคนในกลุ่มออกจากชีต <code>data</code>`
+          : '<b>คำเตือน:</b> คาบของวิชานี้ที่จัดไว้ในตารางจะถูกถอนออกทั้งหมด และแถวข้อมูลในชีต <code>data</code> จะถูกลบถาวร',
         confirmText: '<i class="fa-solid fa-trash-can"></i> ลบวิชาถาวร',
         cancelText: 'ยกเลิก',
         type: 'danger',
@@ -2850,7 +2850,7 @@
       renderTableDisplay();
       renderWorkloadList();
 
-      showStatus('⏳ กำลังลบวิชาออกจาก Google Sheets...');
+      showStatus('กำลังลบวิชาออกจาก Google Sheets...');
       showToast('กำลังลบ', `กำลังลบวิชา "${task.subject}" ออกจากชีต data...`, 'info', 2500);
 
       if (isGroup) {
@@ -2861,7 +2861,7 @@
       }
 
       google.script.run.withSuccessHandler((res) => {
-        showStatus('✅ ลบวิชาสำเร็จ');
+        showStatus('ลบวิชาสำเร็จ');
         showToast('สำเร็จ', res && res.message ? res.message : `ลบวิชา "${task.subject}" สำเร็จ!`, 'success', 3500);
         refreshDataFromServer(false);
       }).withFailureHandler((err) => {
@@ -2870,7 +2870,7 @@
       }).deleteWorkloadEntry(sheetRow);
     }
 
-    // 🌟 ระบบจัดการวันและคาบสำหรับหน้าต่างเพิ่มรายวิชา (New Data Fixed Slot Rows)
+    //  ระบบจัดการวันและคาบสำหรับหน้าต่างเพิ่มรายวิชา (New Data Fixed Slot Rows)
     function addNewFixedSlotRow(dayVal, periodVal) {
       const container = document.getElementById('newFixedSlotsContainer');
       if (!container) return;
@@ -2948,7 +2948,7 @@
       checkLiveSlotConflicts();
     }
 
-    // 🌟 จัดการเปิด/ปิด และบันทึกข้อมูลชีต data (Smart Multi-Subject, Multi-Teacher & Multi-Room)
+    //  จัดการเปิด/ปิด และบันทึกข้อมูลชีต data (Smart Multi-Subject, Multi-Teacher & Multi-Room)
     function openAddDataModal() {
       resetNewSubjectsContainer();
       resetNewTeachersContainer();
@@ -3064,7 +3064,7 @@
       }).saveSmartWorkloadBatch(payload);
     }
 
-    // 🌟 จัดการเปิด/ปิด และบันทึกข้อมูลชีต timetable_config
+    //  จัดการเปิด/ปิด และบันทึกข้อมูลชีต timetable_config
     function openConfigModal() {
       renderConfigPeriodsTable();
       document.getElementById('newPeriodName').value = '';
@@ -3179,7 +3179,7 @@
       }).addNewPeriodConfig(entry);
     }
 
-    // 🌟 ระบบสร้างตารางอัตโนมัติ (แก้ไขให้รองรับคาบติดกัน และดึง Hybrid ของคุณมาใช้)
+    //  ระบบสร้างตารางอัตโนมัติ (แก้ไขให้รองรับคาบติดกัน และดึง Hybrid ของคุณมาใช้)
     function generateTimetable() {
       saveUndoSnapshot();
       google.script.run.withSuccessHandler(data => {
@@ -3190,7 +3190,7 @@
         let failedToAssign = [];
         let hasNewDataToAssign = false;
 
-        // 🌟 แทนที่ตำแหน่งเดิม: เก็บเฉพาะวิชาที่ผู้ใช้ล็อคไว้ (🔒) โดยหากวิชานั้นมี fixedDay/fixedPeriod ในชีต data ให้เคลียร์ตำแหน่งเก่าที่ไม่ตรงออก
+        //  แทนที่ตำแหน่งเดิม: เก็บเฉพาะวิชาที่ผู้ใช้ล็อคไว้ () โดยหากวิชานั้นมี fixedDay/fixedPeriod ในชีต data ให้เคลียร์ตำแหน่งเก่าที่ไม่ตรงออก
         schedule = schedule.filter(s => {
           if (!s.isLocked) return false;
           let matchedW = workload.find(w => (w.subjectCode || "") === (s.subjectCode || "") && w.subject === s.subject && w.room === s.room && w.teacher === s.teacher);
@@ -3203,7 +3203,7 @@
           return true;
         });
 
-        // 🌟 Pre-flight Locked Slot Audit: ตรวจสอบความขัดแย้งของวิชาที่ล็อคไว้ในชีต data ป้องกันชนกันตั้งแต่ต้น (รองรับคาบเดี่ยว คาบติดกัน คาบที่ 0 และหลายวัน)
+        //  Pre-flight Locked Slot Audit: ตรวจสอบความขัดแย้งของวิชาที่ล็อคไว้ในชีต data ป้องกันชนกันตั้งแต่ต้น (รองรับคาบเดี่ยว คาบติดกัน คาบที่ 0 และหลายวัน)
         let lockedTasks = workload.filter(t => t.fixedDay && t.fixedPeriod != null && t.fixedPeriod !== "");
         let lockedConflicts = [];
 
@@ -3297,11 +3297,11 @@
         });
 
         if (lockedConflicts.length > 0) {
-          showToast('พบวิชาล็อคชนกัน', `⚠️ ข้อมูลในชีต data ขัดแย้งกันเอง:\n${lockedConflicts.slice(0, 2).join(' | ')} (กรุณาแก้ไขในชีต data)`, 'error', 6000);
+          showToast('พบวิชาล็อคชนกัน', `ข้อมูลในชีต data ขัดแย้งกันเอง:\n${lockedConflicts.slice(0, 2).join(' | ')} (กรุณาแก้ไขในชีต data)`, 'error', 6000);
           return;
         }
 
-        // 🌟 Pre-flight Capacity Check: ตรวจสอบภาระงานรวมของแต่ละห้อง และครูผู้สอน เทียบกับความจุคาบเรียนทั้งหมดในสัปดาห์
+        //  Pre-flight Capacity Check: ตรวจสอบภาระงานรวมของแต่ละห้อง และครูผู้สอน เทียบกับความจุคาบเรียนทั้งหมดในสัปดาห์
         let totalWeeklyTeachingSlots = teachingPeriods.length * days.length;
         let roomLoadMap = {};
         let teacherDistinctPeriodsMap = {};
@@ -3325,11 +3325,11 @@
           }
         }
         if (capacityIssues.length > 0) {
-          showToast('ภาระงานเกินความจุ', `❌ ${capacityIssues.slice(0, 2).join(' | ')} (กรุณาปรับลดจำนวนคาบในชีต data)`, 'error', 6500);
+          showToast('ภาระงานเกินความจุ', `${capacityIssues.slice(0, 2).join(' | ')} (กรุณาปรับลดจำนวนคาบในชีต data)`, 'error', 6500);
           return;
         }
 
-        // 🌟 Pre-flight Group Consistency Audit: ตรวจสอบความสอดคล้องของวิชาใน Group ID เดียวกัน
+        //  Pre-flight Group Consistency Audit: ตรวจสอบความสอดคล้องของวิชาใน Group ID เดียวกัน
         let groupAuditMap = {};
         workload.forEach(task => {
           if (task.groupId && task.groupId.trim() !== '') {
@@ -3368,10 +3368,10 @@
           }
         }
         if (groupIssues.length > 0) {
-          showToast('คำเตือน Group ID', `⚠️ ${groupIssues.slice(0, 2).join(' | ')} (วิชาในกลุ่มควรมีคาบเท่ากัน)`, 'warning', 5000);
+          showToast('คำเตือน Group ID', `${groupIssues.slice(0, 2).join(' | ')} (วิชาในกลุ่มควรมีคาบเท่ากัน)`, 'warning', 5000);
         }
 
-        // 🌟 ล็อควิชาที่ระบุวันและคาบตายตัว (รองรับคาบเดี่ยว คาบติดกัน และหลายวัน โดยใช้ parseFixedSlots เป็นมาตรฐานเดียว 100%)
+        //  ล็อควิชาที่ระบุวันและคาบตายตัว (รองรับคาบเดี่ยว คาบติดกัน และหลายวัน โดยใช้ parseFixedSlots เป็นมาตรฐานเดียว 100%)
         workload.forEach(task => {
           if (task.fixedDay && task.fixedPeriod != null && task.fixedPeriod !== "") {
             let allFixedSlots = parseFixedSlots(task, periodsConfig);
@@ -3395,7 +3395,7 @@
           if (remaining > 0) {
             hasNewDataToAssign = true;
             
-            // 🌟 เช็ค GroupID หรือ คำสำคัญ Hybrid (เฉพาะที่มีครูสอนร่วมในห้องเดียวกันจริง ป้องกันสร้างกลุ่มปลอมให้วิชาปกติ)
+            //  เช็ค GroupID หรือ คำสำคัญ Hybrid (เฉพาะที่มีครูสอนร่วมในห้องเดียวกันจริง ป้องกันสร้างกลุ่มปลอมให้วิชาปกติ)
             let hasCoTeacherInSameRoom = workload.some(other => other.id !== task.id && other.room === task.room && other.subject === task.subject);
             let isHybrid = hybridKeywords.some(kw => task.subject.includes(kw)) && hasCoTeacherInSameRoom;
             let groupKey = "";
@@ -3423,7 +3423,7 @@
           }
         });
 
-        // 🌟 Constraint Priority Sorting: จัดเรียงคิวตามระดับความยาก (กลุ่ม/Co-teaching -> คาบติดกัน -> คาบเดี่ยว)
+        //  Constraint Priority Sorting: จัดเรียงคิวตามระดับความยาก (กลุ่ม/Co-teaching -> คาบติดกัน -> คาบเดี่ยว)
         let sortedGroupKeys = Object.keys(groupedWorkload).sort((a, b) => {
           let gA = groupedWorkload[a];
           let gB = groupedWorkload[b];
@@ -3443,7 +3443,7 @@
             attempts++;
             let rDay = days[Math.floor(Math.random() * days.length)];
             
-            // 🌟 Day-Spreading Heuristic: เลี่ยงการลงวิชาเดิมซ้ำในวันเดียวกันสำหรับวิชาคาบเดี่ยว
+            //  Day-Spreading Heuristic: เลี่ยงการลงวิชาเดิมซ้ำในวันเดียวกันสำหรับวิชาคาบเดี่ยว
             if (group.consecutiveReq === 1 && attempts < 3000) {
               let alreadyTaughtToday = group.subItems.some(sub => 
                 schedule.some(s => s.day === rDay && s.room === sub.item.room && s.subject === sub.item.subject && (sub.item.subjectCode ? s.subjectCode === sub.item.subjectCode : true))
@@ -3451,7 +3451,7 @@
               if (alreadyTaughtToday) continue;
             }
 
-            // 🌟 Teacher Daily Load Balancing: เกลี่ยคาบสอนของครูต่อวัน ไม่ให้อัดแน่นเกิน 5 คาบ (นับคาบจริง distinct periods ป้องกัน Co-teaching ติดบล็อก)
+            //  Teacher Daily Load Balancing: เกลี่ยคาบสอนของครูต่อวัน ไม่ให้อัดแน่นเกิน 5 คาบ (นับคาบจริง distinct periods ป้องกัน Co-teaching ติดบล็อก)
             if (attempts < 3000) {
               let teacherOverloaded = group.subItems.some(sub => {
                 let distinctTeacherPeriods = new Set(schedule.filter(s => s.day === rDay && s.teacher === sub.item.teacher).map(s => {
@@ -3462,7 +3462,7 @@
               if (teacherOverloaded) continue;
             }
 
-            // 🌟 Student Daily Load Balancing: เกลี่ยคาบเรียนของห้องเรียนต่อวัน ไม่ให้อัดแน่นเกิน 6 คาบ ป้องกันกระจุกตัว
+            //  Student Daily Load Balancing: เกลี่ยคาบเรียนของห้องเรียนต่อวัน ไม่ให้อัดแน่นเกิน 6 คาบ ป้องกันกระจุกตัว
             if (attempts < 2500) {
               let roomOverloaded = group.subItems.some(sub => {
                 let distinctRoomPeriods = new Set(schedule.filter(s => s.day === rDay && s.room === sub.item.room).map(s => s.periodIndex)).size;
@@ -3471,7 +3471,7 @@
               if (roomOverloaded) continue;
             }
             
-            // 🌟 ป้องกันการสร้างคาบเกินความจำเป็น
+            //  ป้องกันการสร้างคาบเกินความจำเป็น
             let currentRequiredSlots = Math.min(group.consecutiveReq, group.maxPeriodsNeeded - assignedCount);
             
             const sampleRoom = (group.subItems && group.subItems[0]) ? group.subItems[0].item.room : '';
@@ -3482,11 +3482,11 @@
             let maxStartIndex = groupTeachingPeriods.length - currentRequiredSlots;
             if (maxStartIndex < 0) break; // วันนี้คาบไม่พอให้ลงคาบติดกันแล้ว
             
-            // 🌟 กวาดคาบแบบ Slice (ต่อกัน)
+            //  กวาดคาบแบบ Slice (ต่อกัน)
             let rStartIdx = Math.floor(Math.random() * (maxStartIndex + 1));
             let selectedPeriods = groupTeachingPeriods.slice(rStartIdx, rStartIdx + currentRequiredSlots);
             
-            // 🌟 ตรวจสอบว่าคาบเรียงติดกันจริงๆ (ไม่คร่อมพักเที่ยง หรือ พักเบรก)
+            //  ตรวจสอบว่าคาบเรียงติดกันจริงๆ (ไม่คร่อมพักเที่ยง หรือ พักเบรก)
             let isTrulyConsecutive = true;
             for (let i = 0; i < selectedPeriods.length - 1; i++) {
               if (selectedPeriods[i+1].index - selectedPeriods[i].index !== 1) {
@@ -3502,7 +3502,7 @@
             for (let pOffset = 0; pOffset < selectedPeriods.length; pOffset++) {
                 let targetPeriod = selectedPeriods[pOffset];
                 for (let sub of group.subItems) {
-                  // 🌟 ตรวจสอบคาบคงเหลือแบบแม่นยำรายคาบ ป้องกันการจัดเกิน (Zero Overbooking)
+                  //  ตรวจสอบคาบคงเหลือแบบแม่นยำรายคาบ ป้องกันการจัดเกิน (Zero Overbooking)
                   if ((assignedCount + pOffset) < sub.remaining) {
                     // ตรวจสอบห้องเรียนไม่ว่าง (ทั้งในตารางหลัก และในชุดชั่วคราวคาบเดียวกัน)
                     let isRoomBusy = schedule.some(s => s.day === rDay && s.periodIndex === targetPeriod.index && s.room === sub.item.room) ||
@@ -3569,7 +3569,7 @@
                   schedule.push({...newSlot, isLocked: false}); 
                 }
               });
-              assignedCount += currentRequiredSlots; // 🌟 ขยับทีละจำนวนคาบติดกัน
+              assignedCount += currentRequiredSlots; //  ขยับทีละจำนวนคาบติดกัน
             }
           }
 
@@ -3587,16 +3587,16 @@
         executeAutoSaveToDatabase();
 
         if (!hasNewDataToAssign) { 
-          showToast("แจ้งเตือน", "💡 ทุกวิชาถูกจัดครบ หรือวิชาที่เพิ่มใหม่ถูกจัดเรียบร้อยแล้ว", "info");
+          showToast("แจ้งเตือน", " ทุกวิชาถูกจัดครบ หรือวิชาที่เพิ่มใหม่ถูกจัดเรียบร้อยแล้ว", "info");
         } else if (failedToAssign.length > 0) { 
-          showToast("แจ้งเตือน", "⚠️ จัดวิชาบางส่วนลงตารางไม่สำเร็จ:\n" + [...new Set(failedToAssign)].join("\n"), "warning", 6000);
+          showToast("แจ้งเตือน", "จัดวิชาบางส่วนลงตารางไม่สำเร็จ:\n" + [...new Set(failedToAssign)].join("\n"), "warning", 6000);
         } else { 
           showStatus('จัดตารางสอนเรียบร้อยแล้ว'); 
           showToast("สำเร็จ", "จัดตารางสอนเรียบร้อยแล้ว", "success");
         }
       })
       .withFailureHandler(err => {
-        showStatus('❌ ไม่สามารถจัดตารางได้: ' + err.message);
+        showStatus('ไม่สามารถจัดตารางได้: ' + err.message);
         showToast('ข้อผิดพลาด', 'เกิดข้อผิดพลาดในการโหลดข้อมูลสำหรับจัดตาราง: ' + err.message, 'error', 5500);
       })
       .loadSpreadsheetData();
@@ -3611,8 +3611,8 @@
       if (hasLocked) {
         const choice = await showChoiceModal({
           title: 'ล้างข้อมูลตารางสอน',
-          message: 'พบวิชาที่คุณทำการล็อคตำแหน่งไว้ (🔒) ในตาราง กรุณาเลือกรูปแบบที่ต้องการ:',
-          subtext: '💡 การเลือก <b>"เก็บที่ล็อคไว้"</b> จะช่วยรักษาคาบล็อคที่คุณจัดไว้แล้วให้คงอยู่ตามเดิม',
+          message: 'พบวิชาที่คุณทำการล็อคตำแหน่งไว้ () ในตาราง กรุณาเลือกรูปแบบที่ต้องการ:',
+          subtext: ' การเลือก <b>"เก็บที่ล็อคไว้"</b> จะช่วยรักษาคาบล็อคที่คุณจัดไว้แล้วให้คงอยู่ตามเดิม',
           type: 'warning',
           icon: 'fa-lock',
           buttons: [
@@ -3642,7 +3642,7 @@
         const confirmed = await showConfirmModal({
           title: 'ยืนยันการล้างตารางสอน',
           message: 'คุณต้องการล้างข้อมูลตารางสอนทั้งหมดใช่หรือไม่?',
-          subtext: '⚠️ ตารางสอนจะถูกล้างออกจากหน้าจอ (หากต้องการกู้คืนสามารถกดปุ่ม "ย้อนกลับ" ได้)',
+          subtext: 'ตารางสอนจะถูกล้างออกจากหน้าจอ (หากต้องการกู้คืนสามารถกดปุ่ม "ย้อนกลับ" ได้)',
           confirmText: '<i class="fa-solid fa-trash-can"></i> ล้างตารางทั้งหมด',
           cancelText: 'ยกเลิก',
           type: 'danger',
@@ -3657,7 +3657,7 @@
       }
     }
 
-    // 🌟 ระบบจัดกลุ่มข้อมูลวิชาสำหรับแสดงผลใน Sidebar (Consolidated Workload List)
+    //  ระบบจัดกลุ่มข้อมูลวิชาสำหรับแสดงผลใน Sidebar (Consolidated Workload List)
     function getConsolidatedWorkloadList(workload) {
       if (!Array.isArray(workload)) return [];
       const list = [];
@@ -3713,7 +3713,7 @@
       const currentLevel = document.getElementById('educationLevel') ? document.getElementById('educationLevel').value : 'all';
       const searchKeyword = document.getElementById('sidebarSearchInput') ? document.getElementById('sidebarSearchInput').value.toLowerCase().trim() : "";
 
-      // 🌟 โครงสร้างหมวดหมู่ระดับชั้นสำหรับแยกวิชาที่ต้องจัดสอน
+      //  โครงสร้างหมวดหมู่ระดับชั้นสำหรับแยกวิชาที่ต้องจัดสอน
       const levelGroups = {
         kindergarten: {
           key: 'kindergarten',
@@ -3832,7 +3832,7 @@
         if (uniqueActiveSlots.length > 0) {
           detailsHtml = `<div class="assigned-details-container" id="details_task_${item.id}">`;
           uniqueActiveSlots.forEach((slot, innerIdx) => {
-            let lockStatus = slot.isLocked ? "🔒 " : "📌 ";
+            let lockStatus = slot.isLocked ? "" : "";
             detailsHtml += `<div class="assigned-item-row"><span>${lockStatus} ${slot.day} คาบ ${slot.periodName}</span>
                 <button class="btn-withdraw-single" onclick="withdrawSingleTask(${item.id}, '${slot.day}', ${slot.periodIndex}, '${slot.teacher}', '${slot.room}')">ถอนคาบ</button></div>`;
           });
@@ -3876,7 +3876,7 @@
         }
       });
 
-      // 🌟 อัปเดตแถบความคืบหน้าของระดับที่กำลังแสดง
+      //  อัปเดตแถบความคืบหน้าของระดับที่กำลังแสดง
       let percent = overallTotalNeeded > 0 ? Math.min(100, Math.round((overallTotalAssigned / overallTotalNeeded) * 100)) : 0;
       let remaining = Math.max(0, overallTotalNeeded - overallTotalAssigned);
 
@@ -3893,7 +3893,7 @@
       if (percentLabel) percentLabel.textContent = `${percent}% | เหลือ ${remaining} คาบ`;
       if (progressBar) progressBar.style.width = `${percent}%`;
 
-      // 🌟 ประกอบ HTML แบ่งตามหมวดหมู่ระดับชั้น (Section Accordions)
+      //  ประกอบ HTML แบ่งตามหมวดหมู่ระดับชั้น (Section Accordions)
       let html = "";
       let totalVisibleCards = 0;
       const groupKeys = ['kindergarten', 'primary', 'secondary', 'other'];
@@ -3926,7 +3926,7 @@
       });
 
       if (totalVisibleCards === 0) {
-        let emptyMsg = searchKeyword !== "" ? "❌ ไม่พบข้อมูลวิชาที่ค้นหา" : (currentWorkloadFilter === 'incomplete' ? "🎉 จัดครบทุกวิชาแล้ว!" : "ไม่พบข้อมูลวิชาในระดับชั้นนี้");
+        let emptyMsg = searchKeyword !== "" ? "ไม่พบข้อมูลวิชาที่ค้นหา" : (currentWorkloadFilter === 'incomplete' ? "จัดครบทุกวิชาแล้ว!" : "ไม่พบข้อมูลวิชาในระดับชั้นนี้");
         html = `<div style="text-align:center; padding:20px; color:#94a3b8; font-size:12px;">${emptyMsg}</div>`;
       }
       document.getElementById('workloadList').innerHTML = html;
@@ -3946,7 +3946,7 @@
       const confirmed = await showConfirmModal({
         title: 'ยืนยันการถอนคาบสอน',
         message: `คุณต้องการถอนคาบ <b>"${subjectLabel}"</b> (${day} คาบที่ ${periodIndex + 1}) ออกจากตารางใช่หรือไม่?`,
-        subtext: isGroup ? `💡 <b>วิชานี้อยู่ในกลุ่ม (${task.groupId}):</b> วิชาคู่กลุ่มทั้งหมดในคาบนี้จะถูกถอนออกพร้อมกัน` : '',
+        subtext: isGroup ? ` <b>วิชานี้อยู่ในกลุ่ม (${task.groupId}):</b> วิชาคู่กลุ่มทั้งหมดในคาบนี้จะถูกถอนออกพร้อมกัน` : '',
         confirmText: '<i class="fa-solid fa-arrow-rotate-left"></i> ยืนยันถอนคาบ',
         cancelText: 'ยกเลิก',
         type: 'warning',
@@ -3968,7 +3968,7 @@
       showToast('สำเร็จ', 'ถอนคาบสอนออกจากตารางเรียบร้อย', 'info', 2500);
     }
 
-    // 🌟 ระบบตรวจสอบระดับชั้นอนุบาล (Kindergarten & Early Childhood Engine)
+    //  ระบบตรวจสอบระดับชั้นอนุบาล (Kindergarten & Early Childhood Engine)
     function isKindergartenRoom(room) {
       if (!room) return false;
       const r = String(room).trim().toLowerCase();
@@ -3981,7 +3981,7 @@
       return false;
     }
 
-    // 🌟 ระบบตรวจสอบระดับชั้นประถมศึกษา (Primary Engine ป.1 - ป.6)
+    //  ระบบตรวจสอบระดับชั้นประถมศึกษา (Primary Engine ป.1 - ป.6)
     function isPrimaryRoom(room) {
       if (!room) return false;
       const r = String(room).trim().toLowerCase();
@@ -3992,7 +3992,7 @@
       return false;
     }
 
-    // 🌟 ระบบตรวจสอบระดับชั้นมัธยมศึกษา (Secondary Engine ม.1 - ม.6)
+    //  ระบบตรวจสอบระดับชั้นมัธยมศึกษา (Secondary Engine ม.1 - ม.6)
     function isSecondaryRoom(room) {
       if (!room) return false;
       const r = String(room).trim().toLowerCase();
@@ -4003,7 +4003,7 @@
       return false;
     }
 
-    // 🌟 ระบบตรวจสอบกิจกรรมลูกเสือ/เนตรนารี (Scout Activity Exception Engine)
+    //  ระบบตรวจสอบกิจกรรมลูกเสือ/เนตรนารี (Scout Activity Exception Engine)
     // ยกเว้นกิจกรรมลูกเสือ ที่ไม่จำเป็นต้องขึ้นห้องในตารางเรียนตารางสอน
     function isScoutSubject(subjectName) {
       if (!subjectName) return false;
@@ -4011,7 +4011,7 @@
       return /ลูกเสือ|เนตรนารี|ยุวกาชาด|บำเพ็ญประโยชน์|scout/i.test(s);
     }
 
-    // 🌟 ฟังก์ชันคำนวณช่วงเวลาและการเหลื่อมซ้อนของคาบเรียนข้ามระดับชั้น (Time-based Period Alignment Engine)
+    //  ฟังก์ชันคำนวณช่วงเวลาและการเหลื่อมซ้อนของคาบเรียนข้ามระดับชั้น (Time-based Period Alignment Engine)
     function timeToMinutes(timeStr) {
       if (!timeStr || typeof timeStr !== 'string') return -1;
       const parts = timeStr.trim().split(':');
@@ -4040,7 +4040,7 @@
       return Math.max(0, Math.min(end1, end2) - Math.max(start1, start2));
     }
 
-    // 🌟 แมปคาบสอนต่างระดับชั้นเข้ากับตารางเป้าหมายด้วยช่วงเวลาจริง (Time-based Period Alignment)
+    //  แมปคาบสอนต่างระดับชั้นเข้ากับตารางเป้าหมายด้วยช่วงเวลาจริง (Time-based Period Alignment)
     function isMatchingPeriodByTime(slot, targetPeriod, targetPeriodsConfig) {
       if (!slot || !targetPeriod) return false;
       if (!targetPeriod.isTeaching) return false;
@@ -4082,7 +4082,7 @@
       return false;
     }
 
-    // 🌟 ระบบจำแนกระดับชั้นของรายวิชาที่ต้องจัดสอน (Workload Education Level Classifier)
+    //  ระบบจำแนกระดับชั้นของรายวิชาที่ต้องจัดสอน (Workload Education Level Classifier)
     function getWorkloadLevel(item) {
       if (!item) return 'other';
       const rooms = (item.rooms && item.rooms.length > 0) ? item.rooms : [item.room || ''];
@@ -4170,7 +4170,7 @@
       return (serverData && serverData.periodsConfig) ? serverData.periodsConfig : [];
     }
 
-    // 🌟 ดึงข้อมูลคาบสอนในแต่ละเซลล์ (Unified Schedule Cell Slot Extractor)
+    //  ดึงข้อมูลคาบสอนในแต่ละเซลล์ (Unified Schedule Cell Slot Extractor)
     // รองรับ 1 ครูต่อ 1 ตารางสอน: ดึงคาบสอนข้ามสายชั้น (อนุบาล, ประถม, มัธยม) เข้ามาแสดงผลในตารางเดียวกันอย่างสมบูรณ์
     function getSlotsForCell(type, filterVal, day, periodObj, isKgTable) {
       if (!periodObj || !periodObj.isTeaching || !filterVal) return [];
@@ -4202,7 +4202,7 @@
       });
     }
 
-    // 🌟 ระบบจัดการชื่อครูตารางอนุบาลภาษาอังกฤษแบบ Conventional ดึงตรงจาก Master DB (1142Gff8c6lrFLn7UkvVjyzrj3huVS30GilbizDDdCdY)
+    //  ระบบจัดการชื่อครูตารางอนุบาลภาษาอังกฤษแบบ Conventional ดึงตรงจาก Master DB (1142Gff8c6lrFLn7UkvVjyzrj3huVS30GilbizDDdCdY)
     // ยกเลิกการสะกดตามหลักราชบัณฑิตยสภา (RTGS) ออกอย่างเด็ดขาดตามคำสั่งผู้ใช้
     let homeroomTeachersMap = {};
     try {
@@ -4393,7 +4393,7 @@
       return maxTeacher;
     }
 
-    // 🌟 ระบบจำแนกและระบุระดับชั้นของครูผู้สอน (Teacher Education Level Classifier Engine)
+    //  ระบบจำแนกและระบุระดับชั้นของครูผู้สอน (Teacher Education Level Classifier Engine)
     function getTeacherLevelInfo(teacherName) {
       if (!teacherName) {
         return {
@@ -4912,27 +4912,27 @@
 
         let optGroupHtml = '';
         if (kgList.length > 0) {
-          optGroupHtml += `<optgroup label="🎒 ครูระดับปฐมวัย / อนุบาล (Kindergarten)">`;
+          optGroupHtml += `<optgroup label=" ครูระดับปฐมวัย / อนุบาล (Kindergarten)">`;
           kgList.forEach(t => optGroupHtml += `<option value="${escapeHtml(t)}">${escapeHtml(t)} (อนุบาล)</option>`);
           optGroupHtml += `</optgroup>`;
         }
         if (priList.length > 0) {
-          optGroupHtml += `<optgroup label="📘 ครูระดับประถมศึกษา (Primary)">`;
+          optGroupHtml += `<optgroup label=" ครูระดับประถมศึกษา (Primary)">`;
           priList.forEach(t => optGroupHtml += `<option value="${escapeHtml(t)}">${escapeHtml(t)} (ประถม)</option>`);
           optGroupHtml += `</optgroup>`;
         }
         if (secList.length > 0) {
-          optGroupHtml += `<optgroup label="📙 ครูระดับมัธยมศึกษา (Secondary)">`;
+          optGroupHtml += `<optgroup label=" ครูระดับมัธยมศึกษา (Secondary)">`;
           secList.forEach(t => optGroupHtml += `<option value="${escapeHtml(t)}">${escapeHtml(t)} (มัธยม)</option>`);
           optGroupHtml += `</optgroup>`;
         }
         if (crossList.length > 0) {
-          optGroupHtml += `<optgroup label="🌐 ครูสอนร่วมหลายระดับชั้น (Cross-Level)">`;
+          optGroupHtml += `<optgroup label=" ครูสอนร่วมหลายระดับชั้น (Cross-Level)">`;
           crossList.forEach(t => optGroupHtml += `<option value="${escapeHtml(t)}">${escapeHtml(t)} (สอนร่วม)</option>`);
           optGroupHtml += `</optgroup>`;
         }
         if (otherList.length > 0) {
-          optGroupHtml += `<optgroup label="📋 ครูทั่วไป / ไม่ระบุสายชั้น (General)">`;
+          optGroupHtml += `<optgroup label="ครูทั่วไป / ไม่ระบุสายชั้น (General)">`;
           otherList.forEach(t => optGroupHtml += `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`);
           optGroupHtml += `</optgroup>`;
         }
@@ -5004,7 +5004,7 @@
         isKg = isKindergartenRoom(filterVal) || (currentLevelVal === 'kindergarten');
       } else if (type === 'teacher') {
         const tInfo = getTeacherLevelInfo(filterVal);
-        // 🌟 ตารางครูผู้สอน 1 คนต่อ 1 ตารางสอน: รองรับทุกระดับชั้น
+        //  ตารางครูผู้สอน 1 คนต่อ 1 ตารางสอน: รองรับทุกระดับชั้น
         // หากครูสอนเฉพาะระดับอนุบาล 100% แสดงตารางโครงสร้างอนุบาล
         // หากครูสอนประถม/มัธยม หรือสอนร่วมข้ามสายชั้น (Cross-Level) แสดงตารางหลักที่รวมวิชาทุกสายชั้น
         if (tInfo.primaryCategory === 'kindergarten' || (tInfo.isKg && !tInfo.isPri && !tInfo.isSec)) {
@@ -5023,7 +5023,7 @@
         : `ตาราง${type === 'teacher' ? 'สอนครู ' : 'เรียนห้อง '}${filterVal} โรงเรียนสีตบุตรบำรุง`;
       let tableLegend = {}; 
 
-      // 🌟 คำนวณความกว้างคอลัมน์ให้ทุกคาบสอนมีขนาดเท่ากัน 100% (Equal Column Widths)
+      //  คำนวณความกว้างคอลัมน์ให้ทุกคาบสอนมีขนาดเท่ากัน 100% (Equal Column Widths)
       let colgroupHtml = "";
       if (isKg) {
         const dayColWidth = 7.2;
@@ -5055,7 +5055,7 @@
         colgroupHtml += `</colgroup>`;
       }
 
-      // 🌟 ระบบคำนวณและปรับขนาดคาบตารางสอนอัตโนมัติทั้งตาราง (Table-Wide Uniform Period Scaling Engine)
+      //  ระบบคำนวณและปรับขนาดคาบตารางสอนอัตโนมัติทั้งตาราง (Table-Wide Uniform Period Scaling Engine)
       // "ในกรณีชื่อวิชายาว หรือ ชื่อครูยาว ให้ปรับขนาดตาราง คาบ อัตโนมัติ ทั้งตาราง ไม่ปรับเฉพาะ ช่อง"
       let maxSubjectLen = 0;
       let maxSecondaryLen = 0;
@@ -5281,7 +5281,7 @@
             let isLocked = slots.some(s => s.isLocked);
             let lockBtn = !isForExport ? `<div class="btn-lock ${isLocked ? 'is-locked' : ''}" title="${isLocked ? 'คลิกเพื่อปลดล็อคคาบนี้' : 'คลิกเพื่อล็อคคาบนี้ไม่ให้ระบบเปลี่ยน'}" onclick="toggleSlotLock(event, '${day}', ${p.index}, '${escapeJsArg(filterVal)}', '${type}')"><i class="fa-solid ${isLocked ? 'fa-lock' : 'fa-lock-open'}"></i></div>` : '';
 
-            // 🌟 ตารางเรียน/ตารางสอนแยกบริบทอย่างเด็ดขาด: แสดงเฉพาะข้อมูลของห้องนั้นๆ หรือครูท่านนั้นๆ 100%
+            //  ตารางเรียน/ตารางสอนแยกบริบทอย่างเด็ดขาด: แสดงเฉพาะข้อมูลของห้องนั้นๆ หรือครูท่านนั้นๆ 100%
             let uniqueSubjects = [...new Set(slots.map(s => getSubjectTitleHtml(s.subjectCode, s.subject)))].join('<br>');
             let uniqueTeachers = [...new Set(slots.map(s => s.teacher).filter(Boolean))];
 
@@ -5290,7 +5290,7 @@
 
             let secondaryText = "";
             if (type === 'room') {
-              // 🌟 ตารางเรียน: แสดงชื่อครูประจำวิชา แทนข้อมูลห้อง (เนื่องจากหัวตารางระบุห้องเรียนไปแล้ว)
+              //  ตารางเรียน: แสดงชื่อครูประจำวิชา แทนข้อมูลห้อง (เนื่องจากหัวตารางระบุห้องเรียนไปแล้ว)
               // กฎ: ในกรณีที่มีครูมากกว่า 1 คน ไม่ต้องระบุ ถ้ารหัสวิชาเดียวกัน
               const subjectGroups = {};
               slots.forEach(s => {
@@ -5341,7 +5341,7 @@
                   }
                 });
 
-                // 🌟 ในกรณีที่มีครูมากกว่า 1 คน ไม่ต้องระบุ ถ้ารหัสวิชาเดียวกัน (ระบุเฉพาะกรณีครู 1 คนเท่านั้น)
+                //  ในกรณีที่มีครูมากกว่า 1 คน ไม่ต้องระบุ ถ้ารหัสวิชาเดียวกัน (ระบุเฉพาะกรณีครู 1 คนเท่านั้น)
                 if (teacherSet.size === 1) {
                   teacherLabels.push([...teacherSet][0]);
                 }
@@ -5354,7 +5354,7 @@
                   : ("ครู: " + escapeHtml(uniqueTeachersList.join(', ')));
               }
             } else {
-              // 🌟 ตารางสอน (type === 'teacher'): แสดงข้อมูลห้องเรียน (ยกเว้นกิจกรรมลูกเสือ ที่ไม่ต้องขึ้นห้องในตาราง)
+              //  ตารางสอน (type === 'teacher'): แสดงข้อมูลห้องเรียน (ยกเว้นกิจกรรมลูกเสือ ที่ไม่ต้องขึ้นห้องในตาราง)
               if (!isScout) {
                 const roomLabels = slots.map(s => {
                   let r = (s.room && String(s.room).trim()) || '';
@@ -5458,7 +5458,7 @@
           html += `</ul></div>`;
       }
 
-      // 🌟 แถบสรุปภาระงานครูรายวัน (Teacher Daily Load Indicator)
+      //  แถบสรุปภาระงานครูรายวัน (Teacher Daily Load Indicator)
       if (type === 'teacher' && !isForExport) {
           const daysList = (serverData && serverData.days) ? serverData.days : ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์'];
           let dayCounts = {};
@@ -5549,9 +5549,9 @@
       if (msg) {
         let type = 'info';
         let cleanMsg = msg.replace(/^[^\w\u0E00-\u0E7F]+/g, '').trim();
-        if (msg.includes('สำเร็จ') || msg.includes('🎉') || msg.includes('✅')) type = 'success';
-        else if (msg.includes('ข้อผิดพลาด') || msg.includes('❌') || msg.includes('ไม่ได้')) type = 'error';
-        else if (msg.includes('เตือน') || msg.includes('⚠️')) type = 'warning';
+        if (msg.includes('สำเร็จ') || msg.includes('') || msg.includes('')) type = 'success';
+        else if (msg.includes('ข้อผิดพลาด') || msg.includes('') || msg.includes('ไม่ได้')) type = 'error';
+        else if (msg.includes('เตือน') || msg.includes('')) type = 'warning';
         showToast('แจ้งเตือนระบบ', cleanMsg || msg, type, 3500);
       }
     }
@@ -5662,7 +5662,7 @@
       if (moveItems.length === 0) { currentDragData = null; clearDropZoneHighlights(); return; }
 
       // ตรวจสอบความขัดแย้งภายในกลุ่มเอง (Internal Group Consistency)
-      // 🌟 รองรับสถานการณ์: ครู 1 คนสอน 2 ห้อง (หรือหลายห้อง) ในคาบเดียวกัน คือการเรียนรวมห้อง (Combined Class)
+      //  รองรับสถานการณ์: ครู 1 คนสอน 2 ห้อง (หรือหลายห้อง) ในคาบเดียวกัน คือการเรียนรวมห้อง (Combined Class)
       const isCombinedGroup = groupId && (
         groupId.startsWith('GRP_COMB_') ||
         groupId.startsWith('GRP_PARALLEL_') ||
@@ -5682,7 +5682,7 @@
             // หากวิชาต่างกันโดยสิ้นเชิง และไม่ได้ผูกกลุ่มเรียนรวม จึงจะแจ้งเตือน
             const sameSubject = moveItems.every(m => m.subject === moveItems[0].subject);
             if (!sameSubject) {
-              showToast('กลุ่มวิชาขัดแย้ง', `❌ ในกลุ่มนี้ครู${item.teacher} ถูกกำหนดให้สอนหลายห้องพร้อมกันต่างวิชา (${[...distinctTeachersInMove[item.teacher], item.room].join(', ')}) หากต้องการสอนรวมกรุณาเลือกโหมดเรียนรวม หรือหากสอนคนละคาบกรุณาลบ Group ID ออก`, 'error', 5500);
+              showToast('กลุ่มวิชาขัดแย้ง', `ในกลุ่มนี้ครู${item.teacher} ถูกกำหนดให้สอนหลายห้องพร้อมกันต่างวิชา (${[...distinctTeachersInMove[item.teacher], item.room].join(', ')}) หากต้องการสอนรวมกรุณาเลือกโหมดเรียนรวม หรือหากสอนคนละคาบกรุณาลบ Group ID ออก`, 'error', 5500);
               currentDragData = null; clearDropZoneHighlights(); return;
             }
           }
@@ -5696,7 +5696,7 @@
         if (overbooked.length > 0) {
           if (moveItems.length > 1) {
             let conflictNames = overbooked.map(t => `${t.subjectCode ? t.subjectCode + ' ' : ''}${t.subject} (เหลือ ${Math.max(0, t.periods - getAssignedPeriodsCount(t))} คาบ)`).join(', ');
-            showToast('วิชาในกลุ่มจัดครบแล้ว', `❌ ไม่สามารถลงกลุ่ม "${groupId}" พร้อมกันได้ เนื่องจากวิชาในกลุ่ม: ${conflictNames} จัดครบตามโควตาแล้ว (หากวิชาสอนคนละวัน/เวลา กรุณาลบ Group ID ออก)`, 'warning', 6000);
+            showToast('วิชาในกลุ่มจัดครบแล้ว', `ไม่สามารถลงกลุ่ม "${groupId}" พร้อมกันได้ เนื่องจากวิชาในกลุ่ม: ${conflictNames} จัดครบตามโควตาแล้ว (หากวิชาสอนคนละวัน/เวลา กรุณาลบ Group ID ออก)`, 'warning', 6000);
           } else {
             showToast('วิชาจัดครบแล้ว', 'วิชานี้จัดลงตารางครบตามจำนวนคาบแล้ว หากต้องการย้ายให้ลากจากในตาราง', 'warning', 4000);
           }
@@ -5795,7 +5795,7 @@
               // ตรวจสอบว่า B ถูกล็อคหรือไม่ (ถ้าถูกล็อค ห้ามสลับ)
               let bIsLocked = bTasks.some(b => b.isLocked);
               if (bIsLocked) {
-                showToast('ตำแหน่งถูกล็อค', '❌ ไม่สามารถสลับได้ เนื่องจากวิชาเดิมในช่องนี้ถูกล็อคไว้ (🔒)', 'warning', 4500);
+                showToast('ตำแหน่งถูกล็อค', 'ไม่สามารถสลับได้ เนื่องจากวิชาเดิมในช่องนี้ถูกล็อคไว้ ()', 'warning', 4500);
                 currentDragData = null; clearDropZoneHighlights(); return;
               }
 
@@ -5812,23 +5812,23 @@
                       let oldPConfig = serverData.periodsConfig.find(p => p.index === parseInt(dragData.oldPeriodIndex));
                       moveItems.forEach(t => { tempSchedule.push({ day: targetDay, periodIndex: targetPeriodIndex, periodName: p0Config.periodName, room: t.room, subjectCode: t.subjectCode, subject: t.subject, teacher: t.teacher, isLocked: true, groupId: t.groupId || "" }); });
                       bTasks.forEach(b => { tempSchedule.push({...b, day: dragData.oldDay, periodIndex: parseInt(dragData.oldPeriodIndex), periodName: oldPConfig ? oldPConfig.periodName : b.periodName, isLocked: true}); });
-                      schedule = tempSchedule; currentDragData = null; clearDropZoneHighlights(); saveStateToLocal(); renderTableDisplay(); renderWorkloadList(); showStatus('🔄 สลับตำแหน่งสำเร็จ!'); return;
+                      schedule = tempSchedule; currentDragData = null; clearDropZoneHighlights(); saveStateToLocal(); renderTableDisplay(); renderWorkloadList(); showStatus('สลับตำแหน่งสำเร็จ!'); return;
                   }
               }
           }
 
-          // 🌟 Zero-Collision Hard Block: แจ้งเตือนสาเหตุการชนอย่างชัดเจน 100%
+          //  Zero-Collision Hard Block: แจ้งเตือนสาเหตุการชนอย่างชัดเจน 100%
           let teacherConflict = totalBlocking.find(s => checkItems.some(t => s.teacher === t.teacher));
           if (teacherConflict) {
-            showToast('วางไม่ได้ (ครูติดสอน)', `❌ ครู${teacherConflict.teacher} ติดสอนห้อง ${teacherConflict.room} ในคาบนี้แล้ว ไม่สามารถลงซ้ำได้`, 'error', 4500);
+            showToast('วางไม่ได้ (ครูติดสอน)', `ครู${teacherConflict.teacher} ติดสอนห้อง ${teacherConflict.room} ในคาบนี้แล้ว ไม่สามารถลงซ้ำได้`, 'error', 4500);
             currentDragData = null; clearDropZoneHighlights(); return;
           }
           let roomConflict = totalBlocking.find(s => checkItems.some(t => s.room === t.room));
           if (roomConflict) {
-            showToast('วางไม่ได้ (ห้องไม่ว่าง)', `❌ ห้อง ${roomConflict.room} มีวิชา ${roomConflict.subject} (ครู${roomConflict.teacher}) ในคาบนี้แล้ว`, 'error', 4500);
+            showToast('วางไม่ได้ (ห้องไม่ว่าง)', `ห้อง ${roomConflict.room} มีวิชา ${roomConflict.subject} (ครู${roomConflict.teacher}) ในคาบนี้แล้ว`, 'error', 4500);
             currentDragData = null; clearDropZoneHighlights(); return;
           }
-          showToast('วางไม่ได้', '❌ ติดตารางสอนของห้องหรือครูในคาบนี้แล้ว', 'error', 4000);
+          showToast('วางไม่ได้', 'ติดตารางสอนของห้องหรือครูในคาบนี้แล้ว', 'error', 4000);
           currentDragData = null; clearDropZoneHighlights(); return;
       }
 
@@ -5919,10 +5919,10 @@
       saveStateToLocal();
       renderTableDisplay();
       renderWorkloadList();
-      showStatus(isConsecutiveBlock ? '✨ ย้ายบล็อก 2 คาบติดกันสำเร็จครบทั้งกลุ่ม!' : '✨ ย้ายวิชาสำเร็จ!');
+      showStatus(isConsecutiveBlock ? 'ย้ายบล็อก 2 คาบติดกันสำเร็จครบทั้งกลุ่ม!' : 'ย้ายวิชาสำเร็จ!');
     }
 
-    // 🌟 ระบบสลับสถานะล็อคคาบเรียนใน 1 คลิก (1-Click Table Slot Lock/Unlock Toggle)
+    //  ระบบสลับสถานะล็อคคาบเรียนใน 1 คลิก (1-Click Table Slot Lock/Unlock Toggle)
     function toggleSlotLock(event, day, periodIndex, filterVal, type) {
       if (event) event.stopPropagation();
       let activeCfg = getActivePeriodsConfig(type === 'room' ? filterVal : null, type === 'teacher' ? filterVal : null);
@@ -5978,9 +5978,9 @@
       renderWorkloadList();
 
       if (newLockState) {
-        showToast('ล็อคคาบแล้ว', `🔒 ล็อคคาบ ${day} (คาบที่ ${periodIndex}) สำเร็จ จะไม่ถูกสลับเมื่อจัดตารางอัตโนมัติ`, 'success', 3000);
+        showToast('ล็อคคาบแล้ว', `ล็อคคาบ ${day} (คาบที่ ${periodIndex}) สำเร็จ จะไม่ถูกสลับเมื่อจัดตารางอัตโนมัติ`, 'success', 3000);
       } else {
-        showToast('ปลดล็อคแล้ว', `🔓 ปลดล็อคคาบ ${day} (คาบที่ ${periodIndex}) เรียบร้อยแล้ว`, 'info', 3000);
+        showToast('ปลดล็อคแล้ว', `ปลดล็อคคาบ ${day} (คาบที่ ${periodIndex}) เรียบร้อยแล้ว`, 'info', 3000);
       }
     }
 
@@ -5991,7 +5991,7 @@
       const confirmed = await showConfirmModal({
         title: 'ยืนยันการลบคาบสอน',
         message: `คุณต้องการลบวิชา <b>"${slot.subjectCode ? slot.subjectCode + ' ' : ''}${slot.subject}"</b> ออกจากตารางใช่หรือไม่?`,
-        subtext: '💡 ระบบจะลบทั้งกลุ่มวิชาและบล็อกคาบติดกัน (ถ้ามี) ออกจากตารางพร้อมกัน',
+        subtext: ' ระบบจะลบทั้งกลุ่มวิชาและบล็อกคาบติดกัน (ถ้ามี) ออกจากตารางพร้อมกัน',
         confirmText: '<i class="fa-solid fa-trash-can"></i> ลบคาบนี้',
         cancelText: 'ยกเลิก',
         type: 'danger',
@@ -6001,7 +6001,7 @@
       if (!confirmed) return;
 
       saveUndoSnapshot();
-      // 🌟 ลบคาบติดกันของวิชาเดียวกันในบล็อกเดียวกันทั้งหมด (Consecutive Delete)
+      //  ลบคาบติดกันของวิชาเดียวกันในบล็อกเดียวกันทั้งหมด (Consecutive Delete)
       let partnerSlots = schedule.filter(item => item.day === day && Math.abs(item.periodIndex - periodIndex) === 1 && item.room === room && item.subject === slot.subject && ((item.subjectCode || "") === (slot.subjectCode || "")));
       let periodsToDelete = [periodIndex, ...partnerSlots.map(p => p.periodIndex)];
       if (slot.groupId && slot.groupId !== "") schedule = schedule.filter(item => !(item.day === day && periodsToDelete.includes(item.periodIndex) && item.groupId === slot.groupId));
@@ -6027,7 +6027,7 @@
       const confirmed = await showConfirmModal({
         title: 'ยืนยันการลบคาบสอน',
         message: `คุณต้องการลบวิชา <b>"${slot.subjectCode ? slot.subjectCode + ' ' : ''}${slot.subject}"</b> ออกจากตารางใช่หรือไม่?`,
-        subtext: '💡 ระบบจะลบทั้งกลุ่มวิชาและบล็อกคาบติดกัน (ถ้ามี) ออกจากตารางพร้อมกัน',
+        subtext: ' ระบบจะลบทั้งกลุ่มวิชาและบล็อกคาบติดกัน (ถ้ามี) ออกจากตารางพร้อมกัน',
         confirmText: '<i class="fa-solid fa-trash-can"></i> ลบคาบนี้',
         cancelText: 'ยกเลิก',
         type: 'danger',
@@ -6037,7 +6037,7 @@
       if (!confirmed) return;
 
       saveUndoSnapshot();
-      // 🌟 ลบคาบติดกันของวิชาเดียวกันในบล็อกเดียวกันทั้งหมด (Consecutive Delete)
+      //  ลบคาบติดกันของวิชาเดียวกันในบล็อกเดียวกันทั้งหมด (Consecutive Delete)
       let partnerSlots = schedule.filter(item => item.day === day && Math.abs(item.periodIndex - slot.periodIndex) === 1 && normalizeTeacher(item.teacher) === normalizeTeacher(teacher) && item.subject === slot.subject && ((item.subjectCode || "") === (slot.subjectCode || "")));
       let periodsToDelete = [slot.periodIndex, ...partnerSlots.map(p => p.periodIndex)];
       if (slot.groupId && slot.groupId !== "") schedule = schedule.filter(item => !(item.day === day && periodsToDelete.includes(item.periodIndex) && item.groupId === slot.groupId));
@@ -6051,11 +6051,11 @@
     async function saveToSheet() {
       if(schedule.length === 0) return showToast('แจ้งเตือน', 'ไม่มีข้อมูลตารางสอน กรุณาจัดตารางก่อนบันทึก', 'warning');
       const targetTermSheet = getAcademicYear() + " เทอม " + getAcademicSemester();
-      // 🌟 ยืนยันก่อนบันทึก ป้องกันการเผลอกดทับตารางเดิมโดยไม่ได้ตั้งใจ
+      //  ยืนยันก่อนบันทึก ป้องกันการเผลอกดทับตารางเดิมโดยไม่ได้ตั้งใจ
       const confirmed = await showConfirmModal({
         title: 'ยืนยันการบันทึกตารางสอน',
         message: `ยืนยันการบันทึกตารางสอนจำนวน <b>${schedule.length} คาบ</b> (ทุกระดับชั้น) ลงในชีต <code>${targetTermSheet}</code> ใช่หรือไม่?`,
-        subtext: `<div style="color: #dc2626; font-weight: 600; margin-top: 4px;"><i class="fa-solid fa-circle-exclamation"></i> * หมายเหตุ: ระบบจัดเก็บข้อมูลตารางสอนย้อนหลัง 3 ปีการศึกษา หากเกินกว่า 3 ปีจะถูกลบออกโดยอัตโนมัติ</div><div style="margin-top: 3px;">📥 บันทึกข้อมูลตารางสอนทุกระดับชั้นลงชีต <code>${targetTermSheet}</code> และอัปเดต <code>schedule_db</code> ทันที</div>`,
+        subtext: `<div style="color: #dc2626; font-weight: 600; margin-top: 4px;"><i class="fa-solid fa-circle-exclamation"></i> * หมายเหตุ: ระบบจัดเก็บข้อมูลตารางสอนย้อนหลัง 3 ปีการศึกษา หากเกินกว่า 3 ปีจะถูกลบออกโดยอัตโนมัติ</div><div style="margin-top: 3px;"> บันทึกข้อมูลตารางสอนทุกระดับชั้นลงชีต <code>${targetTermSheet}</code> และอัปเดต <code>schedule_db</code> ทันที</div>`,
         confirmText: '<i class="fa-solid fa-floppy-disk"></i> ยืนยันบันทึก',
         cancelText: 'ยกเลิก',
         type: 'info',
@@ -6751,7 +6751,7 @@
         const confirmed = await showConfirmModal({
           title: 'ยืนยันการแทนที่ข้อมูลวิชาทั้งหมด',
           message: `คุณเลือกรูปแบบ <b>"ล้างและแทนที่ข้อมูลเดิมทั้งหมด"</b> รายวิชาเดิมทั้งหมดในชีต data จะถูกลบออก และแทนที่ด้วยข้อมูลจากเทมเพลต <b>${parsedImportRows.length} รายการ</b> ต้องการดำเนินการต่อหรือไม่?`,
-          subtext: '⚠️ ข้อมูลเดิมในแท็บ data จะถูกแทนที่ทั้งหมด กรุณาตรวจสอบก่อนกดยืนยัน',
+          subtext: 'ข้อมูลเดิมในแท็บ data จะถูกแทนที่ทั้งหมด กรุณาตรวจสอบก่อนกดยืนยัน',
           confirmText: '<i class="fa-solid fa-triangle-exclamation"></i> ยืนยันล้างและแทนที่',
           cancelText: 'ยกเลิก',
           type: 'danger'
@@ -6764,7 +6764,7 @@
         confirmBtn.disabled = true;
         confirmBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังนำเข้าข้อมูลลงชีต...';
       }
-      showStatus('⏳ กำลังนำเข้าข้อมูลโครงสร้างวิชาลงชีต data...');
+      showStatus('กำลังนำเข้าข้อมูลโครงสร้างวิชาลงชีต data...');
 
       google.script.run
         .withSuccessHandler(function(res) {
@@ -6774,7 +6774,7 @@
           }
           closeUploadTemplateModal();
           showToast('นำเข้าสำเร็จ', res.message || `นำเข้าโครงสร้างวิชา ${res.count} รายการ เรียบร้อยแล้ว`, 'success', 4500);
-          showStatus('✅ ' + (res.message || 'นำเข้าข้อมูลวิชาสำเร็จ'));
+          showStatus('' + (res.message || 'นำเข้าข้อมูลวิชาสำเร็จ'));
           
           // โหลดข้อมูลล่าสุดจากเซิร์ฟเวอร์เพื่ออัปเดตระบบ
           loadData();
@@ -6785,7 +6785,7 @@
             confirmBtn.innerHTML = '<i class="fa-solid fa-file-import"></i> ยืนยันนำเข้าข้อมูลเข้าระบบ';
           }
           showToast('นำเข้าไม่สำเร็จ', err.message, 'error', 6000);
-          showStatus('❌ นำเข้าไม่สำเร็จ: ' + err.message);
+          showStatus('นำเข้าไม่สำเร็จ: ' + err.message);
         })
         .importWorkloadBatch({
           rows: parsedImportRows,
@@ -6852,7 +6852,7 @@
       }
       if(schedule.length === 0) return showToast('แจ้งเตือน', 'กรุณาจัดตารางก่อนสั่งพิมพ์', 'warning');
 
-      // 🌟 เคลียร์ Toast แจ้งเตือนทั้งหมดออกจากหน้าจอทันทีก่อนเริ่มพิมพ์ ป้องกันกล่องแจ้งเตือนติดในหน้าพิมพ์
+      //  เคลียร์ Toast แจ้งเตือนทั้งหมดออกจากหน้าจอทันทีก่อนเริ่มพิมพ์ ป้องกันกล่องแจ้งเตือนติดในหน้าพิมพ์
       const toastContainer = document.getElementById('toastContainer');
       if (toastContainer) {
         toastContainer.innerHTML = '';
@@ -6869,11 +6869,11 @@
         const layoutText = layoutFormat === 'landscape_single' ? 'A4 แนวนอน (1 ตาราง/แผ่น)' : 'A4 แนวตั้ง (2 ตาราง/แผ่น)';
         const statusElem = document.getElementById('statusAction');
         if (statusElem) {
-          statusElem.textContent = '🖨️ เตรียมหน้าพิมพ์ (' + layoutText + ')...';
+          statusElem.textContent = ' เตรียมหน้าพิมพ์ (' + layoutText + ')...';
           setTimeout(() => { if (statusElem && statusElem.textContent.includes('เตรียมหน้าพิมพ์')) statusElem.textContent = ''; }, 3000);
         }
 
-        // 🌟 อ้างอิงระดับชั้นที่เลือก (All Levels / Kindergarten / Primary & Secondary)
+        //  อ้างอิงระดับชั้นที่เลือก (All Levels / Kindergarten / Primary & Secondary)
         const level = document.getElementById('educationLevel') ? document.getElementById('educationLevel').value : 'all';
         const reportType = document.getElementById('reportType') ? document.getElementById('reportType').value : 'room';
 

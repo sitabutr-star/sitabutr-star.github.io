@@ -1033,14 +1033,14 @@
       const body = document.getElementById('backupResultBody');
 
       if (box) box.style.display = 'block';
-      if (title) title.textContent = '⏳ กำลังดำเนินการสำรองข้อมูล... โปรดรอสักครู่';
+      if (title) title.textContent = 'กำลังดำเนินการสำรองข้อมูล... โปรดรอสักครู่';
       if (body) body.textContent = 'กำลังประมวลผลการคัดลอกไฟล์และจัดเก็บลง Google Sheets / Google Drive...';
 
       if (typeof google !== 'undefined' && google.script) {
         google.script.run
           .withSuccessHandler(function(res) {
             if (res && res.success) {
-              if (title) title.textContent = '✅ การสำรองข้อมูลสำเร็จเรียบร้อย! (' + res.timestamp + ')';
+              if (title) title.textContent = 'การสำรองข้อมูลสำเร็จเรียบร้อย! (' + res.timestamp + ')';
               let detailStr = 'ประเภทที่สำรอง: ' + res.type + '\nชื่อไฟล์/ชีตสำรอง: ' + res.name + '\nจำนวนรายการ: ' + (res.count || 0) + ' รายการ';
               
               if (res.url) {
@@ -1057,12 +1057,12 @@
               }
               if (body) body.innerText = detailStr;
             } else {
-              if (title) title.textContent = '❌ เกิดข้อผิดพลาดในการสำรองข้อมูล';
+              if (title) title.textContent = 'เกิดข้อผิดพลาดในการสำรองข้อมูล';
               if (body) body.textContent = res ? res.error : 'ไม่สามารถดำเนินการได้';
             }
           })
           .withFailureHandler(function(err) {
-            if (title) title.textContent = '❌ เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์';
+            if (title) title.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์';
             if (body) body.textContent = err.message || err;
           })
           .executeBackup(type);
@@ -1131,7 +1131,7 @@
         const isSelected = currentRegStudent && currentRegStudent.studentId && (String(currentRegStudent.studentId).trim().toUpperCase() === sId.trim().toUpperCase());
         const rowBg = isSelected ? 'background-color: #e0f2fe !important; font-weight: 600;' : '';
         const btnStyle = isSelected ? 'background-color: #16a34a !important; box-shadow: 0 2px 8px rgba(22,163,74,0.4);' : 'background-color: #2563eb; box-shadow: 0 2px 6px rgba(37,99,235,0.25);';
-        const btnText = isSelected ? '✓ เลือกอยู่' : 'เลือก';
+        const btnText = isSelected ? ' เลือกอยู่' : 'เลือก';
 
         html += `<tr id="face-student-row-${idx}" onclick="selectStudentForFaceReg('${sId}', '${encodeURIComponent(sName)}', '${encodeURIComponent(sClass)}')" style="${rowBg} cursor: pointer; transition: background 0.15s ease;">
           <td style="padding: 8px 10px; font-family: monospace; font-weight: 600;">${sId}</td>
@@ -1402,7 +1402,7 @@
               const status = document.getElementById('popStatus');
               if (status) {
                 status.style.color = '#4ade80';
-                status.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกใบหน้าสำเร็จเรียบร้อยแล้ว ✓';
+                status.innerHTML = '<i class="fa-solid fa-circle-check"></i> บันทึกใบหน้าสำเร็จเรียบร้อยแล้ว ';
               }
               const b = document.getElementById('btnSavePop');
               if (b) b.disabled = false;
@@ -1547,10 +1547,10 @@
                 }
                 const b = faceRegStandaloneRef.document.getElementById('btnSavePop');
                 if (b) b.disabled = false;
-                faceRegStandaloneRef.alert('❌ ' + res.message);
+                faceRegStandaloneRef.alert('' + res.message);
               }
             } catch(e) {}
-            alert('❌ ' + res.message);
+            alert('' + res.message);
           }
         })
         .saveStudentFaceData(studentId, vectorJson);
@@ -1716,13 +1716,13 @@
                   successCount++;
                   document.getElementById('driveMetricSuccess').textContent = successCount;
                   if (logBox) {
-                    logBox.innerHTML = `<div><span style="color: #4ade80;">✓</span> [${file.studentId}] สกัดโครงหน้าสำเร็จ (${file.fileName})</div>` + logBox.innerHTML;
+                    logBox.innerHTML = `<div><span style="color: #4ade80;"></span> [${file.studentId}] สกัดโครงหน้าสำเร็จ (${file.fileName})</div>` + logBox.innerHTML;
                   }
                 } else {
                   noFaceCount++;
                   document.getElementById('driveMetricNoFace').textContent = noFaceCount;
                   if (logBox) {
-                    logBox.innerHTML = `<div><span style="color: #f87171;">✗</span> [${file.studentId}] ไม่พบใบหน้าชัดเจนในรูป (${file.fileName})</div>` + logBox.innerHTML;
+                    logBox.innerHTML = `<div><span style="color: #f87171;"></span> [${file.studentId}] ไม่พบใบหน้าชัดเจนในรูป (${file.fileName})</div>` + logBox.innerHTML;
                   }
                 }
               } else {
@@ -1742,8 +1742,8 @@
               btn.style.opacity = '1';
             }
             if (statusText) statusText.innerHTML = `<i class="fa-solid fa-circle-check" style="color: #22c55e;"></i> ข้อมูลทุกรายการเป็นปัจจุบันแล้ว (ข้าม ${skippedCount} คน)`;
-            if (logBox) logBox.innerHTML = `<div style="color: #22c55e; font-weight: bold;">🎉 ข้อมูลใบหน้าทั้งหมดเป็นปัจจุบันเรียบร้อยแล้ว ไม่ต้องอัปเดตเพิ่ม</div>` + logBox.innerHTML;
-            alert(`✅ ข้อมูลใบหน้าเป็นปัจจุบันแล้ว!\n\n- ตรวจพบรูปภาพทั้งหมด: ${total} รูป\n- ข้าม (มีข้อมูลล่าสุดแล้ว): ${skippedCount} คน\n- ไม่พบรูปที่ต้องอัปเดตเพิ่ม`);
+            if (logBox) logBox.innerHTML = `<div style="color: #22c55e; font-weight: bold;">ข้อมูลใบหน้าทั้งหมดเป็นปัจจุบันเรียบร้อยแล้ว ไม่ต้องอัปเดตเพิ่ม</div>` + logBox.innerHTML;
+            alert(`ข้อมูลใบหน้าเป็นปัจจุบันแล้ว!\n\n- ตรวจพบรูปภาพทั้งหมด: ${total} รูป\n- ข้าม (มีข้อมูลล่าสุดแล้ว): ${skippedCount} คน\n- ไม่พบรูปที่ต้องอัปเดตเพิ่ม`);
             return;
           }
 
@@ -1758,15 +1758,15 @@
               }
               if (saveRes && saveRes.success) {
                 if (statusText) statusText.innerHTML = `<i class="fa-solid fa-circle-check" style="color: #22c55e;"></i> ซิงค์ใบหน้าสำเร็จทั้งหมด ${saveRes.updatedCount} รายการ!`;
-                if (logBox) logBox.innerHTML = `<div style="color: #22c55e; font-weight: bold;">🎉 ${saveRes.message} (ข้าม ${skippedCount} คนที่ข้อมูลล่าสุดแล้ว)</div>` + logBox.innerHTML;
+                if (logBox) logBox.innerHTML = `<div style="color: #22c55e; font-weight: bold;">${saveRes.message} (ข้าม ${skippedCount} คนที่ข้อมูลล่าสุดแล้ว)</div>` + logBox.innerHTML;
                 
                 loadStudentsForFaceReg();
                 fetchRegisteredFaces();
                 fetchRegisteredFaces();
-                alert(`✅ ซิงค์ใบหน้าจาก Google Drive สำเร็จ!\n\n- ตรวจพบรูปภาพ: ${total} รูป\n- อัปเดต/สกัดสำเร็จ: ${successCount} คน\n- ข้าม (ข้อมูลล่าสุดแล้ว): ${skippedCount} คน\n- บันทึกลงฐานข้อมูลเรียบร้อย: ${saveRes.updatedCount} คน`);
+                alert(`ซิงค์ใบหน้าจาก Google Drive สำเร็จ!\n\n- ตรวจพบรูปภาพ: ${total} รูป\n- อัปเดต/สกัดสำเร็จ: ${successCount} คน\n- ข้าม (ข้อมูลล่าสุดแล้ว): ${skippedCount} คน\n- บันทึกลงฐานข้อมูลเรียบร้อย: ${saveRes.updatedCount} คน`);
               } else {
                 if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> เกิดข้อผิดพลาดในการบันทึก';
-                alert('❌ ' + (saveRes ? saveRes.message : 'เกิดข้อผิดพลาดในการบันทึกลงชีต'));
+                alert('' + (saveRes ? saveRes.message : 'เกิดข้อผิดพลาดในการบันทึกลงชีต'));
               }
             })
             .withFailureHandler(function(err) {
@@ -1775,7 +1775,7 @@
                 btn.style.opacity = '1';
               }
               if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> ' + err.message;
-              alert('❌ เกิดข้อผิดพลาด: ' + err.message);
+              alert('เกิดข้อผิดพลาด: ' + err.message);
             })
             .saveBatchFaceData(validBatchToSave);
         })
@@ -1785,7 +1785,7 @@
             btn.style.opacity = '1';
           }
           if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> ' + err.message;
-          alert('❌ ไม่สามารถอ่านโฟลเดอร์ Google Drive ได้: ' + err.message);
+          alert('ไม่สามารถอ่านโฟลเดอร์ Google Drive ได้: ' + err.message);
         })
         .getDriveFolderPhotos(folderId);
     }
@@ -1811,14 +1811,14 @@
               btn.disabled = false;
               setTimeout(() => { btn.innerHTML = originalText; }, 2500);
             }
-            alert('✅ ซิงค์ข้อมูลเรียบร้อยแล้ว!\n\nดึงข้อมูลรายชื่อนักเรียนและบุคลากรล่าสุดเรียบร้อยแล้ว (' + (list ? list.length : 0) + ' รายการ)');
+            alert('ซิงค์ข้อมูลเรียบร้อยแล้ว!\n\nดึงข้อมูลรายชื่อนักเรียนและบุคลากรล่าสุดเรียบร้อยแล้ว (' + (list ? list.length : 0) + ' รายการ)');
           })
           .withFailureHandler(function(err) {
             if (btn) {
               btn.innerHTML = originalText;
               btn.disabled = false;
             }
-            alert('❌ เกิดข้อผิดพลาดในการซิงค์ข้อมูล: ' + err.message);
+            alert('เกิดข้อผิดพลาดในการซิงค์ข้อมูล: ' + err.message);
           })
           .getAllStudentsWithFaceStatus();
       } else {
@@ -1826,7 +1826,7 @@
           btn.innerHTML = originalText;
           btn.disabled = false;
         }
-        alert('✅ ซิงค์ข้อมูลเรียบร้อยแล้ว');
+        alert('ซิงค์ข้อมูลเรียบร้อยแล้ว');
       }
     }
 
@@ -1919,7 +1919,7 @@
               status.style.color = '#f87171';
               status.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> ' + res.message;
             }
-            alert('❌ ' + res.message);
+            alert('' + res.message);
           }
         })
         .withFailureHandler(function(err) {
@@ -1927,7 +1927,7 @@
             status.style.color = '#f87171';
             status.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> เกิดข้อผิดพลาด: ' + err.message;
           }
-          alert('❌ เกิดข้อผิดพลาด: ' + err.message);
+          alert('เกิดข้อผิดพลาด: ' + err.message);
         })
         .saveStudentFaceData(currentRegStudent.studentId, vectorJson);
         } catch(e) {
@@ -2098,10 +2098,10 @@
             }
             LAST_GENERATED_REPORT = res;
             _downloadCsvFile(res);
-            showScheduleToast('ส่งออก Excel สำเร็จ ✓', 'ดาวน์โหลดไฟล์เรียบร้อยแล้ว', true, false);
+            showScheduleToast('ส่งออก Excel สำเร็จ ', 'ดาวน์โหลดไฟล์เรียบร้อยแล้ว', true, false);
           })
           .withFailureHandler(function(err) {
-            showScheduleToast('ส่งออกล้มเหลว ✗', err.message, false, false);
+            showScheduleToast('ส่งออกล้มเหลว ', err.message, false, false);
             alert('เกิดข้อผิดพลาดในการส่งออก Excel: ' + err.message);
           })
           .generateAttendanceReport(reportType, dateVal, classVal);
@@ -2156,7 +2156,7 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showScheduleToast('ส่งออก Excel สำเร็จ ✓', 'ดาวน์โหลดไฟล์ ' + filename + ' เรียบร้อยแล้ว', true, false);
+      showScheduleToast('ส่งออก Excel สำเร็จ ', 'ดาวน์โหลดไฟล์ ' + filename + ' เรียบร้อยแล้ว', true, false);
     }
 
     function printPdfDocument() {
@@ -2262,21 +2262,21 @@
       const errName = err ? (err.name || '') : '';
       const errMsg = err ? (err.message || '') : '';
       
-      let title = '⚠️ ไม่สามารถเปิดกล้องได้';
+      let title = 'ไม่สามารถเปิดกล้องได้';
       let details = '';
 
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || errMsg.includes('Permission denied')) {
-        title = '🚫 เบราว์เซอร์หรืออุปกรณ์ปิดกั้นสิทธิ์การใช้กล้อง (Permission Denied)';
+        title = ' เบราว์เซอร์หรืออุปกรณ์ปิดกั้นสิทธิ์การใช้กล้อง (Permission Denied)';
         details = `
-          1. <strong>ระดับแอป (Android Settings ⚙️):</strong> เข้า การตั้งค่าโทรศัพท์ -> แอป -> Chrome -> สิทธิ์ -> กล้อง -> เลือก "อนุญาตเฉพาะขณะใช้แอป"<br>
-          2. <strong>ระดับเว็บไซต์ (Chrome Site Settings):</strong> แตะที่ไอคอน [⚙️] หรือ [🔒] บนแถบ URL ด้านบน -> สิทธิ์การอนุญาต -> กล้อง -> อนุญาต<br>
+          1. <strong>ระดับแอป (Android Settings ):</strong> เข้า การตั้งค่าโทรศัพท์ -> แอป -> Chrome -> สิทธิ์ -> กล้อง -> เลือก "อนุญาตเฉพาะขณะใช้แอป"<br>
+          2. <strong>ระดับเว็บไซต์ (Chrome Site Settings):</strong> แตะที่ไอคอน [] หรือ [] บนแถบ URL ด้านบน -> สิทธิ์การอนุญาต -> กล้อง -> อนุญาต<br>
           3. <strong>ทางเลือกแนะนำ:</strong> สามารถกดปุ่มสีเขียว <strong>"ถ่ายภาพสแกนใบหน้า (Native Camera)"</strong> เพื่อเปิดกล้องมือถือสแกนได้ทันทีโดยไม่ต้องตั้งค่าสิทธิ์
         `;
       } else if (errName === 'NotReadableError' || errName === 'TrackStartError' || errMsg.includes('hardware')) {
-        title = '📷 กล้องกำลังถูกใช้งานโดยแอปพลิเคชันอื่น (Camera In Use)';
+        title = ' กล้องกำลังถูกใช้งานโดยแอปพลิเคชันอื่น (Camera In Use)';
         details = 'กรุณาปิดแอปพลิเคชันอื่นที่กำลังเปิดกล้องอยู่ หรือกดปุ่ม "ถ่ายภาพสแกนใบหน้า (Native Camera)" แทน';
       } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
-        title = '🔍 ไม่พบอุปกรณ์กล้องบนเครื่องนี้';
+        title = 'ไม่พบอุปกรณ์กล้องบนเครื่องนี้';
         details = 'กรุณาตรวจสอบการเชื่อมต่อกล้อง หรือใช้เครื่องที่มีกล้องหน้า/หลัง';
       } else {
         details = 'ข้อผิดพลาด: ' + (errMsg || errName || 'ไม่ทราบสาเหตุ') + '<br>แนะนำให้ใช้ปุ่ม "ถ่ายภาพสแกนใบหน้า (Native Camera)" เพื่อสแกนใบหน้า';
@@ -2342,7 +2342,7 @@
                 statusBadge.style.color = '#dc2626';
                 statusBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ไม่พบใบหน้าในภาพถ่าย กรุณาถ่ายหน้าตรงในที่สว่างชัดเจน';
               }
-              alert('❌ ไม่พบใบหน้าในภาพถ่าย กรุณาถ่ายภาพหน้าตรงในที่สว่างชัดเจนแล้วลองใหม่อีกครั้ง');
+              alert('ไม่พบใบหน้าในภาพถ่าย กรุณาถ่ายภาพหน้าตรงในที่สว่างชัดเจนแล้วลองใหม่อีกครั้ง');
               return;
             }
 
@@ -2377,7 +2377,7 @@
               if (statusBadge) {
                 statusBadge.style.background = '#dcfce7';
                 statusBadge.style.color = '#15803d';
-                statusBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> ตรวจพบ: ' + (bestMatch.fullName || bestMatch.studentId) + ' (ระยะห่าง ' + minDistance.toFixed(2) + ') ✓';
+                statusBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> ตรวจพบ: ' + (bestMatch.fullName || bestMatch.studentId) + ' (ระยะห่าง ' + minDistance.toFixed(2) + ') ';
               }
               simulateScan(bestMatch.studentId, 'สแกนใบหน้า (Native Camera)', base64);
             } else {
@@ -2386,7 +2386,7 @@
                 statusBadge.style.color = '#b45309';
                 statusBadge.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> พบใบหน้า แต่ยังไม่ตรงกับฐานข้อมูล (ความต่าง ' + actualMin.toFixed(2) + ' / เกณฑ์ 0.60)';
               }
-              alert('⚠️ ตรวจพบใบหน้า แต่ยังไม่ตรงกับฐานข้อมูลนักเรียน/บุคลากร (ความต่าง ' + actualMin.toFixed(2) + ' / เกณฑ์ 0.60)');
+              alert('ตรวจพบใบหน้า แต่ยังไม่ตรงกับฐานข้อมูลนักเรียน/บุคลากร (ความต่าง ' + actualMin.toFixed(2) + ' / เกณฑ์ 0.60)');
             }
           } catch(err) {
             console.error('Process Native Capture Error:', err);
@@ -2449,11 +2449,11 @@
         google.script.run.clearDailyAttendanceCache();
       }
       
-      alert('✅ ล้างแคชทดสอบสำเร็จ! ท่านสามารถทดสอบสแกนคนเดิมซ้ำได้ทันทีครับ');
+      alert('ล้างแคชทดสอบสำเร็จ! ท่านสามารถทดสอบสแกนคนเดิมซ้ำได้ทันทีครับ');
     }
 
     function openStandaloneCameraWindow() {
-      // ⚡ ถ้าแคชยังว่าง ให้ดึงข้อมูลใบหน้าก่อน แล้วค่อยเปิดกล้อง
+      //  ถ้าแคชยังว่าง ให้ดึงข้อมูลใบหน้าก่อน แล้วค่อยเปิดกล้อง
       if (!registeredFacesCache || registeredFacesCache.length === 0) {
         if (typeof google !== 'undefined' && google.script) {
           const loadingToast = document.getElementById('attendanceDynamicIsland');
@@ -2926,7 +2926,7 @@
                         setTimeout(() => { overlay.style.boxShadow = "inset 0 0 50px rgba(0,0,0,0.5)"; }, 1500);
                       }
                       if (statusText) {
-                         statusText.textContent = 'สแกนสำเร็จ ✓ (ระยะห่าง: ' + minDistance.toFixed(2) + ')';
+                         statusText.textContent = 'สแกนสำเร็จ  (ระยะห่าง: ' + minDistance.toFixed(2) + ')';
                       }
                     } catch(e) {}
 

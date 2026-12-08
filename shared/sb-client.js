@@ -31,12 +31,20 @@
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
     try {
+      var portalToken = "";
+      try {
+        portalToken = (global.SitabutrSecurity && global.SitabutrSecurity.getSessionToken()) ||
+          localStorage.getItem("sitabutr_portal_token_v1") ||
+          sessionStorage.getItem("sitabutr_portal_token_v1") || "";
+      } catch (_e) {}
+      var hdrs = {
+        "Content-Type": "application/json",
+        "apikey": PUBLISHABLE_KEY
+      };
+      if (portalToken) hdrs["x-sitabutr-token"] = portalToken;
       var resp = await fetch(url, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": PUBLISHABLE_KEY
-        },
+        headers: hdrs,
         body: bodyStr,
         signal: ctrl.signal
       });
