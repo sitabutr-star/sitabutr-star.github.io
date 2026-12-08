@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://gpnbwowqvbwevxcooqte.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com data: blob:; img-src 'self' https://gpnbwowqvbwevxcooqte.supabase.co data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline'; frame-src 'self';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f2a4a">
+  <meta name="theme-color" content="#1d4ed8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Sitabutr Portal">
@@ -35,17 +35,17 @@
 
   <style>
     :root {
-      --bg-canvas: #f8fafc;
+      --bg-canvas: #f0f9ff;
       --card-bg: #ffffff;
-      --card-border: #e2e8f0;
+      --card-border: #bae6fd;
       --text-main: #0f172a;
       --text-secondary: #334155;
       --text-muted: #475569;
-      --c-blue: #0e6ba8;
-      --c-blue-dark: #0369a1;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
-      --shadow-hover: 0 16px 36px rgba(15, 23, 42, 0.12);
+      --c-royal: #1d4ed8;
+      --c-royal-dark: #1e3a8a;
+      --c-sky: #0ea5e9;
+      --c-sky-dark: #0284c7;
+      --c-gold: #facc15;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -66,13 +66,13 @@
       z-index: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(135deg, rgba(226, 232, 240, 0.82), rgba(248, 250, 252, 0.90)),
+        linear-gradient(135deg, rgba(224, 242, 254, 0.86), rgba(240, 249, 255, 0.94)),
         url('./assets/campus-bg.webp');
       background-size: cover;
       background-position: center;
     }
 
-    /* ================= SPLIT-SCREEN LOGIN GATE ================= */
+    /* ================= SPLIT-SCREEN LOGIN GATE (THEME A: ROYAL SKY & SUNNY GOLD) ================= */
     .login-gate {
       position: relative;
       z-index: 2;
@@ -91,13 +91,13 @@
       background: #ffffff;
       border-radius: 26px;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 24px 60px rgba(29, 78, 216, 0.16);
+      border: 1px solid #bae6fd;
     }
 
     .split-left {
       background-image:
-        linear-gradient(160deg, rgba(15, 42, 74, 0.84) 0%, rgba(20, 62, 108, 0.80) 52%, rgba(12, 46, 78, 0.88) 100%),
+        linear-gradient(155deg, rgba(30, 58, 138, 0.90) 0%, rgba(29, 78, 216, 0.86) 52%, rgba(2, 132, 199, 0.88) 100%),
         url('./assets/campus-bg.webp');
       background-size: cover;
       background-position: center;
@@ -124,12 +124,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
       flex-shrink: 0;
     }
     .brand-logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
     .brand-title { font-size: 1.25rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
-    .brand-sub { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; color: #dbeafe; margin-top: 2px; }
+    .brand-sub { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; color: #e0f2fe; margin-top: 2px; }
 
     .hero-pill {
       display: inline-flex;
@@ -137,12 +137,12 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: var(--c-gold);
       font-size: 0.8rem;
-      font-weight: 600;
-      color: #ffffff;
+      font-weight: 700;
+      color: #0f172a;
       margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
     }
     .hero-heading {
       margin: 0 0 10px 0;
@@ -155,7 +155,7 @@
       margin: 0 0 24px 0;
       font-size: 0.9rem;
       line-height: 1.6;
-      color: #e2e8f0;
+      color: #e0f2fe;
     }
 
     .glass-grid {
@@ -164,8 +164,8 @@
       gap: 12px;
     }
     .glass-card {
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       backdrop-filter: blur(8px);
       border-radius: 16px;
       padding: 14px;
@@ -177,8 +177,8 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      color: #facc15;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -186,22 +186,22 @@
       font-size: 0.95rem;
     }
     .glass-title { font-size: 0.85rem; font-weight: 700; color: #ffffff; line-height: 1.3; }
-    .glass-desc { font-size: 0.75rem; color: #cbd5e1; margin-top: 2px; line-height: 1.35; }
+    .glass-desc { font-size: 0.75rem; color: #e0f2fe; margin-top: 2px; line-height: 1.35; }
 
     .left-status {
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 0.8rem;
-      color: #e2e8f0;
+      color: #ffffff;
       padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
     }
     .status-dot {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #34d399;
+      background: #4ade80;
       display: inline-block;
     }
 
@@ -224,10 +224,9 @@
       font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.06em;
-      color: #334155;
+      color: #1d4ed8;
       margin-bottom: 6px;
     }
-    .eyebrow i { color: #0e6ba8; }
     .form-title { margin: 0; font-size: 1.65rem; font-weight: 700; color: #0f172a; }
     .form-subtitle { margin: 6px 0 22px 0; font-size: 0.88rem; color: #475569; line-height: 1.5; }
 
@@ -250,17 +249,17 @@
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .input-shell:focus-within {
-      border-color: #0e6ba8;
-      box-shadow: 0 0 0 3px rgba(14, 107, 168, 0.14);
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
     .input-addon {
       width: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #f8fafc;
+      background: #f0f9ff;
       border-right: 1px solid #e2e8f0;
-      color: #475569;
+      color: #1d4ed8;
       flex-shrink: 0;
     }
     .input-shell input {
@@ -271,7 +270,7 @@
       font-size: 0.92rem;
       font-family: inherit;
       color: #0f172a;
-      background: #ffffff;
+      background: transparent;
       min-width: 0;
     }
     .input-shell input::placeholder { color: #475569; opacity: 0.85; }
@@ -291,7 +290,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin: 4px 0 18px;
       font-size: 0.84rem;
       color: #334155;
     }
@@ -301,14 +300,13 @@
       gap: 8px;
       cursor: pointer;
     }
-    .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0e6ba8; }
 
     .btn-primary-login {
       width: 100%;
       padding: 12px 18px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(90deg, #0e6ba8, #0b5380);
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
       color: #ffffff;
       font-size: 0.95rem;
       font-weight: 700;
@@ -318,9 +316,11 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 14px rgba(14, 107, 168, 0.25);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
+      transition: transform 0.15s, box-shadow 0.15s;
     }
-    .btn-primary-login:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-primary-login:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(29, 78, 216, 0.32); }
+    .btn-primary-login:disabled { opacity: 0.7; cursor: wait; }
 
     .login-error {
       display: none;
@@ -337,14 +337,12 @@
     .divider-row {
       position: relative;
       text-align: center;
-      margin: 20px 0 14px;
+      margin: 22px 0 16px;
     }
     .divider-row::before {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
+      left: 0; right: 0; top: 50%;
       border-top: 1px solid #e2e8f0;
     }
     .divider-row span {
@@ -363,34 +361,34 @@
       margin-bottom: 12px;
     }
     .role-mini {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      background: #ffffff;
     }
     .role-mini-icon {
       width: 30px;
       height: 30px;
       border-radius: 8px;
-      background: #f1f5f9;
-      color: #0369a1;
+      background: #1d4ed8;
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
     .role-mini-title { font-size: 0.8rem; font-weight: 700; color: #0f172a; }
-    .role-mini-desc { font-size: 0.72rem; color: #475569; margin-top: 2px; line-height: 1.35; }
+    .role-mini-desc { font-size: 0.72rem; color: #334155; margin-top: 2px; line-height: 1.35; }
 
     .btn-secondary-full {
       width: 100%;
       padding: 10px 14px;
       border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid #bae6fd;
       background: #f8fafc;
       color: #0f172a;
       font-size: 0.84rem;
@@ -403,88 +401,409 @@
       gap: 8px;
       text-decoration: none;
       margin-bottom: 8px;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .btn-secondary-full:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-secondary-full:hover { background: #e0f2fe; border-color: #0284c7; }
 
     .login-footer {
       margin-top: 16px;
-      padding-top: 12px;
+      padding-top: 14px;
       border-top: 1px solid #f1f5f9;
       text-align: center;
       font-size: 0.78rem;
       color: #475569;
       line-height: 1.6;
     }
+    .dev-highlight { font-weight: 700; color: #1d4ed8; }
 
-    /* ================= PORTAL SHELL (LOGGED IN / STUDENT MODE) ================= */
+    /* ================= STANDARD LEFT SIDEBAR WORKSPACE (THEME A) ================= */
     .portal-shell {
       display: none;
       position: relative;
       z-index: 2;
-      min-height: 100vh;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background: #f0f9ff;
     }
 
-    .session-bar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid #e2e8f0;
-      padding: 10px 16px;
-    }
-    .session-bar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
+    .portal-sidebar {
+      width: 276px;
+      flex-shrink: 0;
+      height: 100vh;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .session-user {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .session-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #0f2a4a;
+      flex-direction: column;
+      background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 58%, #0284c7 100%);
       color: #ffffff;
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      transition: width 0.22s ease, transform 0.22s ease;
+      overflow: hidden;
+    }
+
+    .portal-shell.sidebar-collapsed .portal-sidebar {
+      width: 72px;
+    }
+
+    .sb-brand {
+      padding: 14px 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+    .sb-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
     }
-    .session-name {
-      font-size: 0.88rem;
+    .sb-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .sb-brand-text { min-width: 0; flex: 1; }
+    .sb-brand-name { font-size: 0.92rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-year-pill {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--c-gold);
+      color: #0f172a;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .sb-search-wrap {
+      padding: 10px 12px 6px;
+      flex-shrink: 0;
+    }
+    .sb-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px;
+      padding: 0 10px;
+    }
+    .sb-search-box i { color: #e0f2fe; font-size: 0.82rem; }
+    .sb-search-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 8px 8px;
+    }
+    .sb-search-input::placeholder { color: #dbeafe; opacity: 0.9; }
+    .sb-clear-btn {
+      display: none;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: 0.82rem;
+    }
+
+    .portal-shell.sidebar-collapsed .sb-brand-text,
+    .portal-shell.sidebar-collapsed .sb-search-wrap,
+    .portal-shell.sidebar-collapsed .nav-group-header,
+    .portal-shell.sidebar-collapsed .nav-label,
+    .portal-shell.sidebar-collapsed .sb-user-meta,
+    .portal-shell.sidebar-collapsed .sb-btn-text,
+    .portal-shell.sidebar-collapsed .sb-credit {
+      display: none;
+    }
+    .portal-shell.sidebar-collapsed .sb-brand { justify-content: center; padding: 14px 8px; }
+    .portal-shell.sidebar-collapsed .nav-item { justify-content: center; padding: 10px 8px; }
+    .portal-shell.sidebar-collapsed .sb-footer-actions { align-items: center; }
+    .portal-shell.sidebar-collapsed .sb-footer-btn { justify-content: center; padding: 8px; width: 44px; }
+
+    .portal-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+    }
+    .portal-nav::-webkit-scrollbar { width: 5px; }
+    .portal-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.32); border-radius: 999px; }
+
+    .nav-group { margin-bottom: 10px; }
+    .nav-group-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #bae6fd;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 6px 8px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav-group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-group.collapsed .nav-group-items { display: none; }
+    .nav-group.collapsed .group-chevron { transform: rotate(-90deg); }
+    .group-chevron { transition: transform 0.15s ease; font-size: 0.7rem; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .nav-item.active {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      border-left-color: var(--c-gold);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .nav-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .ic-blue { background: #2563eb; }
+    .ic-indigo { background: #4f46e5; }
+    .ic-emerald { background: #059669; }
+    .ic-violet { background: #7c3aed; }
+    .ic-orange { background: #ea580c; }
+    .ic-teal { background: #0d9488; }
+    .ic-rose { background: #e11d48; }
+    .ic-slate { background: #334155; }
+
+    .nav-label {
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-empty {
+      display: none;
+      padding: 18px 12px;
+      text-align: center;
+      color: #e0f2fe;
+      font-size: 0.8rem;
+    }
+
+    .sb-footer {
+      padding: 10px 12px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.22);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sb-user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sb-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--c-gold);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .sb-user-meta { min-width: 0; flex: 1; }
+    .sb-user-name { font-size: 0.82rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-user-role { font-size: 0.72rem; color: #bae6fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .sb-footer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sb-footer-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .sb-footer-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .sb-footer-btn-gold {
+      background: var(--c-gold);
+      border-color: var(--c-gold);
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .sb-footer-btn-gold:hover { background: #fde047; }
+    .sb-footer-btn-danger {
+      background: rgba(220, 38, 38, 0.86);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #ffffff;
+    }
+    .sb-footer-btn-danger:hover { background: #dc2626; }
+
+    .sb-credit {
+      font-size: 0.7rem;
+      color: #dbeafe;
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    /* Right Workspace */
+    .portal-main {
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .main-topbar {
+      height: 52px;
+      min-height: 52px;
+      background: #ffffff;
+      border-bottom: 1px solid #bae6fd;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .btn-sidebar-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #1d4ed8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .btn-sidebar-toggle:hover { background: #e0f2fe; }
+    .topbar-title {
+      font-size: 0.96rem;
       font-weight: 700;
       color: #0f172a;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 240px;
     }
-    .session-role-badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-size: 0.75rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .session-actions {
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
+    .stage-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #0f172a;
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-user-pill i { color: #1d4ed8; }
+    .btn-reload-app {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+    .btn-reload-app:hover { background: #e2e8f0; }
+
+    #app-viewport {
+      flex: 1;
+      width: 100%;
+      height: calc(100vh - 52px);
+      border: 0;
+      background: #ffffff;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(15, 23, 42, 0.48);
+    }
+
+    /* Modals & Toasts */
     .bar-btn {
       padding: 7px 12px;
       border-radius: 10px;
@@ -498,238 +817,15 @@
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #0f172a;
-      text-decoration: none;
     }
-    .bar-btn-primary {
-      background: #0e6ba8;
-      border-color: #0e6ba8;
-      color: #ffffff;
-    }
-    .bar-btn-admin {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
-    }
-    .bar-btn-danger {
-      background: #fff1f2;
-      border-color: #fecdd3;
-      color: #be123c;
-    }
+    .bar-btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
 
-    .portal-container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 28px 18px 40px;
-    }
-
-    .portal-header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    .school-crest-box {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 12px;
-      border-radius: 20px;
-      background: #ffffff;
-      padding: 8px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .school-crest-box img { width: 100%; height: 100%; object-fit: contain; }
-    .school-title {
-      margin: 0 0 4px 0;
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .school-subtitle {
-      margin: 0;
-      font-size: 0.92rem;
-      font-weight: 500;
-      color: #334155;
-    }
-
-    .search-wrapper { max-width: 560px; margin: 0 auto 20px; }
-    .search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-    .search-icon { position: absolute; left: 16px; color: #475569; font-size: 0.95rem; }
-    .search-input {
-      width: 100%;
-      border: none;
-      outline: none;
-      background: transparent;
-      padding: 13px 42px 13px 44px;
-      font-size: 0.94rem;
-      font-family: inherit;
-      color: #0f172a;
-    }
-    .search-input::placeholder { color: #475569; opacity: 1; }
-    .clear-btn {
-      display: none;
-      position: absolute;
-      right: 12px;
-      border: none;
-      background: transparent;
-      color: #475569;
-      cursor: pointer;
-      font-size: 1rem;
-    }
-
-    /* Category Pills (High-Contrast WCAG >= 4.5:1) */
-    .filter-wrapper { margin-bottom: 24px; }
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    .filter-pills::-webkit-scrollbar { display: none; }
-    .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 15px;
-      border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-      color: #1e293b;
-      font-size: 0.85rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .pill-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 6px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: #f1f5f9;
-      color: #0f172a;
-    }
-
-    .pill-academic.active { background: #0369a1; border-color: #0369a1; color: #ffffff; }
-    .pill-student.active { background: #c2410c; border-color: #c2410c; color: #ffffff; }
-    .pill-budget.active { background: #047857; border-color: #047857; color: #ffffff; }
-    .pill-general.active { background: #6d28d9; border-color: #6d28d9; color: #ffffff; }
-    .pill-kindergarten.active { background: #92400e; border-color: #92400e; color: #ffffff; }
-    .pill-welfare.active { background: #be123c; border-color: #be123c; color: #ffffff; }
-    .pill-all.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
-    .pill-btn.active .pill-count { background: rgba(15, 23, 42, 0.34); color: #ffffff; }
-
-    /* App Grid */
-    .app-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-    }
-    .app-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      text-decoration: none;
-      color: #0f172a;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .app-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-      border-color: #94a3b8;
-    }
-    .squircle-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-size: 1.35rem;
-      flex-shrink: 0;
-      position: relative;
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
-    }
-    .grad-sapphire { background: linear-gradient(135deg, #0369a1, #0284c7); }
-    .grad-indigo { background: linear-gradient(135deg, #4338ca, #4f46e5); }
-    .grad-emerald { background: linear-gradient(135deg, #047857, #059669); }
-    .grad-amber { background: linear-gradient(135deg, #b45309, #92400e); }
-    .grad-rose { background: linear-gradient(135deg, #be123c, #e11d48); }
-    .grad-violet { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
-    .grad-slate { background: linear-gradient(135deg, #1e293b, #334155); }
-    .grad-teal { background: linear-gradient(135deg, #0f766e, #0d9488); }
-
-    .app-info { flex: 1; min-width: 0; }
-    .app-title {
-      margin: 0 0 3px 0;
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #0f172a;
-      line-height: 1.3;
-    }
-    .app-desc {
-      margin: 0;
-      font-size: 0.8rem;
-      color: #475569;
-      line-height: 1.35;
-    }
-    .app-chevron { color: #64748b; font-size: 0.85rem; flex-shrink: 0; }
-
-    .empty-state {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 48px 20px;
-      background: #ffffff;
-      border-radius: 20px;
-      border: 1px dashed #cbd5e1;
-      margin-top: 12px;
-    }
-    .empty-state h4 { margin: 12px 0 4px; color: #0f172a; }
-    .empty-state p { margin: 0; color: #475569; font-size: 0.88rem; }
-
-    .portal-footer {
-      margin-top: 34px;
-      text-align: center;
-      font-size: 0.84rem;
-      color: #475569;
-    }
-    .dev-highlight { font-weight: 700; color: #0369a1; }
-
-    /* ================= MODALS (ADMIN RBAC & PWA GUIDE) ================= */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 9500;
       background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -737,73 +833,49 @@
     .modal-backdrop.open { display: flex; }
     .modal-panel {
       width: 100%;
-      max-width: 980px;
+      max-width: 960px;
       max-height: 90vh;
       background: #ffffff;
       border-radius: 20px;
-      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
     }
     .modal-head {
       padding: 16px 20px;
-      background: #0f172a;
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
     }
     .modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
     .modal-close {
       border: none;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
-      width: 32px;
-      height: 32px;
+      width: 32px; height: 32px;
       border-radius: 8px;
       cursor: pointer;
     }
-    .modal-body {
-      padding: 18px 20px;
-      overflow: auto;
-      flex: 1;
-    }
-    .rbac-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .rbac-table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
-    .rbac-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    .rbac-table th, .rbac-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid #e2e8f0;
-      text-align: center;
-    }
-    .rbac-table th:first-child, .rbac-table td:first-child {
-      text-align: left;
-      font-weight: 600;
-      color: #0f172a;
-      position: sticky;
-      left: 0;
-      background: #ffffff;
-      min-width: 190px;
-    }
-    .rbac-table thead th { background: #f8fafc; color: #0f172a; font-weight: 700; }
-    .rbac-table input[type="checkbox"] { width: 17px; height: 17px; accent-color: #0e6ba8; cursor: pointer; }
+    .modal-body { padding: 18px 20px; overflow: auto; }
+    .rbac-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .rbac-table-wrap { overflow: auto; max-height: 55vh; border: 1px solid #e2e8f0; border-radius: 12px; }
+    .rbac-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .rbac-table th, .rbac-table td { border: 1px solid #e2e8f0; padding: 8px 6px; text-align: center; }
+    .rbac-table th { background: #f0f9ff; color: #0f172a; font-weight: 700; position: sticky; top: 0; z-index: 2; }
+    .rbac-table td:first-child { text-align: left; font-weight: 600; min-width: 180px; background: #ffffff; position: sticky; left: 0; }
 
-    /* ================= TOAST ================= */
     .toast-container {
       position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 99999;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      pointer-events: none;
     }
     .toast-item {
       background: #0f172a;
@@ -811,50 +883,54 @@
       padding: 10px 16px;
       border-radius: 12px;
       font-size: 0.84rem;
+      font-weight: 500;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
+      border-left: 4px solid var(--c-gold);
     }
 
-    /* ================= RESPONSIVE (TABLET & MOBILE) ================= */
+    @media (max-width: 1023px) {
+      .portal-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 1200;
+        transform: translateX(-100%);
+        width: 280px !important;
+      }
+      .portal-shell.drawer-open .portal-sidebar {
+        transform: translateX(0);
+      }
+      .portal-shell.drawer-open .sidebar-backdrop {
+        display: block;
+      }
+      .stage-user-pill { max-width: 150px; }
+    }
+
     @media (max-width: 960px) {
       .split-card { grid-template-columns: 1fr; max-width: 620px; }
-      .split-left { padding: 26px 24px; }
-      .split-right { padding: 26px 24px; }
-      .hero-heading { font-size: 1.6rem; }
+      .split-left, .split-right { padding: 28px 24px; }
     }
 
     @media (max-width: 640px) {
       .login-gate { padding: 12px 10px; }
-      .split-left { padding: 22px 18px; }
-      .split-right { padding: 22px 18px; }
-      .glass-grid { grid-template-columns: 1fr; }
-      .role-cards { grid-template-columns: 1fr; }
-      .filter-pills {
-        justify-content: flex-start;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 6px;
-        -webkit-overflow-scrolling: touch;
-      }
-      .school-title { font-size: 1.45rem; }
-      .school-subtitle { font-size: 0.82rem; }
-      .app-grid { grid-template-columns: 1fr; gap: 10px; }
-      .session-name { max-width: 150px; }
+      .split-left, .split-right { padding: 22px 18px; }
+      .glass-grid, .role-cards { grid-template-columns: 1fr; }
+      .hero-heading { font-size: 1.55rem; }
+      .stage-user-pill { max-width: 125px; padding: 4px 8px; font-size: 0.74rem; }
     }
   </style>
 </head>
 <body>
-
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
   <div class="campus-scenery-bg" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- ================= 1. SPLIT-SCREEN LOGIN GATE ================= -->
   <section id="login-gate" class="login-gate">
     <div class="split-card">
-
-      <!-- Left Column: School Identity & Trust -->
       <aside class="split-left">
         <div>
           <div class="brand-row">
@@ -862,48 +938,48 @@
               <img src="./assets/school-logo.png" alt="ตราโรงเรียนสีตบุตรบำรุง">
             </div>
             <div>
-              <div class="brand-title">Sitabutr Portal</div>
-              <div class="brand-sub">SCHOOLWIDE CONTROL CENTER</div>
+              <div class="brand-title">โรงเรียนสีตบุตรบำรุง</div>
+              <div class="brand-sub">SITABUTR BAMRUNG SCHOOL</div>
             </div>
           </div>
 
           <div class="hero-pill">
-            <i class="fas fa-graduation-cap"></i>
-            <span>ระบบบริหารจัดการสถานศึกษา</span>
+            <i class="fas fa-shield-alt"></i>
+            <span>Unified Digital Workspace • ปีการศึกษา 2569</span>
           </div>
-
-          <h1 class="hero-heading">บริหารงานโรงเรียน<br>อย่างเป็นระบบ</h1>
+          <h1 class="hero-heading">ศูนย์รวมระบบงานดิจิทัล<br>ครบวงจรในหนึ่งเดียว</h1>
           <p class="hero-desc">
-            จัดการข้อมูลนักเรียน บุคลากร งานวิชาการ และสวัสดิการครบทั้ง 20 ระบบผ่านศูนย์ควบคุมเดียวบนฐานข้อมูลกลางเดียวกัน
+            เชื่อมต่อระบบงานวิชาการ กิจการนักเรียน บุคลากร พยาบาล และสวัสดิการ
+            เข้าสู่ฐานข้อมูลกลางแบบเรียลไทม์ ปลอดภัยด้วยระบบยืนยันตัวตนและสิทธิ์ RBAC
           </p>
 
           <div class="glass-grid">
             <div class="glass-card">
+              <div class="glass-icon"><i class="fas fa-layer-group"></i></div>
+              <div>
+                <div class="glass-title">20 ระบบงานหลัก</div>
+                <div class="glass-desc">สลับงานทันใจผ่านแถบเมนูซ้าย</div>
+              </div>
+            </div>
+            <div class="glass-card">
               <div class="glass-icon"><i class="fas fa-user-shield"></i></div>
               <div>
-                <div class="glass-title">Administrator</div>
-                <div class="glass-desc">กำหนดสิทธิ์เมนูตามกลุ่มงาน</div>
-              </div>
-            </div>
-            <div class="glass-card">
-              <div class="glass-icon"><i class="fas fa-th-large"></i></div>
-              <div>
-                <div class="glass-title">Unified 20 Apps</div>
-                <div class="glass-desc">รวม 20 ระบบงานในลิงก์เดียว</div>
-              </div>
-            </div>
-            <div class="glass-card">
-              <div class="glass-icon"><i class="fas fa-lock"></i></div>
-              <div>
-                <div class="glass-title">Secure SSO</div>
-                <div class="glass-desc">ล็อกอินครั้งเดียวใช้งานต่อเนื่อง</div>
+                <div class="glass-title">8 กลุ่มสิทธิ์ RBAC</div>
+                <div class="glass-desc">แยกสิทธิ์ตามตำแหน่งและรายบุคคล</div>
               </div>
             </div>
             <div class="glass-card">
               <div class="glass-icon"><i class="fas fa-database"></i></div>
               <div>
-                <div class="glass-title">Central Database</div>
-                <div class="glass-desc">ฐานข้อมูลกลางแบบเรียลไทม์</div>
+                <div class="glass-title">ฐานข้อมูลกลางเดียว</div>
+                <div class="glass-desc">ข้อมูลนักเรียนและบุคลากรเชื่อมตรง</div>
+              </div>
+            </div>
+            <div class="glass-card">
+              <div class="glass-icon"><i class="fas fa-mobile-alt"></i></div>
+              <div>
+                <div class="glass-title">รองรับ PWA ทุกอุปกรณ์</div>
+                <div class="glass-desc">ใช้งานได้ทั้ง PC, Tablet และมือถือ</div>
               </div>
             </div>
           </div>
@@ -911,11 +987,10 @@
 
         <div class="left-status">
           <span class="status-dot"></span>
-          <span>ระบบพร้อมใช้งานและเชื่อมต่ออย่างปลอดภัย</span>
+          <span>สถานะระบบ: พร้อมใช้งานออนไลน์ (Supabase Cloud + SSL)</span>
         </div>
       </aside>
 
-      <!-- Right Column: Authentication Form + Student Quick Access -->
       <main class="split-right">
         <div class="form-wrap">
           <div class="eyebrow">
@@ -1004,205 +1079,211 @@
     </div>
   </section>
 
-  <!-- ================= 2. UNIFIED PORTAL SHELL ================= -->
+  <!-- ================= 2. STANDARD LEFT VERTICAL SIDEBAR WORKSPACE ================= -->
   <section id="portal-shell" class="portal-shell">
-    <nav class="session-bar">
-      <div class="session-bar-inner">
-        <div class="session-user">
-          <div class="session-avatar"><i class="fas fa-user"></i></div>
-          <div class="session-name" id="bar-user-name">ผู้ใช้งาน</div>
-          <span class="session-role-badge" id="bar-user-role">นักเรียน</span>
-        </div>
-        <div class="session-actions">
-          <button type="button" id="btn-pwa-install" class="bar-btn bar-btn-primary">
-            <i class="fas fa-download"></i> <span>ติดตั้งแอป PWA</span>
-          </button>
-          <button type="button" id="btn-admin-rbac" class="bar-btn bar-btn-admin" style="display:none;">
-            <i class="fas fa-sliders-h"></i> <span>จัดการสิทธิ์เมนู</span>
-          </button>
-          <button type="button" id="btn-logout" class="bar-btn bar-btn-danger">
-            <i class="fas fa-sign-out-alt"></i> <span id="btn-logout-label">ออกจากระบบ</span>
-          </button>
-        </div>
-      </div>
-    </nav>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
-    <div class="portal-container">
-      <header class="portal-header">
-        <div class="school-crest-box">
+    <aside id="portal-sidebar" class="portal-sidebar" aria-label="เมนูระบบงาน">
+      <div class="sb-brand">
+        <div class="sb-logo">
           <img src="./assets/school-logo.png" alt="ตราโรงเรียนสีตบุตรบำรุง">
         </div>
-        <h1 class="school-title">โรงเรียนสีตบุตรบำรุง</h1>
-        <p class="school-subtitle">Sitabutr Central Portal • ศูนย์รวมระบบงานดิจิทัล</p>
+        <div class="sb-brand-text">
+          <div class="sb-brand-name">โรงเรียนสีตบุตรบำรุง</div>
+          <span class="sb-year-pill">ปีการศึกษา 2569</span>
+        </div>
+      </div>
+
+      <div class="sb-search-wrap">
+        <div class="sb-search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="portal-search" class="sb-search-input" placeholder="ค้นหาระบบงาน..." autocomplete="off">
+          <button id="clear-search" class="sb-clear-btn" type="button" aria-label="ล้างคำค้นหา">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+
+      <nav id="portal-nav" class="portal-nav">
+        <div class="nav-group" data-group="academic">
+          <button type="button" class="nav-group-header">
+            <span>ฝ่ายบริหารงานวิชาการ</span>
+            <i class="fas fa-chevron-down group-chevron"></i>
+          </button>
+          <div class="nav-group-items">
+            <a href="#exam" data-app="exam" data-title="ระบบสอบ Online" class="nav-item" title="ระบบสอบ Online" data-keywords="สอบ ออนไลน์ ข้อสอบ exam วิชาการ">
+              <span class="nav-icon ic-blue"><i class="fas fa-laptop-code"></i></span>
+              <span class="nav-label">ระบบสอบ Online</span>
+            </a>
+            <a href="#schedule" data-app="schedule" data-title="ระบบจัดตารางสอน" class="nav-item" title="ระบบจัดตารางสอน" data-keywords="ตารางสอน ตารางเรียน schedule timetable วิชาการ">
+              <span class="nav-icon ic-indigo"><i class="fas fa-calendar-alt"></i></span>
+              <span class="nav-label">ระบบจัดตารางสอน</span>
+            </a>
+            <a href="#supervision" data-app="supervision" data-title="ระบบนิเทศการสอน" class="nav-item" title="ระบบนิเทศการสอน" data-keywords="นิเทศการสอน ประเมิน supervision วิชาการ">
+              <span class="nav-icon ic-emerald"><i class="fas fa-chalkboard-teacher"></i></span>
+              <span class="nav-label">ระบบนิเทศการสอน</span>
+            </a>
+            <a href="#curriculum" data-app="curriculum" data-title="ระบบหลักสูตร" class="nav-item" title="ระบบหลักสูตร" data-keywords="หลักสูตร รายวิชา curriculum วิชาการ">
+              <span class="nav-icon ic-violet"><i class="fas fa-book-open"></i></span>
+              <span class="nav-label">ระบบหลักสูตร</span>
+            </a>
+            <a href="#documents" data-app="documents" data-title="ระบบเอกสารสำคัญ" class="nav-item" title="ระบบเอกสารสำคัญ" data-keywords="เอกสารสำคัญ ปพ ใบรับรอง documents วิชาการ">
+              <span class="nav-icon ic-slate"><i class="fas fa-file-alt"></i></span>
+              <span class="nav-label">ระบบเอกสารสำคัญ</span>
+            </a>
+            <a href="#admission" data-app="admission" data-title="ระบบลงทะเบียนนักเรียน" class="nav-item" title="ระบบลงทะเบียนนักเรียน" data-keywords="ลงทะเบียน สมัครเรียน admission วิชาการ">
+              <span class="nav-icon ic-orange"><i class="fas fa-user-plus"></i></span>
+              <span class="nav-label">ลงทะเบียนนักเรียนใหม่</span>
+            </a>
+            <a href="#roster" data-app="roster" data-title="ใบรายชื่อนักเรียน" class="nav-item" title="ใบรายชื่อนักเรียน" data-keywords="ใบรายชื่อ รายชื่อ roster วิชาการ">
+              <span class="nav-icon ic-teal"><i class="fas fa-list-ol"></i></span>
+              <span class="nav-label">ใบรายชื่อนักเรียน</span>
+            </a>
+            <a href="#tasks" data-app="tasks" data-title="ระบบมอบหมายงาน" class="nav-item" title="ระบบมอบหมายงาน" data-keywords="มอบหมายงาน ติดตามงาน tasks วิชาการ">
+              <span class="nav-icon ic-blue"><i class="fas fa-tasks"></i></span>
+              <span class="nav-label">ระบบมอบหมายงาน</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-group" data-group="student">
+          <button type="button" class="nav-group-header">
+            <span>ฝ่ายบริการกิจการนักเรียน</span>
+            <i class="fas fa-chevron-down group-chevron"></i>
+          </button>
+          <div class="nav-group-items">
+            <a href="#election" data-app="election" data-title="ระบบเลือกตั้งสภานักเรียน" class="nav-item" title="ระบบเลือกตั้งสภานักเรียน" data-keywords="เลือกตั้ง สภานักเรียน election vote">
+              <span class="nav-icon ic-indigo"><i class="fas fa-vote-yea"></i></span>
+              <span class="nav-label">เลือกตั้งสภานักเรียน</span>
+            </a>
+            <a href="#attendance" data-app="attendance" data-title="ระบบเช็คชื่อนักเรียน" class="nav-item" title="ระบบเช็คชื่อนักเรียน" data-keywords="เช็คชื่อ เข้าแถว attendance">
+              <span class="nav-icon ic-emerald"><i class="fas fa-user-check"></i></span>
+              <span class="nav-label">ระบบเช็คชื่อนักเรียน</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-group" data-group="budget">
+          <button type="button" class="nav-group-header">
+            <span>ฝ่ายบริหารงานงบประมาณและบุคคล</span>
+            <i class="fas fa-chevron-down group-chevron"></i>
+          </button>
+          <div class="nav-group-items">
+            <a href="#hr" data-app="hr" data-title="ระบบข้อมูลบุคลากร" class="nav-item" title="ระบบข้อมูลบุคลากร" data-keywords="บุคลากร ครู hr personnel">
+              <span class="nav-icon ic-slate"><i class="fas fa-id-badge"></i></span>
+              <span class="nav-label">ข้อมูลบุคลากร</span>
+            </a>
+            <a href="#leave" data-app="leave" data-title="ระบบลางานออนไลน์" class="nav-item" title="ระบบลางานออนไลน์" data-keywords="ลางาน ใบลา leave">
+              <span class="nav-icon ic-violet"><i class="fas fa-calendar-minus"></i></span>
+              <span class="nav-label">ระบบลางาน</span>
+            </a>
+            <a href="#work-attendance" data-app="work-attendance" data-title="ระบบเข้างาน" class="nav-item" title="ระบบเข้างาน" data-keywords="เข้างาน ลงเวลา สแกนหน้า work attendance">
+              <span class="nav-icon ic-teal"><i class="fas fa-clock"></i></span>
+              <span class="nav-label">ระบบเข้างาน</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-group" data-group="general">
+          <button type="button" class="nav-group-header">
+            <span>ฝ่ายบริหารงานทั่วไปและสื่อสารองค์กร</span>
+            <i class="fas fa-chevron-down group-chevron"></i>
+          </button>
+          <div class="nav-group-items">
+            <a href="#duty-log" data-app="duty-log" data-title="ระบบบันทึกเวรประจำวัน" class="nav-item" title="ระบบบันทึกเวรประจำวัน" data-keywords="บันทึกเวร เวรประจำวัน duty log">
+              <span class="nav-icon ic-slate"><i class="fas fa-shield-alt"></i></span>
+              <span class="nav-label">บันทึกเวรประจำวัน</span>
+            </a>
+            <a href="#pr" data-app="pr" data-title="ระบบประชาสัมพันธ์ผู้ปกครอง" class="nav-item" title="ระบบประชาสัมพันธ์ผู้ปกครอง" data-keywords="ประชาสัมพันธ์ ข่าวสาร ประกาศ pr">
+              <span class="nav-icon ic-blue"><i class="fas fa-bullhorn"></i></span>
+              <span class="nav-label">ประชาสัมพันธ์</span>
+            </a>
+            <a href="#id-card" data-app="id-card" data-title="ระบบทำบัตรประจำตัวนักเรียนและครู" class="nav-item" title="ระบบทำบัตรประจำตัว" data-keywords="บัตรประจำตัว id card">
+              <span class="nav-icon ic-indigo"><i class="fas fa-id-card"></i></span>
+              <span class="nav-label">บัตรประจำตัว</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-group" data-group="welfare">
+          <button type="button" class="nav-group-header">
+            <span>ร้านค้าสวัสดิการและอื่นๆ</span>
+            <i class="fas fa-chevron-down group-chevron"></i>
+          </button>
+          <div class="nav-group-items">
+            <a href="#welfare-shop" data-app="welfare-shop" data-title="ระบบร้านค้าสวัสดิการ (POS)" class="nav-item" title="ร้านค้าสวัสดิการ" data-keywords="ร้านค้า สวัสดิการ pos welfare shop">
+              <span class="nav-icon ic-rose"><i class="fas fa-store"></i></span>
+              <span class="nav-label">ร้านค้าสวัสดิการ</span>
+            </a>
+            <a href="#nurse" data-app="nurse" data-title="ระบบห้องพยาบาล" class="nav-item" title="ระบบห้องพยาบาล" data-keywords="พยาบาล ห้องพยาบาล nurse clinic">
+              <span class="nav-icon ic-emerald"><i class="fas fa-first-aid"></i></span>
+              <span class="nav-label">ห้องพยาบาล</span>
+            </a>
+            <a href="#topup" data-app="topup" data-title="ระบบเติมเงินบัตรประจำตัว" class="nav-item" title="ระบบเติมเงิน" data-keywords="เติมเงิน บัตร topup">
+              <span class="nav-icon ic-rose"><i class="fas fa-credit-card"></i></span>
+              <span class="nav-label">ระบบเติมเงิน</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-group" data-group="kindergarten">
+          <button type="button" class="nav-group-header">
+            <span>เตรียมอนุบาล / อนุบาล</span>
+            <i class="fas fa-chevron-down group-chevron"></i>
+          </button>
+          <div class="nav-group-items">
+            <a href="#kindergarten" data-app="kindergarten" data-title="ระบบบันทึกพัฒนาการนักเรียนปฐมวัย" class="nav-item" title="พัฒนาการนักเรียนปฐมวัย" data-keywords="ปฐมวัย อนุบาล พัฒนาการ kindergarten">
+              <span class="nav-icon ic-orange"><i class="fas fa-child"></i></span>
+              <span class="nav-label">พัฒนาการปฐมวัย</span>
+            </a>
+          </div>
+        </div>
+
+        <div id="empty-state" class="sb-empty">ไม่พบระบบงานที่ค้นหา</div>
+      </nav>
+
+      <div class="sb-footer">
+        <div class="sb-user-row">
+          <div class="sb-avatar"><i class="fas fa-user"></i></div>
+          <div class="sb-user-meta">
+            <div class="sb-user-name" id="bar-user-name">ผู้ใช้งาน</div>
+            <div class="sb-user-role" id="bar-user-role">นักเรียน</div>
+          </div>
+        </div>
+        <div class="sb-footer-actions">
+          <button type="button" id="btn-admin-rbac" class="sb-footer-btn sb-footer-btn-gold" style="display:none;" title="จัดการสิทธิ์เมนู (RBAC)">
+            <i class="fas fa-sliders-h"></i> <span class="sb-btn-text">จัดการสิทธิ์เมนู (RBAC)</span>
+          </button>
+          <button type="button" id="btn-pwa-install" class="sb-footer-btn" title="ติดตั้งแอป PWA">
+            <i class="fas fa-download"></i> <span class="sb-btn-text">ติดตั้งแอป PWA</span>
+          </button>
+          <button type="button" id="btn-logout" class="sb-footer-btn sb-footer-btn-danger" title="ออกจากระบบ">
+            <i class="fas fa-sign-out-alt"></i> <span class="sb-btn-text" id="btn-logout-label">ออกจากระบบ</span>
+          </button>
+        </div>
+        <div class="sb-credit">Designed &amp; Developed by Narubed Kaeokonchon</div>
+      </div>
+    </aside>
+
+    <div class="portal-main">
+      <header class="main-topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-toggle-sidebar" class="btn-sidebar-toggle" aria-label="เปิด/ปิดแถบเมนู">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div id="app-stage-title" class="topbar-title">โรงเรียนสีตบุตรบำรุง</div>
+        </div>
+        <div class="topbar-right">
+          <div id="stage-user-pill" class="stage-user-pill">
+            <i class="fas fa-user-circle"></i>
+            <span id="stage-user-name">ผู้ใช้งาน</span>
+          </div>
+          <button type="button" id="btn-reload-app" class="btn-reload-app" title="รีโหลดหน้านี้" aria-label="รีโหลดหน้านี้">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+        </div>
       </header>
-
-      <div class="search-wrapper">
-        <div class="search-box">
-          <i class="fas fa-search search-icon"></i>
-          <input type="text" id="portal-search" class="search-input" placeholder="ค้นหาระบบงานหรือบริการ..." autocomplete="off">
-          <button id="clear-search" class="clear-btn" type="button" aria-label="ล้างคำค้นหา">
-            <i class="fas fa-times-circle"></i>
-          </button>
-        </div>
-      </div>
-
-      <div class="filter-wrapper">
-        <div class="filter-pills" role="tablist">
-          <button class="pill-btn pill-all active" data-filter="all" type="button">
-            <i class="fas fa-th-large"></i> ทั้งหมด <span class="pill-count" id="count-all">0</span>
-          </button>
-          <button class="pill-btn pill-academic" data-filter="academic" type="button">
-            <i class="fas fa-graduation-cap"></i> ฝ่ายบริหารงานวิชาการ <span class="pill-count" id="count-academic">0</span>
-          </button>
-          <button class="pill-btn pill-student" data-filter="student" type="button">
-            <i class="fas fa-user-graduate"></i> ฝ่ายบริการกิจการนักเรียน <span class="pill-count" id="count-student">0</span>
-          </button>
-          <button class="pill-btn pill-budget" data-filter="budget" type="button">
-            <i class="fas fa-wallet"></i> ฝ่ายบริหารงานงบประมาณและบุคคล <span class="pill-count" id="count-budget">0</span>
-          </button>
-          <button class="pill-btn pill-general" data-filter="general" type="button">
-            <i class="fas fa-landmark"></i> ฝ่ายบริหารงานทั่วไปและสื่อสารองค์กร <span class="pill-count" id="count-general">0</span>
-          </button>
-          <button class="pill-btn pill-kindergarten" data-filter="kindergarten" type="button">
-            <i class="fas fa-child"></i> เตรียมอนุบาล/อนุบาล <span class="pill-count" id="count-kindergarten">0</span>
-          </button>
-          <button class="pill-btn pill-welfare" data-filter="welfare" type="button">
-            <i class="fas fa-hand-holding-heart"></i> ร้านค้าสวัสดิการและอื่นๆ <span class="pill-count" id="count-welfare">0</span>
-          </button>
-        </div>
-      </div>
-
-      <main class="app-grid" id="portal-grid">
-        <a href="#exam" data-app="exam" data-title="ระบบสอบ Online" class="app-card" data-category="academic" data-keywords="สอบ ออนไลน์ ข้อสอบ ประเมินผล examination online test exam วิชาการ">
-          <div class="squircle-icon grad-sapphire" id="icon-exam"><i class="fas fa-laptop-code"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบสอบ Online</h3><p class="app-desc">ทำข้อสอบและคลังข้อสอบออนไลน์</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#schedule" data-app="schedule" data-title="ระบบจัดตารางสอน" class="app-card" data-category="academic" data-keywords="ตารางสอน ตารางเรียน สอน schedule timetable class วิชาการ">
-          <div class="squircle-icon grad-indigo" id="icon-schedule"><i class="fas fa-calendar-alt"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบจัดตารางสอน</h3><p class="app-desc">จัดการตารางสอนและห้องเรียน</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#supervision" data-app="supervision" data-title="ระบบนิเทศการสอน" class="app-card" data-category="academic" data-keywords="นิเทศการสอน นิเทศ สอน ประเมิน supervision teacher supervise วิชาการ">
-          <div class="squircle-icon grad-emerald" id="icon-supervise"><i class="fas fa-chalkboard-teacher"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบนิเทศการสอน</h3><p class="app-desc">บันทึกและประเมินการนิเทศ</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#curriculum" data-app="curriculum" data-title="ระบบหลักสูตร" class="app-card" data-category="academic" data-keywords="หลักสูตร รายวิชา แผนการสอน curriculum course study วิชาการ">
-          <div class="squircle-icon grad-violet" id="icon-curriculum"><i class="fas fa-book-open"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบหลักสูตร</h3><p class="app-desc">บริหารจัดการหลักสูตรสถานศึกษา</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#documents" data-app="documents" data-title="ระบบเอกสารสำคัญ" class="app-card" data-category="academic" data-keywords="เอกสารสำคัญ ปพ ใบรับรอง การศึกษา document cert critical วิชาการ">
-          <div class="squircle-icon grad-slate" id="icon-doc"><i class="fas fa-file-alt"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบเอกสารสำคัญ</h3><p class="app-desc">จัดเก็บและตรวจสอบเอกสาร ปพ.</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#admission" data-app="admission" data-title="ระบบลงทะเบียนนักเรียน" class="app-card" data-category="academic" data-keywords="ลงทะเบียน สมัครเรียน ม.ต้น ม.ปลาย register admission student วิชาการ">
-          <div class="squircle-icon grad-amber" id="icon-register"><i class="fas fa-user-plus"></i></div>
-          <div class="app-info"><h3 class="app-title">ลงทะเบียนนักเรียนใหม่</h3><p class="app-desc">สมัครเรียนและตรวจสถานะเอกสาร</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#roster" data-app="roster" data-title="ใบรายชื่อนักเรียน" class="app-card" data-category="academic" data-keywords="ใบรายชื่อ รายชื่อ ข้อมูลนักเรียน name list student class วิชาการ">
-          <div class="squircle-icon grad-teal" id="icon-attendance"><i class="fas fa-list-ol"></i></div>
-          <div class="app-info"><h3 class="app-title">ใบรายชื่อนักเรียน</h3><p class="app-desc">สืบค้นและพิมพ์ใบรายชื่อรายห้อง</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#tasks" data-app="tasks" data-title="ระบบมอบหมายงาน" class="app-card" data-category="academic" data-keywords="มอบหมายงาน ติดตามงาน ภาระงาน คำสั่ง task assign work job วิชาการ">
-          <div class="squircle-icon grad-sapphire" id="icon-task-assign"><i class="fas fa-tasks"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบมอบหมายงาน</h3><p class="app-desc">สั่งการและติดตามภาระงาน</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#election" data-app="election" data-title="ระบบเลือกตั้งสภานักเรียน" class="app-card" data-category="student" data-keywords="เลือกตั้ง สภานักเรียน ประชาธิปไตย โหวต election vote council กิจการนักเรียน">
-          <div class="squircle-icon grad-indigo" id="icon-vote"><i class="fas fa-vote-yea"></i></div>
-          <div class="app-info"><h3 class="app-title">เลือกตั้งสภานักเรียน</h3><p class="app-desc">ระบบลงคะแนนเลือกตั้งออนไลน์</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#attendance" data-app="attendance" data-title="ระบบเช็คชื่อนักเรียน" class="app-card" data-category="student" data-keywords="เช็คชื่อ เข้าแถว ขาด ลา มาสาย เข้าเรียน attendance student check กิจการนักเรียน">
-          <div class="squircle-icon grad-emerald" id="icon-student-attendance"><i class="fas fa-user-check"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบเช็คชื่อนักเรียน</h3><p class="app-desc">บันทึกเวลาเรียนและเช็คชื่อหน้าเสาธง</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#hr" data-app="hr" data-title="ระบบข้อมูลบุคลากร" class="app-card" data-category="budget" data-keywords="บุคลากร ครู ประวัติ แฟ้มบุคคล hr personnel staff teacher บุคคล">
-          <div class="squircle-icon grad-slate" id="icon-personnel"><i class="fas fa-id-badge"></i></div>
-          <div class="app-info"><h3 class="app-title">ข้อมูลบุคลากร</h3><p class="app-desc">ฐานข้อมูลครูและบุคลากร 317 ราย</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#leave" data-app="leave" data-title="ระบบลางานออนไลน์" class="app-card" data-category="budget" data-keywords="ลางาน ใบลา ลาป่วย ลากิจ leave holiday off บุคคล">
-          <div class="squircle-icon grad-violet" id="icon-leave"><i class="fas fa-calendar-minus"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบลางาน</h3><p class="app-desc">ยื่นใบลาและอนุมัติการลาออนไลน์</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#work-attendance" data-app="work-attendance" data-title="ระบบเข้างาน" class="app-card" data-category="budget" data-keywords="เข้างาน ลงเวลา สแกนนิ้ว เช็คชื่อครู work attendance checkin time บุคคล">
-          <div class="squircle-icon grad-teal" id="icon-work-attendance"><i class="fas fa-clock"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบเข้างาน</h3><p class="app-desc">ลงเวลาปฏิบัติราชการและสแกนหน้า</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#duty-log" data-app="duty-log" data-title="ระบบบันทึกเวรประจำวัน" class="app-card" data-category="general" data-keywords="บันทึกเวร เวรประจำวัน เวรยาม ครูเวร duty log guard security ทั่วไป สื่อสาร">
-          <div class="squircle-icon grad-slate" id="icon-duty-log"><i class="fas fa-shield-alt"></i></div>
-          <div class="app-info"><h3 class="app-title">บันทึกเวรประจำวัน</h3><p class="app-desc">รายงานการปฏิบัติหน้าที่เวรประจำวัน</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#pr" data-app="pr" data-title="ระบบประชาสัมพันธ์ผู้ปกครอง" class="app-card" data-category="general" data-keywords="ประชาสัมพันธ์ ผู้ปกครอง ข่าวสาร ประกาศ parent pr news communication ทั่วไป สื่อสาร">
-          <div class="squircle-icon grad-sapphire" id="icon-parent-pr"><i class="fas fa-bullhorn"></i></div>
-          <div class="app-info"><h3 class="app-title">ประชาสัมพันธ์</h3><p class="app-desc">ข่าวสารและประกาศอย่างเป็นทางการ</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#id-card" data-app="id-card" data-title="ระบบทำบัตรประจำตัวนักเรียนและครู" class="app-card" data-category="general" data-keywords="บัตรประจำตัว บัตรนักเรียน บัตรครู id card identification ทั่วไป สื่อสาร">
-          <div class="squircle-icon grad-indigo" id="icon-idcard"><i class="fas fa-id-card"></i></div>
-          <div class="app-info"><h3 class="app-title">บัตรประจำตัว</h3><p class="app-desc">ออกแบบและพิมพ์บัตร CR80 / Mifare</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#welfare-shop" data-app="welfare-shop" data-title="ระบบร้านค้าสวัสดิการ (POS)" class="app-card" data-category="welfare" data-keywords="ร้านค้า สวัสดิการ ซื้อของ สหกรณ์ welfare shop store market สวัสดิการ">
-          <div class="squircle-icon grad-rose" id="icon-welfare-store"><i class="fas fa-store"></i></div>
-          <div class="app-info"><h3 class="app-title">ร้านค้าสวัสดิการ</h3><p class="app-desc">จุดจำหน่ายสินค้าและตัดบัตร (POS)</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#nurse" data-app="nurse" data-title="ระบบห้องพยาบาล" class="app-card" data-category="welfare" data-keywords="พยาบาล ห้องพยาบาล ยา ป่วย รักษา nurse clinic health firstaid สวัสดิการ">
-          <div class="squircle-icon grad-emerald" id="icon-nurse"><i class="fas fa-first-aid"></i></div>
-          <div class="app-info"><h3 class="app-title">ห้องพยาบาล</h3><p class="app-desc">บันทึกการรักษาและคลังเวชภัณฑ์</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#topup" data-app="topup" data-title="ระบบเติมเงินบัตรประจำตัว" class="app-card" data-category="welfare" data-keywords="เติมเงิน บัตร smart card prepaid payment money topup สวัสดิการ ร้านค้า">
-          <div class="squircle-icon grad-rose" id="icon-payment"><i class="fas fa-credit-card"></i></div>
-          <div class="app-info"><h3 class="app-title">ระบบเติมเงิน</h3><p class="app-desc">เติมเงินและตรวจสอบยอด Smart Card</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-
-        <a href="#kindergarten" data-app="kindergarten" data-title="ระบบบันทึกพัฒนาการนักเรียนปฐมวัย" class="app-card" data-category="kindergarten" data-keywords="บันทึกพัฒนาการ พัฒนาการ นักเรียนปฐมวัย ปฐมวัย อนุบาล เตรียมอนุบาล development early childhood kindergarten nursery">
-          <div class="squircle-icon grad-amber" id="icon-kindergarten-dev"><i class="fas fa-child"></i></div>
-          <div class="app-info"><h3 class="app-title">บันทึกพัฒนาการนักเรียนปฐมวัย</h3><p class="app-desc">ประเมินและติดตามพัฒนาการ 4 ด้าน</p></div>
-          <i class="fas fa-chevron-right app-chevron"></i>
-        </a>
-      </main>
-
-      <div id="empty-state" class="empty-state">
-        <i class="fas fa-folder-open" style="font-size:2rem; color:#64748b;"></i>
-        <h4>ไม่พบระบบงานที่แสดง</h4>
-        <p>ลองค้นหาด้วยคำสำคัญอื่น หรือตรวจสอบสิทธิ์การเข้าถึงเมนู</p>
-      </div>
-
-      <footer class="portal-footer">
-        <p>Designed &amp; Developed by <span class="dev-highlight">Narubed Kaeokonchon</span></p>
-      </footer>
+      <iframe id="app-viewport" title="Sitabutr App" allow="fullscreen *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *"></iframe>
     </div>
   </section>
 
@@ -1286,26 +1367,12 @@
     </div>
   </div>
 
-  <!-- ================= 5. SINGLE-URL UNIFIED APP STAGE ================= -->
-  <div id="app-stage" style="display:none; position:fixed; inset:0; z-index:9999; background:#f8fafc; flex-direction:column;">
-    <header style="height:46px; min-height:46px; background:#0f172a; color:#ffffff; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 12px; box-shadow:0 2px 8px rgba(15,23,42,0.18);">
-      <button type="button" id="btn-back-portal" onclick="closePortalApp()" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.24); border-radius:8px; padding:6px 10px; font-size:0.8rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:inherit; white-space:nowrap; flex-shrink:0;">
-        <i class="fas fa-arrow-left"></i> กลับหน้าหลัก
-      </button>
-      <div id="app-stage-title" style="font-size:0.9rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1; text-align:center;">โรงเรียนสีตบุตรบำรุง</div>
-      <div id="stage-user-pill" style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:999px; padding:4px 10px; font-size:0.76rem; font-weight:600; color:#ffffff; max-width:34%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0;"><i class="fas fa-user-circle"></i><span id="stage-user-name" style="overflow:hidden; text-overflow:ellipsis;">ผู้ใช้งาน</span></div>
-    </header>
-    <iframe id="app-viewport" title="Sitabutr App" style="width:100%; height:calc(100% - 46px); border:0; background:#ffffff;" allow="fullscreen *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *"></iframe>
-  </div>
-
   <script>
     (function () {
-      "use strict";
-
       var DEFAULT_STUDENT_APPS = ["exam", "election", "admission", "pr"];
       var currentUser = null;
-      var currentFilter = "all";
       var currentQuery = "";
+      var activeAppSlug = "";
       var deferredPrompt = null;
       var rbacData = null;
 
@@ -1322,12 +1389,71 @@
       }
       window.showPortalToast = showToast;
 
-      function applyRoleView(user) {
+      function updateSidebarVisibility() {
+        var allowed = new Set((currentUser && currentUser.allowedApps) || DEFAULT_STUDENT_APPS);
+        var q = currentQuery.trim().toLowerCase();
+        var groups = document.querySelectorAll("#portal-nav .nav-group");
+        var totalVisible = 0;
+
+        groups.forEach(function (grp) {
+          var items = grp.querySelectorAll(".nav-item[data-app]");
+          var grpVisible = 0;
+          items.forEach(function (item) {
+            var appId = item.getAttribute("data-app");
+            var isAllowed = currentUser && currentUser.isAdmin ? true : allowed.has(appId);
+            if (!isAllowed) {
+              item.style.display = "none";
+              return;
+            }
+            var label = (item.querySelector(".nav-label") && item.querySelector(".nav-label").textContent || "").toLowerCase();
+            var title = (item.getAttribute("data-title") || "").toLowerCase();
+            var kw = (item.getAttribute("data-keywords") || "").toLowerCase();
+            var matchQ = !q || label.indexOf(q) !== -1 || title.indexOf(q) !== -1 || kw.indexOf(q) !== -1;
+            item.style.display = matchQ ? "flex" : "none";
+            if (matchQ) {
+              grpVisible++;
+              totalVisible++;
+            }
+          });
+          grp.style.display = grpVisible > 0 ? "block" : "none";
+          if (q && grpVisible > 0) grp.classList.remove("collapsed");
+        });
+
+        document.getElementById("empty-state").style.display = totalVisible === 0 ? "block" : "none";
+      }
+
+      window.openPortalApp = function (slug, title) {
+        if (!currentUser) {
+          showToast("กรุณาเข้าสู่ระบบก่อนใช้งาน");
+          return;
+        }
+        if (!currentUser.isAdmin && (currentUser.allowedApps || []).indexOf(slug) === -1) {
+          showToast("บัญชีของคุณไม่มีสิทธิ์เข้าใช้งานระบบนี้");
+          return;
+        }
+        activeAppSlug = slug;
+        var frame = document.getElementById("app-viewport");
+        var lbl = document.getElementById("app-stage-title");
+        var targetItem = document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"]');
+        lbl.textContent = title || (targetItem && targetItem.getAttribute("data-title")) || slug || "โรงเรียนสีตบุตรบำรุง";
+
+        document.querySelectorAll("#portal-nav .nav-item").forEach(function (el) {
+          el.classList.toggle("active", el.getAttribute("data-app") === slug);
+        });
+        if (targetItem) {
+          var parentGrp = targetItem.closest(".nav-group");
+          if (parentGrp) parentGrp.classList.remove("collapsed");
+        }
+
+        frame.src = "./apps/" + encodeURIComponent(slug) + "/index.html";
+        document.getElementById("portal-shell").classList.remove("drawer-open");
+        try { history.replaceState({ sitabutrApp: slug }, "", "#" + encodeURIComponent(slug)); } catch (_e) {}
+      };
+
+      function applyRoleView(user, preferredSlug) {
         currentUser = user;
-        var gate = document.getElementById("login-gate");
-        var shell = document.getElementById("portal-shell");
-        gate.style.display = "none";
-        shell.style.display = "block";
+        document.getElementById("login-gate").style.display = "none";
+        document.getElementById("portal-shell").style.display = "flex";
 
         var displayLabel = (user.name || "ผู้ใช้งาน") + (user.uid && !user.isGuest ? " (" + user.uid + ")" : "");
         document.getElementById("bar-user-name").textContent = displayLabel;
@@ -1337,56 +1463,17 @@
         document.getElementById("btn-admin-rbac").style.display = user.isAdmin ? "inline-flex" : "none";
         document.getElementById("btn-logout-label").textContent = user.isGuest ? "เข้าสู่ระบบบุคลากร" : "ออกจากระบบ";
 
-        currentFilter = "all";
-        document.querySelectorAll(".pill-btn").forEach(function (p) {
-          p.classList.toggle("active", p.getAttribute("data-filter") === "all");
-        });
-        updateCardVisibilityAndCounts();
-      }
+        updateSidebarVisibility();
 
-      function updateCardVisibilityAndCounts() {
-        var allowed = new Set((currentUser && currentUser.allowedApps) || DEFAULT_STUDENT_APPS);
-        var cards = document.querySelectorAll("#portal-grid .app-card");
-        var q = currentQuery.trim().toLowerCase();
-        var catCounts = { all: 0, academic: 0, student: 0, budget: 0, general: 0, kindergarten: 0, welfare: 0 };
-        var visibleCount = 0;
-
-        cards.forEach(function (card) {
-          var appId = card.getAttribute("data-app");
-          var cat = card.getAttribute("data-category");
-          var isAllowed = currentUser && currentUser.isAdmin ? true : allowed.has(appId);
-
-          if (!isAllowed) {
-            card.style.display = "none";
-            return;
-          }
-          catCounts.all++;
-          if (catCounts[cat] !== undefined) catCounts[cat]++;
-
-          var title = (card.querySelector(".app-title") && card.querySelector(".app-title").textContent || "").toLowerCase();
-          var desc = (card.querySelector(".app-desc") && card.querySelector(".app-desc").textContent || "").toLowerCase();
-          var kw = (card.getAttribute("data-keywords") || "").toLowerCase();
-          var matchCat = currentFilter === "all" || cat === currentFilter;
-          var matchQ = !q || title.indexOf(q) !== -1 || desc.indexOf(q) !== -1 || kw.indexOf(q) !== -1;
-
-          if (matchCat && matchQ) {
-            card.style.display = "flex";
-            visibleCount++;
-          } else {
-            card.style.display = "none";
-          }
-        });
-
-        Object.keys(catCounts).forEach(function (k) {
-          var el = document.getElementById("count-" + k);
-          if (el) el.textContent = String(catCounts[k]);
-          var pill = document.querySelector('.pill-btn[data-filter="' + k + '"]');
-          if (pill && k !== "all") {
-            pill.style.display = catCounts[k] > 0 ? "inline-flex" : "none";
-          }
-        });
-
-        document.getElementById("empty-state").style.display = visibleCount === 0 ? "flex" : "none";
+        var allowed = new Set(user.allowedApps || DEFAULT_STUDENT_APPS);
+        var slugToOpen = preferredSlug && (user.isAdmin || allowed.has(preferredSlug)) ? preferredSlug : "";
+        if (!slugToOpen) {
+          var firstVisible = document.querySelector('#portal-nav .nav-item[data-app]:not([style*="display: none"])');
+          if (firstVisible) slugToOpen = firstVisible.getAttribute("data-app");
+        }
+        if (slugToOpen) {
+          window.openPortalApp(slugToOpen);
+        }
       }
 
       async function enterStudentMode(openAppSlug) {
@@ -1402,11 +1489,7 @@
           isAdmin: false,
           isGuest: true,
           allowedApps: allowed
-        });
-        if (openAppSlug && allowed.indexOf(openAppSlug) !== -1) {
-          var targetCard = document.querySelector('.app-card[data-app="' + openAppSlug + '"]');
-          window.openPortalApp(openAppSlug, targetCard ? targetCard.getAttribute("data-title") : openAppSlug);
-        }
+        }, openAppSlug);
       }
 
       async function bootstrapAuth() {
@@ -1417,11 +1500,7 @@
             var res = await window.SitabutrAPI.call("auth-api", "verifySession", [token]);
             if (res && res.valid && res.user) {
               window.SitabutrSecurity.setSession(res.user, token, Boolean(localStorage.getItem("sitabutr_portal_token_v1")));
-              applyRoleView(res.user);
-              if (hashSlug && (res.user.isAdmin || (res.user.allowedApps || []).indexOf(hashSlug) !== -1)) {
-                var c = document.querySelector('.app-card[data-app="' + hashSlug + '"]');
-                window.openPortalApp(hashSlug, c ? c.getAttribute("data-title") : hashSlug);
-              }
+              applyRoleView(res.user, hashSlug);
               return;
             }
           } catch (_e) {}
@@ -1446,10 +1525,11 @@
           var res = await window.SitabutrAPI.call("auth-api", "login", [u, p]);
           if (res && res.success && res.token && res.user) {
             window.SitabutrSecurity.setSession(res.user, res.token, remember);
-            applyRoleView(res.user);
+            var hashSlug = String(window.location.hash || "").replace(/^#/, "").trim();
+            applyRoleView(res.user, hashSlug);
             showToast("เข้าสู่ระบบสำเร็จ: " + res.user.name);
           } else {
-            errBox.textContent = (res && res.message) || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
+            errBox.textContent = (res && res.message) || "รหัสประจำตัวหรือเบอร์โทรศัพท์ไม่ถูกต้อง";
             errBox.style.display = "block";
           }
         } catch (err) {
@@ -1476,79 +1556,61 @@
         }
         window.SitabutrSecurity.clearSession();
         currentUser = null;
-        document.getElementById("portal-shell").style.display = "none";
+        activeAppSlug = "";
+        var frame = document.getElementById("app-viewport");
+        if (frame) frame.src = "about:blank";
+        var shell = document.getElementById("portal-shell");
+        shell.classList.remove("drawer-open");
+        shell.style.display = "none";
         document.getElementById("login-gate").style.display = "flex";
         document.getElementById("login-password").value = "";
         history.replaceState(null, "", "./");
       });
 
-      // Search & Filter
+      // Sidebar toggle (Desktop collapse vs Mobile drawer)
+      document.getElementById("btn-toggle-sidebar").addEventListener("click", function () {
+        var shell = document.getElementById("portal-shell");
+        if (window.innerWidth < 1024) {
+          shell.classList.toggle("drawer-open");
+        } else {
+          shell.classList.toggle("sidebar-collapsed");
+        }
+      });
+      document.getElementById("sidebar-backdrop").addEventListener("click", function () {
+        document.getElementById("portal-shell").classList.remove("drawer-open");
+      });
+      document.getElementById("btn-reload-app").addEventListener("click", function () {
+        if (activeAppSlug) window.openPortalApp(activeAppSlug);
+      });
+
+      // Group accordion & nav click
+      document.querySelectorAll("#portal-nav .nav-group-header").forEach(function (hdr) {
+        hdr.addEventListener("click", function () {
+          var grp = hdr.closest(".nav-group");
+          if (grp) grp.classList.toggle("collapsed");
+        });
+      });
+
+      document.addEventListener("click", function (e) {
+        var item = e.target && e.target.closest ? e.target.closest("#portal-nav a.nav-item[data-app]") : null;
+        if (!item) return;
+        e.preventDefault();
+        window.openPortalApp(item.getAttribute("data-app"), item.getAttribute("data-title") || "");
+      });
+
+      // Sidebar Search
       var searchInp = document.getElementById("portal-search");
       var clearBtn = document.getElementById("clear-search");
       searchInp.addEventListener("input", function (e) {
         currentQuery = e.target.value;
         clearBtn.style.display = currentQuery ? "block" : "none";
-        updateCardVisibilityAndCounts();
+        updateSidebarVisibility();
       });
       clearBtn.addEventListener("click", function () {
         searchInp.value = "";
         currentQuery = "";
         clearBtn.style.display = "none";
-        updateCardVisibilityAndCounts();
-      });
-      document.querySelectorAll(".pill-btn").forEach(function (pill) {
-        pill.addEventListener("click", function () {
-          document.querySelectorAll(".pill-btn").forEach(function (p) { p.classList.remove("active"); });
-          pill.classList.add("active");
-          currentFilter = pill.getAttribute("data-filter") || "all";
-          updateCardVisibilityAndCounts();
-        });
-      });
-
-      // Unified App Stage with Server/Role Guard
-      window.openPortalApp = function (slug, title) {
-        if (!currentUser) {
-          showToast("กรุณาเข้าสู่ระบบก่อนใช้งาน");
-          return;
-        }
-        if (!currentUser.isAdmin && (currentUser.allowedApps || []).indexOf(slug) === -1) {
-          showToast("บัญชีของคุณไม่มีสิทธิ์เข้าใช้งานระบบนี้");
-          return;
-        }
-        var stage = document.getElementById("app-stage");
-        var frame = document.getElementById("app-viewport");
-        var lbl = document.getElementById("app-stage-title");
-        lbl.textContent = title || "โรงเรียนสีตบุตรบำรุง";
-        frame.src = "./apps/" + encodeURIComponent(slug) + "/index.html";
-        stage.style.display = "flex";
-        document.body.style.overflow = "hidden";
-        try { history.pushState({ sitabutrApp: slug }, "", "./"); } catch (_e) {}
-      };
-
-      window.closePortalApp = function (fromPop) {
-        var stage = document.getElementById("app-stage");
-        var frame = document.getElementById("app-viewport");
-        if (!stage || stage.style.display === "none") return;
-        stage.style.display = "none";
-        if (frame) frame.src = "about:blank";
-        document.body.style.overflow = "";
-        if (!fromPop && history.state && history.state.sitabutrApp) {
-          try { history.back(); } catch (_e) {}
-        }
-      };
-
-      window.addEventListener("popstate", function (e) {
-        if (!e.state || !e.state.sitabutrApp) window.closePortalApp(true);
-      });
-
-      document.addEventListener("click", function (e) {
-        var card = e.target && e.target.closest ? e.target.closest("a.app-card[data-app]") : null;
-        if (!card) return;
-        e.preventDefault();
-        window.openPortalApp(
-          card.getAttribute("data-app"),
-          card.getAttribute("data-title") || card.getAttribute("data-app-title") || ""
-        );
+        updateSidebarVisibility();
       });
 
       // Admin RBAC Console

@@ -1,4 +1,4 @@
-const PARENT_CACHE = 'sitabutr-parent-v1';
+const PARENT_CACHE = 'sitabutr-parent-v2';
 const PARENT_ASSETS = [
   './',
   './index.html',
