@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
 
     :root {
       --navy-900: #0a1931;
@@ -45,7 +45,7 @@
     }
 
     body {
-      font-family: 'Inter', 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       background: radial-gradient(circle at 10% 20%, #f3f7fc 0%, #e3edf9 90%);
       color: var(--slate-700);
       min-height: 100vh;

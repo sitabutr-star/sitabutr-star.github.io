@@ -32,7 +32,7 @@
     body { 
       max-width: 100%;
       overflow-x: hidden;
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       background: #f1f5f9;
       background-image: 
         radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
@@ -46,7 +46,7 @@
     }
 
     h1, h2, h3, h4, h5, h6, .fw-bold, .modal-title, button { 
-      font-family: 'Prompt', 'Plus Jakarta Sans', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
 
     .modern-card { 
@@ -566,7 +566,7 @@
       }
       /* Reading Passage Typography & Container */
       .passage-rendered-text {
-        font-family: 'Sarabun', sans-serif;
+        font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
         word-break: break-word;
         overflow-wrap: break-word;
       }

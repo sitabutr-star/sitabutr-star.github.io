@@ -786,7 +786,7 @@
                 alert('บราวเซอร์บล็อกหน้าต่าง Pop-up กรุณาอนุญาตสิทธิ์ Pop-up สำหรับหน้านี้แล้วลองอีกครั้ง');
                 return;
             }
-            printWindow.document.write('<html><head><title>กำลังโหลด...</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&amp;display=swap" rel="stylesheet"><style>body{font-family:\'Sarabun\',sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#f8fafc;color:#1e293b;}</style></head><body><div style="text-align:center;"><h2>กำลังเตรียมไฟล์พิมพ์รายงานประจำวัน...</h2><p>กรุณารอสักครู่</p></div></body></html>');
+            printWindow.document.write('<html><head><title>กำลังโหลด...</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet"><style>body{font-family:TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#f8fafc;color:#1e293b;}</style></head><body><div style="text-align:center;"><h2>กำลังเตรียมไฟล์พิมพ์รายงานประจำวัน...</h2><p>กรุณารอสักครู่</p></div></body></html>');
             
             google.script.run
                 .withSuccessHandler(function(reportData) {
@@ -851,9 +851,9 @@
                 <html>
                 <head>
                     <title>รายงานสรุปการเข้าเรียนประจำวัน - ${roomName}</title>
-                    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&amp;display=swap" rel="stylesheet">
+                    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
                     <style>
-                        body { font-family: 'Sarabun', sans-serif; padding: 20px; line-height: 1.4; color: #000; background-color: #fff; }
+                        body { font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif; padding: 20px; line-height: 1.4; color: #000; background-color: #fff; }
                         .header { text-align: center; margin-bottom: 25px; }
                         .header h2 { margin: 5px 0; font-size: 22px; }
                         .header h3 { margin: 5px 0; font-size: 18px; font-weight: normal; }
@@ -909,7 +909,7 @@
                 alert('บราวเซอร์บล็อกหน้าต่าง Pop-up กรุณาอนุญาตสิทธิ์ Pop-up สำหรับหน้านี้แล้วลองอีกครั้ง');
                 return;
             }
-            printWindow.document.write('<html><head><title>กำลังโหลด...</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&amp;display=swap" rel="stylesheet"><style>body{font-family:\'Sarabun\',sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#f8fafc;color:#1e293b;}</style></head><body><div style="text-align:center;"><h2>กำลังเตรียมไฟล์สำหรับพิมพ์รายงานสะสมทั้งปีการศึกษา...</h2><p>กรุณารอสักครู่ (ระบบกำลังประมวลผลข้อมูลทุกรายวิชา)</p></div></body></html>');
+            printWindow.document.write('<html><head><title>กำลังโหลด...</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet"><style>body{font-family:TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#f8fafc;color:#1e293b;}</style></head><body><div style="text-align:center;"><h2>กำลังเตรียมไฟล์สำหรับพิมพ์รายงานสะสมทั้งปีการศึกษา...</h2><p>กรุณารอสักครู่ (ระบบกำลังประมวลผลข้อมูลทุกรายวิชา)</p></div></body></html>');
             
             google.script.run
                 .withSuccessHandler(function(reportData) {
@@ -979,9 +979,9 @@
                 <html>
                 <head>
                     <title>รายงานสรุปการเข้าเรียนสะสมปีการศึกษา - ${roomName}</title>
-                    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&amp;display=swap" rel="stylesheet">
+                    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
                     <style>
-                        body { font-family: 'Sarabun', sans-serif; padding: 20px; line-height: 1.4; color: #000; background-color: #fff; }
+                        body { font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif; padding: 20px; line-height: 1.4; color: #000; background-color: #fff; }
                         .header { text-align: center; margin-bottom: 25px; }
                         .header h2 { margin: 5px 0; font-size: 22px; }
                         .header h3 { margin: 5px 0; font-size: 18px; font-weight: normal; }
@@ -2438,7 +2438,7 @@ function renderPP5Table(students, category) {
                 '<head>',
                 '    <meta charset="UTF-8">',
                 '    <title>QR Code แบบฟอร์มความคิดเห็นผู้ปกครอง</title>',
-                '    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">',
+                '    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">',
                 '    <style>',
                 '        body {',
                 '            font-family: "Sarabun", sans-serif;',
@@ -2774,7 +2774,7 @@ function renderPP5Table(students, category) {
                 <head>
                     <meta charset="UTF-8">
                     <title>แบบรายงานความคิดเห็นเกี่ยวกับนักเรียน</title>
-                    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+                    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
                     <style>
                         @page {
                             size: A4 portrait;
@@ -2782,7 +2782,7 @@ function renderPP5Table(students, category) {
                         }
                         * {
                             box-sizing: border-box;
-                            font-family: 'Sarabun', -apple-system, sans-serif;
+                            font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;
                         }
                         body {
                             margin: 0;

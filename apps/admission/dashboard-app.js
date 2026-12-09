@@ -374,7 +374,7 @@
                                         ${row2 ? `<div class="btn-row">${row2}</div>` : ""}
                                       </div>`;
                     html += `<tr>
-                        <td style="font-weight: 700; font-family: 'Outfit'; color: var(--primary-blue);">${r[0]}</td>
+                        <td style="font-weight: 700; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; color: var(--primary-blue);">${r[0]}</td>
                         <td style="font-weight: 600;">${r[4]}</td>
                         <td>${r[2]}</td>
                         <td><span class="badge ${badgeClass1}">${docTxt}</span></td>

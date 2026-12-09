@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ระบบกรอกคะแนน - โรงเรียนสีตบุตรบำรุง</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root{
@@ -18,7 +18,7 @@
   --text:#1e293b;--muted:#64748b;--radius:12px;
   --shadow:0 4px 24px rgba(15,45,90,.10);
 }
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Sarabun',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;}
 body{background:var(--bg);color:var(--text);min-height:100vh;}
 .header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 12px rgba(15,45,90,.18);}
 .header-icon{font-size:28px;}.header-title{font-size:20px;font-weight:700;}.header-sub{font-size:13px;opacity:.8;margin-top:2px;}
@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh;}
 .card-title{font-size:16px;font-weight:700;color:var(--primary);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
 .filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end;}
 .form-group label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;}
-.form-group select,.form-group input{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Sarabun',sans-serif;color:var(--text);background:#f8fafc;transition:border .2s;}
+.form-group select,.form-group input{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;color:var(--text);background:#f8fafc;transition:border .2s;}
 .form-group select:focus,.form-group input:focus{outline:none;border-color:var(--primary-light);background:#fff;}
 .crit-box{border-radius:8px;padding:12px 16px;font-size:13px;margin-bottom:18px;}
 .crit-primary{background:#eff6ff;border:1.5px solid #93c5fd;color:#1e40af;}
@@ -46,17 +46,17 @@ tbody tr:hover{background:#eef4fb;}
 td{padding:8px 6px;text-align:center;border-bottom:1px solid #e5e7eb;}
 td.nc{text-align:left;padding-left:12px;white-space:nowrap;}
 td.num{color:var(--muted);font-weight:600;}
-.si{width:72px;padding:7px 5px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;text-align:center;font-family:'Sarabun',sans-serif;transition:border .15s;}
+.si{width:72px;padding:7px 5px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;text-align:center;font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;transition:border .15s;}
 .si:focus{outline:none;border-color:var(--primary-light);background:#fff;}
 .si.err{border-color:var(--danger);background:var(--danger-bg);}
 .si.ok{border-color:var(--success);}
-.ri{width:90px;padding:7px 6px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:'Sarabun',sans-serif;}
+.ri{width:90px;padding:7px 6px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;}
 .cc{font-weight:700;font-size:14px;}
 .cc.pass{color:var(--success);}
 .cc.fail{color:var(--danger);}
 .cc.gr{color:var(--primary);}
 .cc.pend{color:var(--muted);font-size:12px;}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .2s;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;transition:all .2s;}
 .bp{background:var(--primary);color:#fff;}.bp:hover{background:var(--primary-light);transform:translateY(-1px);}
 .bp:disabled{background:#94a3b8;cursor:not-allowed;transform:none;}
 .bl{background:var(--accent);color:#78350f;}.bl:hover{background:#f59e0b;transform:translateY(-1px);}
@@ -72,7 +72,7 @@ td.num{color:var(--muted);font-weight:600;}
 .ab{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px;}
 .stats-t{font-size:13px;color:var(--muted);}
 .tabs{display:flex;gap:0;border-radius:8px;overflow:hidden;border:1.5px solid var(--border);width:fit-content;margin-bottom:18px;}
-.tab{padding:9px 22px;background:#f8fafc;font-size:14px;font-family:'Sarabun',sans-serif;cursor:pointer;border:none;font-weight:500;color:var(--muted);transition:all .15s;}
+.tab{padding:9px 22px;background:#f8fafc;font-size:14px;font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;cursor:pointer;border:none;font-weight:500;color:var(--muted);transition:all .15s;}
 .tab.active{background:var(--primary);color:#fff;font-weight:700;}
 
 /* Responsive Multi-device Enhancements (Desktop, Tablet, Mobile) */

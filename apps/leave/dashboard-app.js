@@ -137,7 +137,7 @@
           ${iconSymbol}
         </div>
         <h5 class="fw-bold mb-2" style="color: var(--primary-color);">${title || 'ยืนยันการทำรายการ'}</h5>
-        <p class="text-muted mb-4" style="font-family: 'Sarabun', sans-serif; font-size: 15px; white-space: pre-line;">${message}</p>
+        <p class="text-muted mb-4" style="font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 15px; white-space: pre-line;">${message}</p>
         <div class="d-flex justify-content-center gap-2">
           <button type="button" class="btn-premium px-4 py-2" id="confirmCancelBtn">${cancelText}</button>
           <button type="button" class="btn-premium btn-premium-primary px-4 py-2" id="confirmOkBtn">${confirmText}</button>

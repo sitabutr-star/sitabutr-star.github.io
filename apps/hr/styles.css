@@ -1,6 +1,6 @@
     /* Flatpickr Thai Calendar Custom Styling */
     .flatpickr-calendar {
-      font-family: 'Sarabun', sans-serif !important;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', 'Noto Sans SC', sans-serif !important;
       border-radius: 1.25rem !important;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
       border: 1.5px solid #bae6fd !important;
@@ -54,7 +54,7 @@
     }
 
     #stb-app {
-      font-family: 'Sarabun', 'Noto Sans SC', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', 'Noto Sans SC', sans-serif;
       background-color: #ebf4fc;
       min-height: 100vh;
       color: #1e293b;

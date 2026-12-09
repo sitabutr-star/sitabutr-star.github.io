@@ -399,7 +399,7 @@
         
         // ใช้ HTML table format แล้วเซฟเป็น .xls เพื่อให้ Excel คงรูปแบบตารางและจัดหน้าได้เหมือนรายงาน
         let html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
-        html += '<head><meta charset="utf-8"></head><body style="font-family: TH SarabunPSK, Tahoma, sans-serif; font-size: 16px;">';
+        html += '<head><meta charset="utf-8"></head><body style="font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif; font-size: 16px;">';
 
         const groups = {};
         data.forEach(row => {

@@ -1307,15 +1307,15 @@
         <head>
           <meta charset="UTF-8">
           <title>หน้าต่างสแกนและลงทะเบียนใบหน้านักเรียน (Standalone Enrollment Window)</title>
-          <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+          <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
           <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"><\/script>
           <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
           <style>
-            body { font-family: 'Prompt', sans-serif; background: #0f172a; color: white; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100vh; box-sizing: border-box; text-align: center; }
+            body { font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif; background: #0f172a; color: white; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100vh; box-sizing: border-box; text-align: center; }
             .cam-box { width: 100%; max-width: 720px; flex: 1; background: #000; border-radius: 20px; overflow: hidden; position: relative; border: 3px solid #0284c7; margin: 16px 0; display: flex; align-items: center; justify-content: center; }
             video { width: 100%; height: 100%; object-fit: cover; }
             .ring { position: absolute; width: 92%; height: 92%; border: 4px dashed #38bdf8; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.4); }
-            .btn-save { background: #16a34a; color: white; border: none; padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 1.1rem; cursor: pointer; font-family: 'Prompt', sans-serif; box-shadow: 0 4px 20px rgba(22,163,74,0.4); }
+            .btn-save { background: #16a34a; color: white; border: none; padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 1.1rem; cursor: pointer; font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif; box-shadow: 0 4px 20px rgba(22,163,74,0.4); }
             .btn-save:hover { background: #15803d; }
           </style>
         </head>
@@ -1339,7 +1339,7 @@
           </div>
 
           <!-- CENTERED GREEN MODAL NOTIFICATION IN STANDALONE POPUP -->
-          <div id="popFaceSaveSuccessModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999999; align-items: center; justify-content: center; padding: 20px; font-family: 'Prompt', sans-serif;">
+          <div id="popFaceSaveSuccessModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999999; align-items: center; justify-content: center; padding: 20px; font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;">
             <div style="background: white; border-radius: 24px; padding: 32px 28px; max-width: 440px; width: 90%; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); border-top: 6px solid #22c55e;">
               <div style="width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; background: #dcfce7; color: #16a34a;">
                 <i class="fa-solid fa-circle-check"></i>
@@ -1488,7 +1488,7 @@
           <\/script>
 
   <!-- GLOBAL TOAST NOTIFICATION CONTAINER (FOR SCHEDULE, EXPORT & GENERAL ALERTS) -->
-  <div id="scheduleSaveToast" style="display: none; position: fixed; bottom: 24px; right: 24px; background: #ffffff; border-radius: 14px; padding: 14px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 1px solid #e2e8f0; border-left: 5px solid #22c55e; z-index: 999999; align-items: center; gap: 14px; max-width: 400px; opacity: 0; transform: translateY(15px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-family: 'Prompt', sans-serif;">
+  <div id="scheduleSaveToast" style="display: none; position: fixed; bottom: 24px; right: 24px; background: #ffffff; border-radius: 14px; padding: 14px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 1px solid #e2e8f0; border-left: 5px solid #22c55e; z-index: 999999; align-items: center; gap: 14px; max-width: 400px; opacity: 0; transform: translateY(15px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;">
     <div id="scheduleSaveToastIcon" style="font-size: 1.4rem; flex-shrink: 0;">
       <i class="fa-solid fa-circle-check" style="color: #22c55e;"></i>
     </div>
@@ -1952,9 +1952,9 @@
       const thisMonth = now.toISOString().substring(0, 7);
 
       if (type === 'daily') {
-        box.innerHTML = '<label style="display: block; font-weight: 700; font-size: 0.9rem; color: var(--text-header); margin-bottom: 8px;"><i class="fa-regular fa-calendar" style="color: #2563eb;"></i> เลือกวันที่ (รายวัน):</label><input type="date" id="reportDateInput" value="' + today + '" style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: \'Prompt\', sans-serif; font-size: 0.95rem; font-weight: 600; background: white;">';
+        box.innerHTML = '<label style="display: block; font-weight: 700; font-size: 0.9rem; color: var(--text-header); margin-bottom: 8px;"><i class="fa-regular fa-calendar" style="color: #2563eb;"></i> เลือกวันที่ (รายวัน):</label><input type="date" id="reportDateInput" value="' + today + '" style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif; font-size: 0.95rem; font-weight: 600; background: white;">';
       } else {
-        box.innerHTML = '<label style="display: block; font-weight: 700; font-size: 0.9rem; color: var(--text-header); margin-bottom: 8px;"><i class="fa-regular fa-calendar-days" style="color: #2563eb;"></i> เลือกประจำเดือน (รายเดือน):</label><input type="month" id="reportDateInput" value="' + thisMonth + '" style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: \'Prompt\', sans-serif; font-size: 0.95rem; font-weight: 600; background: white;">';
+        box.innerHTML = '<label style="display: block; font-weight: 700; font-size: 0.9rem; color: var(--text-header); margin-bottom: 8px;"><i class="fa-regular fa-calendar-days" style="color: #2563eb;"></i> เลือกประจำเดือน (รายเดือน):</label><input type="month" id="reportDateInput" value="' + thisMonth + '" style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif; font-size: 0.95rem; font-weight: 600; background: white;">';
       }
     }
 
@@ -2292,7 +2292,7 @@
       }
 
       const modalHtml = `
-        <div id="kioskHelpAlertModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); z-index: 9999999; display: flex; align-items: center; justify-content: center; padding: 20px; font-family: 'Prompt', sans-serif;">
+        <div id="kioskHelpAlertModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); z-index: 9999999; display: flex; align-items: center; justify-content: center; padding: 20px; font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;">
           <div style="background: white; border-radius: 20px; max-width: 480px; width: 100%; padding: 26px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); color: #0f172a;">
             <div style="font-size: 1.15rem; font-weight: 700; color: #dc2626; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
               <i class="fa-solid fa-triangle-exclamation"></i> ${title}
@@ -2517,7 +2517,7 @@
           <title>จุดสแกนเข้าเรียน (Kiosk Terminal)</title>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+          <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
           <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
           <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"><\/script>
           <style>
@@ -2525,7 +2525,7 @@
               margin: 0; padding: 0; 
               background-color: #0f172a; 
               color: white; 
-              font-family: 'Sarabun', sans-serif;
+              font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;
               display: flex; flex-direction: column;
               height: 100vh; overflow: hidden;
             }

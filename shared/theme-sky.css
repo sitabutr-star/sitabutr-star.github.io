@@ -1,9 +1,12 @@
 /* ============================================================================
    Sitabutr Bamrung Unified Theme A: Royal Sky & Sunny Gold (60-30-10 + WCAG AA)
-   Shared across all 20 sub-apps without altering JS logic or DOM IDs.
+   MOE Official Document Font Standard: TH Sarabun New / TH SarabunPSK / Sarabun
    ============================================================================ */
 
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
+
 :root {
+  --sita-font-official: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
   --sita-bg: #f0f9ff;
   --sita-surface: #ffffff;
   --sita-border: #bae6fd;
@@ -17,12 +20,33 @@
   --sita-muted: #475569;
 }
 
-/* 60% Clean Sky Base */
+/* 60% Clean Sky Base + MOE Official Typography */
 html,
 body {
+  font-family: var(--sita-font-official) !important;
   background-color: var(--sita-bg) !important;
   color: var(--sita-text);
   overflow-x: hidden;
+}
+
+body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not(.material-symbols-rounded):not([class^="bi-"]):not([class*=" bi-"]):not(code):not(pre) {
+  font-family: inherit;
+}
+
+button, input, select, textarea, table, th, td {
+  font-family: var(--sita-font-official);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  html, body {
+    font-family: var(--sita-font-official) !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }
 
 /* Harmonized Light-Sky Sub-Sidebars (Contrasts cleanly with Portal Royal Blue Sidebar) */

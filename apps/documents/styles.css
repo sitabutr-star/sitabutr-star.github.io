@@ -780,7 +780,7 @@
             min-height: 297mm;
             padding: 12mm 12mm 10mm 12mm;
             box-sizing: border-box;
-            font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             font-size: 14px;
             color: #000;
             background: #fff;
@@ -809,7 +809,7 @@
             max-width: 190mm;
             min-height: 250mm;
             box-sizing: border-box;
-            font-family: 'TH Sarabun PSK', 'TH SarabunPSK', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             color: #000;
             background: #fff;
             margin: 0 auto 25px auto;
@@ -1343,7 +1343,7 @@
         /* Absolutely Positioned Fields for Print */
         .pp1-field-txt {
             position: absolute;
-            font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             font-size: 13.5px;
             font-weight: 500;
             color: #000;
@@ -1362,7 +1362,7 @@
             position: absolute;
             width: 61.5mm;
             height: 168mm;
-            font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             font-size: 11px;
             color: #000;
             z-index: 5;
@@ -1376,7 +1376,7 @@
             text-align: center;
             height: 9mm;
             box-sizing: border-box;
-            font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
         }
         
         .pp1-table-col th {
@@ -1403,7 +1403,7 @@
             left: 10mm;
             width: 190mm;
             text-align: center;
-            font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             font-size: 16px;
             font-weight: bold;
             color: #000;
@@ -1412,7 +1412,7 @@
         .pp1-back-act-table {
             position: absolute;
             border-collapse: collapse; table-layout: fixed;
-            font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             font-size: 10.5px;
             color: #000;
             z-index: 5;
@@ -1438,7 +1438,7 @@
         .pp1-back-left-table {
             position: absolute;
             border-collapse: collapse; table-layout: fixed;
-            font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             font-size: 13.5px;
             color: #000;
             z-index: 5;
@@ -1462,7 +1462,7 @@
         .pp1-back-right-table {
             position: absolute;
             border-collapse: collapse; table-layout: fixed;
-            font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             font-size: 11.5px;
             color: #000;
             z-index: 5;

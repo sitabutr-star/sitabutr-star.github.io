@@ -6235,7 +6235,10 @@ function uploadQuestionMedia(input, type) {
  */
 function extractDriveFileId(url) {
   if (!url) return null;
-  const match = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  const s = String(url).trim();
+  const sbMatch = s.match(/\/exam-assets\/([^?#]+)/);
+  if (sbMatch) return decodeURIComponent(sbMatch[1]);
+  const match = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
   return match ? match[1] : null;
 }
 
@@ -6475,7 +6478,7 @@ function printAdminExam(examId) {
   <head>
     <meta charset="UTF-8">
     <title>เฉลยข้อสอบ - ${exam.ExamName || exam.SubjectID}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
     ${'<' + 'script>'}
       window.MathJax = {
         tex: {
@@ -6487,7 +6490,7 @@ function printAdminExam(examId) {
     ${'<' + '/script>'}
     ${'<' + 'script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async><' + '/script>'}
     <style>
-      body { font-family: 'Sarabun', sans-serif; padding: 40px; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; background: #f1f5f9; }
+      body { font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; padding: 40px; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; background: #f1f5f9; }
       .container { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
       h2, h3 { text-align: center; color: #1e3a8a; margin: 10px 0; }
       .header-info { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px dashed #cbd5e1; }

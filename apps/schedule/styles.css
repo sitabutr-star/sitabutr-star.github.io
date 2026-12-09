@@ -113,11 +113,11 @@
       background: #0369a1;
     }
 
-    body { font-family: 'Sarabun', sans-serif; padding: 20px; background: #f1f5f9; color: #334155; margin: 0; }
+    body { font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; padding: 20px; background: #f1f5f9; color: #334155; margin: 0; }
     .header-controls { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; border-top: 4px solid #3b82f6; }
     h2 { margin-top: 0; color: #1e293b; font-weight: 700; }
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; color: white; font-size: 13px; font-weight: bold; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; font-family: 'Sarabun', sans-serif; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; color: white; font-size: 13px; font-weight: bold; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; }
     button:hover { opacity: 0.9; transform: translateY(-1px); }
     .btn-auto { background: #2563eb; }
     .btn-save { background: #16a34a; }
@@ -126,7 +126,7 @@
     .btn-template { background: #107c41; }
     .btn-template:hover { background: #0d6535; }
     .filter-section { display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 10px 15px; border-radius: 6px; border: 1px solid #e2e8f0; margin-top: 10px; flex-wrap: wrap; }
-    select { padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: 'Sarabun', sans-serif; font-size: 13px; outline: none; background: white; }
+    select { padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 13px; outline: none; background: white; }
     
     .tip-box { width: 100%; margin-top: 15px; padding: 12px 15px; background: #e0f2fe; border-left: 4px solid #0284c7; border-radius: 6px; font-size: 13px; color: #0369a1; line-height: 1.6; box-sizing: border-box; }
     .tip-box b { color: #0284c7; }
@@ -137,7 +137,7 @@
     .sidebar h3 { margin-top: 0; font-size: 15px; color: #475569; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px; flex-shrink: 0; }
     
     .search-wrapper { position: relative; margin-bottom: 12px; flex-shrink: 0; }
-    .search-input { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Sarabun', sans-serif; font-size: 13px; box-sizing: border-box; outline: none; transition: border 0.2s; }
+    .search-input { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 13px; box-sizing: border-box; outline: none; transition: border 0.2s; }
     .search-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
     .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 13px; }
     
@@ -342,7 +342,7 @@
     /* Template Upload Button & Modal Styling */
     .btn-upload-template { background: #0f766e; }
     .btn-upload-template:hover { background: #115e59; }
-    .upload-tab-btn { border: 1px solid #cbd5e1; cursor: pointer; transition: all 0.2s; font-family: 'Sarabun', sans-serif; font-weight: 600; }
+    .upload-tab-btn { border: 1px solid #cbd5e1; cursor: pointer; transition: all 0.2s; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-weight: 600; }
     .upload-tab-btn.active { background: #0f766e !important; color: white !important; border-color: #0f766e !important; }
     
     .btn-delete { position: absolute; top: 2px; right: 2px; background: rgba(220,38,38,0.1); color: #dc2626; width: 14px; height: 14px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 8px; cursor: pointer; }
@@ -362,7 +362,7 @@
     .modal-box h3 { margin-top: 0; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; font-size: 16px; margin-bottom: 15px; }
     .form-group { margin-bottom: 15px; }
     .form-group label { display: block; font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 5px; }
-    .form-group input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: 'Sarabun', sans-serif; font-size: 13px; outline: none; }
+    .form-group input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 13px; outline: none; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
     .btn-modal-cancel { background: #e2e8f0; color: #475569; }
     .btn-modal-save { background: #3b82f6; }
@@ -370,7 +370,7 @@
     .btn-config-period { background: #0284c7; }
     .form-row { display: flex; gap: 10px; margin-bottom: 12px; }
     .form-row .form-group { flex: 1; margin-bottom: 0; }
-    .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: 'Sarabun', sans-serif; font-size: 13px; outline: none; background: white; }
+    .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 13px; outline: none; background: white; }
     .form-group small { display: block; font-size: 11px; color: #64748b; margin-top: 3px; }
     .modal-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
     .modal-table th, .modal-table td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; vertical-align: middle; height: auto; }
@@ -391,13 +391,13 @@
     .sidebar-progress-track { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
     .sidebar-progress-fill { height: 100%; background: #10b981; border-radius: 3px; transition: width 0.3s; }
     .filter-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-shrink: 0; }
-    .filter-tab-btn { flex: 1; padding: 5px 4px; border: 1px solid #cbd5e1; background: white; color: #64748b; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: pointer; text-align: center; font-family: 'Sarabun', sans-serif; transition: all 0.15s; }
+    .filter-tab-btn { flex: 1; padding: 5px 4px; border: 1px solid #cbd5e1; background: white; color: #64748b; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: pointer; text-align: center; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; transition: all 0.15s; }
     .filter-tab-btn:hover { background: #f1f5f9; color: #1e293b; }
     .filter-tab-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
 
     /*  Sidebar Level Filter Tabs & Education Level Workload Grouping (Enterprise Lean v3) */
     .sidebar-level-tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-shrink: 0; }
-    .sidebar-level-btn { flex: 1; padding: 6px 4px; border: 1px solid #cbd5e1; background: white; color: #475569; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer; text-align: center; font-family: 'Sarabun', sans-serif; transition: all 0.15s ease-in-out; display: flex; align-items: center; justify-content: center; gap: 3px; }
+    .sidebar-level-btn { flex: 1; padding: 6px 4px; border: 1px solid #cbd5e1; background: white; color: #475569; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer; text-align: center; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; transition: all 0.15s ease-in-out; display: flex; align-items: center; justify-content: center; gap: 3px; }
     .sidebar-level-btn:hover { background: #f8fafc; color: #1e293b; border-color: #94a3b8; }
     .sidebar-level-btn.active#sidebarLevelAll { background: #1e40af; color: white; border-color: #1e40af; box-shadow: 0 1px 3px rgba(30, 64, 175, 0.3); }
     .sidebar-level-btn.active#sidebarLevelKg { background: #db2777; color: white; border-color: #db2777; box-shadow: 0 1px 3px rgba(219, 39, 119, 0.3); }
@@ -426,7 +426,7 @@
     .teacher-day-chip.heavy { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
 
     @media print {
-      body { background: white !important; padding: 0 !important; margin: 0 !important; font-size: 8pt !important; font-family: 'Sarabun', sans-serif !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: white !important; padding: 0 !important; margin: 0 !important; font-size: 8pt !important; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .header-controls, .sidebar, .btn-delete, .btn-lock, #statusAction, .lock-icon, .filter-section, .tip-box, .teacher-summary-box, .filter-tabs, .sidebar-progress-container, .group-tag, .legend-box, #toastContainer, .sita-toast-container, .sita-toast, .sita-toast-progress, .modal-overlay, .sita-dialog-overlay, .swal2-container, #splitScreenLoginModal, .btn-login { display: none !important; visibility: hidden !important; opacity: 0 !important; }
       .main-layout { display: block !important; margin: 0 !important; gap: 0 !important; }
       .table-container { border: none !important; padding: 0 !important; box-shadow: none !important; overflow: visible !important; }
@@ -1206,7 +1206,7 @@
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       border: none;
       display: inline-flex;
       align-items: center;

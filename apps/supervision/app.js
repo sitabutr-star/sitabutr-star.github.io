@@ -2351,14 +2351,14 @@ function printEvaluationReport() {
         <title>พิมพ์รายงานผลการประเมินการนิเทศการสอนออนไลน์</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
         <style>
           @page {
             size: A4 portrait;
             margin: 8mm;
           }
           * { box-sizing: border-box; margin: 0; padding: 0; }
-          body { font-family: 'Sarabun', sans-serif; background: #fff; padding: 0; margin: 0; color: #0f172a; }
+          body { font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; background: #fff; padding: 0; margin: 0; color: #0f172a; }
           @media print {
             body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           }

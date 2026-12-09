@@ -28,7 +28,7 @@
     }
     
     body {
-      font-family: 'Sarabun', 'Inter', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       background: var(--bg-gradient);
       color: var(--text-dark);
       min-height: 100vh;
@@ -336,7 +336,7 @@
     }
     
     input, select, textarea {
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       padding: 12px 16px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.8);
@@ -358,7 +358,7 @@
        BUTTONS & CONTROLS
        ---------------------------------------------------- */
     .btn {
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       display: inline-flex;
       align-items: center;
       justify-content: center;

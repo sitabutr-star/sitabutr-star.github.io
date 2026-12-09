@@ -3586,7 +3586,7 @@ function openStandaloneMultiPartDownloadHub() {
       '<meta charset="UTF-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
       '<title>ศูนย์ดาวน์โหลดภาระงาน: ' + escapeHtml(taskTitle) + '</title>' +
-      '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">' +
+      '<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">' +
       '<style>' +
         '* { box-sizing: border-box; margin: 0; padding: 0; }' +
         'body { font-family: "Sarabun", -apple-system, BlinkMacSystemFont, sans-serif; background: #F1F5F9; color: #1E293B; line-height: 1.6; padding: 24px 16px; }' +
@@ -3825,8 +3825,8 @@ function exportAndOpenDriveFolder(btnElement, optTaskId) {
     if (preOpenedTab) {
       preOpenedTab.document.write(
         '<!DOCTYPE html><html><head><meta charset="utf-8"><title>กำลังเปิด Google Drive...</title>' +
-        '<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">' +
-        '</head><body style="font-family:Prompt,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:85vh;margin:0;background:#F8FAFC;color:#1E293B;">' +
+        '<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">' +
+        '</head><body style="font-family:TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;display:flex;align-items:center;justify-content:center;min-height:85vh;margin:0;background:#F8FAFC;color:#1E293B;">' +
         '<div style="background:#FFF;border:1px solid #E2E8F0;border-radius:18px;padding:32px 36px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.06);max-width:440px;width:90%;">' +
         '<div style="font-size:42px;margin-bottom:12px;"></div>' +
         '<h3 style="margin:0 0 8px 0;color:#1E3A8A;font-size:17px;font-weight:700;">กำลังเปิด Google Drive...</h3>' +
@@ -4133,7 +4133,7 @@ function openTaskSubmissionsReport(targetTaskId) {
     // Clean Header with School Logo
     '<div class="report-header-block" style="text-align: center; border-bottom: 2px solid #1E3A8A; padding-bottom: 10px; margin-bottom: 12px;">' +
       '<img src="' + escapeHtml(schoolLogoUrl) + '" alt="ตราโรงเรียนสีตบุตรบำรุง" style="height: 60px; width: auto; object-fit: contain; margin-bottom: 4px;">' +
-      '<div style="font-size: 18px; font-weight: 700; color: #1E3A8A; font-family: \'Prompt\', \'Sarabun\', sans-serif; line-height: 1.3;">' +
+      '<div style="font-size: 18px; font-weight: 700; color: #1E3A8A; font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif; line-height: 1.3;">' +
         'โรงเรียนสีตบุตรบำรุง' +
       '</div>' +
       '<div style="font-size: 15px; font-weight: 700; color: #0F172A; margin-top: 2px;">' +

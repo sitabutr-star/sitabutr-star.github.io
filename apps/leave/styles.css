@@ -15,7 +15,7 @@
     
     body {
       background: var(--bg-gradient);
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       min-height: 100vh;
       margin: 0;
       display: flex;
@@ -72,7 +72,7 @@
     }
 
     .nav-section-title {
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -89,7 +89,7 @@
       padding: 11px 16px;
       color: var(--text-main) !important;
       text-decoration: none;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       font-weight: 600;
       font-size: 0.92rem;
       border-radius: 16px;
@@ -228,7 +228,7 @@
     .delay-1 { animation-delay: 0.1s; } 
     .delay-2 { animation-delay: 0.25s; }
 
-    h3, h4 { font-family: 'Prompt', sans-serif; font-weight: 600; color: var(--primary-color); letter-spacing: -0.5px; }
+    h3, h4 { font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-weight: 600; color: var(--primary-color); letter-spacing: -0.5px; }
     .form-label { font-weight: 600; color: var(--primary-color); font-size: 0.95rem; margin-bottom: 0.4rem; transition: 0.3s; }
 
     .form-control, .form-select, .flatpickr-input[readonly] {
@@ -285,7 +285,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       cursor: pointer;
       position: relative;
       overflow: hidden;
@@ -383,7 +383,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
     .badge-type-sick {
       background: rgba(239, 68, 68, 0.1);
@@ -410,7 +410,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
     .badge-wait { background: #fef3c7; color: #92400e; border: 1px solid rgba(146, 64, 14, 0.2); }
     .badge-approve { background: #dcfce7; color: #065f46; border: 1px solid rgba(6, 95, 70, 0.2); }
@@ -444,7 +444,7 @@
       position: relative;
       overflow: hidden;
       animation: toastSlideIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
     .toast-card.slide-out {
       animation: toastSlideOut 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
@@ -489,7 +489,7 @@
     .toast-desc {
       font-size: 13px;
       color: var(--text-muted);
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
     .toast-close-btn {
       background: none;
@@ -548,7 +548,7 @@
       box-shadow: 0 20px 50px rgba(15, 45, 135, 0.2);
       border: 1px solid rgba(255, 255, 255, 0.8);
       text-align: center;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       animation: fadeInUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 

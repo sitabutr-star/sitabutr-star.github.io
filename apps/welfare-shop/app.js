@@ -1856,7 +1856,7 @@ function renderReportsView() {
 
             <div style="text-align: right;">
               <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">ยอดขายสะสมรวม</span>
-              <div style="font-size: 1.45rem; font-weight: 800; color: var(--primary-700); font-family: 'Prompt', sans-serif;">
+              <div style="font-size: 1.45rem; font-weight: 800; color: var(--primary-700); font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
                 ฿${rep.totalSales.toLocaleString('th-TH', {minimumFractionDigits: 2})}
               </div>
               <span style="font-size: 0.8rem; color: var(--text-muted);">จำนวน <b>${rep.billCount}</b> รายการบิล</span>
@@ -1954,7 +1954,7 @@ function renderReportsView() {
 
             <!-- Sub-search input for this shop with 3D Graphic Artwork -->
             <div style="position: relative; min-width: 240px; max-width: 340px; flex: 1;">
-              <input type="text" id="report-tx-search-${rep.shopId}" class="report-tx-search-input" value="${savedKw.replace(/"/g, '&quot;')}" style="width: 100%; box-sizing: border-box; padding: 7px 32px 7px 38px; font-size: 0.85rem; font-family: 'Prompt', sans-serif; font-weight: 500; height: 38px; border-radius: var(--radius-pill); border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--text-main); outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.04); transition: all 0.2s ease;" placeholder="พิมพ์ค้นหารหัส / ชื่อ / วันที่..." onfocus="this.style.borderColor='var(--primary-500)'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';" onblur="this.style.borderColor='#cbd5e1'; this.style.boxShadow='0 2px 6px rgba(0,0,0,0.04)';" oninput="filterShopTransactions('${rep.shopId}', this.value, this); const clr=document.getElementById('report-tx-clear-${rep.shopId}'); if(clr) clr.style.display=this.value?'flex':'none';" onkeyup="filterShopTransactions('${rep.shopId}', this.value, this)" onkeydown="if(event.key === 'Enter') { event.preventDefault(); return false; }">
+              <input type="text" id="report-tx-search-${rep.shopId}" class="report-tx-search-input" value="${savedKw.replace(/"/g, '&quot;')}" style="width: 100%; box-sizing: border-box; padding: 7px 32px 7px 38px; font-size: 0.85rem; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-weight: 500; height: 38px; border-radius: var(--radius-pill); border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--text-main); outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.04); transition: all 0.2s ease;" placeholder="พิมพ์ค้นหารหัส / ชื่อ / วันที่..." onfocus="this.style.borderColor='var(--primary-500)'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';" onblur="this.style.borderColor='#cbd5e1'; this.style.boxShadow='0 2px 6px rgba(0,0,0,0.04)';" oninput="filterShopTransactions('${rep.shopId}', this.value, this); const clr=document.getElementById('report-tx-clear-${rep.shopId}'); if(clr) clr.style.display=this.value?'flex':'none';" onkeyup="filterShopTransactions('${rep.shopId}', this.value, this)" onkeydown="if(event.key === 'Enter') { event.preventDefault(); return false; }">
               
               <!-- 3D Glassmorphic Search Lens Artwork -->
               <svg class="search-3d-graphic" style="position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; filter: drop-shadow(0 2px 4px rgba(37, 99, 235, 0.35)); pointer-events: none;" viewBox="0 0 48 48" fill="none">
@@ -2177,7 +2177,7 @@ function renderShopTransactionsTableHtml(rep, txList, isStockShop) {
             <td colspan="${isStockShop ? '7' : '6'}" style="text-align: right; font-weight: 700; font-size: 0.98rem;">
               ผลรวมยอดเงิน (${txList.length} รายการ):
             </td>
-            <td style="text-align: right; font-weight: 800; color: var(--primary-800); font-size: 1.12rem; font-family: 'Prompt', sans-serif;">
+            <td style="text-align: right; font-weight: 800; color: var(--primary-800); font-size: 1.12rem; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
               ฿${filteredTotal.toLocaleString('th-TH', {minimumFractionDigits: 2})}
             </td>
           </tr>
@@ -2473,11 +2473,11 @@ function printReportPdfViewer() {
       <title>รายงานยอดขาย - โรงเรียนสีตบุตรบำรุง</title>
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
       <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-          font-family: 'Prompt', -apple-system, sans-serif;
+          font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
           color: #1e293b;
           background: #ffffff;
           padding: 0;
@@ -3389,7 +3389,7 @@ function printLowStockSummary() {
     <html>
       <head>
         <title>รายงานสรุปรายการสินค้าใกล้หมดสต็อก - โรงเรียนสีตบุตรบำรุง</title>
-        <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
         <style>
           @page {
             size: A4 portrait;
@@ -3397,7 +3397,7 @@ function printLowStockSummary() {
           }
           * { box-sizing: border-box; }
           body {
-            font-family: 'Prompt', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             margin: 0;
             padding: 0;
             color: #1e293b;

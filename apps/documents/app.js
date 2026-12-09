@@ -876,7 +876,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 printHTML += `
                 <div class="print-page-container">
                     <div class="print-page-content" style="width: 277mm; height: 190mm;">
-                        <div style="text-align: center; margin-bottom: 6px; font-weight: bold; font-size: 14px; color: black; font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif;">
+                        <div style="text-align: center; margin-bottom: 6px; font-weight: bold; font-size: 14px; color: black; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
                             บัญชีเรียกชื่อ - ระดับชั้นมัธยมศึกษาปีที่ ${roomNumber} ${termText} ปีการศึกษา ${yearTh}
                         </div>`;
                 
@@ -3357,7 +3357,7 @@ ${inlineStyles}
             // หน้าที่ 1 — สรุปทั้งห้อง
             // ============================================================
             const page1 = `
-<div class="pp5-page-a4" style="font-family:'TH SarabunPSK','Sarabun',sans-serif;width:190mm;margin:0 auto;padding:0;box-sizing:border-box;color:#000;position:relative;">
+<div class="pp5-page-a4" style="font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;width:190mm;margin:0 auto;padding:0;box-sizing:border-box;color:#000;position:relative;">
 
   <!-- หัวเรื่อง -->
   <div style="text-align:right;font-size:10pt;margin-bottom:2px;">ปพ.5</div>
@@ -3521,7 +3521,7 @@ ${inlineStyles}
             }
 
             const page2 = `
-<div class="pp5-page-a4" style="font-family:'TH SarabunPSK','Sarabun',sans-serif;width:190mm;margin:0 auto;padding:0;box-sizing:border-box;color:#000;page-break-before:always;break-before:page;">
+<div class="pp5-page-a4" style="font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;width:190mm;margin:0 auto;padding:0;box-sizing:border-box;color:#000;page-break-before:always;break-before:page;">
   <div style="text-align:center;font-size:10.5pt;font-weight:bold;margin-bottom:5px;">
     ประเมินผลการเรียน ${subjectName} ปีการศึกษา ${year} ภาคเรียนที่ ${termNo} ชั้น ${roomDisplay}
   </div>
@@ -3581,10 +3581,10 @@ function openPDFViewer(htmlContent, title) {
     <title>${title || 'พิมพ์รายงาน'}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
     ${'<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></' + 'script>'}
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
         @page {
             size: A4 portrait;
             margin: 10mm !important;
@@ -3593,7 +3593,7 @@ function openPDFViewer(htmlContent, title) {
             box-sizing: border-box;
         }
         body {
-            font-family: 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
+            font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
             margin: 0;
             padding: 0;
             background: #fff;
@@ -3691,7 +3691,7 @@ function openPDFViewer(htmlContent, title) {
     </style>
 </head>
 <body>
-    <div class="no-print" style="position:sticky; top:0; z-index:9999; background:#1e293b; color:#fff; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.25); font-family:'Sarabun',sans-serif; margin-bottom:12px;">
+    <div class="no-print" style="position:sticky; top:0; z-index:9999; background:#1e293b; color:#fff; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.25); font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; margin-bottom:12px;">
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-weight:700; font-size:15px;">${title || 'เอกสารรายงาน A4 (มาตรฐาน 100%)'}</span>
         </div>
@@ -4240,7 +4240,7 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                 const div = document.createElement('div');
                 div.className = 'pp6-comments-page' + (isLast ? ' pp6-last-page' : '');
                 const breakAfter = isLast ? 'page-break-after:auto; break-after:auto;' : 'page-break-after:always; break-after:page;';
-                div.style.cssText = `font-family:'TH Sarabun PSK','TH SarabunPSK','Sarabun',sans-serif; width:100%; max-width:190mm; min-height:250mm; margin:0 auto; padding:0; box-sizing:border-box; color:#000; position:static; background:#fff; font-size:9.5pt; line-height:1.25; display:block; clear:both; page-break-inside:avoid; break-inside:avoid; ${breakAfter}`;
+                div.style.cssText = `font-family:'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; width:100%; max-width:190mm; min-height:250mm; margin:0 auto; padding:0; box-sizing:border-box; color:#000; position:static; background:#fff; font-size:9.5pt; line-height:1.25; display:block; clear:both; page-break-inside:avoid; break-inside:avoid; ${breakAfter}`;
 
                 const tc = p.teacherComments || {};
                 const pc = p.parentComments || {};
@@ -4396,7 +4396,7 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                 const div = document.createElement('div');
                 div.className = 'pp6-page pp6-secondary-page' + (isLast ? ' pp6-last-page' : '');
                 const breakAfter = isLast ? 'page-break-after: auto; break-after: auto;' : 'page-break-after: always; break-after: page;';
-                div.style.cssText = `font-family: 'Sarabun', 'TH SarabunPSK', 'TH Sarabun PSK', sans-serif; width: 100%; max-width: 190mm; min-height: 250mm; margin: 0 auto; padding: 0; box-sizing: border-box; color: #000; position: relative; background: #fff; display: block; clear: both; page-break-inside: avoid; break-inside: avoid; ${breakAfter}`;
+                div.style.cssText = `font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; width: 100%; max-width: 190mm; min-height: 250mm; margin: 0 auto; padding: 0; box-sizing: border-box; color: #000; position: relative; background: #fff; display: block; clear: both; page-break-inside: avoid; break-inside: avoid; ${breakAfter}`;
 
                 const termParts = (term || '').toString().split('/');
                 const termNo    = p.term || termParts[0] || '1';
@@ -4654,7 +4654,7 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                 const div = document.createElement('div');
                 div.className = 'pp6-page' + (isLast ? ' pp6-last-page' : '');
                 const breakAfter = isLast ? 'page-break-after: auto; break-after: auto;' : 'page-break-after: always; break-after: page;';
-                div.style.cssText = `font-family: 'Sarabun', 'TH SarabunPSK', 'TH Sarabun PSK', sans-serif; width: 190mm; max-width: 190mm; min-height: 260mm; margin: 0 auto; padding: 0; box-sizing: border-box; color: #000; position: relative; background: #fff; display: block; clear: both; page-break-inside: avoid; break-inside: avoid; ${breakAfter}`;
+                div.style.cssText = `font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; width: 190mm; max-width: 190mm; min-height: 260mm; margin: 0 auto; padding: 0; box-sizing: border-box; color: #000; position: relative; background: #fff; display: block; clear: both; page-break-inside: avoid; break-inside: avoid; ${breakAfter}`;
 
                 const termParts = (term || '').toString().split('/');
                 const termNo    = p.term || termParts[0] || '1';

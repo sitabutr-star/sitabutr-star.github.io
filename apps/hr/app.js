@@ -1948,7 +1948,7 @@ const STB_APP = {
     const styles = [
       '@page { size: A4 portrait; margin: 8mm; }',
       '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }',
-      'body { font-family: Sarabun, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.35; font-size: 9.5pt; }',
+      'body { font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, Noto Sans SC, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.35; font-size: 9.5pt; }',
       '.no-print { position: sticky; top: 0; background: #1e293b; color: #ffffff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 999; }',
       '.btn-print { background: #2563eb; color: #ffffff; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }',
       '.btn-close { background: #475569; color: #ffffff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; }',
@@ -1974,7 +1974,7 @@ const STB_APP = {
       '  <' + 'title>พิมพ์รายงาน A4 - ' + escapeHtml(staff.staffId) + ' ' + escapeHtml(staff.fullName) + '<' + '/title>\n' +
       '  <' + 'link rel="preconnect" href="https://fonts.googleapis.com">\n' +
       '  <' + 'link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-      '  <' + 'link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">\n' +
+      '  <' + 'link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">\n' +
       '  <' + 'link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n' +
       '  <' + 'style>\n' + styles + '\n  <' + '/style>\n' +
       '<' + '/head>\n' +
@@ -2079,7 +2079,7 @@ const STB_APP = {
     // เปิดหน้าต่างใหม่ทันทีเพื่อป้องกัน Browser Popup Blocker บล็อก
     const printWindow = window.open('', '_blank');
     if (printWindow) {
-      printWindow.document.write('<!DOCTYPE html><html><head><title>กำลังจัดเตรียมเอกสาร A4...</title><meta charset="utf-8"><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#0369a1;font-size:16px;}</style></head><body><div style="text-align:center;"><div style="margin-bottom:12px;font-weight:bold;font-size:18px;"> กำลังจัดเตรียมเอกสารรายงาน A4...</div><div style="font-size:13px;color:#64748b;">กำลังดึงรูปถ่ายจากโฟลเดอร์ 16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw และตรวจสอบสถานะไฟล์แนบล่าสุด (รหัส ' + escapeHtml(staff.staffId) + ' | ' + escapeHtml(staff.fullName) + ')</div></div></body></html>');
+      printWindow.document.write('<!DOCTYPE html><html><head><title>กำลังจัดเตรียมเอกสาร A4...</title><meta charset="utf-8"><style>body{font-family:TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, Noto Sans SC, sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#0369a1;font-size:16px;}</style></head><body><div style="text-align:center;"><div style="margin-bottom:12px;font-weight:bold;font-size:18px;"> กำลังจัดเตรียมเอกสารรายงาน A4...</div><div style="font-size:13px;color:#64748b;">กำลังดึงรูปถ่ายจากโฟลเดอร์ 16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw และตรวจสอบสถานะไฟล์แนบล่าสุด (รหัส ' + escapeHtml(staff.staffId) + ' | ' + escapeHtml(staff.fullName) + ')</div></div></body></html>');
     }
 
     if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -3658,7 +3658,7 @@ const STB_APP = {
 
     const printWindow = window.open('', '_blank');
     if (printWindow) {
-      printWindow.document.write('<!DOCTYPE html><html><head><title>กำลังจัดเตรียมรายงานสรุป...</title><meta charset="utf-8"><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#0369a1;font-size:16px;}</style></head><body><div style="text-align:center;"><div style="margin-bottom:12px;font-weight:bold;font-size:18px;"> กำลังจัดเตรียมเอกสารรายงานสรุปตามกลุ่มที่เลือก...</div><div style="font-size:13px;color:#64748b;">กำลังจัดพิมพ์เอกสาร A4 แนวนอน (' + list.length + ' รายการ)</div></div></body></html>');
+      printWindow.document.write('<!DOCTYPE html><html><head><title>กำลังจัดเตรียมรายงานสรุป...</title><meta charset="utf-8"><style>body{font-family:TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, Noto Sans SC, sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#0369a1;font-size:16px;}</style></head><body><div style="text-align:center;"><div style="margin-bottom:12px;font-weight:bold;font-size:18px;"> กำลังจัดเตรียมเอกสารรายงานสรุปตามกลุ่มที่เลือก...</div><div style="font-size:13px;color:#64748b;">กำลังจัดพิมพ์เอกสาร A4 แนวนอน (' + list.length + ' รายการ)</div></div></body></html>');
       const htmlContent = this.generateAllStaffSummaryPdfHtml(list);
       printWindow.document.open();
       printWindow.document.write(htmlContent);
@@ -3745,7 +3745,7 @@ const STB_APP = {
     const styles = [
       '@page { size: A4 landscape; margin: 8mm; }',
       '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }',
-      'body { font-family: Sarabun, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.3; font-size: 8.5pt; }',
+      'body { font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, Noto Sans SC, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.3; font-size: 8.5pt; }',
       '.no-print { position: sticky; top: 0; background: #1e293b; color: #ffffff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 999; }',
       '.btn-print { background: #2563eb; color: #ffffff; border: none; padding: 7px 16px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }',
       '.btn-close { background: #475569; color: #ffffff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; }',
@@ -3762,7 +3762,7 @@ const STB_APP = {
       '  <' + 'title>รายงานสรุปภาพรวมข้อมูลบุคลากรทั้งโรงเรียน - โรงเรียนสีตบุตรบำรุง<' + '/title>\n' +
       '  <' + 'link rel="preconnect" href="https://fonts.googleapis.com">\n' +
       '  <' + 'link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-      '  <' + 'link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">\n' +
+      '  <' + 'link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">\n' +
       '  <' + 'link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n' +
       '  <' + 'style>\n' + styles + '\n  <' + '/style>\n' +
       '<' + '/head>\n' +
@@ -4030,7 +4030,7 @@ const STB_APP = {
     const styles = [
       '@page { size: A4 landscape; margin: 8mm; }',
       '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }',
-      'body { font-family: Sarabun, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.3; font-size: 8.5pt; }',
+      'body { font-family: TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, Noto Sans SC, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.3; font-size: 8.5pt; }',
       '.no-print { position: sticky; top: 0; background: #1e293b; color: #ffffff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 999; }',
       '.btn-print { background: #2563eb; color: #ffffff; border: none; padding: 7px 16px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }',
       '.btn-close { background: #475569; color: #ffffff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; }',
@@ -4047,7 +4047,7 @@ const STB_APP = {
       '  <' + 'title>รายงานติดตามใบอนุญาตประกอบวิชาชีพครู - โรงเรียนสีตบุตรบำรุง<' + '/title>\n' +
       '  <' + 'link rel="preconnect" href="https://fonts.googleapis.com">\n' +
       '  <' + 'link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-      '  <' + 'link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">\n' +
+      '  <' + 'link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">\n' +
       '  <' + 'link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n' +
       '  <' + 'style>\n' + styles + '\n  <' + '/style>\n' +
       '<' + '/head>\n' +

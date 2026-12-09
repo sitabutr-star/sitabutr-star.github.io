@@ -558,7 +558,7 @@
                         'background:#1e293b', 'color:#fff',
                         'display:flex', 'align-items:center', 'justify-content:space-between',
                         'padding:10px 24px', 'box-shadow:0 4px 20px rgba(0,0,0,0.35)',
-                        'font-family:Sarabun,sans-serif', 'gap:12px'
+                        'font-family:TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;'
                     ].join(';');
 
                     const docTitle = (docType === 'enrollment') ? 'ใบมอบตัวนักเรียน' : 'ใบสมัครเข้าเรียน (ฉบับเต็ม)';
@@ -572,8 +572,8 @@
                             </div>
                         </div>
                         <div style="display:flex;gap:10px;align-items:center;">
-                            <button onclick="window.print()" style="background:#3b82f6;border:none;color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.92em;font-family:Sarabun,sans-serif;display:inline-flex;align-items:center;gap:6px;font-weight:600;"> พิมพ์ / บันทึก PDF</button>
-                            <button onclick="window.close()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#f1f5f9;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.92em;font-family:Sarabun,sans-serif;"> ปิด</button>
+                            <button onclick="window.print()" style="background:#3b82f6;border:none;color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.92em;font-family:TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;display:inline-flex;align-items:center;gap:6px;font-weight:600;"> พิมพ์ / บันทึก PDF</button>
+                            <button onclick="window.close()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#f1f5f9;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.92em;font-family:TH Sarabun New, TH SarabunPSK, TH Sarabun PSK, Sarabun, sans-serif;"> ปิด</button>
                         </div>
                     `;
                     document.body.insertBefore(toolbar, document.body.firstChild);

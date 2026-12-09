@@ -13,7 +13,7 @@
     }
     body {
       background: var(--bg-page);
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       min-height: 100vh;
       margin: 0;
       display: flex;
@@ -60,7 +60,7 @@
     }
 
     .nav-section-title {
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -78,7 +78,7 @@
       padding: 11px 16px;
       color: var(--text-main) !important;
       text-decoration: none;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       font-weight: 600;
       font-size: 0.92rem;
       border-radius: 16px;
@@ -267,7 +267,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       cursor: pointer;
       position: relative;
       overflow: hidden;
@@ -350,7 +350,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
     .badge-type-sick {
       background: rgba(239, 68, 68, 0.1);
@@ -396,7 +396,7 @@
       position: relative;
       overflow: hidden;
       animation: toastSlideIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
     .toast-card.slide-out {
       animation: toastSlideOut 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
@@ -441,7 +441,7 @@
     .toast-desc {
       font-size: 13px;
       color: var(--text-muted);
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
     .toast-close-btn {
       background: none;
@@ -500,13 +500,13 @@
       box-shadow: 0 20px 50px rgba(15, 45, 135, 0.2);
       border: 1px solid rgba(255, 255, 255, 0.8);
       text-align: center;
-      font-family: 'Prompt', sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       animation: fadeInUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     .table-responsive { background: #ffffff; border-radius: 18px; border: 1px solid rgba(15, 45, 135, 0.08); box-shadow: 0 4px 12px rgba(15, 45, 135, 0.02); overflow: hidden; }
     .table-premium { margin-bottom: 0; }
-    .table-premium th { background: rgba(235, 244, 255, 0.4); color: var(--primary-color); font-weight: 600; padding: 18px 20px; font-family: 'Prompt', sans-serif; border-bottom: 2px solid rgba(15, 45, 135, 0.1); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .table-premium th { background: rgba(235, 244, 255, 0.4); color: var(--primary-color); font-weight: 600; padding: 18px 20px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; border-bottom: 2px solid rgba(15, 45, 135, 0.1); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
     .table-premium td { padding: 18px 20px; vertical-align: middle; border-bottom: 1px solid rgba(15, 45, 135, 0.05); transition: background 0.2s; }
     .table-premium tbody tr { animation: fadeIn 0.5s ease forwards; }
     .table-premium tbody tr:hover td { background: rgba(235, 244, 255, 0.15); }

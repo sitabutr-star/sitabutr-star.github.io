@@ -586,10 +586,10 @@ function splitRooms(roomsStr: string): string[] {
 }
 
 function isTeacherOwner(teacherId: string, uid: string): boolean {
-  const a = String(teacherId || "").trim();
-  const b = String(uid || "").trim();
+  const a = String(teacherId || "").trim().toLowerCase();
+  const b = String(uid || "").trim().toLowerCase();
   if (!a || !b) return false;
-  return a === b || normalizeId(a) === normalizeId(b);
+  return a === b || normalizeId(a).toLowerCase() === normalizeId(b).toLowerCase();
 }
 
 Deno.serve(async (req: Request) => {
@@ -643,11 +643,12 @@ Deno.serve(async (req: Request) => {
 
         if (checkRole === "teacher") {
           const normUser = normalizeId(checkUser);
+          const unpadded = /^\d+$/.test(checkUser) ? String(parseInt(checkUser, 10)) : checkUser;
           const { data: rows } = await supabase
             .from("teachers")
             .select("*")
-            .or(`teacher_id.eq.${checkUser},teacher_id.eq.${normUser}`)
-            .limit(5);
+            .or(`teacher_id.ilike.${checkUser},teacher_id.ilike.${normUser},extra_json->>legacy_id.eq.${checkUser},extra_json->>legacy_id.eq.${normUser},extra_json->>legacy_id.eq.${unpadded}`)
+            .limit(10);
           const matched = (rows || []).find((t) => isPasswordMatch(t.phone, checkPass));
           if (!matched) {
             await writeActivityLog("Teacher", checkUser, "-", "Login Failed", "รหัสผ่านครูไม่ถูกต้อง");
@@ -1079,7 +1080,8 @@ Deno.serve(async (req: Request) => {
           return jsonRes({ success: false, message: "การดำเนินการถูกปฏิเสธ: คุณไม่มีสิทธิ์ยกเลิกข้อสอบของผู้อื่น" });
         }
         if (ex.is_locked) return jsonRes({ success: false, message: "ไม่สามารถยกเลิกได้ เนื่องจากชุดข้อสอบนี้ถูกล็อคโดย Admin แล้ว" });
-        await supabase.from("exams").update({ rooms: "", exam_pin: "", updated_at: new Date().toISOString() }).eq("exam_id", examId);
+        const { error: unassignErr } = await supabase.from("exams").update({ rooms: "", exam_pin: "", updated_at: new Date().toISOString() }).eq("exam_id", examId);
+        if (unassignErr) throw unassignErr;
         await writeActivityLog("Teacher", session.uid, session.name, "ยกเลิกมอบหมายข้อสอบ", `ExamID: ${examId}`);
         return jsonRes({ success: true, message: "ยกเลิกการมอบหมายชุดข้อสอบเรียบร้อยแล้ว" });
       }
@@ -1096,7 +1098,8 @@ Deno.serve(async (req: Request) => {
           return jsonRes({ success: false, message: "ไม่พบข้อมูลข้อสอบที่ต้องการลบ" });
         }
         if (ex.is_locked) return jsonRes({ success: false, message: "ข้อสอบถูกล็อคโดย Admin ไม่สามารถลบได้" });
-        await supabase.from("exams").delete().eq("exam_id", examId);
+        const { error: delExamErr } = await supabase.from("exams").delete().eq("exam_id", examId);
+        if (delExamErr) throw delExamErr;
         await writeActivityLog("Teacher", session.uid, session.name, "ลบข้อสอบ", `ExamID: ${examId} | ${ex.exam_name}`);
         return jsonRes({ success: true, message: "ลบชุดข้อสอบเรียบร้อย" });
       }
@@ -1108,7 +1111,7 @@ Deno.serve(async (req: Request) => {
         const { data: examsRows } = await supabase.from("exams").select("exam_id, exam_name, subject_id, teacher_id");
         const myExams: Record<string, { examName: string; subjId: string }> = {};
         for (const ex of examsRows || []) {
-          if (session.role.toLowerCase() === "admin" || isTeacherOwner(ex.teacher_id, effectiveUid)) {
+          if (isTeacherOwner(ex.teacher_id, effectiveUid)) {
             myExams[ex.exam_id] = { examName: ex.exam_name, subjId: ex.subject_id || "" };
           }
         }
@@ -1180,7 +1183,7 @@ Deno.serve(async (req: Request) => {
         const questionDataStr = String(args[5] ?? "{}");
         const qObj = JSON.parse(questionDataStr);
         const qbId = `QBK-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-        await supabase.from("question_bank").insert({
+        const { error: qbInsErr } = await supabase.from("question_bank").insert({
           qb_id: qbId,
           teacher_id: effectiveTeacherId,
           subject_id: subjectId,
@@ -1189,6 +1192,7 @@ Deno.serve(async (req: Request) => {
           question_type: String(qObj.type || "objective"),
           question_data: qObj,
         });
+        if (qbInsErr) throw qbInsErr;
         await writeActivityLog("Teacher", effectiveTeacherId, session.name, "เพิ่มคลังข้อสอบ", String(qObj.question || "").slice(0, 30));
         return jsonRes({ success: true, message: "บันทึกคำถามเข้าคลังข้อสอบสำเร็จ" });
       }
@@ -1199,7 +1203,7 @@ Deno.serve(async (req: Request) => {
         const effectiveTeacherId = session.role.toLowerCase() === "admin" ? String(args[1] || session.uid) : session.uid;
         const { data: rows } = await supabase.from("question_bank").select("*").order("created_at", { ascending: false });
         const result = (rows || [])
-          .filter((r) => session.role.toLowerCase() === "admin" || isTeacherOwner(r.teacher_id, effectiveTeacherId))
+          .filter((r) => isTeacherOwner(r.teacher_id, effectiveTeacherId))
           .map((r) => ({
             id: r.qb_id,
             teacherId: r.teacher_id,
@@ -1223,7 +1227,8 @@ Deno.serve(async (req: Request) => {
         if (!row || (session.role.toLowerCase() !== "admin" && !isTeacherOwner(row.teacher_id, session.uid))) {
           return jsonRes({ success: false, message: "ไม่พบคำถามที่ต้องการลบในคลังของคุณ" });
         }
-        await supabase.from("question_bank").delete().eq("qb_id", qbId);
+        const { error: qbDelErr } = await supabase.from("question_bank").delete().eq("qb_id", qbId);
+        if (qbDelErr) throw qbDelErr;
         await writeActivityLog("Teacher", session.uid, session.name, "ลบคำถามจากคลัง", `ID: ${qbId}`);
         return jsonRes({ success: true, message: "ลบคำถามออกจากคลังเรียบร้อยแล้ว" });
       }
@@ -1264,10 +1269,13 @@ Deno.serve(async (req: Request) => {
         const teacherId = normalizeId(args[5]);
         if (oldId) {
           if (oldId !== newId) {
-            await supabase.from("subjects").delete().eq("subject_id", oldId);
-            await supabase.from("subjects").insert({ subject_id: newId, subject_name: name, rooms, teacher_id: teacherId });
+            const { error: insRenameErr } = await supabase.from("subjects").insert({ subject_id: newId, subject_name: name, rooms, teacher_id: teacherId });
+            if (insRenameErr) return jsonRes({ success: false, message: "รหัสวิชาใหม่นี้มีอยู่ในระบบแล้ว" });
+            const { error: delOldErr } = await supabase.from("subjects").delete().eq("subject_id", oldId);
+            if (delOldErr) throw delOldErr;
           } else {
-            await supabase.from("subjects").update({ subject_name: name, rooms, teacher_id: teacherId, updated_at: new Date().toISOString() }).eq("subject_id", oldId);
+            const { error: updErr } = await supabase.from("subjects").update({ subject_name: name, rooms, teacher_id: teacherId, updated_at: new Date().toISOString() }).eq("subject_id", oldId);
+            if (updErr) throw updErr;
           }
           await writeActivityLog("Admin", "-", "Admin", "แก้ไขวิชา", `วิชา: ${newId} - ${name}`);
           return jsonRes({ success: true, message: "อัปเดตข้อมูลรายวิชาเรียบร้อย" });
@@ -1282,7 +1290,8 @@ Deno.serve(async (req: Request) => {
         const session = await getSessionUser(args[0]);
         if (!hasRole(session, "Admin")) return jsonRes({ success: false, message: "Unauthorized" });
         const id = String(args[1] ?? "").trim();
-        await supabase.from("subjects").delete().eq("subject_id", id);
+        const { error: delSubErr } = await supabase.from("subjects").delete().eq("subject_id", id);
+        if (delSubErr) throw delSubErr;
         await writeActivityLog("Admin", "-", "Admin", "ลบวิชา", `วิชา: ${id}`);
         return jsonRes({ success: true, message: "ลบรายวิชาสำเร็จ" });
       }
@@ -1307,7 +1316,8 @@ Deno.serve(async (req: Request) => {
         if (!hasRole(session, "Admin")) return jsonRes({ success: false, message: "Unauthorized" });
         const examId = String(args[1] ?? "").trim();
         const lockState = !!args[2];
-        await supabase.from("exams").update({ is_locked: lockState, updated_at: new Date().toISOString() }).eq("exam_id", examId);
+        const { error: lockErr } = await supabase.from("exams").update({ is_locked: lockState, updated_at: new Date().toISOString() }).eq("exam_id", examId);
+        if (lockErr) throw lockErr;
         await writeActivityLog("Admin", "-", "Admin", lockState ? "ล็อคข้อสอบ" : "ปลดล็อคข้อสอบ", `ExamID: ${examId}`);
         return jsonRes({ success: true, message: lockState ? "ล็อคข้อสอบเรียบร้อย" : "ปลดล็อคเรียบร้อย" });
       }
@@ -1365,7 +1375,8 @@ Deno.serve(async (req: Request) => {
       case "adminClearAllReports": {
         const session = await getSessionUser(args[0]);
         if (!hasRole(session, "Admin")) return jsonRes({ success: false, message: "Unauthorized" });
-        await supabase.from("exam_reports").delete().neq("id", 0);
+        const { error: clrRepErr } = await supabase.from("exam_reports").delete().neq("id", 0);
+        if (clrRepErr) throw clrRepErr;
         await writeActivityLog("Admin", "-", "Admin", "เคลียร์ผลสอบทั้งหมด", "ลบผลสอบทุกรายการ");
         return jsonRes({ success: true, message: "เคลียร์ระบบผลสอบทั้งหมดเรียบร้อยแล้ว" });
       }
@@ -1413,7 +1424,8 @@ Deno.serve(async (req: Request) => {
       case "adminClearActivityLog": {
         const session = await getSessionUser(args[0]);
         if (!hasRole(session, "Admin")) return jsonRes({ success: false, message: "Unauthorized" });
-        await supabase.from("activity_logs").delete().neq("id", 0);
+        const { error: clrLogErr } = await supabase.from("activity_logs").delete().neq("id", 0);
+        if (clrLogErr) throw clrLogErr;
         return jsonRes({ success: true, message: "ล้างประวัติการใช้งานเรียบร้อย" });
       }
 
@@ -1446,9 +1458,14 @@ Deno.serve(async (req: Request) => {
       case "deleteMediaFile": {
         const session = await getSessionUser(args[0]);
         if (!hasRole(session, "Teacher")) return jsonRes({ success: false, message: "Unauthorized" });
-        const filePath = String(args[1] ?? "").trim();
-        if (filePath) {
-          await supabase.storage.from("exam-assets").remove([filePath]);
+        const rawPath = String(args[1] ?? "").trim();
+        const withoutHash = rawPath.split("#")[0].split("?")[0];
+        const marker = "/exam-assets/";
+        const idx = withoutHash.indexOf(marker);
+        const cleanPath = decodeURIComponent(idx >= 0 ? withoutHash.slice(idx + marker.length) : withoutHash).replace(/^\/+/, "");
+        if (cleanPath && !rawPath.includes("drive.google.com")) {
+          const { error: remErr } = await supabase.storage.from("exam-assets").remove([cleanPath]);
+          if (remErr) return jsonRes({ success: false, message: remErr.message });
         }
         return jsonRes({ success: true, message: "ลบไฟล์เรียบร้อย" });
       }

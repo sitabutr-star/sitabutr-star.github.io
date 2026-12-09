@@ -6,7 +6,7 @@
   <title>ระบบเข้างาน - โรงเรียนสีตบุตรบำรุง</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <link rel="stylesheet" href="./styles.css">
@@ -439,7 +439,7 @@
               <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
                 <i class="fa-solid fa-layer-group" style="color: #2563eb;"></i> ประเภทรายงาน:
               </label>
-              <select id="reportTypeSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;" onchange="toggleReportDateInput()">
+              <select id="reportTypeSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;" onchange="toggleReportDateInput()">
                 <option value="monthly" selected>รายงานสรุปรายบุคคลประจำเดือน (1 คน / 1 แถว)</option>
                 <option value="daily">รายงานประจำวัน (Daily Report - ละเอียดรายครั้ง)</option>
                 <option value="monthly_detailed">รายงานประจำเดือน (ละเอียดรายครั้ง)</option>
@@ -451,7 +451,7 @@
               <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
                 <i class="fa-regular fa-calendar-days" style="color: #2563eb;"></i> เลือกประจำเดือน:
               </label>
-              <input type="month" id="reportDateInput" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;">
+              <input type="month" id="reportDateInput" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;">
             </div>
 
             <!-- CLASS FILTER -->
@@ -459,7 +459,7 @@
               <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
                 <i class="fa-solid fa-users-rectangle" style="color: #2563eb;"></i> ชั้นเรียน / กลุ่มบุคลากร:
               </label>
-              <select id="reportClassSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;">
+              <select id="reportClassSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;">
                 <option value="ALL">ทั้งหมด (นักเรียน + ครูและบุคลากร)</option>
                 <optgroup label="คณะครูและบุคลากรโรงเรียน">
                   <option value="STAFF_ALL">บุคลากรทั้งหมด (ครู/เจ้าหน้าที่/ผู้บริหาร)</option>
@@ -520,7 +520,7 @@
             <label for="historyDatePicker" style="font-weight: 600; font-size: 0.9rem; color: var(--text-header); display: flex; align-items: center; gap: 6px;">
               <i class="fa-regular fa-calendar-days" style="color: #2563eb; font-size: 1.1rem;"></i> เลือกวัน/เดือน/ปี เพื่อดูประวัติย้อนหลัง:
             </label>
-            <input type="date" id="historyDatePicker" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem; font-weight: 600; color: #1e293b; background: white; cursor: pointer;" onchange="searchHistoryByDate()">
+            <input type="date" id="historyDatePicker" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem; font-weight: 600; color: #1e293b; background: white; cursor: pointer;" onchange="searchHistoryByDate()">
             <button type="button" class="btn-action" onclick="searchHistoryByDate()" style="width: auto; padding: 8px 16px; font-size: 0.88rem; background: #2563eb; color: white; border-radius: 10px;">
               <i class="fa-solid fa-magnifying-glass"></i> ค้นหาตามวัน
             </button>
@@ -582,7 +582,7 @@
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <select id="driveSyncModeSelect" style="padding: 10px 14px; border-radius: 10px; border: 1.5px solid #38bdf8; background: #0f172a; color: #38bdf8; font-family: 'Prompt', sans-serif; font-size: 0.88rem; font-weight: 600; outline: none; cursor: pointer;">
+              <select id="driveSyncModeSelect" style="padding: 10px 14px; border-radius: 10px; border: 1.5px solid #38bdf8; background: #0f172a; color: #38bdf8; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.88rem; font-weight: 600; outline: none; cursor: pointer;">
                 <option value="SMART"> Smart Sync (ซิงค์เฉพาะรูปใหม่ + รูปที่เปลี่ยนใหม่)</option>
                 <option value="UNREGISTERED">🆕 ซิงค์เฉพาะคนที่ยังไม่เคยลงทะเบียน</option>
                 <option value="ALL">บังคับซิงค์ใหม่ทุกคน (Force Sync All)</option>
@@ -634,14 +634,14 @@
                 <label style="font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin: 0;">
                   <i class="fa-solid fa-magnifying-glass"></i> ค้นหารายชื่อ (รหัส / ชื่อ / ตำแหน่ง):
                 </label>
-                <select id="faceRoleFilter" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-family: 'Prompt', sans-serif; font-size: 0.85rem; background-color: #ffffff; cursor: pointer; color: #334155; font-weight: 500; outline: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px top 50%; background-size: 10px auto; padding-right: 32px;" onchange="filterFaceStudentList()">
+                <select id="faceRoleFilter" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.85rem; background-color: #ffffff; cursor: pointer; color: #334155; font-weight: 500; outline: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px top 50%; background-size: 10px auto; padding-right: 32px;" onchange="filterFaceStudentList()">
                   <option value="ALL">รวมนักเรียนและบุคลากร</option>
                   <option value="STUDENT">เฉพาะนักเรียน</option>
                   <option value="PERSONNEL">เฉพาะบุคลากร</option>
                 </select>
               </div>
               <div style="display: flex; gap: 8px;">
-                <input type="text" id="faceStudentSearchInput" placeholder="พิมพ์ชื่อ, รหัส หรือตำแหน่ง..." style="flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Prompt', sans-serif; font-size: 0.9rem;" onkeyup="filterFaceStudentList()">
+                <input type="text" id="faceStudentSearchInput" placeholder="พิมพ์ชื่อ, รหัส หรือตำแหน่ง..." style="flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem;" onkeyup="filterFaceStudentList()">
                 <button type="button" class="btn-action" onclick="loadStudentsForFaceReg()" style="width: auto; padding: 9px 14px; background: #2563eb; color: white; border-radius: 10px; font-size: 0.85rem;">
                   <i class="fa-solid fa-rotate"></i> โหลดข้อมูล
                 </button>
@@ -720,7 +720,7 @@
             </h2>
             <div style="font-size: 0.85rem; color: #64748b;">สำรองข้อมูลแยกตามเมนู สร้างไฟล์สำรองใน ฐานข้อมูลกลาง ป้องกันข้อมูลสูญหาย 100%</div>
           </div>
-          <button type="button" onclick="runWebAppBackup('full_system')" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 10px 22px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(2,132,199,0.35); font-family: 'Prompt', sans-serif;">
+          <button type="button" onclick="runWebAppBackup('full_system')" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 10px 22px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(2,132,199,0.35); font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
             <i class="fa-solid fa-bolt"></i> สำรองข้อมูลทั้งหมดเต็มรูปแบบ (Full Backup)
           </button>
         </div>
@@ -741,7 +741,7 @@
             </div>
             <div>
               <div style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 10px;">สถานะ: พร้อมใช้งาน</div>
-              <button type="button" onclick="runWebAppBackup('attendance_logs')" style="width: 100%; background: #0284c7; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Prompt', sans-serif;">
+              <button type="button" onclick="runWebAppBackup('attendance_logs')" style="width: 100%; background: #0284c7; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
                 <i class="fa-solid fa-floppy-disk"></i> กดสำรองข้อมูลเมนูนี้
               </button>
             </div>
@@ -761,7 +761,7 @@
             </div>
             <div>
               <div style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 10px;">สถานะ: พร้อมใช้งาน</div>
-              <button type="button" onclick="runWebAppBackup('student_db')" style="width: 100%; background: #16a34a; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Prompt', sans-serif;">
+              <button type="button" onclick="runWebAppBackup('student_db')" style="width: 100%; background: #16a34a; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
                 <i class="fa-solid fa-floppy-disk"></i> กดสำรองข้อมูลเมนูนี้
               </button>
             </div>
@@ -781,7 +781,7 @@
             </div>
             <div>
               <div style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 10px;">สถานะ: พร้อมใช้งาน</div>
-              <button type="button" onclick="runWebAppBackup('system_settings')" style="width: 100%; background: #ea580c; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Prompt', sans-serif;">
+              <button type="button" onclick="runWebAppBackup('system_settings')" style="width: 100%; background: #ea580c; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
                 <i class="fa-solid fa-floppy-disk"></i> กดสำรองข้อมูลเมนูนี้
               </button>
             </div>
@@ -814,17 +814,17 @@
         <i class="fa-solid fa-file-pdf" style="color: #ef4444; font-size: 1.3rem;"></i> PDF Viewer - ตัวอย่างเอกสารรายงานสรุปการลงเวลา
       </div>
       <div style="display: flex; gap: 12px;">
-        <button type="button" onclick="printPdfDocument()" style="background: #2563eb; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'Prompt', sans-serif; display: flex; align-items: center; gap: 6px;">
+        <button type="button" onclick="printPdfDocument()" style="background: #2563eb; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; display: flex; align-items: center; gap: 6px;">
           <i class="fa-solid fa-print"></i> พิมพ์เอกสาร / บันทึก PDF
         </button>
-        <button type="button" onclick="closePdfViewerModal()" style="background: #64748b; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'Prompt', sans-serif;">
+        <button type="button" onclick="closePdfViewerModal()" style="background: #64748b; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
           <i class="fa-solid fa-xmark"></i> ปิด
         </button>
       </div>
     </div>
 
     <!-- A4 PAPER PRINT CONTAINER -->
-    <div id="pdfA4Paper" class="pdf-a4-paper" style="width: 210mm; min-height: 297mm; background: #ffffff; color: #000000; margin: 0 auto; padding: 14mm 12mm 12mm 12mm; box-shadow: 0 0 25px rgba(0,0,0,0.5); font-family: 'Sarabun', 'Prompt', sans-serif; box-sizing: border-box; position: relative;">
+    <div id="pdfA4Paper" class="pdf-a4-paper" style="width: 210mm; min-height: 297mm; background: #ffffff; color: #000000; margin: 0 auto; padding: 14mm 12mm 12mm 12mm; box-shadow: 0 0 25px rgba(0,0,0,0.5); font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; box-sizing: border-box; position: relative;">
       
       <!-- REPORT HEADER WITH EMBLEM LOGO -->
       <div style="text-align: center; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 10px;">
@@ -947,7 +947,7 @@
   <script src="./app.js"></script>
 
   <!-- CENTERED GREEN MODAL NOTIFICATION -->
-  <div id="faceSaveSuccessModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999999; align-items: center; justify-content: center; padding: 20px; font-family: 'Prompt', sans-serif;">
+  <div id="faceSaveSuccessModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999999; align-items: center; justify-content: center; padding: 20px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
     <div style="background: white; border-radius: 24px; padding: 32px 28px; max-width: 440px; width: 90%; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); border-top: 6px solid #22c55e;">
       <div style="width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; background: #dcfce7; color: #16a34a;">
         <i class="fa-solid fa-circle-check"></i>

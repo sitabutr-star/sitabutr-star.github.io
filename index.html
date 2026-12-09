@@ -27,7 +27,7 @@
   <link rel="manifest" href="./manifest.json">
 
   <!-- Fonts & Standard Monochrome Icon Library -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <script src="./shared/security.js"></script>
@@ -55,7 +55,7 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      font-family: 'Prompt', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
       background-color: var(--bg-canvas);
       color: var(--text-main);
       overflow-x: hidden;
@@ -1602,6 +1602,9 @@
           <button type="button" id="btn-admin-rbac" class="sb-footer-btn sb-footer-btn-gold" style="display:none;" title="จัดการสิทธิ์เมนู (RBAC)">
             <i class="fas fa-sliders-h"></i> <span class="sb-btn-text">จัดการสิทธิ์เมนู (RBAC)</span>
           </button>
+          <button type="button" id="btn-admin-gas-sync" class="sb-footer-btn" style="display:none;background:rgba(16,185,129,0.22);border:1px solid rgba(110,231,183,0.45);" title="ซิงค์ข้อมูลจากระบบเก่า (GAS)">
+            <i class="fas fa-cloud-download-alt"></i> <span class="sb-btn-text">ซิงค์ระบบเก่า (GAS)</span>
+          </button>
           <button type="button" id="btn-pwa-install" class="sb-footer-btn" title="ติดตั้งแอป PWA">
             <i class="fas fa-download"></i> <span class="sb-btn-text">ติดตั้งแอป PWA</span>
           </button>
@@ -1787,6 +1790,31 @@
             <button type="button" class="bar-btn bar-btn-primary" onclick="addSingleRegistryMenu()">+ เพิ่มเมนู</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5. GAS ONE-WAY SYNC DRAWER ================= -->
+  <div id="gas-sync-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width:660px;">
+      <div class="modal-head">
+        <h3><i class="fas fa-cloud-download-alt"></i> ซิงค์ข้อมูลทางเดียวจากระบบเก่า (GAS → Supabase)</h3>
+        <button type="button" class="modal-close" onclick="closeGasSyncModal()" aria-label="ปิด"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" style="font-size:0.9rem; line-height:1.6; color:#0f172a;">
+        <div style="padding:10px 14px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; margin-bottom:14px; color:#1e3a8a;">
+          <i class="fas fa-shield-alt"></i> โหมดอ่านอย่างเดียว (Zero-Touch GAS): ไม่แก้ไขโค้ดหรือข้อมูลใน GAS เดิม ซิงค์ข้อมูลเฉพาะทางเดียวเข้าสู่ฐานข้อมูลใหม่
+        </div>
+        <div id="gas-sync-status-list" style="display:grid; gap:10px; margin-bottom:16px;">กำลังโหลดสถานะ...</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; border-top:1px solid #e2e8f0; padding-top:14px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-run-gas-sync" class="bar-btn bar-btn-primary" onclick="runGasSheetsSync()">
+              <i class="fas fa-sync-alt"></i> ซิงค์จาก Google Sheets ทันที
+            </button>
+          </div>
+          <button type="button" class="bar-btn" onclick="closeGasSyncModal()">ปิด</button>
+        </div>
+        <div id="gas-sync-feedback" style="margin-top:12px; font-size:0.84rem;"></div>
       </div>
     </div>
   </div>
@@ -2123,6 +2151,8 @@
         if (stUser) stUser.textContent = displayLabel;
         document.getElementById("bar-user-role").textContent = user.roleGroup || (user.isGuest ? "นักเรียน / บุคคลทั่วไป" : "บุคลากร");
         document.getElementById("btn-admin-rbac").style.display = isSysAdmin ? "inline-flex" : "none";
+        var btnGasSync = document.getElementById("btn-admin-gas-sync");
+        if (btnGasSync) btnGasSync.style.display = isSysAdmin ? "inline-flex" : "none";
         document.getElementById("btn-logout-label").textContent = user.isGuest ? "เข้าสู่ระบบบุคลากร" : "ออกจากระบบ";
 
         if (menuRegistry) syncDynamicSidebarMenus(menuRegistry);
@@ -2309,6 +2339,80 @@
       window.closeRbacModal = function () {
         document.getElementById("rbac-modal").classList.remove("open");
       };
+
+      async function callGasSyncApi(payload) {
+        var tok = localStorage.getItem(TOKEN_KEY) || "";
+        var resp = await fetch(window.SitabutrAPI.SUPABASE_URL + "/functions/v1/gas-sync-api", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": window.SitabutrAPI.PUBLISHABLE_KEY,
+            "x-sitabutr-token": tok
+          },
+          body: JSON.stringify(payload || {})
+        });
+        return await resp.json();
+      }
+
+      async function loadGasSyncStatus() {
+        var box = document.getElementById("gas-sync-status-list");
+        var fb = document.getElementById("gas-sync-feedback");
+        if (fb) fb.textContent = "";
+        if (box) box.innerHTML = "กำลังโหลดสถานะการซิงค์...";
+        try {
+          var res = await callGasSyncApi({ action: "getSyncStatus" });
+          if (!res || !res.success) {
+            box.innerHTML = "<div style='color:#b91c1c;'>ไม่สามารถโหลดสถานะ: " + escapeHtml((res && res.error) || "Unknown") + "</div>";
+            return;
+          }
+          var labels = { schedule: "1. ระบบจัดตารางสอน", duty: "2. ระบบบันทึกเวรประจำวัน", nurse: "3. ระบบห้องพยาบาล", exam: "4. ระบบสอบ Online" };
+          var html = "";
+          ["schedule", "duty", "nurse", "exam"].forEach(function (k) {
+            var run = res.latestBySystem && res.latestBySystem[k];
+            var timeStr = run ? new Date(run.created_at).toLocaleString("th-TH") : "ยังไม่เคยซิงค์ผ่านท่อซิงค์";
+            var cntStr = run ? (run.rows_upserted + " รายการ (" + run.source_mode + ")") : "พร้อมรับข้อมูล";
+            html += "<div style='padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px;'>" +
+              "<div><div style='font-weight:700;color:#0f172a;'>" + labels[k] + "</div>" +
+              "<div style='font-size:0.8rem;color:#475569;'>ล่าสุด: " + escapeHtml(timeStr) + "</div></div>" +
+              "<span style='font-size:0.78rem;font-weight:700;padding:4px 10px;border-radius:999px;background:#dcfce7;color:#166534;'>" + escapeHtml(cntStr) + "</span></div>";
+          });
+          if (!res.hasGoogleServiceAccount && fb) {
+            fb.innerHTML = "<span style='color:#92400e;'>หมายเหตุ: หากต้องการกดซิงค์ตรงจากปุ่มนี้ ให้ตั้งค่า <code>GOOGLE_SA_JSON</code> (Read-Only) ใน Supabase Secrets หรือรัน <code>scripts/sync_gas_sheets.py --csv ...</code></span>";
+          }
+          box.innerHTML = html;
+        } catch (err) {
+          box.innerHTML = "<div style='color:#b91c1c;'>เกิดข้อผิดพลาด: " + escapeHtml(err.message) + "</div>";
+        }
+      }
+
+      window.openGasSyncModal = function () {
+        document.getElementById("gas-sync-modal").classList.add("open");
+        loadGasSyncStatus();
+      };
+      window.closeGasSyncModal = function () {
+        document.getElementById("gas-sync-modal").classList.remove("open");
+      };
+      window.runGasSheetsSync = async function () {
+        var btn = document.getElementById("btn-run-gas-sync");
+        var fb = document.getElementById("gas-sync-feedback");
+        if (btn) btn.disabled = true;
+        if (fb) fb.innerHTML = "<span style='color:#1d4ed8;'>กำลังดึงข้อมูลจาก Google Sheets...</span>";
+        try {
+          var res = await callGasSyncApi({ action: "syncFromSheets", systems: ["schedule", "duty", "nurse"] });
+          if (fb) {
+            fb.innerHTML = res.success
+              ? "<span style='color:#15803d;font-weight:700;'>" + escapeHtml(res.message) + "</span>"
+              : "<span style='color:#b45309;font-weight:600;'>" + escapeHtml(res.message || res.error) + "</span>";
+          }
+          await loadGasSyncStatus();
+        } catch (err) {
+          if (fb) fb.innerHTML = "<span style='color:#b91c1c;'>" + escapeHtml(err.message) + "</span>";
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+      var btnGasSyncEl = document.getElementById("btn-admin-gas-sync");
+      if (btnGasSyncEl) btnGasSyncEl.addEventListener("click", window.openGasSyncModal);
 
       window.switchRbacTab = function (tab) {
         document.getElementById("rbac-pane-group").style.display = tab === "group" ? "block" : "none";

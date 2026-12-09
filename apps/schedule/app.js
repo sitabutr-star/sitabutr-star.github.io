@@ -295,8 +295,8 @@
       row.style.cssText = 'display: flex; gap: 8px; align-items: center; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 6px; transition: border-color 0.2s;';
       row.innerHTML = `
         <i class="fa-solid fa-book" style="color: #64748b; font-size: 13px;"></i>
-        <input type="text" class="new-subject-code-input" list="coursesDatalist" value="${escapeHtml(codeVal || '')}" placeholder="รหัสวิชา (เช่น ว21101, 00123)" oninput="onNewSubjectRowCodeInput(this)" style="width: 150px; border: none; outline: none; font-size: 13px; font-family: 'Sarabun', sans-serif; border-right: 1px solid #e2e8f0; padding-right: 8px;">
-        <input type="text" class="new-subject-name-input" list="subjectNamesDatalist" value="${escapeHtml(nameVal || '')}" placeholder="ชื่อวิชา (เช่น วิทยาการคำนวณ 1) *" oninput="onNewSubjectRowNameInput(this)" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'Sarabun', sans-serif; padding-left: 8px;">
+        <input type="text" class="new-subject-code-input" list="coursesDatalist" value="${escapeHtml(codeVal || '')}" placeholder="รหัสวิชา (เช่น ว21101, 00123)" oninput="onNewSubjectRowCodeInput(this)" style="width: 150px; border: none; outline: none; font-size: 13px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; border-right: 1px solid #e2e8f0; padding-right: 8px;">
+        <input type="text" class="new-subject-name-input" list="subjectNamesDatalist" value="${escapeHtml(nameVal || '')}" placeholder="ชื่อวิชา (เช่น วิทยาการคำนวณ 1) *" oninput="onNewSubjectRowNameInput(this)" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; padding-left: 8px;">
         <button type="button" class="btn-remove-row" onclick="removeSubjectRow(this)" title="ลบวิชานี้">
           <i class="fa-solid fa-trash-can"></i>
         </button>
@@ -467,7 +467,7 @@
       row.className = 'smart-row-item teacher-row';
       row.innerHTML = `
         <i class="fa-solid fa-chalkboard-user" style="color: #64748b; font-size: 13px;"></i>
-        <input type="text" class="new-teacher-input" list="teachersDatalist" value="${escapeHtml(val || '')}" placeholder="พิมพ์ค้นหาด้วยชื่อ หรือ รหัสพนักงาน (เช่น SBS09, อังคณา)..." oninput="onTeacherInputChange(this)" onblur="onTeacherInputBlur(this)" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'Sarabun', sans-serif;">
+        <input type="text" class="new-teacher-input" list="teachersDatalist" value="${escapeHtml(val || '')}" placeholder="พิมพ์ค้นหาด้วยชื่อ หรือ รหัสพนักงาน (เช่น SBS09, อังคณา)..." oninput="onTeacherInputChange(this)" onblur="onTeacherInputBlur(this)" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
         <span class="teacher-workload-badge" style="display: none;">0 คาบ</span>
         <button type="button" class="btn-remove-row" onclick="removeTeacherRow(this)" title="ลบครูท่านนี้">
           <i class="fa-solid fa-trash-can"></i>
@@ -584,7 +584,7 @@
       row.className = 'smart-row-item room-row';
       row.innerHTML = `
         <i class="fa-solid fa-chalkboard" style="color: #64748b; font-size: 13px;"></i>
-        <input type="text" class="new-room-input" list="roomsDatalist" value="${escapeHtml(val || '')}" placeholder="เช่น ม.1/1 หรือเลือกจากรายการ..." oninput="onRoomInputChange()" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'Sarabun', sans-serif;">
+        <input type="text" class="new-room-input" list="roomsDatalist" value="${escapeHtml(val || '')}" placeholder="เช่น ม.1/1 หรือเลือกจากรายการ..." oninput="onRoomInputChange()" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
         <button type="button" class="btn-remove-row" onclick="removeRoomRow(this)" title="ลบห้องนี้">
           <i class="fa-solid fa-trash-can"></i>
         </button>
@@ -2094,8 +2094,8 @@
       row.style.cssText = 'display: flex; gap: 8px; align-items: center; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 6px; transition: border-color 0.2s;';
       row.innerHTML = `
         <i class="fa-solid fa-book" style="color: #64748b; font-size: 13px;"></i>
-        <input type="text" class="edit-subject-code-input" list="coursesDatalist" value="${escapeHtml(codeVal || '')}" placeholder="รหัสวิชา (เช่น ว21101, 00123)" oninput="onEditSubjectRowCodeInput(this)" style="width: 150px; border: none; outline: none; font-size: 13px; font-family: 'Sarabun', sans-serif; border-right: 1px solid #e2e8f0; padding-right: 8px;">
-        <input type="text" class="edit-subject-name-input" list="subjectNamesDatalist" value="${escapeHtml(nameVal || '')}" placeholder="ชื่อวิชา (เช่น วิทยาการคำนวณ 1) *" oninput="onEditSubjectRowNameInput(this)" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'Sarabun', sans-serif; padding-left: 8px;">
+        <input type="text" class="edit-subject-code-input" list="coursesDatalist" value="${escapeHtml(codeVal || '')}" placeholder="รหัสวิชา (เช่น ว21101, 00123)" oninput="onEditSubjectRowCodeInput(this)" style="width: 150px; border: none; outline: none; font-size: 13px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; border-right: 1px solid #e2e8f0; padding-right: 8px;">
+        <input type="text" class="edit-subject-name-input" list="subjectNamesDatalist" value="${escapeHtml(nameVal || '')}" placeholder="ชื่อวิชา (เช่น วิทยาการคำนวณ 1) *" oninput="onEditSubjectRowNameInput(this)" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; padding-left: 8px;">
         <button type="button" class="btn-remove-row" onclick="removeEditSubjectRow(this)" title="ลบวิชานี้">
           <i class="fa-solid fa-trash-can"></i>
         </button>
@@ -2185,7 +2185,7 @@
       row.className = 'smart-row-item edit-teacher-row';
       row.innerHTML = `
         <i class="fa-solid fa-chalkboard-user" style="color: #64748b; font-size: 13px;"></i>
-        <input type="text" class="edit-teacher-input" list="teachersDatalist" value="${escapeHtml(val || '')}" placeholder="พิมพ์ค้นหาด้วยชื่อ หรือ รหัสพนักงาน (เช่น SBS09, อังคณา)..." oninput="onEditTeacherInputChange(this)" onblur="onEditTeacherInputBlur(this)" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'Sarabun', sans-serif;">
+        <input type="text" class="edit-teacher-input" list="teachersDatalist" value="${escapeHtml(val || '')}" placeholder="พิมพ์ค้นหาด้วยชื่อ หรือ รหัสพนักงาน (เช่น SBS09, อังคณา)..." oninput="onEditTeacherInputChange(this)" onblur="onEditTeacherInputBlur(this)" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
         <span class="teacher-workload-badge edit-teacher-badge" style="display: none;">0 คาบ</span>
         <button type="button" class="btn-remove-row" onclick="removeEditTeacherRow(this)" title="ลบครูท่านนี้">
           <i class="fa-solid fa-trash-can"></i>
@@ -2295,7 +2295,7 @@
       row.className = 'smart-row-item edit-room-row';
       row.innerHTML = `
         <i class="fa-solid fa-chalkboard" style="color: #64748b; font-size: 13px;"></i>
-        <input type="text" class="edit-room-input" list="roomsDatalist" value="${escapeHtml(val || '')}" placeholder="เช่น ม.1/1 หรือเลือกจากรายการ..." oninput="onEditRoomInputChange()" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'Sarabun', sans-serif;">
+        <input type="text" class="edit-room-input" list="roomsDatalist" value="${escapeHtml(val || '')}" placeholder="เช่น ม.1/1 หรือเลือกจากรายการ..." oninput="onEditRoomInputChange()" style="flex: 1; border: none; outline: none; font-size: 13px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
         <button type="button" class="btn-remove-row" onclick="removeEditRoomRow(this)" title="ลบห้องนี้">
           <i class="fa-solid fa-trash-can"></i>
         </button>
