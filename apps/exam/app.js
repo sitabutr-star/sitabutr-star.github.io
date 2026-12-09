@@ -778,7 +778,7 @@ function toggleTFMultiMode(switchEl) {
 // ==========================================
 // 1. ระบบ LOGIN และแดชบอร์ดหลัก
 // ==========================================
-window.onload = function() {
+function bootExamApp() {
   const roleSelect = document.getElementById('role');
   if(roleSelect) {
     roleSelect.addEventListener('change', toggleLoginMode);
@@ -811,7 +811,12 @@ window.onload = function() {
   }
 
   toggleLoginMode();
-};
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootExamApp);
+} else {
+  bootExamApp();
+}
 
 function setLoginRole(role, btn) {
   var roleSelect = document.getElementById('role');
