@@ -98,8 +98,8 @@
         </div>
         <div class="grid-3">
             <div><label>สถานที่เกิด โรงพยาบาล:</label><input type="text" name="birth_hospital"></div>
-            <div><label>อำเภอ/เขต:</label><input type="text" name="birth_district"></div>
-            <div><label>จังหวัด:</label><input type="text" name="birth_province"></div>
+            <div><label>จังหวัด:</label><select name="birth_province"></select></div>
+            <div><label>อำเภอ/เขต:</label><select name="birth_district"></select></div>
         </div>
 
         <h4 class="section-title"><i class="fa-solid fa-house-chimney" style="margin-right:8px;"></i> ที่อยู่ตามทะเบียนบ้าน (Permanent Address)</h4>
@@ -111,11 +111,11 @@
         <div class="grid-3">
             <div><label>ซอย/ตรอก:</label><input type="text" name="p_soi"></div>
             <div><label>ถนน:</label><input type="text" name="p_road"></div>
-            <div><label>แขวง/ตำบล:</label><input type="text" name="p_subdistrict"></div>
+            <div><label>จังหวัด:</label><select name="p_province"></select></div>
         </div>
         <div class="grid-4">
-            <div><label>เขต/อำเภอ:</label><input type="text" name="p_district"></div>
-            <div><label>จังหวัด:</label><input type="text" name="p_province"></div>
+            <div><label>เขต/อำเภอ:</label><select name="p_district"></select></div>
+            <div><label>แขวง/ตำบล:</label><select name="p_subdistrict"></select></div>
             <div><label>รหัสไปรษณีย์:</label><input type="text" name="p_zip" inputmode="numeric" maxlength="5"></div>
             <div><label>โทรศัพท์ที่บ้าน/มือถือ:</label><input type="text" name="p_phone" inputmode="numeric"></div>
         </div>
@@ -134,11 +134,11 @@
         <div class="grid-3">
             <div><label>ซอย/ตรอก:</label><input type="text" name="c_soi" id="c_soi"></div>
             <div><label>ถนน:</label><input type="text" name="c_road" id="c_road"></div>
-            <div><label>แขวง/ตำบล:</label><input type="text" name="c_subdistrict" id="c_subdistrict"></div>
+            <div><label>จังหวัด:</label><select name="c_province" id="c_province"></select></div>
         </div>
         <div class="grid-4">
-            <div><label>เขต/อำเภอ:</label><input type="text" name="c_district" id="c_district"></div>
-            <div><label>จังหวัด:</label><input type="text" name="c_province" id="c_province"></div>
+            <div><label>เขต/อำเภอ:</label><select name="c_district" id="c_district"></select></div>
+            <div><label>แขวง/ตำบล:</label><select name="c_subdistrict" id="c_subdistrict"></select></div>
             <div><label>รหัสไปรษณีย์:</label><input type="text" name="c_zip" id="c_zip" inputmode="numeric" maxlength="5"></div>
             <div><label>โทรศัพท์ที่สะดวกติดต่อ:</label><input type="text" name="c_phone" id="c_phone" inputmode="numeric"></div>
         </div>
@@ -159,8 +159,8 @@
                 <div><label>จากโรงเรียนเดิมชื่อ:</label><input type="text" name="old_school" placeholder="ระบุชื่อสถาบันการศึกษาเดิม"></div>
             </div>
             <div class="grid-2">
-                <div><label>อำเภอ/เขต:</label><input type="text" name="old_district"></div>
-                <div><label>จังหวัด:</label><input type="text" name="old_province"></div>
+                <div><label>จังหวัด:</label><select name="old_province"></select></div>
+                <div><label>อำเภอ/เขต:</label><select name="old_district"></select></div>
             </div>
             <div>
                 <label>สาเหตุประสงค์ย้าย / ลาออกเพราะ:</label>
@@ -194,10 +194,10 @@
         <div class="grid-4">
             <div><label>ซอย/ตรอก:</label><input type="text" name="f_soi"></div>
             <div><label>ถนน:</label><input type="text" name="f_road"></div>
-            <div><label>แขวง/ตำบล:</label><input type="text" name="f_sub"></div>
-            <div><label>เขต/อำเภอ:</label><input type="text" name="f_dist"></div>
-            <div><label>จังหวัด:</label><input type="text" name="f_prov"></div>
-            <div><label>รหัสไปรษณีย์:</label><input type="text" name="f_zip"></div>
+            <div><label>จังหวัด:</label><select name="f_prov"></select></div>
+            <div><label>เขต/อำเภอ:</label><select name="f_dist"></select></div>
+            <div><label>แขวง/ตำบล:</label><select name="f_sub"></select></div>
+            <div><label>รหัสไปรษณีย์:</label><input type="text" name="f_zip" inputmode="numeric" maxlength="5"></div>
         </div>
 
         <div class="sub-title">ข้อมูลผู้ให้กำเนิด (มารดา)</div>
@@ -224,10 +224,10 @@
         <div class="grid-4">
             <div><label>ซอย/ตรอก:</label><input type="text" name="m_soi"></div>
             <div><label>ถนน:</label><input type="text" name="m_road"></div>
-            <div><label>แขวง/ตำบล:</label><input type="text" name="m_sub"></div>
-            <div><label>เขต/อำเภอ:</label><input type="text" name="m_dist"></div>
-            <div><label>จังหวัด:</label><input type="text" name="m_prov"></div>
-            <div><label>รหัสไปรษณีย์:</label><input type="text" name="m_zip"></div>
+            <div><label>จังหวัด:</label><select name="m_prov"></select></div>
+            <div><label>เขต/อำเภอ:</label><select name="m_dist"></select></div>
+            <div><label>แขวง/ตำบล:</label><select name="m_sub"></select></div>
+            <div><label>รหัสไปรษณีย์:</label><input type="text" name="m_zip" inputmode="numeric" maxlength="5"></div>
         </div>
 
         <div class="sub-title">ข้อมูลผู้ปกครองที่มิใช่บิดา/มารดา (กรณีไม่ได้อยู่กับบิดามารดา)</div>
@@ -544,9 +544,21 @@
 <!-- Translation and data population JS -->
   <script src="../../shared/sb-client.js"></script>
   <script src="../../shared/form-gate.js"></script>
+  <script src="../../shared/thai-address.js"></script>
   <script src="./api.js"></script>
   <script src="./early.js"></script>
   <script src="./app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.SitabutrThaiAddress) return;
+      window.SitabutrThaiAddress.bind({ key: "adm_birth", provinceEl: '[name="birth_province"]', districtEl: '[name="birth_district"]' });
+      window.SitabutrThaiAddress.bind({ key: "adm_perm", provinceEl: '[name="p_province"]', districtEl: '[name="p_district"]', subdistrictEl: '[name="p_subdistrict"]', zipEl: '[name="p_zip"]' });
+      window.SitabutrThaiAddress.bind({ key: "adm_curr", provinceEl: '#c_province', districtEl: '#c_district', subdistrictEl: '#c_subdistrict', zipEl: '#c_zip' });
+      window.SitabutrThaiAddress.bind({ key: "adm_old", provinceEl: '[name="old_province"]', districtEl: '[name="old_district"]' });
+      window.SitabutrThaiAddress.bind({ key: "adm_father", provinceEl: '[name="f_prov"]', districtEl: '[name="f_dist"]', subdistrictEl: '[name="f_sub"]', zipEl: '[name="f_zip"]' });
+      window.SitabutrThaiAddress.bind({ key: "adm_mother", provinceEl: '[name="m_prov"]', districtEl: '[name="m_dist"]', subdistrictEl: '[name="m_sub"]', zipEl: '[name="m_zip"]' });
+    });
+  </script>
 
 <!-- SITA Notification DOM Elements -->
 <div class="sita-toast-container" id="sitaToastContainer" aria-live="polite"></div>

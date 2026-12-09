@@ -566,6 +566,22 @@ const STB_APP = {
       this.checkSavedSession();
       this.loadDashboard();
       this.initThaiDatePickers();
+      if (window.SitabutrThaiAddress) {
+        window.SitabutrThaiAddress.bind({
+          key: 'hr-apply',
+          provinceEl: 'stb-app-addr-province',
+          districtEl: 'stb-app-addr-district',
+          subdistrictEl: 'stb-app-addr-subdistrict',
+          zipEl: 'stb-app-addr-postcode'
+        });
+        window.SitabutrThaiAddress.bind({
+          key: 'hr-edit',
+          provinceEl: 'stb-form-addr-province',
+          districtEl: 'stb-form-addr-district',
+          subdistrictEl: 'stb-form-addr-subdistrict',
+          zipEl: 'stb-form-addr-postcode'
+        });
+      }
 
       // Portal SSO & Guest Public Mode Routing
       const ssoMode = window.SitabutrSSO ? window.SitabutrSSO.getMode() : '';
@@ -1811,11 +1827,21 @@ const STB_APP = {
         nameHighlight = '<span class="text-amber-900 font-bold bg-amber-100/80 px-2 py-0.5 rounded-lg border border-amber-200 inline-block shadow-2xs">' + safeName + '</span>';
       }
 
+      const hoverItems = escapeHtml(JSON.stringify([
+        'รหัสประจำตัว: ' + (s.staffId || '-'),
+        'ตำแหน่ง: ' + (s.position || '-'),
+        'กลุ่มงาน/ฝ่าย: ' + (s.department || '-'),
+        'เบอร์โทร: ' + (s.phone || '-'),
+        'อีเมล: ' + (s.email || '-'),
+        'ใบประกอบวิชาชีพ: ' + (s.licenseNo || '-') + (s.licenseExpireDate ? ' (หมดอายุ ' + s.licenseExpireDate + ')' : ''),
+        'สถานะ: ' + (s.status || 'ปฏิบัติงาน')
+      ]));
+
       return '<tr class="' + rowHighlightClass + '">' +
         '<td class="py-3.5 px-4 font-mono font-bold text-sky-800" data-label="รหัสพนักงาน">' +
           '<span class="px-2 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-900">' + safeId + '</span>' +
         '</td>' +
-        '<td class="py-3.5 px-4 font-bold text-slate-900" data-label="ชื่อ - นามสกุล">' +
+        '<td class="py-3.5 px-4 font-bold text-slate-900" data-label="ชื่อ - นามสกุล" data-hover-title="' + safeName + '" data-hover-items="' + hoverItems + '" style="cursor:help;">' +
           '<div>' + nameHighlight + '</div>' +
         '</td>' +
         '<td class="py-3.5 px-4 text-slate-600 font-medium" data-label="ตำแหน่ง">' + safePos + '</td>' +
@@ -2532,10 +2558,19 @@ const STB_APP = {
     document.getElementById('stb-form-addr-soi').value = d.soi || '';
     document.getElementById('stb-form-addr-building').value = d.building || '';
     document.getElementById('stb-form-addr-road').value = d.road || '';
-    document.getElementById('stb-form-addr-subdistrict').value = d.subdistrict || '';
-    document.getElementById('stb-form-addr-district').value = d.district || '';
-    document.getElementById('stb-form-addr-province').value = d.province || '';
-    document.getElementById('stb-form-addr-postcode').value = d.postcode || '';
+    if (window.SitabutrThaiAddress) {
+      window.SitabutrThaiAddress.setValues('hr-edit', {
+        province: d.province || '',
+        district: d.district || '',
+        subdistrict: d.subdistrict || '',
+        zip: d.postcode || ''
+      });
+    } else {
+      document.getElementById('stb-form-addr-subdistrict').value = d.subdistrict || '';
+      document.getElementById('stb-form-addr-district').value = d.district || '';
+      document.getElementById('stb-form-addr-province').value = d.province || '';
+      document.getElementById('stb-form-addr-postcode').value = d.postcode || '';
+    }
     document.getElementById('stb-form-education').value = staff.education || '';
     document.getElementById('stb-form-license-no').value = staff.licenseNo || '';
     document.getElementById('stb-form-sso-no').value = staff.ssoNo || '';

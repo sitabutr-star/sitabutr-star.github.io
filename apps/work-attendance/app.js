@@ -1168,72 +1168,115 @@
       filterFaceStudentList();
     }
 
+    function stopAllAttendanceStreams() {
+      try {
+        if (window._inlineKioskLoopTimer) {
+          clearInterval(window._inlineKioskLoopTimer);
+          window._inlineKioskLoopTimer = null;
+        }
+        window._inlineKioskActive = false;
+        [currentStream, faceRegStream].forEach(s => {
+          if (s && typeof s.getTracks === 'function') {
+            s.getTracks().forEach(t => t.stop());
+          }
+        });
+        currentStream = null;
+        faceRegStream = null;
+        document.querySelectorAll('video').forEach(v => {
+          try {
+            if (v.srcObject && typeof v.srcObject.getTracks === 'function') {
+              v.srcObject.getTracks().forEach(t => t.stop());
+              v.srcObject = null;
+            }
+          } catch (_e) {}
+        });
+      } catch (_e) {}
+    }
+
+    async function populateCameraSelects() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cams = devices.filter(d => d.kind === 'videoinput');
+        ['kioskCameraSelect', 'faceRegCameraSelect'].forEach(selId => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          const prev = sel.value;
+          if (!cams.length) {
+            sel.innerHTML = '<option value="">ไม่พบอุปกรณ์กล้องในเครื่องนี้</option>';
+            return;
+          }
+          sel.innerHTML = cams.map((c, idx) => {
+            const label = c.label || ('กล้องตัวที่ ' + (idx + 1));
+            return '<option value="' + String(c.deviceId || '').replace(/"/g, '&quot;') + '">' + label + '</option>';
+          }).join('');
+          if (prev && cams.some(c => c.deviceId === prev)) sel.value = prev;
+        });
+      } catch (_e) {}
+    }
+
+    function describeCameraError(err) {
+      const name = err && err.name ? err.name : '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        return 'เบราว์เซอร์ปฏิเสธสิทธิ์กล้อง — กดไอคอนรูปแม่กุญแจ/กล้องข้างแถบ URL เพื่อ "อนุญาต (Allow)" แล้วลองอีกครั้ง';
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return 'ไม่พบกล้องในอุปกรณ์นี้ — กรุณาเสียบ USB Webcam หรือใช้ปุ่ม "ถ่ายภาพจากมือถือ"';
+      }
+      if (name === 'NotReadableError' || name === 'TrackStartError') {
+        return 'กล้องกำลังถูกโปรแกรมอื่นใช้งานอยู่ (เช่น Zoom/Line/แท็บอื่น) — กรุณาปิดโปรแกรมอื่นแล้วกดเปิดกล้องใหม่';
+      }
+      return 'ไม่สามารถเปิดกล้องได้ (' + (err && err.message ? err.message : name || 'Unknown') + ')';
+    }
+
     async function startFaceRegCamera() {
       const video = document.getElementById('faceRegVideo');
       const status = document.getElementById('faceDetectStatus');
-      
-      if (status) {
-        status.style.color = '#38bdf8';
-        status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังเปิดสัญญาณกล้อง...';
+      const camSel = document.getElementById('faceRegCameraSelect');
+      const chosenId = camSel ? camSel.value : '';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (status) {
+          status.style.color = '#f59e0b';
+          status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> เบราว์เซอร์ไม่รองรับการเปิดกล้องสด — กรุณากด "ถ่ายรูป/อัปโหลดภาพ"';
+        }
+        return;
       }
 
-      if (faceRegStream) {
-        try {
-          faceRegStream.getTracks().forEach(t => t.stop());
-        } catch(e) {}
-        faceRegStream = null;
-      }
-      // Pause background kiosk webcam before opening primary registration camera to avoid Camera Busy errors
-      try {
-        const bgCam = document.getElementById('backgroundKioskWebcam');
-        if (bgCam && bgCam.srcObject && typeof bgCam.srcObject.getTracks === 'function') {
-          bgCam.srcObject.getTracks().forEach(t => t.stop());
-          bgCam.srcObject = null;
-        }
-      } catch (_e) {}
+      stopAllAttendanceStreams();
 
       if (!window._workAttCamUnloadBound) {
         window._workAttCamUnloadBound = true;
-        const releaseAllCam = () => {
-          document.querySelectorAll('video').forEach(v => {
-            try {
-              if (v.srcObject && typeof v.srcObject.getTracks === 'function') {
-                v.srcObject.getTracks().forEach(t => t.stop());
-                v.srcObject = null;
-              }
-            } catch (_e) {}
-          });
-        };
-        window.addEventListener('pagehide', releaseAllCam);
-        window.addEventListener('beforeunload', releaseAllCam);
+        window.addEventListener('pagehide', stopAllAttendanceStreams);
+        window.addEventListener('beforeunload', stopAllAttendanceStreams);
       }
 
       let stream = null;
+      const tiers = [];
+      if (chosenId) tiers.push({ video: { deviceId: { exact: chosenId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      tiers.push({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      tiers.push({ video: true, audio: false });
 
-      // Tier 1: Ideal 1280x720
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-      } catch (err1) {
-        // Tier 2: Standard video true
+      let lastErr = null;
+      for (const constraints of tiers) {
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        } catch (err2) {
-          console.log('Iframe camera stream blocked or unavailable:', err2.message);
-          if (status) {
-            status.style.color = '#f59e0b';
-            status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ไม่สามารถเปิดกล้องในหน้านี้ได้ (ถูกบล็อกสิทธิ์หรือไม่พบกล้อง) — กำลังเปิดหน้าต่างแยก หรือกด "ถ่ายรูป/อัปโหลดภาพ" ด้านล่างได้ทันที';
-          }
-          const faceFileBtn = document.querySelector('button[onclick*="faceFileInput"]');
-          if (faceFileBtn) faceFileBtn.focus();
-          openStandaloneFaceRegWindow();
-          return;
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          break;
+        } catch (err) {
+          lastErr = err;
         }
       }
 
+      if (!stream) {
+        if (status) {
+          status.style.color = '#f59e0b';
+          status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + describeCameraError(lastErr);
+        }
+        return;
+      }
+
       faceRegStream = stream;
+      populateCameraSelects();
       if (video) {
         video.srcObject = stream;
         video.style.display = 'block';
@@ -2489,34 +2532,121 @@
       alert('ล้างแคชทดสอบสำเร็จ! ท่านสามารถทดสอบสแกนคนเดิมซ้ำได้ทันทีครับ');
     }
 
-    function openStandaloneCameraWindow() {
-      //  ถ้าแคชยังว่าง ให้ดึงข้อมูลใบหน้าก่อน แล้วค่อยเปิดกล้อง
-      if (!registeredFacesCache || registeredFacesCache.length === 0) {
-        if (typeof google !== 'undefined' && google.script) {
-          const loadingToast = document.getElementById('attendanceDynamicIsland');
-          // แสดงข้อความรอโหลด
-          const statusEl = document.getElementById('islandName');
-          const island = document.getElementById('attendanceDynamicIsland');
-          if (island && statusEl) {
-            statusEl.textContent = 'กำลังโหลดข้อมูลใบหน้า รอสักครู่...';
-            island.classList.add('show');
-          }
-          google.script.run
-            .withSuccessHandler(function(data) {
-              registeredFacesCache = data || [];
-              if (island) island.classList.remove('show');
-              // เปิดหน้าต่างกล้องหลังจากโหลดเสร็จแล้ว
-              _doOpenKiosk();
-            })
-            .withFailureHandler(function() {
-              if (island) island.classList.remove('show');
-              _doOpenKiosk(); // เปิดไปก่อนแม้จะยังไม่มีข้อมูล
-            })
-            .getRegisteredFaceVectors();
-          return; // รอ callback ก่อน
+    async function startInlineKioskCamera(deviceId) {
+      const video = document.getElementById('inlineKioskVideo');
+      const placeholder = document.getElementById('inlineKioskPlaceholder');
+      const statusEl = document.getElementById('inlineKioskStatus');
+      const toggleBtn = document.getElementById('btnToggleInlineCam');
+      const camSel = document.getElementById('kioskCameraSelect');
+      const chosenId = deviceId || (camSel ? camSel.value : '');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (statusEl) {
+          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i> เบราว์เซอร์ไม่รองรับการเปิดกล้องสด — ใช้ปุ่ม "ถ่ายภาพจากมือถือ" แทนได้ทันที';
+        }
+        return false;
+      }
+
+      stopAllAttendanceStreams();
+
+      if (!window._workAttCamUnloadBound) {
+        window._workAttCamUnloadBound = true;
+        window.addEventListener('pagehide', stopAllAttendanceStreams);
+        window.addEventListener('beforeunload', stopAllAttendanceStreams);
+      }
+
+      const tiers = [];
+      if (chosenId) tiers.push({ video: { deviceId: { exact: chosenId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      tiers.push({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      tiers.push({ video: true, audio: false });
+
+      let stream = null;
+      let lastErr = null;
+      for (const constraints of tiers) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          break;
+        } catch (err) {
+          lastErr = err;
         }
       }
-      _doOpenKiosk();
+
+      if (!stream) {
+        if (statusEl) {
+          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i> ' + describeCameraError(lastErr);
+        }
+        return false;
+      }
+
+      currentStream = stream;
+      window._inlineKioskActive = true;
+      populateCameraSelects();
+      if (video) {
+        video.srcObject = stream;
+        video.style.display = 'block';
+        await video.play().catch(() => {});
+      }
+      if (placeholder) placeholder.style.display = 'none';
+      if (toggleBtn) {
+        toggleBtn.style.background = '#ef4444';
+        toggleBtn.style.color = '#ffffff';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-video-slash"></i> <span>ปิดกล้อง</span>';
+      }
+      if (statusEl) {
+        statusEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> กล้องเชื่อมต่อสำเร็จ! กำลังสแกนใบหน้าแบบเรียลไทม์ (Inline HTTPS)';
+      }
+
+      if (typeof google !== 'undefined' && google.script && (!registeredFacesCache || !registeredFacesCache.length)) {
+        google.script.run.withSuccessHandler(d => { registeredFacesCache = d || []; }).getRegisteredFaceVectors();
+      }
+      return true;
+    }
+
+    function stopInlineKioskCamera() {
+      stopAllAttendanceStreams();
+      const video = document.getElementById('inlineKioskVideo');
+      const placeholder = document.getElementById('inlineKioskPlaceholder');
+      const statusEl = document.getElementById('inlineKioskStatus');
+      const toggleBtn = document.getElementById('btnToggleInlineCam');
+      if (video) video.style.display = 'none';
+      if (placeholder) placeholder.style.display = 'block';
+      if (toggleBtn) {
+        toggleBtn.style.background = '#10b981';
+        toggleBtn.style.color = '#0f172a';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-video"></i> <span>เปิดกล้องสแกนใบหน้า</span>';
+      }
+      if (statusEl) {
+        statusEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color:#38bdf8;"></i> ปิดกล้องเรียบร้อยแล้ว';
+      }
+    }
+
+    function toggleInlineKioskCamera() {
+      if (window._inlineKioskActive) {
+        stopInlineKioskCamera();
+      } else {
+        startInlineKioskCamera();
+      }
+    }
+
+    function toggleInlineKioskFullscreen() {
+      const stage = document.getElementById('inlineKioskStage');
+      if (!stage) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (stage.requestFullscreen) {
+        stage.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function openRealHttpsKioskWindow() {
+      const url = window.location.pathname + '?kiosk=1&role=teacher';
+      window.open(url, 'SitabutrKioskWindow', 'width=1280,height=800,resizable=yes');
+    }
+
+    function openStandaloneCameraWindow() {
+      startInlineKioskCamera().then((ok) => {
+        if (ok) toggleInlineKioskFullscreen();
+      });
     }
 
     function _doOpenKiosk() {
@@ -3460,6 +3590,11 @@
           switchTab(view, menuEl);
         }
         window.addEventListener('DOMContentLoaded', function() {
+          populateCameraSelects();
+          const sp = new URLSearchParams(window.location.search || '');
+          if (sp.get('kiosk') === '1') {
+            setTimeout(() => startInlineKioskCamera(), 200);
+          }
           const initialView = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
           if (initialView || (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode())) {
             navigateWorkAttendanceView(initialView || 'scope-kiosk');

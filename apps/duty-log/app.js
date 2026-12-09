@@ -2973,12 +2973,21 @@
           const fullSrc = dId ? ('https://drive.google.com/file/d/' + dId + '/view?usp=sharing') : rawPhoto;
           photoCellHtml = `<a href="${escapeHtml(fullSrc)}" target="_blank" rel="noopener noreferrer" title="ดูภาพถ่ายขนาดเต็ม"><img src="${escapeHtml(thumbSrc)}" alt="ภาพเข้าเวร" referrerpolicy="no-referrer" style="width:48px;height:36px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;vertical-align:middle;"></a>`;
         }
+        const dutyHoverItems = escapeHtml(JSON.stringify([
+          'วันที่: ' + (item.dutyDate || '-'),
+          'จุด/รอบเวร: ' + (item.dutyShift || '-'),
+          'ผู้บันทึก: ' + (item.staffName || '-') + ' (' + (item.staffId || '-') + ')',
+          'ฝ่าย: ' + (item.department || '-'),
+          'เวลาบันทึก: ' + (item.checkInTime || '-'),
+          'สถานะ: ' + (item.status || 'บันทึกแล้ว'),
+          'หมายเหตุ: ' + (item.notes || item.remark || '-')
+        ]));
         html += `
           <tr>
             <td data-label="วันที่">${escapeHtml(item.dutyDate)}</td>
             <td data-label="รอบเวร">${escapeHtml(item.dutyShift)}</td>
             <td data-label="รหัสบุคลากร"><span class="duty-badge-id">${escapeHtml(item.staffId)}</span></td>
-            <td data-label="ชื่อ - นามสกุล" style="font-weight: 600;">
+            <td data-label="ชื่อ - นามสกุล" style="font-weight: 600; cursor: help;" data-hover-title="${escapeHtml(item.staffName || item.staffId)}" data-hover-items="${dutyHoverItems}">
               ${escapeHtml(item.staffName)}
             </td>
             <td data-label="ฝ่าย">${escapeHtml(item.department)}</td>

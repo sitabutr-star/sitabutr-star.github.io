@@ -147,13 +147,22 @@
 
     list.forEach((row) => {
       const idx = currentData.indexOf(row);
-      const safeName = `${row.title || ''}${row.fname || ''} ${row.lname || ''}`.replace(/'/g, "\\'");
+      const fullStudentName = `${row.title || ''}${row.fname || ''} ${row.lname || ''}`.trim();
+      const safeName = fullStudentName.replace(/'/g, "\\'");
+      const escAttr = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const hoverItems = escAttr(JSON.stringify([
+        'เลขที่: ' + (row.no || '-'),
+        'รหัสนักเรียน: ' + (row.id || '-'),
+        'ห้องเรียน: ' + (row.room || room || '-'),
+        'เบอร์โทร/ผู้ปกครอง: ' + (row.phone || row.parentPhone || '-'),
+        'สถานะ: ' + (row.status || 'กำลังศึกษา')
+      ]));
       html += `<tr id="row-${row.id}">
         <td style="text-align:center;">
           <input type="checkbox" id="chk-${row.id}" onchange="onCheck('${row.id}', this.checked)">
         </td>
         <td style="text-align:center;font-weight:700;">${row.no}</td>
-        <td style="text-align:center;font-family:monospace;font-weight:600;">${row.id}</td>
+        <td style="text-align:center;font-family:monospace;font-weight:600;cursor:help;" data-hover-title="${escAttr(fullStudentName || row.id)}" data-hover-items="${hoverItems}">${row.id}</td>
         <td><input type="text" id="title_${idx}" value="${row.title}"></td>
         <td><input type="text" id="fname_${idx}" value="${row.fname}"></td>
         <td><input type="text" id="lname_${idx}" value="${row.lname}"></td>

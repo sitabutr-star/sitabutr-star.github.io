@@ -2268,9 +2268,18 @@ function renderAllTasksTable(tasks, pagination) {
       '</button>';
     }
 
+    var assigneeArr = Array.isArray(t.assigneeNames) ? t.assigneeNames : String(t.assigneeNames || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+    var taskHoverItems = escapeHtml(JSON.stringify([
+      'รหัสงาน: ' + (t.taskId || '-'),
+      'ผู้มอบหมาย: ' + (t.assignedBy || '-'),
+      'กำหนดส่ง: ' + (t.dueDate || '-'),
+      'ความคืบหน้า: ' + prog + '%',
+      'ผู้รับมอบหมาย (' + assigneeArr.length + '):'
+    ].concat(assigneeArr.slice(0, 40))));
+
     html += '<tr>' +
       '<td><strong>' + safeId + '</strong></td>' +
-      '<td>' +
+      '<td data-hover-title="' + escapeHtml(t.title || safeId) + '" data-hover-items="' + taskHoverItems + '" style="cursor:help;">' +
         '<div style="font-weight: 700; color: #1E3A8A;">' + escapeHtml(t.title) + '</div>' +
         '<small style="color: #64748B;"><i class="fa-solid fa-tag"></i> ' + escapeHtml(t.category) + ' | <span class="badge badge-priority-' + escapeHtml(t.priority) + '">' + escapeHtml(t.priority) + '</span></small>' +
       '</td>' +
@@ -4839,9 +4848,18 @@ function renderAssignerTasksTable(tasks) {
     var safeId = escapeHtml(t.taskId);
     var prog = Number(t.progress) || 0;
 
+    var assigneeArr = Array.isArray(t.assigneeNames) ? t.assigneeNames : String(t.assigneeNames || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+    var taskHoverItems = escapeHtml(JSON.stringify([
+      'รหัสงาน: ' + (t.taskId || '-'),
+      'ผู้มอบหมาย: ' + (t.assignedBy || '-'),
+      'กำหนดส่ง: ' + (t.dueDate || '-'),
+      'ความคืบหน้า: ' + prog + '%',
+      'ผู้รับมอบหมาย (' + assigneeArr.length + '):'
+    ].concat(assigneeArr.slice(0, 40))));
+
     html += '<tr>' +
       '<td><strong>' + safeId + '</strong></td>' +
-      '<td>' +
+      '<td data-hover-title="' + escapeHtml(t.title || safeId) + '" data-hover-items="' + taskHoverItems + '" style="cursor:help;">' +
         '<div style="font-weight: 700; color: #1E3A8A;">' + escapeHtml(t.title) + '</div>' +
         '<small style="color: #64748B;"><i class="fa-solid fa-tag"></i> ' + escapeHtml(t.category) + ' | <span class="badge badge-priority-' + escapeHtml(t.priority) + '">' + escapeHtml(t.priority) + '</span></small>' +
       '</td>' +

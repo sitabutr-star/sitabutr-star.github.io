@@ -217,13 +217,22 @@
             document.getElementById('c_village').value = document.getElementsByName('p_village')[0].value;
             document.getElementById('c_soi').value = document.getElementsByName('p_soi')[0].value;
             document.getElementById('c_road').value = document.getElementsByName('p_road')[0].value;
-            document.getElementById('c_subdistrict').value = document.getElementsByName('p_subdistrict')[0].value;
-            document.getElementById('c_district').value = document.getElementsByName('p_district')[0].value;
-            document.getElementById('c_province').value = document.getElementsByName('p_province')[0].value;
-            document.getElementById('c_zip').value = document.getElementsByName('p_zip')[0].value;
             document.getElementById('c_phone').value = document.getElementsByName('p_phone')[0].value;
+            var pv = document.getElementsByName('p_province')[0].value;
+            var dv = document.getElementsByName('p_district')[0].value;
+            var sv = document.getElementsByName('p_subdistrict')[0].value;
+            var zv = document.getElementsByName('p_zip')[0].value;
+            if (window.SitabutrThaiAddress) {
+                window.SitabutrThaiAddress.setValues('adm_curr', { province: pv, district: dv, subdistrict: sv, zip: zv });
+            } else {
+                document.getElementById('c_province').value = pv;
+                document.getElementById('c_district').value = dv;
+                document.getElementById('c_subdistrict').value = sv;
+                document.getElementById('c_zip').value = zv;
+            }
         } else {
-            ['c_house','c_moo','c_village','c_soi','c_road','c_subdistrict','c_district','c_province','c_zip','c_phone'].forEach(id => document.getElementById(id).value = "");
+            ['c_house','c_moo','c_village','c_soi','c_road','c_zip','c_phone'].forEach(id => document.getElementById(id).value = "");
+            if (window.SitabutrThaiAddress) window.SitabutrThaiAddress.setValues('adm_curr', {});
         }
     }
     
@@ -234,12 +243,21 @@
             document.getElementsByName('f_village')[0].value = document.getElementsByName('p_village')[0].value;
             document.getElementsByName('f_soi')[0].value = document.getElementsByName('p_soi')[0].value;
             document.getElementsByName('f_road')[0].value = document.getElementsByName('p_road')[0].value;
-            document.getElementsByName('f_sub')[0].value = document.getElementsByName('p_subdistrict')[0].value;
-            document.getElementsByName('f_dist')[0].value = document.getElementsByName('p_district')[0].value;
-            document.getElementsByName('f_prov')[0].value = document.getElementsByName('p_province')[0].value;
-            document.getElementsByName('f_zip')[0].value = document.getElementsByName('p_zip')[0].value;
+            var pv = document.getElementsByName('p_province')[0].value;
+            var dv = document.getElementsByName('p_district')[0].value;
+            var sv = document.getElementsByName('p_subdistrict')[0].value;
+            var zv = document.getElementsByName('p_zip')[0].value;
+            if (window.SitabutrThaiAddress) {
+                window.SitabutrThaiAddress.setValues('adm_father', { province: pv, district: dv, subdistrict: sv, zip: zv });
+            } else {
+                document.getElementsByName('f_prov')[0].value = pv;
+                document.getElementsByName('f_dist')[0].value = dv;
+                document.getElementsByName('f_sub')[0].value = sv;
+                document.getElementsByName('f_zip')[0].value = zv;
+            }
         } else {
-            ['f_house','f_moo','f_village','f_soi','f_road','f_sub','f_dist','f_prov','f_zip'].forEach(name => document.getElementsByName(name)[0].value = "");
+            ['f_house','f_moo','f_village','f_soi','f_road','f_zip'].forEach(name => document.getElementsByName(name)[0].value = "");
+            if (window.SitabutrThaiAddress) window.SitabutrThaiAddress.setValues('adm_father', {});
         }
     }
     
@@ -250,12 +268,21 @@
             document.getElementsByName('m_village')[0].value = document.getElementsByName('p_village')[0].value;
             document.getElementsByName('m_soi')[0].value = document.getElementsByName('p_soi')[0].value;
             document.getElementsByName('m_road')[0].value = document.getElementsByName('p_road')[0].value;
-            document.getElementsByName('m_sub')[0].value = document.getElementsByName('p_subdistrict')[0].value;
-            document.getElementsByName('m_dist')[0].value = document.getElementsByName('p_district')[0].value;
-            document.getElementsByName('m_prov')[0].value = document.getElementsByName('p_province')[0].value;
-            document.getElementsByName('m_zip')[0].value = document.getElementsByName('p_zip')[0].value;
+            var pv = document.getElementsByName('p_province')[0].value;
+            var dv = document.getElementsByName('p_district')[0].value;
+            var sv = document.getElementsByName('p_subdistrict')[0].value;
+            var zv = document.getElementsByName('p_zip')[0].value;
+            if (window.SitabutrThaiAddress) {
+                window.SitabutrThaiAddress.setValues('adm_mother', { province: pv, district: dv, subdistrict: sv, zip: zv });
+            } else {
+                document.getElementsByName('m_prov')[0].value = pv;
+                document.getElementsByName('m_dist')[0].value = dv;
+                document.getElementsByName('m_sub')[0].value = sv;
+                document.getElementsByName('m_zip')[0].value = zv;
+            }
         } else {
-            ['m_house','m_moo','m_village','m_soi','m_road','m_sub','m_dist','m_prov','m_zip'].forEach(name => document.getElementsByName(name)[0].value = "");
+            ['m_house','m_moo','m_village','m_soi','m_road','m_zip'].forEach(name => document.getElementsByName(name)[0].value = "");
+            if (window.SitabutrThaiAddress) window.SitabutrThaiAddress.setValues('adm_mother', {});
         }
     }
     

@@ -1687,8 +1687,15 @@ function loadTeacherExamsTable() {
             <button class="btn btn-outline-danger" onclick="deleteTeacherExam('${safeExamId}')" title="ลบ"><i class="bi bi-trash3-fill"></i></button>
           </div>`;
         }
+        var hoverExamItems = escapeHtml(JSON.stringify([
+          'รหัสชุดข้อสอบ: ' + (e.examId || '-'),
+          'รายวิชา: ' + (e.subjectId || 'ในคลังส่วนตัว'),
+          'ห้องที่เปิดสอบ: ' + (e.assignedRooms && e.assignedRooms.length ? e.assignedRooms.join(', ') : '-'),
+          'ประเภท: ' + (e.type || 'สอบ') + ' | เวลา ' + (e.timeLimit || 0) + ' นาที',
+          'จำนวนข้อ: ' + (e.totalQ || 0) + ' ข้อ'
+        ]));
         html += `<tr>
-          <td><div class="fw-bold text-primary">${escapeHtml(e.examName)}</div><div class="small text-muted">${escapeHtml(e.examId)}</div>${lockBadge}</td>
+          <td data-hover-title="${escapeHtml(e.examName)}" data-hover-items="${hoverExamItems}" style="cursor:help;"><div class="fw-bold text-primary">${escapeHtml(e.examName)}</div><div class="small text-muted">${escapeHtml(e.examId)}</div>${lockBadge}</td>
           <td>${infoBadge}</td><td class="text-center">${typeStr}</td>
           <td class="text-center">${escapeHtml(e.totalQ)}</td><td class="text-center text-nowrap">${actionBtns}</td>
         </tr>`;

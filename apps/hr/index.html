@@ -502,19 +502,19 @@
                   <input type="text" id="stb-app-addr-road" placeholder="เช่น พระราม 4" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
                 </div>
                 <div>
-                  <label id="stb-lbl-addr-subdistrict" class="block font-semibold text-slate-700 mb-1 text-xs">แขวง / ตำบล *</label>
-                  <input type="text" id="stb-app-addr-subdistrict" required placeholder="แขวง/ตำบล" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                  <label id="stb-lbl-addr-province" class="block font-semibold text-slate-700 mb-1 text-xs">จังหวัด *</label>
+                  <select id="stb-app-addr-province" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs"></select>
                 </div>
                 <div>
                   <label id="stb-lbl-addr-district" class="block font-semibold text-slate-700 mb-1 text-xs">เขต / อำเภอ *</label>
-                  <input type="text" id="stb-app-addr-district" required placeholder="เขต/อำเภอ" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                  <select id="stb-app-addr-district" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs"></select>
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                 <div>
-                  <label id="stb-lbl-addr-province" class="block font-semibold text-slate-700 mb-1 text-xs">จังหวัด *</label>
-                  <input type="text" id="stb-app-addr-province" required placeholder="เช่น กรุงเทพมหานคร" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                  <label id="stb-lbl-addr-subdistrict" class="block font-semibold text-slate-700 mb-1 text-xs">แขวง / ตำบล *</label>
+                  <select id="stb-app-addr-subdistrict" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs"></select>
                 </div>
                 <div>
                   <label id="stb-lbl-addr-postcode" class="block font-semibold text-slate-700 mb-1 text-xs">รหัสไปรษณีย์ *</label>
@@ -1445,19 +1445,19 @@
                 <input type="text" id="stb-form-addr-road" placeholder="ถนน" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
               </div>
               <div>
-                <label id="stb-lbl-form-addr-subdistrict" class="block font-semibold text-slate-700 mb-1 text-[11px]">แขวง/ตำบล</label>
-                <input type="text" id="stb-form-addr-subdistrict" placeholder="แขวง/ตำบล" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                <label id="stb-lbl-form-addr-province" class="block font-semibold text-slate-700 mb-1 text-[11px]">จังหวัด</label>
+                <select id="stb-form-addr-province" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs"></select>
               </div>
               <div>
                 <label id="stb-lbl-form-addr-district" class="block font-semibold text-slate-700 mb-1 text-[11px]">เขต/อำเภอ</label>
-                <input type="text" id="stb-form-addr-district" placeholder="เขต/อำเภอ" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                <select id="stb-form-addr-district" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs"></select>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label id="stb-lbl-form-addr-province" class="block font-semibold text-slate-700 mb-1 text-[11px]">จังหวัด</label>
-                <input type="text" id="stb-form-addr-province" placeholder="จังหวัด" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs">
+                <label id="stb-lbl-form-addr-subdistrict" class="block font-semibold text-slate-700 mb-1 text-[11px]">แขวง/ตำบล</label>
+                <select id="stb-form-addr-subdistrict" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white text-xs"></select>
               </div>
               <div>
                 <label id="stb-lbl-form-addr-postcode" class="block font-semibold text-slate-700 mb-1 text-[11px]">รหัสไปรษณีย์</label>
@@ -1672,6 +1672,8 @@
      =================================================================== -->
   <script src="../../shared/sb-client.js"></script>
   <script src="../../shared/form-gate.js"></script>
+  <script src="../../shared/thai-address.js"></script>
+  <script src="../../shared/hover-popover.js"></script>
   <script src="./api.js"></script>
   <script src="./app.js"></script>
 
