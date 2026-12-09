@@ -65,6 +65,29 @@
     }
   }
 
+  var currentPortalRole = "";
+
+  function getRole() {
+    try {
+      var sp = new URLSearchParams(global.location.search || "");
+      return (sp.get("role") || "").trim().toLowerCase();
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  function applyPortalRole(role) {
+    var r = (role || "").trim().toLowerCase();
+    currentPortalRole = r;
+    try {
+      if (document.body) {
+        document.body.classList.toggle("portal-role-teacher", r === "teacher");
+        document.body.classList.toggle("portal-role-staff", r === "staff");
+      }
+    } catch (_e) {}
+    return r;
+  }
+
   function getView() {
     try {
       var sp = new URLSearchParams(global.location.search || "");
@@ -79,6 +102,7 @@
       if (global.parent && global.parent !== global && document.body) {
         document.body.classList.add("embedded-in-portal");
       }
+      applyPortalRole(currentPortalRole || getRole());
     } catch (_e) {}
   }
   if (document.readyState === "loading") {
@@ -117,6 +141,9 @@
       global.SitabutrI18n.setLang(ev.data.lang, false);
     } else if (ev.data.type === "SITABUTR_NAV") {
       try {
+        if (typeof ev.data.role === "string") {
+          applyPortalRole(ev.data.role);
+        }
         global.dispatchEvent(new CustomEvent("sitabutr:nav", { detail: ev.data }));
       } catch (_e) {}
     }
@@ -127,6 +154,12 @@
     getToken: getToken,
     getMode: getMode,
     getView: getView,
+    getRole: function () {
+      return currentPortalRole || getRole();
+    },
+    isTeacherMode: function () {
+      return (currentPortalRole || getRole()) === "teacher";
+    },
     isAdmin: function () {
       var u = getUser();
       return Boolean(u && (u.isAdmin || u.isSystemAdmin));

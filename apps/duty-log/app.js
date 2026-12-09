@@ -273,6 +273,11 @@
     function closeMobileMenu() {}
 
     function switchPane(paneId) {
+      if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) {
+        if (paneId !== 'paneKiosk' && paneId !== 'paneLogs') {
+          paneId = 'paneKiosk';
+        }
+      }
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -3327,6 +3332,7 @@
       function bootView() {
         if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
           var v = window.SitabutrSSO.getView();
+          if (!v && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) v = 'paneKiosk';
           if (v) applyView(v);
         }
       }
@@ -3337,6 +3343,7 @@
       }
       window.addEventListener('sitabutr:nav', function(ev) {
         var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+        if (!v && window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) v = 'paneKiosk';
         applyView(v);
       });
     })();

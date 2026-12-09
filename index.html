@@ -1350,6 +1350,70 @@
           <span class="nav-icon ic-blue"><i class="fas fa-chart-pie"></i></span>
           <span class="nav-label">หน้าหลัก (Dashboard)</span>
         </a>
+
+        <div class="nav-group" data-group="teacher">
+          <button type="button" class="nav-group-header">
+            <span>งานประจำวันของครูผู้สอน</span>
+            <i class="fas fa-chevron-down group-chevron"></i>
+          </button>
+          <div class="nav-group-items">
+            <a href="#work-attendance" data-app="work-attendance" data-view="scope-kiosk" data-role="teacher" data-staff-only="true" data-title="สแกนหน้าเข้างาน" class="nav-item" title="สแกนหน้าเข้างาน" data-keywords="สแกนหน้า เข้างาน ลงเวลา ครู work attendance kiosk">
+              <span class="nav-icon ic-teal"><i class="fas fa-camera"></i></span>
+              <span class="nav-label">สแกนหน้าเข้างาน</span>
+            </a>
+            <div class="nav-parent" data-parent-app="duty-log-teacher">
+              <a href="#duty-log" data-app="duty-log" data-view="paneKiosk" data-role="teacher" data-staff-only="true" data-title="บันทึกเวรประจำวัน" class="nav-item nav-parent-link" title="บันทึกเวรประจำวัน" data-keywords="บันทึกเวร เวรประจำวัน ครู duty log">
+                <span class="nav-icon ic-slate"><i class="fas fa-shield-alt"></i></span>
+                <span class="nav-label">บันทึกเวรประจำวัน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#duty-log" data-app="duty-log" data-view="paneKiosk" data-role="teacher" data-staff-only="true" data-title="ลงเวลาเวรประจำวัน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-camera"></i></span><span class="nav-label">ลงเวลาเวรประจำวัน</span></a>
+                <a href="#duty-log" data-app="duty-log" data-view="paneLogs" data-role="teacher" data-staff-only="true" data-title="ประวัติเวรของฉัน" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติเวรของฉัน</span></a>
+              </div>
+            </div>
+            <div class="nav-parent" data-parent-app="attendance">
+              <a href="#attendance" data-app="attendance" data-role="teacher" data-staff-only="true" data-title="เช็คชื่อนักเรียน / ปพ.5" class="nav-item nav-parent-link" title="เช็คชื่อนักเรียน / ปพ.5" data-keywords="เช็คชื่อ เข้าแถว attendance ปพ.5 ครู">
+                <span class="nav-icon ic-emerald"><i class="fas fa-user-check"></i></span>
+                <span class="nav-label">เช็คชื่อนักเรียน / ปพ.5</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#attendance" data-app="attendance" data-view="homeroom" data-role="teacher" data-staff-only="true" data-title="เช็คชื่อโฮมรูม" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-home"></i></span><span class="nav-label">เช็คชื่อโฮมรูม</span></a>
+                <a href="#attendance" data-app="attendance" data-view="subject" data-role="teacher" data-staff-only="true" data-title="เช็คชื่อรายวิชา" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-book"></i></span><span class="nav-label">เช็คชื่อรายวิชา</span></a>
+                <a href="#attendance" data-app="attendance" data-view="pp5-c1" data-role="teacher" data-staff-only="true" data-title="คุณลักษณะฯ (ปพ.5)" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-award"></i></span><span class="nav-label">คุณลักษณะฯ (ปพ.5)</span></a>
+                <a href="#attendance" data-app="attendance" data-view="pp5-c2" data-role="teacher" data-staff-only="true" data-title="อ่าน คิดวิเคราะห์ เขียน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-pen-nib"></i></span><span class="nav-label">อ่าน คิดวิเคราะห์ เขียน</span></a>
+                <a href="#attendance" data-app="attendance" data-view="pp5-c3" data-role="teacher" data-staff-only="true" data-title="สมรรถนะสำคัญ" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-brain"></i></span><span class="nav-label">สมรรถนะสำคัญ</span></a>
+                <a href="#attendance" data-app="attendance" data-view="student-comments" data-role="teacher" data-staff-only="true" data-title="ความคิดเห็นนักเรียน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-comments"></i></span><span class="nav-label">ความคิดเห็นนักเรียน</span></a>
+              </div>
+            </div>
+            <a href="#attendance-grades" data-app="attendance" data-route="./apps/attendance/teacher-grades.html?role=teacher" data-role="teacher" data-staff-only="true" data-title="กรอกคะแนนเก็บ–คะแนนสอบ" class="nav-item" title="กรอกคะแนนเก็บ–คะแนนสอบ" data-keywords="กรอกคะแนน คะแนนสอบ คะแนนเก็บ ครู grades">
+              <span class="nav-icon ic-emerald"><i class="fas fa-clipboard-check"></i></span>
+              <span class="nav-label">กรอกคะแนนเก็บ–คะแนนสอบ</span>
+            </a>
+            <a href="#exam-teacher" data-app="exam" data-view="teacher" data-route="./apps/exam/index.html?mode=teacher&amp;role=teacher" data-role="teacher" data-staff-only="true" data-title="สร้างข้อสอบ &amp; คลังข้อสอบครู" class="nav-item" title="สร้างข้อสอบ &amp; คลังข้อสอบครู" data-keywords="สร้างข้อสอบ คลังข้อสอบ ครู exam teacher">
+              <span class="nav-icon ic-blue"><i class="fas fa-chalkboard"></i></span>
+              <span class="nav-label">สร้างข้อสอบ &amp; คลังข้อสอบครู</span>
+            </a>
+            <a href="#tasks-submit" data-app="tasks" data-view="submit-portal" data-role="teacher" data-staff-only="true" data-title="ส่งงานที่ได้รับมอบหมาย" class="nav-item" title="ส่งงานที่ได้รับมอบหมาย" data-keywords="ส่งงาน ภาระงาน ครู tasks submit">
+              <span class="nav-icon ic-orange"><i class="fas fa-cloud-upload-alt"></i></span>
+              <span class="nav-label">ส่งงานที่ได้รับมอบหมาย</span>
+            </a>
+            <a href="#leave-submit" data-app="leave" data-route="./apps/leave/index.html?role=teacher" data-role="teacher" data-staff-only="true" data-title="ยื่นใบลาออนไลน์" class="nav-item" title="ยื่นใบลาออนไลน์" data-keywords="ยื่นใบลา ลางาน ครู leave">
+              <span class="nav-icon ic-violet"><i class="fas fa-paper-plane"></i></span>
+              <span class="nav-label">ยื่นใบลาออนไลน์</span>
+            </a>
+            <a href="#supervision-teach" data-app="supervision" data-view="teach" data-role="teacher" data-staff-only="true" data-title="ส่งแผนการสอน (นิเทศฯ)" class="nav-item" title="ส่งแผนการสอน (นิเทศฯ)" data-keywords="ส่งแผนการสอน นิเทศการสอน ครู supervision">
+              <span class="nav-icon ic-blue"><i class="fas fa-file-upload"></i></span>
+              <span class="nav-label">ส่งแผนการสอน (นิเทศฯ)</span>
+            </a>
+            <a href="#kindergarten" data-app="kindergarten" data-role="teacher" data-staff-only="true" data-title="ประเมินพัฒนาการปฐมวัย" class="nav-item" title="ประเมินพัฒนาการปฐมวัย" data-keywords="ปฐมวัย อนุบาล พัฒนาการ kindergarten">
+              <span class="nav-icon ic-orange"><i class="fas fa-child"></i></span>
+              <span class="nav-label">ประเมินพัฒนาการปฐมวัย</span>
+            </a>
+          </div>
+        </div>
+
         <div class="nav-group" data-group="academic">
           <button type="button" class="nav-group-header">
             <span>ฝ่ายบริหารงานวิชาการ</span>
@@ -1367,11 +1431,7 @@
                   <span class="nav-icon ic-slate"><i class="fas fa-user-graduate"></i></span>
                   <span class="nav-label">ห้องสอบนักเรียน</span>
                 </a>
-                <a href="#exam" data-app="exam" data-view="teacher" data-staff-only="true" data-route="./apps/exam/index.html?mode=teacher" data-title="จัดการข้อสอบครู" class="nav-item nav-sub-item" data-keywords="จัดการข้อสอบ ครู ออกข้อสอบ">
-                  <span class="nav-icon ic-blue"><i class="fas fa-chalkboard"></i></span>
-                  <span class="nav-label">จัดการข้อสอบครู</span>
-                </a>
-                <a href="#exam:admin" data-app="exam:admin" data-route="./apps/exam/index.html?mode=admin" data-title="ควบคุมระบบสอบ (Admin)" class="nav-item nav-sub-item" title="ควบคุมระบบสอบ (Admin)" data-keywords="ควบคุมระบบสอบ exam admin สอบ">
+                <a href="#exam:admin" data-app="exam:admin" data-role="staff" data-route="./apps/exam/index.html?mode=admin&amp;role=staff" data-title="ควบคุมระบบสอบ (Admin)" class="nav-item nav-sub-item" title="ควบคุมระบบสอบ (Admin)" data-keywords="ควบคุมระบบสอบ exam admin สอบ">
                   <span class="nav-icon ic-indigo"><i class="fas fa-user-shield"></i></span>
                   <span class="nav-label">ควบคุมระบบสอบ (Admin)</span>
                 </a>
@@ -1382,20 +1442,19 @@
               <span class="nav-label">ระบบจัดตารางสอน</span>
             </a>
             <div class="nav-parent" data-parent-app="supervision">
-              <a href="#supervision" data-app="supervision" data-title="ระบบนิเทศการสอน" class="nav-item nav-parent-link" title="ระบบนิเทศการสอน" data-keywords="นิเทศการสอน ประเมิน supervision วิชาการ">
+              <a href="#supervision" data-app="supervision" data-role="staff" data-title="ระบบนิเทศการสอน" class="nav-item nav-parent-link" title="ระบบนิเทศการสอน" data-keywords="นิเทศการสอน ประเมิน supervision วิชาการ">
                 <span class="nav-icon ic-emerald"><i class="fas fa-chalkboard-teacher"></i></span>
                 <span class="nav-label">ระบบนิเทศการสอน</span>
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
-                <a href="#supervision" data-app="supervision" data-view="dash" data-title="แผงควบคุมการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-tachometer-alt"></i></span><span class="nav-label">แผงควบคุม</span></a>
-                <a href="#supervision" data-app="supervision" data-view="teach" data-title="ส่งแผนการสอนใหม่" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-file-upload"></i></span><span class="nav-label">ส่งแผนการสอนใหม่</span></a>
-                <a href="#supervision" data-app="supervision" data-view="acad" data-title="ตรวจแผนการสอน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-clipboard-check"></i></span><span class="nav-label">ตรวจแผนการสอน</span></a>
-                <a href="#supervision" data-app="supervision" data-view="cal" data-title="จองนัดหมายการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-calendar-check"></i></span><span class="nav-label">จองนัดหมายการนิเทศ</span></a>
-                <a href="#supervision" data-app="supervision" data-view="eval" data-title="บันทึกผลการประเมิน" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-star"></i></span><span class="nav-label">บันทึกผลการประเมิน</span></a>
-                <a href="#supervision" data-app="supervision" data-view="approve" data-title="อนุมัติ / รับรองผล" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-stamp"></i></span><span class="nav-label">อนุมัติ / รับรองผล</span></a>
-                <a href="#supervision" data-app="supervision" data-view="mgmt" data-title="จัดการผู้ประเมิน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-user-cog"></i></span><span class="nav-label">จัดการผู้ประเมิน</span></a>
-                <a href="#supervision" data-app="supervision" data-view="report" data-title="รายงานสรุปการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">รายงานสรุปการนิเทศ</span></a>
+                <a href="#supervision" data-app="supervision" data-view="dash" data-role="staff" data-title="แผงควบคุมการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-tachometer-alt"></i></span><span class="nav-label">แผงควบคุม</span></a>
+                <a href="#supervision" data-app="supervision" data-view="acad" data-role="staff" data-title="ตรวจแผนการสอน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-clipboard-check"></i></span><span class="nav-label">ตรวจแผนการสอน</span></a>
+                <a href="#supervision" data-app="supervision" data-view="cal" data-role="staff" data-title="จองนัดหมายการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-calendar-check"></i></span><span class="nav-label">จองนัดหมายการนิเทศ</span></a>
+                <a href="#supervision" data-app="supervision" data-view="eval" data-role="staff" data-title="บันทึกผลการประเมิน" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-star"></i></span><span class="nav-label">บันทึกผลการประเมิน</span></a>
+                <a href="#supervision" data-app="supervision" data-view="approve" data-role="staff" data-title="อนุมัติ / รับรองผล" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-stamp"></i></span><span class="nav-label">อนุมัติ / รับรองผล</span></a>
+                <a href="#supervision" data-app="supervision" data-view="mgmt" data-role="staff" data-title="จัดการผู้ประเมิน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-user-cog"></i></span><span class="nav-label">จัดการผู้ประเมิน</span></a>
+                <a href="#supervision" data-app="supervision" data-view="report" data-role="staff" data-title="รายงานสรุปการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">รายงานสรุปการนิเทศ</span></a>
               </div>
             </div>
             <div class="nav-parent" data-parent-app="curriculum">
@@ -1451,16 +1510,15 @@
               </div>
             </div>
             <div class="nav-parent" data-parent-app="tasks">
-              <a href="#tasks" data-app="tasks" data-title="ระบบมอบหมายงาน" class="nav-item nav-parent-link" title="ระบบมอบหมายงาน" data-keywords="มอบหมายงาน ติดตามงาน tasks วิชาการ">
+              <a href="#tasks" data-app="tasks" data-role="staff" data-title="ระบบมอบหมายงาน" class="nav-item nav-parent-link" title="ระบบมอบหมายงาน" data-keywords="มอบหมายงาน ติดตามงาน tasks วิชาการ">
                 <span class="nav-icon ic-blue"><i class="fas fa-tasks"></i></span>
                 <span class="nav-label">ระบบมอบหมายงาน</span>
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
-                <a href="#tasks" data-app="tasks" data-view="dashboard" data-title="รายงานการส่งงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-pie"></i></span><span class="nav-label">รายงานการส่งงาน</span></a>
-                <a href="#tasks" data-app="tasks" data-view="assign-task" data-title="มอบหมายงานใหม่" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-plus-square"></i></span><span class="nav-label">มอบหมายงานใหม่</span></a>
-                <a href="#tasks" data-app="tasks" data-view="tasks" data-title="จัดการและติดตามงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-list-check"></i></span><span class="nav-label">จัดการและติดตามงาน</span></a>
-                <a href="#tasks" data-app="tasks" data-view="submit-portal" data-title="ภาระงานของฉัน / ส่งงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-cloud-upload-alt"></i></span><span class="nav-label">ภาระงานของฉัน / ส่งงาน</span></a>
+                <a href="#tasks" data-app="tasks" data-view="dashboard" data-role="staff" data-title="รายงานการส่งงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-pie"></i></span><span class="nav-label">รายงานการส่งงาน</span></a>
+                <a href="#tasks" data-app="tasks" data-view="assign-task" data-role="staff" data-title="มอบหมายงานใหม่" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-plus-square"></i></span><span class="nav-label">มอบหมายงานใหม่</span></a>
+                <a href="#tasks" data-app="tasks" data-view="tasks" data-role="staff" data-title="จัดการและติดตามงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-list-check"></i></span><span class="nav-label">จัดการและติดตามงาน</span></a>
               </div>
             </div>
           </div>
@@ -1476,23 +1534,6 @@
               <span class="nav-icon ic-indigo"><i class="fas fa-vote-yea"></i></span>
               <span class="nav-label">เลือกตั้งสภานักเรียน</span>
             </a>
-            <div class="nav-parent" data-parent-app="attendance">
-              <a href="#attendance" data-app="attendance" data-title="ระบบเช็คชื่อนักเรียน" class="nav-item nav-parent-link" title="ระบบเช็คชื่อนักเรียน" data-keywords="เช็คชื่อ เข้าแถว attendance ปพ.5">
-                <span class="nav-icon ic-emerald"><i class="fas fa-user-check"></i></span>
-                <span class="nav-label">ระบบเช็คชื่อนักเรียน</span>
-                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-              </a>
-              <div class="nav-sub-list">
-                <a href="#attendance" data-app="attendance" data-view="mode" data-title="หน้าแรกเลือกโหมด" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-th-large"></i></span><span class="nav-label">หน้าแรกเลือกโหมด</span></a>
-                <a href="#attendance" data-app="attendance" data-view="homeroom" data-title="เช็คชื่อโฮมรูม" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-home"></i></span><span class="nav-label">เช็คชื่อโฮมรูม</span></a>
-                <a href="#attendance" data-app="attendance" data-view="subject" data-title="เช็คชื่อรายวิชา" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-book"></i></span><span class="nav-label">เช็คชื่อรายวิชา</span></a>
-                <a href="#attendance" data-app="attendance" data-view="pp5-c1" data-title="คุณลักษณะฯ (ปพ.5)" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-award"></i></span><span class="nav-label">คุณลักษณะฯ (ปพ.5)</span></a>
-                <a href="#attendance" data-app="attendance" data-view="pp5-c2" data-title="อ่าน คิดวิเคราะห์ เขียน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-pen-nib"></i></span><span class="nav-label">อ่าน คิดวิเคราะห์ เขียน</span></a>
-                <a href="#attendance" data-app="attendance" data-view="pp5-c3" data-title="สมรรถนะสำคัญ" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-brain"></i></span><span class="nav-label">สมรรถนะสำคัญ</span></a>
-                <a href="#attendance" data-app="attendance" data-view="student-comments" data-title="ความคิดเห็นนักเรียน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-comments"></i></span><span class="nav-label">ความคิดเห็นนักเรียน</span></a>
-                <a href="#attendance" data-app="attendance" data-route="./apps/attendance/teacher-grades.html" data-title="กรอกคะแนน" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-clipboard-check"></i></span><span class="nav-label">กรอกคะแนน</span></a>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -1507,30 +1548,28 @@
               <span class="nav-label">ข้อมูลบุคลากร</span>
             </a>
             <div class="nav-parent" data-parent-app="leave">
-              <a href="#leave" data-app="leave" data-title="ระบบลางานออนไลน์" class="nav-item nav-parent-link" title="ระบบลางานออนไลน์" data-keywords="ลางาน ใบลา leave">
+              <a href="#leave" data-app="leave" data-role="staff" data-route="./apps/leave/dashboard.html?role=PERSONNEL&amp;role_view=staff" data-title="ระบบลางาน (อนุมัติ/จัดการ)" class="nav-item nav-parent-link" title="ระบบลางานออนไลน์" data-keywords="ลางาน ใบลา อนุมัติ leave">
                 <span class="nav-icon ic-violet"><i class="fas fa-calendar-minus"></i></span>
                 <span class="nav-label">ระบบลางาน</span>
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
-                <a href="#leave" data-app="leave" data-route="./apps/leave/index.html" data-title="ยื่นใบลา" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-paper-plane"></i></span><span class="nav-label">ยื่นใบลา</span></a>
-                <a href="#leave" data-app="leave" data-route="./apps/leave/dashboard.html?role=PERSONNEL" data-title="หัวหน้างานบุคคล" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-user-tie"></i></span><span class="nav-label">หัวหน้างานบุคคล</span></a>
-                <a href="#leave" data-app="leave" data-route="./apps/leave/dashboard.html?role=DEPUTY" data-title="รองผู้อำนวยการ" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-user-check"></i></span><span class="nav-label">รองผู้อำนวยการ</span></a>
-                <a href="#leave" data-app="leave" data-route="./apps/leave/dashboard.html?role=DIRECTOR" data-title="ผู้อำนวยการ" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-stamp"></i></span><span class="nav-label">ผู้อำนวยการ</span></a>
-                <a href="#leave" data-app="leave" data-route="./apps/leave/dashboard.html?role=ADMIN" data-title="ผู้จัดการระบบลา" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-cogs"></i></span><span class="nav-label">ผู้จัดการระบบ</span></a>
+                <a href="#leave" data-app="leave" data-role="staff" data-route="./apps/leave/dashboard.html?role=PERSONNEL" data-title="หัวหน้างานบุคคล" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-user-tie"></i></span><span class="nav-label">หัวหน้างานบุคคล</span></a>
+                <a href="#leave" data-app="leave" data-role="staff" data-route="./apps/leave/dashboard.html?role=DEPUTY" data-title="รองผู้อำนวยการ" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-user-check"></i></span><span class="nav-label">รองผู้อำนวยการ</span></a>
+                <a href="#leave" data-app="leave" data-role="staff" data-route="./apps/leave/dashboard.html?role=DIRECTOR" data-title="ผู้อำนวยการ" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-stamp"></i></span><span class="nav-label">ผู้อำนวยการ</span></a>
+                <a href="#leave" data-app="leave" data-role="staff" data-route="./apps/leave/dashboard.html?role=ADMIN" data-title="ผู้จัดการระบบลา" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-cogs"></i></span><span class="nav-label">ผู้จัดการระบบ</span></a>
               </div>
             </div>
             <div class="nav-parent" data-parent-app="work-attendance">
-              <a href="#work-attendance" data-app="work-attendance" data-title="ระบบเข้างาน" class="nav-item nav-parent-link" title="ระบบเข้างาน" data-keywords="เข้างาน ลงเวลา สแกนหน้า work attendance">
+              <a href="#work-attendance" data-app="work-attendance" data-role="staff" data-view="scope-schedule-settings" data-title="ระบบเข้างาน (ตั้งค่า/รายงาน)" class="nav-item nav-parent-link" title="ระบบเข้างาน" data-keywords="เข้างาน ลงเวลา ตั้งค่า ประวัติ work attendance">
                 <span class="nav-icon ic-teal"><i class="fas fa-clock"></i></span>
                 <span class="nav-label">ระบบเข้างาน</span>
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
-                <a href="#work-attendance" data-app="work-attendance" data-view="scope-kiosk" data-title="จุดสแกนบัตร (Kiosk)" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-camera"></i></span><span class="nav-label">จุดสแกนบัตร (Kiosk)</span></a>
-                <a href="#work-attendance" data-app="work-attendance" data-view="scope-schedule-settings" data-title="กำหนดวันทำงาน &amp; เวลา" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-calendar-week"></i></span><span class="nav-label">กำหนดวันทำงาน &amp; เวลา</span></a>
-                <a href="#work-attendance" data-app="work-attendance" data-view="scope-audit-logs" data-title="ประวัติการลงเวลา" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการลงเวลา</span></a>
-                <a href="#work-attendance" data-app="work-attendance" data-view="scope-face-registration" data-title="ลงทะเบียนใบหน้า" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-smile"></i></span><span class="nav-label">ลงทะเบียนใบหน้า</span></a>
+                <a href="#work-attendance" data-app="work-attendance" data-view="scope-schedule-settings" data-role="staff" data-title="กำหนดวันทำงาน &amp; เวลา" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-calendar-week"></i></span><span class="nav-label">กำหนดวันทำงาน &amp; เวลา</span></a>
+                <a href="#work-attendance" data-app="work-attendance" data-view="scope-audit-logs" data-role="staff" data-title="ประวัติการลงเวลา" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการลงเวลา</span></a>
+                <a href="#work-attendance" data-app="work-attendance" data-view="scope-face-registration" data-role="staff" data-title="ลงทะเบียนใบหน้า" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-smile"></i></span><span class="nav-label">ลงทะเบียนใบหน้า</span></a>
               </div>
             </div>
           </div>
@@ -1543,15 +1582,14 @@
           </button>
           <div class="nav-group-items">
             <div class="nav-parent" data-parent-app="duty-log">
-              <a href="#duty-log" data-app="duty-log" data-title="ระบบบันทึกเวรประจำวัน" class="nav-item nav-parent-link" title="ระบบบันทึกเวรประจำวัน" data-keywords="บันทึกเวร เวรประจำวัน duty log">
+              <a href="#duty-log" data-app="duty-log" data-role="staff" data-view="paneLogs" data-title="บันทึกเวรประจำวัน (ประวัติ/รายงาน)" class="nav-item nav-parent-link" title="ระบบบันทึกเวรประจำวัน" data-keywords="บันทึกเวร เวรประจำวัน รายงาน duty log">
                 <span class="nav-icon ic-slate"><i class="fas fa-shield-alt"></i></span>
                 <span class="nav-label">บันทึกเวรประจำวัน</span>
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
-                <a href="#duty-log" data-app="duty-log" data-view="paneKiosk" data-title="ลงเวลาเวรประจำวัน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-camera"></i></span><span class="nav-label">ลงเวลาเวรประจำวัน</span></a>
-                <a href="#duty-log" data-app="duty-log" data-view="paneLogs" data-title="ประวัติการบันทึกเวร" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการบันทึกเวร</span></a>
-                <a href="#duty-log" data-app="duty-log" data-view="panePdfReport" data-title="รายงานเวรประจำเดือน" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-file-pdf"></i></span><span class="nav-label">รายงานเวรประจำเดือน</span></a>
+                <a href="#duty-log" data-app="duty-log" data-view="paneLogs" data-role="staff" data-title="ประวัติการบันทึกเวร" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการบันทึกเวร</span></a>
+                <a href="#duty-log" data-app="duty-log" data-view="panePdfReport" data-role="staff" data-title="รายงานเวรประจำเดือน" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-file-pdf"></i></span><span class="nav-label">รายงานเวรประจำเดือน</span></a>
               </div>
             </div>
             <a href="#pr" data-app="pr" data-title="ระบบประชาสัมพันธ์ผู้ปกครอง" class="nav-item" title="ระบบประชาสัมพันธ์ผู้ปกครอง" data-keywords="ประชาสัมพันธ์ ข่าวสาร ประกาศ pr">
@@ -1617,19 +1655,6 @@
                 <a href="#topup" data-app="topup" data-view="topup-qr" data-title="สร้าง QR รับชำระเงิน" class="nav-item nav-sub-item"><span class="nav-icon ic-rose"><i class="fas fa-qrcode"></i></span><span class="nav-label">สร้าง QR รับชำระเงิน</span></a>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div class="nav-group" data-group="kindergarten">
-          <button type="button" class="nav-group-header">
-            <span>เตรียมอนุบาล / อนุบาล</span>
-            <i class="fas fa-chevron-down group-chevron"></i>
-          </button>
-          <div class="nav-group-items">
-            <a href="#kindergarten" data-app="kindergarten" data-title="ระบบบันทึกพัฒนาการนักเรียนปฐมวัย" class="nav-item" title="พัฒนาการนักเรียนปฐมวัย" data-keywords="ปฐมวัย อนุบาล พัฒนาการ kindergarten">
-              <span class="nav-icon ic-orange"><i class="fas fa-child"></i></span>
-              <span class="nav-label">พัฒนาการปฐมวัย</span>
-            </a>
           </div>
         </div>
 
@@ -1941,6 +1966,8 @@
       var currentUser = null;
       var currentQuery = "";
       var activeAppSlug = "";
+      var activeAppRole = "";
+      var activeAppRoute = "";
       var deferredPrompt = null;
       var rbacData = null;
 
@@ -1972,7 +1999,8 @@
           if (dMatch) totalVisible++;
         }
         groups.forEach(function (grp) {
-          if (isGuestUser && grp.getAttribute("data-group") === "budget") {
+          var grpKey = grp.getAttribute("data-group");
+          if (isGuestUser && (grpKey === "budget" || grpKey === "teacher")) {
             grp.style.display = "none";
             return;
           }
@@ -2309,7 +2337,7 @@
         } catch (_e) {}
       };
 
-      window.openPortalApp = function (slug, title, viewArg, routeArg) {
+      window.openPortalApp = function (slug, title, viewArg, routeArg, roleArg, clickedEl) {
         if (!currentUser) {
           showToast("กรุณาเข้าสู่ระบบก่อนใช้งาน");
           return;
@@ -2319,22 +2347,34 @@
           showToast("บัญชีของคุณไม่มีสิทธิ์เข้าใช้งานระบบนี้");
           return;
         }
+        roleArg = roleArg || (clickedEl && clickedEl.getAttribute("data-role")) || "";
         var sameApp = activeAppSlug === slug && slug !== "dashboard";
+        var prevRoute = activeAppRoute;
         activeAppSlug = slug;
+        activeAppRole = roleArg;
         var dashEl = document.getElementById("portal-dashboard");
         var frame = document.getElementById("app-viewport");
         var lbl = document.getElementById("app-stage-title");
-        var targetItem = viewArg
-          ? document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"][data-view="' + viewArg + '"]')
-          : (routeArg ? document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"][data-route="' + routeArg + '"]') : null);
+        var targetItem = clickedEl || null;
+        if (!targetItem && viewArg && roleArg) {
+          targetItem = document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"][data-view="' + viewArg + '"][data-role="' + roleArg + '"]');
+        }
+        if (!targetItem && viewArg) {
+          targetItem = document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"][data-view="' + viewArg + '"]');
+        }
+        if (!targetItem && routeArg) {
+          targetItem = document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"][data-route="' + routeArg + '"]');
+        }
+        if (!targetItem && roleArg) {
+          targetItem = document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"][data-role="' + roleArg + '"]');
+        }
         if (!targetItem) targetItem = document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"]');
         lbl.textContent = title || (targetItem && targetItem.getAttribute("data-title")) || slug || "โรงเรียนสีตบุตรบำรุง";
 
         document.querySelectorAll("#portal-nav .nav-item").forEach(function (el) {
-          var elApp = el.getAttribute("data-app");
-          var elView = el.getAttribute("data-view") || "";
-          var elRoute = el.getAttribute("data-route") || "";
-          var isMatch = (elApp === slug) && (!viewArg || elView === viewArg) && (!routeArg || elRoute === routeArg);
+          var isMatch = targetItem
+            ? (el === targetItem)
+            : ((el.getAttribute("data-app") === slug) && (!viewArg || (el.getAttribute("data-view") || "") === viewArg) && (!routeArg || (el.getAttribute("data-route") || "") === routeArg) && (!roleArg || (el.getAttribute("data-role") || "") === roleArg));
           el.classList.toggle("active", isMatch);
         });
         if (targetItem) {
@@ -2348,6 +2388,7 @@
         }
 
         if (slug === "dashboard") {
+          activeAppRoute = "";
           if (dashEl) dashEl.style.display = "block";
           frame.style.display = "none";
           frame.removeAttribute("src");
@@ -2360,15 +2401,6 @@
         if (dashEl) dashEl.style.display = "none";
         frame.style.display = "block";
 
-        // Zero-reload sub-menu switch when staying in the same app with a view name
-        if (sameApp && viewArg && !routeArg && frame.contentWindow) {
-          try {
-            frame.contentWindow.postMessage({ type: "SITABUTR_NAV", app: slug, view: viewArg }, "*");
-            document.getElementById("portal-shell").classList.remove("drawer-open");
-            return;
-          } catch (_e) {}
-        }
-
         var url = routeArg || (targetItem && targetItem.getAttribute("data-route")) || ("./apps/" + encodeURIComponent(slug) + "/index.html");
         if (slug === "exam" && !routeArg) {
           url = "./apps/exam/index.html?mode=" + (viewArg || (currentUser.isGuest ? "student" : "teacher"));
@@ -2379,6 +2411,23 @@
         } else if (viewArg && url.indexOf("view=") === -1) {
           url += (url.indexOf("?") === -1 ? "?" : "&") + "view=" + encodeURIComponent(viewArg);
         }
+        if (roleArg && !/[?&]role=/i.test(url)) {
+          url += (url.indexOf("?") === -1 ? "?" : "&") + "role=" + encodeURIComponent(roleArg);
+        }
+
+        var nextBasePath = url.split("?")[0];
+        var prevBasePath = (prevRoute || "").split("?")[0];
+        // Zero-reload sub-menu switch when staying on the same HTML document
+        if (sameApp && (!prevBasePath || nextBasePath === prevBasePath) && frame.contentWindow) {
+          activeAppRoute = url;
+          try {
+            frame.contentWindow.postMessage({ type: "SITABUTR_NAV", app: slug, view: viewArg || "", role: roleArg }, "*");
+            document.getElementById("portal-shell").classList.remove("drawer-open");
+            return;
+          } catch (_e) {}
+        }
+
+        activeAppRoute = url;
         frame.onload = function () {
           try {
             var curTheme = localStorage.getItem("sitabutr_theme_v1") || "light";
@@ -2574,7 +2623,9 @@
           item.getAttribute("data-app"),
           item.getAttribute("data-title") || "",
           item.getAttribute("data-view") || "",
-          item.getAttribute("data-route") || ""
+          item.getAttribute("data-route") || "",
+          item.getAttribute("data-role") || "",
+          item
         );
       });
 

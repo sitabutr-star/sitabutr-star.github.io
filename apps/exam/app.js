@@ -797,7 +797,8 @@ function bootExamApp() {
 
   if (ssoUser && !ssoUser.isGuest) {
     const canExamAdmin = Boolean(ssoUser.isAdmin || ssoUser.isSystemAdmin || (ssoUser.allowedApps || []).indexOf('exam:admin') !== -1);
-    const targetRole = (ssoMode === 'admin' && canExamAdmin) ? 'Admin' : 'Teacher';
+    const isTeacherOnly = Boolean(window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode());
+    const targetRole = (!isTeacherOnly && ssoMode === 'admin' && canExamAdmin) ? 'Admin' : 'Teacher';
     const tok = (window.SitabutrSSO && window.SitabutrSSO.getToken) ? window.SitabutrSSO.getToken() : '';
     currentUser = {
       success: true,

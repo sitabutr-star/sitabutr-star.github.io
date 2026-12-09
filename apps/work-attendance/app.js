@@ -999,6 +999,10 @@
 
     // TAB SWITCHER
     function switchTab(tabId, el) {
+      if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) {
+        tabId = 'scope-kiosk';
+        el = document.querySelector('.sidebar-menu .menu-item[onclick*="scope-kiosk"]') || el;
+      }
       document.querySelectorAll('.sidebar-menu .menu-item').forEach(m => m.classList.remove('active'));
       if (el) el.classList.add('active');
 
@@ -3448,17 +3452,22 @@
 
       (function initPortalSubMenuNav() {
         function navigateWorkAttendanceView(view) {
+          if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) {
+            view = 'scope-kiosk';
+          }
           if (!view) return;
           const menuEl = document.querySelector('.sidebar-menu .menu-item[onclick*="' + view + '"]');
           switchTab(view, menuEl);
         }
         window.addEventListener('DOMContentLoaded', function() {
           const initialView = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
-          if (initialView) navigateWorkAttendanceView(initialView);
+          if (initialView || (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode())) {
+            navigateWorkAttendanceView(initialView || 'scope-kiosk');
+          }
         });
         window.addEventListener('sitabutr:nav', function(e) {
-          if (e && e.detail && e.detail.view) {
-            navigateWorkAttendanceView(e.detail.view);
+          if (e && e.detail && (e.detail.view || e.detail.role)) {
+            navigateWorkAttendanceView(e.detail.view || 'scope-kiosk');
           }
         });
       })();

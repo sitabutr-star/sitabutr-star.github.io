@@ -209,6 +209,9 @@ function resizeCanvas(canvasId, padInstance) {
  * สลับแท็บหน้าจอการทำงาน (Navigation)
  */
 function showSec(id, el) {
+  if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) {
+    id = 'teach';
+  }
   document.querySelectorAll('.sbt-glass-card').forEach(s => s.classList.remove('active-section'));
   document.querySelectorAll('.sbt-menu-btn').forEach(n => n.classList.remove('active'));
 
@@ -2447,6 +2450,7 @@ window.runAutomatedTests = runAutomatedTests;
   function bootSupView() {
     if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
       var v = window.SitabutrSSO.getView();
+      if (!v && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) v = 'teach';
       if (v) applySupView(v);
     }
   }
@@ -2457,6 +2461,7 @@ window.runAutomatedTests = runAutomatedTests;
   }
   window.addEventListener('sitabutr:nav', function(ev) {
     var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+    if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) v = 'teach';
     applySupView(v);
   });
 })();

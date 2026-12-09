@@ -486,3 +486,52 @@ body.embedded-in-portal button[onclick*="switchTab('dashboard')"] {
     box-shadow: none !important;
   }
 }
+
+/* === Teacher Workspace Mode (body.portal-role-teacher) === */
+/* work-attendance */
+body.portal-role-teacher aside.app-sidebar,
+body.portal-role-teacher #scope-schedule-settings,
+body.portal-role-teacher #scope-audit-logs,
+body.portal-role-teacher #scope-face-registration,
+body.portal-role-teacher #scope-backup-panel,
+/* duty-log */
+body.portal-role-teacher #navItemPdfReport,
+body.portal-role-teacher #btnDeleteMonthlyDuty,
+body.portal-role-teacher #panePdfReport,
+body.portal-role-teacher #paneStaff,
+body.portal-role-teacher #paneShards,
+body.portal-role-teacher #paneAdmin,
+body.portal-role-teacher #paneDashboard,
+/* tasks */
+body.portal-role-teacher #btnHeaderHome,
+body.portal-role-teacher #btnQuickAssign,
+body.portal-role-teacher #btnQuickManageTasks,
+body.portal-role-teacher #view-dashboard,
+body.portal-role-teacher #view-assign-task,
+body.portal-role-teacher #view-tasks,
+body.portal-role-teacher #view-submit-portal button[onclick*="switchTab('dashboard')"],
+/* leave */
+body.portal-role-teacher .app-container > .sidebar,
+body.portal-role-teacher .mobile-header,
+body.portal-role-teacher #sidebarBackdrop,
+body.portal-role-teacher a[href*="dashboard.html"],
+/* supervision */
+body.portal-role-teacher .sbt-home-btn,
+body.portal-role-teacher #dash,
+body.portal-role-teacher #acad,
+body.portal-role-teacher #cal,
+body.portal-role-teacher #eval,
+body.portal-role-teacher #approve,
+body.portal-role-teacher #mgmt,
+/* exam */
+body.portal-role-teacher #view-admin,
+body.portal-role-teacher .role-pill-btn[data-role="Admin"] {
+  display: none !important;
+}
+
+body.portal-role-teacher main.app-main,
+body.portal-role-teacher .app-container > .main-content {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}

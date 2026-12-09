@@ -178,6 +178,9 @@ function updateProgressDisplay(val) {
 // 4. TAB NAVIGATION
 // ==========================================
 function switchTab(tabId) {
+  if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) {
+    tabId = 'submit-portal';
+  }
   appState.activeTab = tabId;
 
   // Update Views
@@ -7863,6 +7866,9 @@ window.copyDriveReadyLink = copyDriveReadyLink;
 // Portal Left-Sidebar Sub-Menu Integration
 (function() {
   function applyTasksPortalView(view) {
+    if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) {
+      view = 'submit-portal';
+    }
     if (!view) return;
     if (['dashboard', 'assign-task', 'tasks', 'submit-portal'].indexOf(view) !== -1 && typeof switchTab === 'function') {
       switchTab(view);
@@ -7875,6 +7881,7 @@ window.copyDriveReadyLink = copyDriveReadyLink;
   document.addEventListener('DOMContentLoaded', function() {
     if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
       var iv = window.SitabutrSSO.getView();
+      if (!iv && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) iv = 'submit-portal';
       if (iv) setTimeout(function() { applyTasksPortalView(iv); }, 120);
     }
     if (window.SitabutrSSO && typeof window.SitabutrSSO.getUser === 'function') {
