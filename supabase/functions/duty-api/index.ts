@@ -311,22 +311,41 @@ Deno.serve(async (req) => {
           .lte("duty_date", endDate)
           .order("duty_date");
         if (error) throw error;
+        const mapped = (data || []).map((r) => {
+          const raw = (r.raw_json || {}) as Record<string, unknown>;
+          const statusStr = String(r.status || "");
+          const isSub = statusStr.includes("แทน") || Boolean(raw.isSubstitute);
+          const photoUrl = String(raw.photoUrl || r.photo_url || "");
+          return {
+            logId: r.id,
+            dutyDate: r.duty_date,
+            dutyShift: r.duty_type,
+            dutyLocation: r.location,
+            staffId: r.staff_id,
+            staffName: r.staff_name,
+            department: r.position,
+            checkInTime: r.duty_time,
+            status: r.status,
+            isSubstitute: isSub,
+            photoUrl,
+            notes: r.note,
+          };
+        });
+        const uniqueStaff = new Set(mapped.map((m) => String(m.staffId || m.staffName || "").trim()).filter(Boolean));
+        const substituteCount = mapped.filter((m) => m.isSubstitute).length;
+        const normalCount = mapped.length - substituteCount;
+        const totalPhotos = mapped.filter((m) => Boolean(m.photoUrl)).length;
         return respond({
           success: true,
           data: {
             month: monthStr,
-            items: (data || []).map((r) => ({
-              logId: r.id,
-              dutyDate: r.duty_date,
-              dutyShift: r.duty_type,
-              dutyLocation: r.location,
-              staffId: r.staff_id,
-              staffName: r.staff_name,
-              department: r.position,
-              checkInTime: r.duty_time,
-              status: r.status,
-              notes: r.note,
-            })),
+            totalRecords: mapped.length,
+            uniqueStaffCount: uniqueStaff.size,
+            normalCount,
+            substituteCount,
+            totalPhotos,
+            records: mapped,
+            items: mapped,
           },
         });
       }

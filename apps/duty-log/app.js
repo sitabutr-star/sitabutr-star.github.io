@@ -242,7 +242,7 @@
       const logsDate = document.getElementById('logsDateFilter');
       const reportDate = document.getElementById('reportDatePicker');
       const reportMonth = document.getElementById('reportMonthPicker');
-      if (logsDate) logsDate.value = today;
+      if (logsDate) logsDate.value = '';
       if (reportDate) reportDate.value = today;
       if (reportMonth) reportMonth.value = today.slice(0, 7);
     }
@@ -2128,7 +2128,7 @@
 
       if (tbody) {
         let tableHtml = '';
-        const records = reportData.records || [];
+        const records = reportData.records || reportData.items || [];
         if (records.length === 0) {
           const emptyText = isDaily
             ? (repDict.noRecordsDailyText || (repLang === 'zh' ? '所选日期尚无值班考勤记录' : (repLang === 'en' ? 'No duty attendance records found for this date' : 'ยังไม่มีข้อมูลการบันทึกเวรในวันที่เลือก')))

@@ -1,0 +1,11 @@
+﻿supabase.cmd : Target: project sitabutr-school (gpnbwowqvbwevxcooqte) · production
+At line:1 char:973
++ ... n $q.Keys){ supabase.cmd db query --remote=gpnbwowqvbwevxcooqte $q[$k ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Target: project...e) · production:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Confirmed by --yes: Run a SQL statement on project sitabutr-school (gpnbwowqvbwevxcooqte) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  42703: column \"id\" does not exist\nLINE 1: 
+SELECT id,teacher_id FROM public.subjects\n               ^\n"}
+Try rerunning the command with --debug to troubleshoot the error.

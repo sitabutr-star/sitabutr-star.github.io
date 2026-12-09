@@ -66,10 +66,14 @@
         let tHtml = '';
         const seen = new Set();
         data.teachers.forEach(t => {
-          const display = t.displayName || t.fullName || t.firstName;
-          const codePfx = t.code ? `[${t.code}] ` : '';
-          const fullLabel = `${codePfx}${t.fullName || display}${t.position ? ' (' + t.position + ')' : ''}`;
-          const key = (t.code ? t.code.toLowerCase() : '') + '|' + display.toLowerCase();
+          const isStr = typeof t === 'string';
+          const display = isStr ? t : (t && (t.displayName || t.fullName || t.firstName) || '');
+          if (!display) return;
+          const codePfx = (!isStr && t && t.code) ? `[${t.code}] ` : '';
+          const fullName = (!isStr && t && t.fullName) ? t.fullName : display;
+          const pos = (!isStr && t && t.position) ? ` (${t.position})` : '';
+          const fullLabel = `${codePfx}${fullName}${pos}`;
+          const key = ((!isStr && t && t.code) ? String(t.code).toLowerCase() : '') + '|' + String(display).toLowerCase();
           if (!seen.has(key)) {
             seen.add(key);
             tHtml += `<option value="${escapeHtml(display)}">${escapeHtml(fullLabel)}</option>`;
@@ -1227,11 +1231,12 @@
           let distinctRooms = [...new Set(slots.map(s => s.room))];
           let groupIds = [...new Set(slots.map(s => s.groupId).filter(g => g !== ""))];
           let allSameGroup = groupIds.length === 1 && slots.every(s => s.groupId === groupIds[0]);
-          let isCombinedClass = allSameGroup && groupIds[0] && (
-            groupIds[0].startsWith('GRP_COMB_') ||
-            groupIds[0].startsWith('รวมกลุ่ม') ||
-            groupIds[0].toLowerCase().includes('comb') ||
-            groupIds[0].toLowerCase().includes('รวม') ||
+          let g0 = String(groupIds[0] || '');
+          let isCombinedClass = allSameGroup && g0 && (
+            g0.startsWith('GRP_COMB_') ||
+            g0.startsWith('รวมกลุ่ม') ||
+            g0.toLowerCase().includes('comb') ||
+            g0.toLowerCase().includes('รวม') ||
             slots.every(s => s.subject === slots[0].subject)
           );
           if (!isCombinedClass && (!allSameGroup || distinctRooms.length > 1)) {
@@ -3801,10 +3806,10 @@
         if (currentWorkloadFilter === 'complete' && currentlyAssigned < item.periods) return;
 
         // ค้นหาตามคำสำคัญ
-        const matchSubjectCode = item.subjectCode.toLowerCase().includes(searchKeyword);
-        const matchSubject = item.subject.toLowerCase().includes(searchKeyword);
-        const matchTeacher = item.teachers.some(t => t.toLowerCase().includes(searchKeyword)) || item.teacher.toLowerCase().includes(searchKeyword);
-        const matchRoom = item.rooms.some(r => r.toLowerCase().includes(searchKeyword)) || item.room.toLowerCase().includes(searchKeyword);
+        const matchSubjectCode = String(item.subjectCode || '').toLowerCase().includes(searchKeyword);
+        const matchSubject = String(item.subject || '').toLowerCase().includes(searchKeyword);
+        const matchTeacher = (Array.isArray(item.teachers) && item.teachers.some(t => String(t || '').toLowerCase().includes(searchKeyword))) || String(item.teacher || '').toLowerCase().includes(searchKeyword);
+        const matchRoom = (Array.isArray(item.rooms) && item.rooms.some(r => String(r || '').toLowerCase().includes(searchKeyword))) || String(item.room || '').toLowerCase().includes(searchKeyword);
 
         if (searchKeyword !== "" && !matchSubjectCode && !matchSubject && !matchTeacher && !matchRoom) return;
 
