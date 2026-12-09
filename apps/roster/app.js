@@ -529,3 +529,27 @@
     clearTimeout(_tt);
     _tt = setTimeout(() => { t.className = ''; }, 4000);
   }
+
+  // ── Portal Left-Sidebar Sub-Menu Integration ──
+  function applyRosterPortalView(view) {
+    if (!view) return;
+    if (view === 'list') {
+      document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+    } else if (view === 'add' && typeof openStudentModal === 'function') {
+      openStudentModal();
+    } else if (view === 'export' && typeof exportToExcel === 'function') {
+      exportToExcel();
+    } else if (view === 'guide' && typeof openGuideModal === 'function') {
+      openGuideModal();
+    }
+  }
+  window.addEventListener('sitabutr:nav', function(ev) {
+    var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+    applyRosterPortalView(v);
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
+      var iv = window.SitabutrSSO.getView();
+      if (iv) setTimeout(function() { applyRosterPortalView(iv); }, 200);
+    }
+  });

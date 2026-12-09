@@ -7859,3 +7859,23 @@ window.executeNextPartInteractiveStep = executeNextPartInteractiveStep;
 window.openStandaloneMultiPartDownloadHub = openStandaloneMultiPartDownloadHub;
 window.showDriveFolderReadyModal = showDriveFolderReadyModal;
 window.copyDriveReadyLink = copyDriveReadyLink;
+
+// Portal Left-Sidebar Sub-Menu Integration
+(function() {
+  function applyTasksPortalView(view) {
+    if (!view) return;
+    if (['dashboard', 'assign-task', 'tasks', 'submit-portal'].indexOf(view) !== -1 && typeof switchTab === 'function') {
+      switchTab(view);
+    }
+  }
+  window.addEventListener('sitabutr:nav', function(ev) {
+    var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+    applyTasksPortalView(v);
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
+      var iv = window.SitabutrSSO.getView();
+      if (iv) setTimeout(function() { applyTasksPortalView(iv); }, 120);
+    }
+  });
+})();

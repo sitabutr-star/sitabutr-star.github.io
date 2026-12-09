@@ -2425,6 +2425,20 @@ window.runAutomatedTests = runAutomatedTests;
     if (view === 'dashboard' || view === 'dash') {
       if (typeof showSec === 'function') showSec('dash');
       if (typeof loadDash === 'function') loadDash();
+    } else if (view === 'teach') {
+      if (typeof showSec === 'function') showSec('teach');
+    } else if (view === 'acad') {
+      if (typeof showSec === 'function') showSec('acad');
+      if (typeof loadAllPlans === 'function') loadAllPlans();
+    } else if (view === 'cal') {
+      if (typeof showSec === 'function') showSec('cal');
+      if (typeof loadCal === 'function') loadCal();
+    } else if (view === 'eval') {
+      if (typeof showSec === 'function') showSec('eval');
+      if (typeof loadEvals === 'function') loadEvals();
+    } else if (view === 'mgmt') {
+      if (typeof showSec === 'function') showSec('mgmt');
+      if (typeof loadSupervisorMgmt === 'function') loadSupervisorMgmt();
     } else if (view === 'report' || view === 'approve') {
       if (typeof showSec === 'function') showSec('approve');
       if (typeof loadApprovals === 'function') loadApprovals();

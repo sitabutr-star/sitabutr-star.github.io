@@ -5099,18 +5099,19 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                     }
                 }
                 var btnId = null;
-                if (view === 'pp1') btnId = 'btnOpenPP1';
+                if (view === 'pp5-roll') btnId = 'btnOpenPP5';
+                else if (view === 'pp1') btnId = 'btnOpenPP1';
                 else if (view === 'pp5') btnId = 'btnOpenPP5Academic';
                 else if (view === 'pp6') btnId = 'btnOpenPP6';
+                else if (view === 'settings') btnId = 'btnOpenSettings';
                 if (!btnId) return;
                 var btn = document.getElementById(btnId);
                 if (btn) btn.click();
             }
             window.__applyDocumentsInitialView = function() {
-                if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
-                    var v = window.SitabutrSSO.getView();
-                    if (v && v !== 'dashboard') applyDocView(v);
-                }
+                var v = (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') ? window.SitabutrSSO.getView() : '';
+                if (!v && document.body && document.body.classList.contains('embedded-in-portal')) v = 'pp5';
+                if (v && v !== 'dashboard') applyDocView(v);
             };
             window.addEventListener('sitabutr:nav', function(ev) {
                 var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';

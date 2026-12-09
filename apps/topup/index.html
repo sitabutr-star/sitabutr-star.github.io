@@ -38,7 +38,7 @@
         </div>
 
         <div class="ui-top-actions">
-          <button type="button" class="ui-btn-home active" id="topHomeBtn" onclick="switchTab('dashboard')" title="เมนูดำเนินการด่วน">
+          <button type="button" class="ui-btn-home active portal-hide-quick-actions" id="topHomeBtn" onclick="switchTab('dashboard')" title="เมนูดำเนินการด่วน">
             <i data-lucide="layout-grid" style="width: 18px; height: 18px;"></i>
             <span>เมนูดำเนินการด่วน</span>
           </button>
@@ -53,7 +53,7 @@
       <main class="ui-main">
 
         <!-- ==================== TAB 1: DASHBOARD (QUICK SERVICES) ==================== -->
-        <div class="ui-tab-content active" id="tab-dashboard">
+        <div class="ui-tab-content active portal-hide-quick-actions" id="tab-dashboard">
           <div style="margin-bottom: 1.75rem; text-align: left;">
             <h3 style="font-size: 1.45rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
               <i data-lucide="sparkles" style="width: 22px; height: 22px; color: #2563eb;"></i>
@@ -212,7 +212,7 @@
         <!-- ==================== TAB 2: CHECK BALANCE ==================== -->
         <div class="ui-tab-content" id="tab-check">
           <div class="ui-subpage-header">
-            <button type="button" class="ui-btn-back" onclick="switchTab('dashboard')">
+            <button type="button" class="ui-btn-back portal-hide-quick-actions" onclick="switchTab('dashboard')">
               <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
               <span>กลับเมนูดำเนินการด่วน</span>
             </button>
@@ -353,7 +353,7 @@
         <!-- ==================== TAB: CASH TOP-UP ==================== -->
         <div class="ui-tab-content" id="tab-topup">
           <div class="ui-subpage-header">
-            <button type="button" class="ui-btn-back" onclick="switchTab('dashboard')">
+            <button type="button" class="ui-btn-back portal-hide-quick-actions" onclick="switchTab('dashboard')">
               <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
               <span>กลับเมนูดำเนินการด่วน</span>
             </button>
@@ -585,7 +585,7 @@
         <!-- ==================== TAB 3: TRANSFER FUNDS ==================== -->
         <div class="ui-tab-content" id="tab-transfer">
           <div class="ui-subpage-header">
-            <button type="button" class="ui-btn-back" onclick="switchTab('dashboard')">
+            <button type="button" class="ui-btn-back portal-hide-quick-actions" onclick="switchTab('dashboard')">
               <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
               <span>กลับเมนูดำเนินการด่วน</span>
             </button>
@@ -637,7 +637,7 @@
         <!-- ==================== TAB 4: PROMPTPAY DYNAMIC QR ==================== -->
         <div class="ui-tab-content" id="tab-topup-qr">
           <div class="ui-subpage-header">
-            <button type="button" class="ui-btn-back" onclick="switchTab('dashboard')">
+            <button type="button" class="ui-btn-back portal-hide-quick-actions" onclick="switchTab('dashboard')">
               <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
               <span>กลับเมนูดำเนินการด่วน</span>
             </button>

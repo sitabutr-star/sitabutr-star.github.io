@@ -1118,3 +1118,22 @@ function executeCashTopUp() {
     }
   });
 }
+
+// Portal Left-Sidebar Sub-Menu Integration
+(function() {
+  function applyTopupPortalView(view) {
+    if (!view) return;
+    if (['check', 'topup', 'transfer', 'topup-qr', 'dashboard'].indexOf(view) !== -1 && typeof switchTab === 'function') {
+      switchTab(view);
+    }
+  }
+  window.addEventListener('sitabutr:nav', function(ev) {
+    var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+    applyTopupPortalView(v);
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    var iv = (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') ? window.SitabutrSSO.getView() : '';
+    if (!iv && document.body && document.body.classList.contains('embedded-in-portal')) iv = 'check';
+    if (iv) setTimeout(function() { applyTopupPortalView(iv); }, 120);
+  });
+})();

@@ -1366,7 +1366,13 @@
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
-                <a href="#supervision" data-app="supervision" data-view="dashboard" data-title="จัดการการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-tasks"></i></span><span class="nav-label">จัดการการนิเทศ</span></a>
+                <a href="#supervision" data-app="supervision" data-view="dash" data-title="แผงควบคุมการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-tachometer-alt"></i></span><span class="nav-label">แผงควบคุม</span></a>
+                <a href="#supervision" data-app="supervision" data-view="teach" data-title="ส่งแผนการสอนใหม่" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-file-upload"></i></span><span class="nav-label">ส่งแผนการสอนใหม่</span></a>
+                <a href="#supervision" data-app="supervision" data-view="acad" data-title="ตรวจแผนการสอน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-clipboard-check"></i></span><span class="nav-label">ตรวจแผนการสอน</span></a>
+                <a href="#supervision" data-app="supervision" data-view="cal" data-title="จองนัดหมายการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-calendar-check"></i></span><span class="nav-label">จองนัดหมายการนิเทศ</span></a>
+                <a href="#supervision" data-app="supervision" data-view="eval" data-title="บันทึกผลการประเมิน" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-star"></i></span><span class="nav-label">บันทึกผลการประเมิน</span></a>
+                <a href="#supervision" data-app="supervision" data-view="approve" data-title="อนุมัติ / รับรองผล" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-stamp"></i></span><span class="nav-label">อนุมัติ / รับรองผล</span></a>
+                <a href="#supervision" data-app="supervision" data-view="mgmt" data-title="จัดการผู้ประเมิน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-user-cog"></i></span><span class="nav-label">จัดการผู้ประเมิน</span></a>
                 <a href="#supervision" data-app="supervision" data-view="report" data-title="รายงานสรุปการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">รายงานสรุปการนิเทศ</span></a>
               </div>
             </div>
@@ -1390,9 +1396,11 @@
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
+                <a href="#documents" data-app="documents" data-view="pp5-roll" data-title="บัญชีเรียกชื่อ" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-list-alt"></i></span><span class="nav-label">บัญชีเรียกชื่อ</span></a>
                 <a href="#documents" data-app="documents" data-view="pp1" data-title="รายงาน ปพ.1" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-certificate"></i></span><span class="nav-label">รายงาน ปพ.1</span></a>
                 <a href="#documents" data-app="documents" data-view="pp5" data-title="รายงาน ปพ.5" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-file-invoice"></i></span><span class="nav-label">รายงาน ปพ.5</span></a>
                 <a href="#documents" data-app="documents" data-view="pp6" data-title="รายงาน ปพ.6" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-id-card"></i></span><span class="nav-label">รายงาน ปพ.6</span></a>
+                <a href="#documents" data-app="documents" data-view="settings" data-title="ตั้งค่าภาคเรียน" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-calendar-alt"></i></span><span class="nav-label">ตั้งค่าภาคเรียน</span></a>
               </div>
             </div>
             <div class="nav-parent" data-parent-app="admission">
@@ -1406,14 +1414,33 @@
                 <a href="#admission" data-app="admission" data-view="dashboard" data-route="./apps/admission/dashboard.html" data-title="จัดการใบสมัคร &amp; สถิติ" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">จัดการใบสมัคร &amp; สถิติ</span></a>
               </div>
             </div>
-            <a href="#roster" data-app="roster" data-title="ใบรายชื่อนักเรียน" class="nav-item" title="ใบรายชื่อนักเรียน" data-keywords="ใบรายชื่อ รายชื่อ roster วิชาการ">
-              <span class="nav-icon ic-teal"><i class="fas fa-list-ol"></i></span>
-              <span class="nav-label">ใบรายชื่อนักเรียน</span>
-            </a>
-            <a href="#tasks" data-app="tasks" data-title="ระบบมอบหมายงาน" class="nav-item" title="ระบบมอบหมายงาน" data-keywords="มอบหมายงาน ติดตามงาน tasks วิชาการ">
-              <span class="nav-icon ic-blue"><i class="fas fa-tasks"></i></span>
-              <span class="nav-label">ระบบมอบหมายงาน</span>
-            </a>
+            <div class="nav-parent" data-parent-app="roster">
+              <a href="#roster" data-app="roster" data-title="ใบรายชื่อนักเรียน" class="nav-item nav-parent-link" title="ใบรายชื่อนักเรียน" data-keywords="ใบรายชื่อ รายชื่อ roster วิชาการ">
+                <span class="nav-icon ic-teal"><i class="fas fa-list-ol"></i></span>
+                <span class="nav-label">ใบรายชื่อนักเรียน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#roster" data-app="roster" data-view="list" data-title="รายชื่อนักเรียนตามห้อง" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-users"></i></span><span class="nav-label">รายชื่อตามห้องเรียน</span></a>
+                <a href="#roster" data-app="roster" data-view="add" data-title="เพิ่มนักเรียนใหม่" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-user-plus"></i></span><span class="nav-label">เพิ่มนักเรียนใหม่</span></a>
+                <a href="#roster" data-app="roster" data-route="./apps/roster/print.html?page=print" data-title="พิมพ์รายงานห้องเรียน" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-print"></i></span><span class="nav-label">พิมพ์รายงานห้องเรียน</span></a>
+                <a href="#roster" data-app="roster" data-view="export" data-title="ส่งออก Excel" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-file-excel"></i></span><span class="nav-label">ส่งออก Excel</span></a>
+                <a href="#roster" data-app="roster" data-view="guide" data-title="คำแนะนำเลื่อนชั้น" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-question-circle"></i></span><span class="nav-label">คำแนะนำเลื่อนชั้น</span></a>
+              </div>
+            </div>
+            <div class="nav-parent" data-parent-app="tasks">
+              <a href="#tasks" data-app="tasks" data-title="ระบบมอบหมายงาน" class="nav-item nav-parent-link" title="ระบบมอบหมายงาน" data-keywords="มอบหมายงาน ติดตามงาน tasks วิชาการ">
+                <span class="nav-icon ic-blue"><i class="fas fa-tasks"></i></span>
+                <span class="nav-label">ระบบมอบหมายงาน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#tasks" data-app="tasks" data-view="dashboard" data-title="รายงานการส่งงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-pie"></i></span><span class="nav-label">รายงานการส่งงาน</span></a>
+                <a href="#tasks" data-app="tasks" data-view="assign-task" data-title="มอบหมายงานใหม่" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-plus-square"></i></span><span class="nav-label">มอบหมายงานใหม่</span></a>
+                <a href="#tasks" data-app="tasks" data-view="tasks" data-title="จัดการและติดตามงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-list-check"></i></span><span class="nav-label">จัดการและติดตามงาน</span></a>
+                <a href="#tasks" data-app="tasks" data-view="submit-portal" data-title="ภาระงานของฉัน / ส่งงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-cloud-upload-alt"></i></span><span class="nav-label">ภาระงานของฉัน / ส่งงาน</span></a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1510,6 +1537,7 @@
                 <a href="#duty-log" data-app="duty-log" data-view="paneKiosk" data-title="ลงเวลาเวรประจำวัน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-camera"></i></span><span class="nav-label">ลงเวลาเวรประจำวัน</span></a>
                 <a href="#duty-log" data-app="duty-log" data-view="paneLogs" data-title="ประวัติการบันทึกเวร" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการบันทึกเวร</span></a>
                 <a href="#duty-log" data-app="duty-log" data-view="panePdfReport" data-title="รายงานเวรประจำเดือน" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-file-pdf"></i></span><span class="nav-label">รายงานเวรประจำเดือน</span></a>
+                <a href="#duty-log" data-app="duty-log" data-view="paneShards" data-title="จัดการฐานข้อมูลเวร" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-database"></i></span><span class="nav-label">จัดการฐานข้อมูลเวร</span></a>
               </div>
             </div>
             <a href="#pr" data-app="pr" data-title="ระบบประชาสัมพันธ์ผู้ปกครอง" class="nav-item" title="ระบบประชาสัมพันธ์ผู้ปกครอง" data-keywords="ประชาสัมพันธ์ ข่าวสาร ประกาศ pr">
@@ -1554,14 +1582,27 @@
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
-                <a href="#nurse" data-app="nurse" data-view="moduleHistory" data-title="แผงควบคุม &amp; บันทึกการรักษา" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-notes-medical"></i></span><span class="nav-label">บันทึกการรักษา</span></a>
-                <a href="#nurse" data-app="nurse" data-view="moduleReport" data-title="รายงานสุขภาพ &amp; การรักษา" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">รายงานสุขภาพ</span></a>
+                <a href="#nurse" data-app="nurse" data-view="moduleHistory" data-title="แผงควบคุม &amp; ประวัติ" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-tachometer-alt"></i></span><span class="nav-label">แผงควบคุม &amp; ประวัติ</span></a>
+                <a href="#nurse" data-app="nurse" data-view="moduleVisit" data-title="บันทึกการรักษา" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-notes-medical"></i></span><span class="nav-label">บันทึกการรักษา</span></a>
+                <a href="#nurse" data-app="nurse" data-view="moduleHealthRecord" data-title="สุขภาพนักเรียน" class="nav-item nav-sub-item"><span class="nav-icon ic-violet"><i class="fas fa-user-injured"></i></span><span class="nav-label">สุขภาพนักเรียน</span></a>
+                <a href="#nurse" data-app="nurse" data-view="modulePersonnelHealth" data-title="สุขภาพบุคลากร" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-user-md"></i></span><span class="nav-label">สุขภาพบุคลากร</span></a>
+                <a href="#nurse" data-app="nurse" data-view="moduleBmi" data-title="ประเมินผล BMI" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-weight"></i></span><span class="nav-label">ประเมินผล BMI</span></a>
+                <a href="#nurse" data-app="nurse" data-view="moduleReports" data-title="รายงานสุขภาพ &amp; การรักษา" class="nav-item nav-sub-item"><span class="nav-icon ic-rose"><i class="fas fa-chart-bar"></i></span><span class="nav-label">รายงานสุขภาพ &amp; การรักษา</span></a>
               </div>
             </div>
-            <a href="#topup" data-app="topup" data-title="ระบบเติมเงินบัตรประจำตัว" class="nav-item" title="ระบบเติมเงิน" data-keywords="เติมเงิน บัตร topup">
-              <span class="nav-icon ic-rose"><i class="fas fa-credit-card"></i></span>
-              <span class="nav-label">ระบบเติมเงิน</span>
-            </a>
+            <div class="nav-parent" data-parent-app="topup">
+              <a href="#topup" data-app="topup" data-title="ระบบเติมเงินบัตรประจำตัว" class="nav-item nav-parent-link" title="ระบบเติมเงิน" data-keywords="เติมเงิน บัตร topup">
+                <span class="nav-icon ic-rose"><i class="fas fa-credit-card"></i></span>
+                <span class="nav-label">ระบบเติมเงิน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#topup" data-app="topup" data-view="check" data-title="ตรวจเช็คยอด / บัตร" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-search-dollar"></i></span><span class="nav-label">ตรวจเช็คยอด / บัตร</span></a>
+                <a href="#topup" data-app="topup" data-view="topup" data-title="เติมเงินเข้าบัตร" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-plus-circle"></i></span><span class="nav-label">เติมเงินเข้าบัตร</span></a>
+                <a href="#topup" data-app="topup" data-view="transfer" data-title="โอนเงิน / หักยอด" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-exchange-alt"></i></span><span class="nav-label">โอนเงิน / หักยอด</span></a>
+                <a href="#topup" data-app="topup" data-view="topup-qr" data-title="สร้าง QR รับชำระเงิน" class="nav-item nav-sub-item"><span class="nav-icon ic-rose"><i class="fas fa-qrcode"></i></span><span class="nav-label">สร้าง QR รับชำระเงิน</span></a>
+              </div>
+            </div>
           </div>
         </div>
 

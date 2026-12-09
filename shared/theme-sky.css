@@ -37,6 +37,10 @@ button, input, select, textarea, table, th, td {
   font-family: var(--sita-font-official);
 }
 
+body.embedded-in-portal .portal-hide-quick-actions {
+  display: none !important;
+}
+
 @media print {
   @page {
     size: A4;
@@ -453,6 +457,10 @@ body.embedded-in-portal .main-header {
 @page {
   size: A4 portrait;
   margin: 8mm;
+}
+
+body.embedded-in-portal .portal-hide-quick-actions {
+  display: none !important;
 }
 
 @media print {

@@ -5067,6 +5067,10 @@
         if (!view) return;
         var map = {
           moduleHistory: 'moduleHistory',
+          moduleVisit: 'moduleVisit',
+          moduleHealthRecord: 'moduleHealthRecord',
+          modulePersonnelHealth: 'modulePersonnelHealth',
+          moduleBmi: 'moduleBmi',
           moduleReport: 'moduleReports',
           moduleReports: 'moduleReports'
         };
