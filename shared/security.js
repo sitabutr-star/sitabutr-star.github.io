@@ -56,7 +56,7 @@
       var keys = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (k && /^(sitabutr_|examAuthorDraft_|parent_)/i.test(k)) keys.push(k);
+        if (k && k !== "sitabutr_remembered_login_v1" && k !== "sitabutr_theme_v1" && k !== "sitabutr_lang_v1" && /^(sitabutr_|examAuthorDraft_|parent_)/i.test(k)) keys.push(k);
       }
       keys.forEach(function (k) { localStorage.removeItem(k); });
     } catch (_e) {}
