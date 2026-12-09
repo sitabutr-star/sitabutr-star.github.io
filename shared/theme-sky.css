@@ -525,7 +525,12 @@ body.portal-role-teacher #approve,
 body.portal-role-teacher #mgmt,
 /* exam */
 body.portal-role-teacher #view-admin,
-body.portal-role-teacher .role-pill-btn[data-role="Admin"] {
+body.portal-role-teacher .role-pill-btn[data-role="Admin"],
+/* hr my-profile */
+body.portal-role-teacher #stb-view-staff-dashboard,
+body.portal-role-teacher #stb-btn-add-staff,
+body.portal-role-teacher #stb-btn-rename-staff-id,
+body.portal-role-teacher #stb-license-alert-banner {
   display: none !important;
 }
 

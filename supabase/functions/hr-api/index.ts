@@ -15,6 +15,57 @@ function json(data: unknown, status = 200) {
   });
 }
 
+async function sha256Hex(str: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function verifyPortalSession(sb: ReturnType<typeof getSupabase>, req: Request): Promise<{ ok: boolean; userId: string; isAdmin: boolean }> {
+  const token = (req.headers.get("x-sitabutr-token") || "").trim();
+  if (!token) return { ok: false, userId: "", isAdmin: false };
+  const tokenHash = await sha256Hex(token);
+  const { data: sess } = await sb
+    .from("portal_sessions")
+    .select("user_id, is_admin, expires_at")
+    .eq("token_hash", tokenHash)
+    .is("revoked_at", null)
+    .maybeSingle();
+  if (!sess) return { ok: false, userId: "", isAdmin: false };
+  if (sess.expires_at && new Date(sess.expires_at).getTime() < Date.now()) {
+    return { ok: false, userId: "", isAdmin: false };
+  }
+  return { ok: true, userId: String(sess.user_id || "").trim(), isAdmin: Boolean(sess.is_admin) };
+}
+
+async function canManageHr(sb: ReturnType<typeof getSupabase>, sess: { ok: boolean; userId: string; isAdmin: boolean }): Promise<boolean> {
+  if (!sess.ok || !sess.userId) return false;
+  if (sess.isAdmin) return true;
+  const uid = sess.userId.toUpperCase();
+  const { data: ov } = await sb
+    .from("portal_user_role_overrides")
+    .select("is_system_admin, role_group, extra_apps, denied_apps")
+    .ilike("user_id", uid)
+    .maybeSingle();
+  if (ov?.is_system_admin) return true;
+  const extraApps: string[] = Array.isArray(ov?.extra_apps) ? ov.extra_apps : [];
+  const deniedApps: string[] = Array.isArray(ov?.denied_apps) ? ov.denied_apps : [];
+  if (deniedApps.includes("hr")) return false;
+  if (extraApps.includes("hr")) return true;
+  let roleGroup = String(ov?.role_group || "").trim();
+  if (!roleGroup) {
+    const { data: t } = await sb.from("teachers").select("staff_type").ilike("teacher_id", uid).maybeSingle();
+    roleGroup = String(t?.staff_type || "").trim();
+  }
+  if (!roleGroup) return false;
+  const { data: perm } = await sb
+    .from("portal_role_permissions")
+    .select("allowed")
+    .eq("role_group", roleGroup)
+    .eq("menu_key", "hr")
+    .maybeSingle();
+  return Boolean(perm?.allowed);
+}
+
 function getSupabase() {
   return createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
@@ -65,6 +116,19 @@ function mapTeacherRow(t: Record<string, unknown>, idx: number) {
     phone: String(t.phone || ""),
     email: String(t.email || ""),
     address: String(ex.address || ""),
+    addressDetails: {
+      houseNo: String(ex.addressHouseNo || ""),
+      moo: String(ex.addressMoo || ""),
+      village: String(ex.addressVillage || ""),
+      soi: String(ex.addressSoi || ""),
+      building: String(ex.addressBuilding || ""),
+      road: String(ex.addressRoad || ""),
+      subdistrict: String(ex.addressSubdistrict || ""),
+      district: String(ex.addressDistrict || ""),
+      province: String(ex.addressProvince || ""),
+      postcode: String(ex.addressPostcode || ""),
+    },
+    notes: String(ex.notes || ""),
     photoUrl: String(ex.photoUrl || ""),
   };
 }
@@ -437,6 +501,202 @@ Deno.serve(async (req) => {
           detail: String(args[4] || ""),
         });
         return respond({ success: true });
+      }
+
+      case "renameStaffId": {
+        const sess = await verifyPortalSession(sb, req);
+        const allowed = await canManageHr(sb, sess);
+        if (!allowed) {
+          return respond({ success: false, message: "ไม่มีสิทธิ์เปลี่ยนรหัสประจำตัวบุคลากร (เฉพาะเจ้าหน้าที่ฝ่ายบุคคล/ผู้ดูแลระบบ)" });
+        }
+        const oldId = String(args[0] || "").trim();
+        const newId = String(args[1] || "").trim().toUpperCase();
+        if (!oldId || !newId) {
+          return respond({ success: false, message: "กรุณาระบุรหัสเดิมและรหัสใหม่" });
+        }
+        if (oldId.toUpperCase() === newId) {
+          return respond({ success: false, message: "รหัสใหม่ต้องไม่ซ้ำกับรหัสเดิม" });
+        }
+        if (/^APP-/i.test(oldId)) {
+          return respond({ success: false, message: "ไม่สามารถเปลี่ยนรหัสผู้สมัครงานที่ยังไม่อนุมัติได้" });
+        }
+        if (!/^[A-Z0-9_-]{3,20}$/.test(newId)) {
+          return respond({ success: false, message: "รูปแบบรหัสใหม่ไม่ถูกต้อง (ใช้ตัวอักษร A-Z, ตัวเลข 0-9, - หรือ _ ความยาว 3-20 ตัว)" });
+        }
+        if (oldId.toUpperCase() === "SB020" || oldId.toLowerCase() === "admin") {
+          return respond({ success: false, message: "ไม่สามารถเปลี่ยนรหัสบัญชีผู้ดูแลระบบหลักได้" });
+        }
+        const { data: oldRow, error: oldErr } = await sb
+          .from("teachers")
+          .select("*")
+          .eq("teacher_id", oldId)
+          .maybeSingle();
+        if (oldErr) throw oldErr;
+        if (!oldRow) {
+          return respond({ success: false, message: `ไม่พบรหัสบุคลากร ${oldId} ในฐานข้อมูล` });
+        }
+        const { data: dupRow } = await sb
+          .from("teachers")
+          .select("teacher_id")
+          .ilike("teacher_id", newId)
+          .maybeSingle();
+        if (dupRow) {
+          return respond({ success: false, message: `รหัส ${newId} มีอยู่ในระบบแล้ว กรุณาใช้รหัสอื่น` });
+        }
+        const oldExtra = ((oldRow.extra_json || {}) as Record<string, unknown>);
+        const nextExtra = {
+          ...oldExtra,
+          staffId: newId,
+          legacy_id: oldExtra.legacy_id || oldId,
+        };
+        const { error: upTeacherErr } = await sb
+          .from("teachers")
+          .update({
+            teacher_id: newId,
+            extra_json: nextExtra,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("teacher_id", oldId);
+        if (upTeacherErr) throw upTeacherErr;
+
+        // Cascade update across referencing tables
+        await Promise.all([
+          sb.from("exams").update({ teacher_id: newId }).eq("teacher_id", oldId),
+          sb.from("question_bank").update({ teacher_id: newId }).eq("teacher_id", oldId),
+          sb.from("subjects").update({ teacher_id: newId }).eq("teacher_id", oldId),
+          sb.from("task_submissions").update({ teacher_id: newId }).eq("teacher_id", oldId),
+          sb.from("portal_user_role_overrides").update({ user_id: newId }).eq("user_id", oldId),
+          sb.from("exam_sessions").update({ user_id: newId }).eq("user_id", oldId),
+          sb.from("portal_sessions").update({ user_id: newId }).eq("user_id", oldId),
+        ]);
+        await sb.from("activity_logs").insert({
+          role: "HR",
+          user_id: sess.userId,
+          user_name: sess.userId,
+          action: "renameStaffId",
+          detail: `${oldId} -> ${newId}`,
+        });
+        return respond({
+          success: true,
+          oldStaffId: oldId,
+          newStaffId: newId,
+          message: `เปลี่ยนรหัสประจำตัวจาก ${oldId} เป็น ${newId} เรียบร้อยแล้ว`,
+        });
+      }
+
+      case "getMyProfile": {
+        const sess = await verifyPortalSession(sb, req);
+        if (!sess.ok || !sess.userId) {
+          return respond({ success: false, message: "กรุณาเข้าสู่ระบบก่อนดูประวัติส่วนตัว" });
+        }
+        const { data: row, error } = await sb
+          .from("teachers")
+          .select("*")
+          .ilike("teacher_id", sess.userId)
+          .maybeSingle();
+        if (error) throw error;
+        if (!row) {
+          return respond({ success: false, message: `ไม่พบข้อมูลประวัติของรหัส ${sess.userId}` });
+        }
+        return respond({ success: true, profile: mapTeacherRow(row as Record<string, unknown>, 0) });
+      }
+
+      case "saveMyProfile": {
+        const sess = await verifyPortalSession(sb, req);
+        if (!sess.ok || !sess.userId) {
+          return respond({ success: false, message: "กรุณาเข้าสู่ระบบก่อนบันทึกประวัติส่วนตัว" });
+        }
+        const { data: existingRow, error: fetchErr } = await sb
+          .from("teachers")
+          .select("*")
+          .ilike("teacher_id", sess.userId)
+          .maybeSingle();
+        if (fetchErr) throw fetchErr;
+        if (!existingRow) {
+          return respond({ success: false, message: `ไม่พบข้อมูลประวัติของรหัส ${sess.userId}` });
+        }
+        const payload = (args[0] || {}) as Record<string, unknown>;
+        const oldExtra = ((existingRow.extra_json || {}) as Record<string, unknown>);
+        const str = (k: string, fallback = "") => (payload[k] !== undefined ? String(payload[k] ?? "").trim() : fallback);
+
+        // Strictly lock system keys from existing DB row
+        const lockedId = String(existingRow.teacher_id || "").trim();
+        const lockedDept = String(existingRow.staff_type || oldExtra.department || "ครูและบุคลากรทางการศึกษา").trim();
+        const lockedPosition = String(existingRow.position || oldExtra.position || "ครูผู้สอน").trim();
+        const lockedStatus = String(oldExtra.status || "ปฏิบัติงาน").trim();
+
+        const nextExtra: Record<string, unknown> = {
+          ...oldExtra,
+          staffId: lockedId,
+          department: lockedDept,
+          position: lockedPosition,
+          positionCode: String(oldExtra.positionCode || ""),
+          status: lockedStatus,
+          prefix: str("prefix", String(existingRow.prefix || "")),
+          firstName: str("firstName", String(existingRow.first_name || "")),
+          lastName: str("lastName", String(existingRow.last_name || "")),
+          firstNameEn: str("firstNameEn", String(existingRow.english_name || oldExtra.firstNameEn || "")),
+          lastNameEn: str("lastNameEn", String(oldExtra.lastNameEn || "")),
+          citizenId: str("citizenId", String(existingRow.national_id || oldExtra.citizenId || "")),
+          passportNo: str("passportNo", String(oldExtra.passportNo || "")),
+          passportCountry: str("passportCountry", String(oldExtra.passportCountry || "")),
+          licenseNo: str("licenseNo", String(oldExtra.licenseNo || "")),
+          licenseIssueDate: str("licenseIssueDate", String(oldExtra.licenseIssueDate || "")),
+          licenseExpireDate: str("licenseExpireDate", String(oldExtra.licenseExpireDate || "")),
+          ssoNo: str("ssoNo", String(oldExtra.ssoNo || "")),
+          bankAccount: str("bankAccount", String(oldExtra.bankAccount || "")),
+          birthDate: str("birthDate", String(oldExtra.birthDate || "")),
+          bloodGroup: str("bloodGroup", String(oldExtra.bloodGroup || "")),
+          nationality: str("nationality", String(oldExtra.nationality || "ไทย")),
+          race: str("race", String(oldExtra.race || "ไทย")),
+          religion: str("religion", String(oldExtra.religion || "พุทธ")),
+          maritalStatus: str("maritalStatus", String(oldExtra.maritalStatus || "")),
+          age: str("age", String(oldExtra.age || "")),
+          education: str("education", String(oldExtra.education || "")),
+          subjectGroup: str("subjectGroup", String(oldExtra.subjectGroup || "")),
+          startDate: str("startDate", String(oldExtra.startDate || "")),
+          retireDate: str("retireDate", String(oldExtra.retireDate || "")),
+          phone: str("phone", String(existingRow.phone || "")),
+          email: str("email", String(existingRow.email || "")),
+          address: str("address", String(oldExtra.address || "")),
+          addressHouseNo: str("addressHouseNo", String(oldExtra.addressHouseNo || "")),
+          addressMoo: str("addressMoo", String(oldExtra.addressMoo || "")),
+          addressVillage: str("addressVillage", String(oldExtra.addressVillage || "")),
+          addressSoi: str("addressSoi", String(oldExtra.addressSoi || "")),
+          addressBuilding: str("addressBuilding", String(oldExtra.addressBuilding || "")),
+          addressRoad: str("addressRoad", String(oldExtra.addressRoad || "")),
+          addressSubdistrict: str("addressSubdistrict", String(oldExtra.addressSubdistrict || "")),
+          addressDistrict: str("addressDistrict", String(oldExtra.addressDistrict || "")),
+          addressProvince: str("addressProvince", String(oldExtra.addressProvince || "")),
+          addressPostcode: str("addressPostcode", String(oldExtra.addressPostcode || "")),
+          notes: str("notes", String(oldExtra.notes || "")),
+          photoUrl: str("photoUrl", String(oldExtra.photoUrl || "")),
+        };
+        if (oldExtra.legacy_id) nextExtra.legacy_id = oldExtra.legacy_id;
+
+        const { data: updated, error: upErr } = await sb
+          .from("teachers")
+          .update({
+            prefix: String(nextExtra.prefix || ""),
+            first_name: String(nextExtra.firstName || ""),
+            last_name: String(nextExtra.lastName || ""),
+            english_name: String(nextExtra.firstNameEn || ""),
+            national_id: String(nextExtra.citizenId || ""),
+            phone: String(nextExtra.phone || ""),
+            email: String(nextExtra.email || ""),
+            extra_json: nextExtra,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("teacher_id", lockedId)
+          .select("*")
+          .single();
+        if (upErr) throw upErr;
+
+        return respond({
+          success: true,
+          profile: mapTeacherRow(updated as Record<string, unknown>, 0),
+          message: "บันทึกประวัติส่วนตัวเรียบร้อยแล้ว",
+        });
       }
 
       default:

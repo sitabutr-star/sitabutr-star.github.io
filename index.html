@@ -1411,6 +1411,10 @@
               <span class="nav-icon ic-orange"><i class="fas fa-child"></i></span>
               <span class="nav-label">ประเมินพัฒนาการปฐมวัย</span>
             </a>
+            <a href="#my-profile" data-app="my-profile" data-route="./apps/hr/index.html?mode=my-profile&amp;role=teacher" data-role="teacher" data-staff-only="true" data-self-service="true" data-title="ประวัติส่วนตัวของฉัน" class="nav-item" title="ประวัติส่วนตัวของฉัน" data-keywords="ประวัติส่วนตัว โปรไฟล์ บุคลากร ครู my profile hr">
+              <span class="nav-icon ic-blue"><i class="fas fa-user-edit"></i></span>
+              <span class="nav-label">ประวัติส่วนตัวของฉัน</span>
+            </a>
           </div>
         </div>
 
@@ -1543,7 +1547,7 @@
             <i class="fas fa-chevron-down group-chevron"></i>
           </button>
           <div class="nav-group-items">
-            <a href="#hr" data-app="hr" data-route="./apps/hr/index.html" data-title="ข้อมูลบุคลากร" class="nav-item" title="ระบบข้อมูลบุคลากร" data-keywords="บุคลากร ครู hr personnel จัดการฐานข้อมูลบุคลากร">
+            <a href="#hr" data-app="hr" data-role="staff" data-route="./apps/hr/index.html?role=staff" data-title="ข้อมูลบุคลากร" class="nav-item" title="ระบบข้อมูลบุคลากร" data-keywords="บุคลากร ครู hr personnel จัดการฐานข้อมูลบุคลากร">
               <span class="nav-icon ic-slate"><i class="fas fa-id-badge"></i></span>
               <span class="nav-label">ข้อมูลบุคลากร</span>
             </a>
@@ -2018,7 +2022,8 @@
             }
             var appId = item.getAttribute("data-app");
             if (!appId) return;
-            var isAllowed = isSysAdmin ? true : allowed.has(appId);
+            var isSelfService = !isGuestUser && (item.getAttribute("data-self-service") === "true" || appId === "my-profile");
+            var isAllowed = (isSysAdmin || isSelfService) ? true : allowed.has(appId);
             if (!isAllowed) {
               item.style.display = "none";
               return;
@@ -2343,7 +2348,8 @@
           return;
         }
         var isSysAdmin = Boolean(currentUser.isAdmin || currentUser.isSystemAdmin);
-        if (slug !== "dashboard" && !isSysAdmin && (currentUser.allowedApps || []).indexOf(slug) === -1) {
+        var isSelfServiceApp = !currentUser.isGuest && slug === "my-profile";
+        if (slug !== "dashboard" && !isSysAdmin && !isSelfServiceApp && (currentUser.allowedApps || []).indexOf(slug) === -1) {
           showToast("บัญชีของคุณไม่มีสิทธิ์เข้าใช้งานระบบนี้");
           return;
         }

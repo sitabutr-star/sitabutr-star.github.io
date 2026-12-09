@@ -570,6 +570,7 @@ const STB_APP = {
       // Portal SSO & Guest Public Mode Routing
       const ssoMode = window.SitabutrSSO ? window.SitabutrSSO.getMode() : '';
       const ssoUser = window.SitabutrSSO ? window.SitabutrSSO.getUser() : null;
+      const isTeacherSelfService = ssoMode === 'my-profile' || (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode());
       if (ssoMode === 'apply' || (ssoUser && ssoUser.isGuest)) {
         const quickStaff = document.getElementById('stb-quick-staff');
         const navHome = document.getElementById('stb-nav-home');
@@ -585,7 +586,11 @@ const STB_APP = {
           role: (ssoUser.isAdmin || ssoUser.isSystemAdmin) ? 'Administrator' : (ssoUser.roleGroup || 'Staff')
         };
         this.updateStaffUserBadge();
-        this.switchView('staff');
+        if (isTeacherSelfService) {
+          this.loadMyProfileView();
+        } else {
+          this.switchView('staff');
+        }
       }
       
       //  Smart Visibility Polling (Pause when inactive tab to save quota, resume immediately when active)
@@ -2414,17 +2419,44 @@ const STB_APP = {
     this.loadStaff(this.currentPage + delta);
   },
 
-  openStaffModal: function() {
+  openStaffModal: function(inlineMode = false) {
     const modal = document.getElementById('stb-staff-modal');
     if (!modal) return;
-    modal.classList.add('active');
-    modal.style.display = 'flex';
-    modal.style.visibility = 'visible';
-    modal.style.opacity = '1';
+    const card = modal.firstElementChild;
+    if (inlineMode) {
+      modal.classList.add('active');
+      modal.style.position = 'static';
+      modal.style.background = 'transparent';
+      modal.style.padding = '0';
+      modal.style.display = 'block';
+      modal.style.visibility = 'visible';
+      modal.style.opacity = '1';
+      modal.style.pointerEvents = 'auto';
+      if (card) {
+        card.style.maxWidth = '100%';
+        card.style.maxHeight = 'none';
+        card.style.margin = '0 auto';
+      }
+    } else {
+      modal.classList.add('active');
+      modal.style.position = '';
+      modal.style.background = '';
+      modal.style.padding = '';
+      modal.style.display = 'flex';
+      modal.style.visibility = 'visible';
+      modal.style.opacity = '1';
+      modal.style.pointerEvents = 'auto';
+      if (card) {
+        card.style.maxWidth = '';
+        card.style.maxHeight = '';
+        card.style.margin = '';
+      }
+    }
     setTimeout(() => this.initThaiDatePickers(), 50);
   },
 
   closeStaffModal: function() {
+    if (this.isMyProfileMode) return;
     const modal = document.getElementById('stb-staff-modal');
     if (modal) {
       modal.classList.remove('active');
@@ -2433,21 +2465,37 @@ const STB_APP = {
     this.currentEditingStaffId = null;
   },
 
-  openEditAndReviewModal: function(staffId) {
-    let staff = (this.currentStaffList || []).find(s => s.staffId === staffId);
-    if (!staff && this.allLicenseStaffList) {
-      staff = this.allLicenseStaffList.find(s => s.staffId === staffId);
+  setStaffSystemKeysLocked: function(locked) {
+    const posEl = document.getElementById('stb-form-position');
+    const deptEl = document.getElementById('stb-form-dept');
+    const statusEl = document.getElementById('stb-form-status');
+    const banner = document.getElementById('stb-my-profile-lock-banner');
+    const cancelBtn = document.getElementById('stb-btn-cancel-staff-modal');
+    const printBtn = document.getElementById('stb-btn-print-from-edit');
+    const docBtn = document.getElementById('stb-btn-view-doc-from-edit');
+
+    [posEl, deptEl].forEach(el => {
+      if (!el) return;
+      el.readOnly = locked;
+      el.classList.toggle('bg-slate-100', locked);
+      el.classList.toggle('text-slate-600', locked);
+      el.classList.toggle('cursor-not-allowed', locked);
+      el.classList.toggle('bg-white', !locked);
+    });
+    if (statusEl) {
+      statusEl.disabled = locked;
+      statusEl.classList.toggle('bg-slate-100', locked);
+      statusEl.classList.toggle('cursor-not-allowed', locked);
     }
+    if (banner) banner.style.display = locked ? 'flex' : 'none';
+    if (cancelBtn) cancelBtn.style.display = locked ? 'none' : '';
+    if (printBtn) printBtn.style.display = locked ? 'none' : '';
+    if (docBtn) docBtn.style.display = locked ? 'none' : '';
+  },
+
+  populateStaffForm: function(staff) {
     if (!staff) return;
-
-    this.currentEditingStaffId = staffId;
-    const isApplicant = staff.status && (staff.status.includes('ผู้สมัคร') || staff.status.includes('รอการ'));
-
-    const titleEl = document.getElementById('stb-staff-modal-title');
-    if (titleEl) {
-      titleEl.textContent = isApplicant ? 'ย้อนดูและแก้ไขข้อมูลใบสมัครงาน (รหัสพนักงาน: ' + staffId + ')' : 'ย้อนดูและแก้ไขข้อมูลบุคลากรครู (รหัสพนักงาน: ' + staffId + ')';
-    }
-
+    this.currentEditingStaffId = staff.staffId || '';
     document.getElementById('stb-form-staff-id').value = staff.staffId || '';
     document.getElementById('stb-form-position').value = staff.position || '';
     document.getElementById('stb-form-dept').value = staff.department || '';
@@ -2507,9 +2555,7 @@ const STB_APP = {
 
     setDateFieldValue('stb-form-birthdate', staff.birthDate);
     setDateFieldValue('stb-form-license-issue-date', staff.licenseIssueDate);
-    
-    //  หากมีวันออกบัตรแต่ไม่มีวันหมดอายุ หรือวันหมดอายุเท่ากับวันออกบัตร (ข้อมูลเดิมที่ยังไม่ได้คำนวณ +5 ปี):
-    // คำนวณวันหมดอายุมาตรฐานคุรุสภา +5 ปี ให้อัตโนมัติลงในช่องฟอร์มทันที
+
     let resolvedExpireDate = staff.licenseExpireDate;
     if (staff.licenseIssueDate && (!resolvedExpireDate || String(resolvedExpireDate).trim() === String(staff.licenseIssueDate).trim())) {
       resolvedExpireDate = this.calculateExpireDateFromIssueDate(staff.licenseIssueDate);
@@ -2518,8 +2564,123 @@ const STB_APP = {
     setDateFieldValue('stb-form-start-date', staff.startDate);
 
     this.onModalLicenseExpireDateChange(document.getElementById('stb-form-license-expire-date')?.value, staff.licenseIssueDate);
+  },
 
-    this.openStaffModal();
+  loadMyProfileView: function() {
+    this.isMyProfileMode = true;
+    ['stb-view-home', 'stb-view-staff-login', 'stb-view-staff-dashboard', 'stb-view-apply'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    const navHome = document.getElementById('stb-nav-home');
+    const quickStaff = document.getElementById('stb-quick-staff');
+    if (navHome) navHome.style.display = 'none';
+    if (quickStaff) quickStaff.style.display = 'none';
+
+    const titleEl = document.getElementById('stb-staff-modal-title');
+    const subEl = document.getElementById('stb-txt-modal-sub');
+    const renameBtn = document.getElementById('stb-btn-rename-staff-id');
+    if (renameBtn) renameBtn.style.display = 'none';
+    if (titleEl) titleEl.textContent = 'ประวัติส่วนตัวของฉัน';
+    if (subEl) subEl.textContent = 'กำลังโหลดข้อมูลประวัติส่วนตัวของคุณ...';
+
+    this.setStaffSystemKeysLocked(true);
+    this.openStaffModal(true);
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res && res.success && res.profile) {
+            this.populateStaffForm(res.profile);
+            if (titleEl) titleEl.textContent = 'ประวัติส่วนตัวของฉัน (' + (res.profile.staffId || '') + ')';
+            if (subEl) subEl.textContent = 'แก้ไขประวัติส่วนตัวได้เฉพาะของตนเอง (ข้อมูลคีย์ระบบถูกล็อกโดยอัตโนมัติ)';
+          } else {
+            this.showToast(res ? res.message : 'ไม่พบข้อมูลประวัติส่วนตัว', false);
+          }
+        })
+        .withFailureHandler((err) => {
+          this.showToast('โหลดข้อมูลไม่สำเร็จ: ' + (err.message || err), false);
+        })
+        .getMyProfile();
+    }
+  },
+
+  renameCurrentStaffId: async function() {
+    if (this.isMyProfileMode) return;
+    const oldId = (document.getElementById('stb-form-staff-id')?.value || this.currentEditingStaffId || '').trim();
+    if (!oldId || /^APP-/i.test(oldId)) return;
+    let newId = '';
+    if (typeof Swal !== 'undefined') {
+      const r = await Swal.fire({
+        title: 'เปลี่ยนรหัสประจำตัวบุคลากร',
+        text: 'รหัสเดิม: ' + oldId + ' (ระบบจะอัปเดตข้อมูลที่เชื่อมโยงทั้งหมดอัตโนมัติ)',
+        input: 'text',
+        inputPlaceholder: 'ระบุรหัสใหม่ เช่น SB099',
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยันเปลี่ยนรหัส',
+        cancelButtonText: 'ยกเลิก',
+        inputValidator: (v) => {
+          const val = String(v || '').trim().toUpperCase();
+          if (!/^[A-Z0-9_-]{3,20}$/.test(val)) return 'กรุณาระบุรหัส A-Z, 0-9, -, _ ความยาว 3-20 ตัว';
+          if (val === oldId.toUpperCase()) return 'รหัสใหม่ต้องไม่ซ้ำกับรหัสเดิม';
+          return null;
+        }
+      });
+      if (!r.isConfirmed || !r.value) return;
+      newId = String(r.value).trim().toUpperCase();
+    } else {
+      const p = window.prompt('ระบุรหัสใหม่สำหรับ ' + oldId + ' (เช่น SB099):', oldId);
+      if (!p) return;
+      newId = p.trim().toUpperCase();
+    }
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res && res.success) {
+            this.currentEditingStaffId = res.newStaffId;
+            const idInput = document.getElementById('stb-form-staff-id');
+            if (idInput) idInput.value = res.newStaffId;
+            const titleEl = document.getElementById('stb-staff-modal-title');
+            if (titleEl) titleEl.textContent = 'ย้อนดูและแก้ไขข้อมูลบุคลากรครู (รหัสพนักงาน: ' + res.newStaffId + ')';
+            this.showToast(res.message || 'เปลี่ยนรหัสสำเร็จ', true, 'เปลี่ยนรหัสสำเร็จ');
+            this.loadStaff(this.currentPage);
+          } else {
+            this.showToast(res ? res.message : 'เปลี่ยนรหัสไม่สำเร็จ', false, 'แจ้งเตือน');
+          }
+        })
+        .withFailureHandler((err) => {
+          this.showToast('เกิดข้อผิดพลาด: ' + (err.message || err), false, 'ล้มเหลว');
+        })
+        .renameStaffId(oldId, newId);
+    }
+  },
+
+  openEditAndReviewModal: function(staffId) {
+    this.isMyProfileMode = false;
+    let staff = (this.currentStaffList || []).find(s => s.staffId === staffId);
+    if (!staff && this.allLicenseStaffList) {
+      staff = this.allLicenseStaffList.find(s => s.staffId === staffId);
+    }
+    if (!staff) return;
+
+    const isApplicant = staff.status && (staff.status.includes('ผู้สมัคร') || staff.status.includes('รอการ'));
+
+    const titleEl = document.getElementById('stb-staff-modal-title');
+    if (titleEl) {
+      titleEl.textContent = isApplicant ? 'ย้อนดูและแก้ไขข้อมูลใบสมัครงาน (รหัสพนักงาน: ' + staffId + ')' : 'ย้อนดูและแก้ไขข้อมูลบุคลากรครู (รหัสพนักงาน: ' + staffId + ')';
+    }
+    const subEl = document.getElementById('stb-txt-modal-sub');
+    if (subEl) subEl.textContent = 'สามารถตรวจสอบและปรับปรุงข้อมูลย้อนหลังได้ทุกช่อง';
+
+    this.setStaffSystemKeysLocked(false);
+    const renameBtn = document.getElementById('stb-btn-rename-staff-id');
+    if (renameBtn) {
+      const canRename = !isApplicant && !/^APP-/i.test(staffId) && String(staffId).toUpperCase() !== 'SB020';
+      renameBtn.style.display = canRename ? 'inline-flex' : 'none';
+    }
+
+    this.populateStaffForm(staff);
+    this.openStaffModal(false);
   },
 
   calculateExpireDateFromIssueDate: function(issueDateVal) {
@@ -3098,25 +3259,43 @@ const STB_APP = {
     const operator = this.currentUser ? (this.currentUser.username + ' (' + this.currentUser.fullName + ')') : 'ผู้ดูแลระบบ';
 
     if (typeof google !== 'undefined' && google.script && google.script.run) {
-      google.script.run
-        .withSuccessHandler((res) => {
-          resetSaveBtn();
-          if (res && res.success) {
-            if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('hr_apply');
-            this.showToast(res.message, true, 'แก้ไขสำเร็จ');
-            this.broadcastRealtimeEvent('STAFF_UPDATED', { staffId: staffItem.staffId });
-            this.closeStaffModal();
-            this.loadStaff(this.currentPage);
-            this.loadDashboard();
-          } else {
-            this.showToast(res ? res.message : 'บันทึกไม่สำเร็จ', false, 'แจ้งเตือน');
-          }
-        })
-        .withFailureHandler((err) => {
-          resetSaveBtn();
-          this.showToast('เกิดข้อผิดพลาด: ' + (err.message || err.toString()), false, 'ล้มเหลว');
-        })
-        .saveStaffBatch(staffItem, operator);
+      if (this.isMyProfileMode) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            resetSaveBtn();
+            if (res && res.success) {
+              if (res.profile) this.populateStaffForm(res.profile);
+              this.showToast(res.message || 'บันทึกประวัติส่วนตัวเรียบร้อยแล้ว', true, 'บันทึกสำเร็จ');
+            } else {
+              this.showToast(res ? res.message : 'บันทึกไม่สำเร็จ', false, 'แจ้งเตือน');
+            }
+          })
+          .withFailureHandler((err) => {
+            resetSaveBtn();
+            this.showToast('เกิดข้อผิดพลาด: ' + (err.message || err.toString()), false, 'ล้มเหลว');
+          })
+          .saveMyProfile(staffItem);
+      } else {
+        google.script.run
+          .withSuccessHandler((res) => {
+            resetSaveBtn();
+            if (res && res.success) {
+              if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('hr_apply');
+              this.showToast(res.message, true, 'แก้ไขสำเร็จ');
+              this.broadcastRealtimeEvent('STAFF_UPDATED', { staffId: staffItem.staffId });
+              this.closeStaffModal();
+              this.loadStaff(this.currentPage);
+              this.loadDashboard();
+            } else {
+              this.showToast(res ? res.message : 'บันทึกไม่สำเร็จ', false, 'แจ้งเตือน');
+            }
+          })
+          .withFailureHandler((err) => {
+            resetSaveBtn();
+            this.showToast('เกิดข้อผิดพลาด: ' + (err.message || err.toString()), false, 'ล้มเหลว');
+          })
+          .saveStaffBatch(staffItem, operator);
+      }
     } else {
       resetSaveBtn();
       this.showToast('จำลองบันทึกข้อมูลเรียบร้อย (Local Mode)', true);
