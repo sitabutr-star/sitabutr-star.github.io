@@ -44,6 +44,16 @@
     "เพิ่มนักเรียนใหม่": { en: "Add New Student", zh: "新增学生档案" },
     "แก้ไขประวัตินักเรียน": { en: "Edit Student Profile", zh: "编辑学生档案" },
     "ลบข้อมูล": { en: "Delete Record", zh: "删除记录" },
+    "หน้าหลัก (Dashboard)": { en: "Home (Dashboard)", zh: "首页仪表板 (Dashboard)" },
+    "แดชบอร์ดภาพรวม": { en: "School Overview Dashboard", zh: "全校数据总览仪表板" },
+    "นักเรียนทั้งหมด": { en: "Total Students", zh: "在校学生总数" },
+    "บุคลากรทั้งหมด": { en: "Total Personnel", zh: "教职工总数" },
+    "ชุดข้อสอบออนไลน์": { en: "Online Exams", zh: "在线考试套数" },
+    "ข่าวประชาสัมพันธ์ล่าสุด": { en: "Latest Announcements", zh: "最新校园公告" },
+    "ทางลัดระบบงานตามสิทธิ์": { en: "Quick Access (Authorized Modules)", zh: "授权功能快捷入口" },
+    "สัดส่วนบุคลากรตามกลุ่มงาน": { en: "Personnel by Department", zh: "各部门教职工分布" },
+    "รีเฟรชข้อมูล": { en: "Refresh Data", zh: "刷新数据" },
+    "ใบสมัครงานรอพิจารณา": { en: "Pending Applications", zh: "待审核应聘申请" },
     "เข้าใช้งานสำหรับนักเรียน / บุคคลทั่วไป (สอบ / เลือกตั้ง / สมัครเรียน)": {
       en: "Student / Public Access (Exam / Election / Admission)",
       zh: "学生 / 访客入口（考试 / 选举 / 招生）"

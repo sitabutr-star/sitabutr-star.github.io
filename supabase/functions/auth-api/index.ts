@@ -299,15 +299,16 @@ Deno.serve(async (req) => {
 
         if (adm && String(adm.password_hash || "") === password) {
           const uid = String(adm.username);
-          const name = String(adm.display_name || adm.username);
+          const rawName = String(adm.display_name || "").replace(/\s*\(Admin\)\s*/gi, "").trim();
+          const name = (rawName && rawName.toLowerCase() !== "admin") ? rawName : "ผู้ดูแลระบบสารสนเทศ";
           const exp = Date.now() + 24 * 3600 * 1000;
-          const token = await createPortalToken({ uid, name, roleGroup: "Admin", isAdmin: true, exp });
+          const token = await createPortalToken({ uid, name, roleGroup: "ฝ่ายบริหารระบบสารสนเทศ", isAdmin: true, exp });
           const tokenHash = await sha256Hex(token);
           await sb.from("portal_sessions").upsert({
             token_hash: tokenHash,
             user_id: uid,
             display_name: name,
-            role_group: "Admin",
+            role_group: "ฝ่ายบริหารระบบสารสนเทศ",
             is_admin: true,
             allowed_apps: ALL_APP_IDS,
             expires_at: new Date(exp).toISOString(),
@@ -323,7 +324,7 @@ Deno.serve(async (req) => {
           return respond({
             success: true,
             token,
-            user: { uid, name, roleGroup: "Admin", isAdmin: true, isSystemAdmin: true, allowedApps: (await getMenuRegistry(sb)).map((m) => m.menu_key) },
+            user: { uid, name, roleGroup: "ฝ่ายบริหารระบบสารสนเทศ", isAdmin: true, isSystemAdmin: true, allowedApps: (await getMenuRegistry(sb)).map((m) => m.menu_key) },
             menuRegistry: await getMenuRegistry(sb),
           });
         }
@@ -356,32 +357,33 @@ Deno.serve(async (req) => {
         const name = `${matched.prefix || ""}${matched.first_name || ""} ${matched.last_name || ""}`.trim() || uid;
         const baseGroup = String(matched.staff_type || "ครูและบุคลากรทางการศึกษา").trim();
         const { roleGroup, isSystemAdmin, allowedApps, menuRegistry } = await computeAllowedApps(sb, uid, baseGroup, false);
+        const displayGroup = roleGroup === "Admin" ? baseGroup : roleGroup;
 
         const exp = Date.now() + 24 * 3600 * 1000;
-        const token = await createPortalToken({ uid, name, roleGroup, isAdmin: isSystemAdmin, isSystemAdmin, exp });
+        const token = await createPortalToken({ uid, name, roleGroup: displayGroup, isAdmin: isSystemAdmin, isSystemAdmin, exp });
         const tokenHash = await sha256Hex(token);
         await sb.from("portal_sessions").upsert({
           token_hash: tokenHash,
           user_id: uid,
           display_name: name,
-          role_group: roleGroup,
+          role_group: displayGroup,
           is_admin: isSystemAdmin,
           allowed_apps: allowedApps,
           expires_at: new Date(exp).toISOString(),
         });
         await sb.from("activity_logs").insert({
           module: "auth-portal",
-          actor_role: roleGroup,
+          actor_role: displayGroup,
           actor_id: uid,
           actor_name: name,
           action: "LOGIN_SUCCESS",
-          detail: `เข้าสู่ระบบ (${roleGroup}${isSystemAdmin ? " • System Admin" : ""})`,
+          detail: `เข้าสู่ระบบ (${displayGroup})`,
         });
 
         return respond({
           success: true,
           token,
-          user: { uid, name, roleGroup, position: matched.position || "", isAdmin: isSystemAdmin, isSystemAdmin, allowedApps },
+          user: { uid, name, roleGroup: displayGroup, position: matched.position || "", isAdmin: isSystemAdmin, isSystemAdmin, allowedApps },
           menuRegistry,
         });
       }
@@ -403,9 +405,21 @@ Deno.serve(async (req) => {
         }
         const isBuiltInAdmin = String(sess.user_id).toLowerCase() === "admin";
         let baseGroup = String(sess.role_group || "ครูและบุคลากรทางการศึกษา");
+        let liveName = String(sess.display_name || sess.user_id).replace(/\s*\(Admin\)\s*/gi, "").trim();
+        if (isBuiltInAdmin && (!liveName || liveName.toLowerCase() === "admin")) {
+          liveName = "ผู้ดูแลระบบสารสนเทศ";
+        }
         if (!isBuiltInAdmin) {
-          const { data: trow } = await sb.from("teachers").select("staff_type").ilike("teacher_id", String(sess.user_id)).maybeSingle();
-          if (trow?.staff_type) baseGroup = String(trow.staff_type);
+          const { data: trow } = await sb
+            .from("teachers")
+            .select("prefix, first_name, last_name, staff_type")
+            .ilike("teacher_id", String(sess.user_id))
+            .maybeSingle();
+          if (trow) {
+            if (trow.staff_type) baseGroup = String(trow.staff_type);
+            const full = `${trow.prefix || ""}${trow.first_name || ""} ${trow.last_name || ""}`.trim();
+            if (full) liveName = full;
+          }
         }
         const { roleGroup, isSystemAdmin, allowedApps, menuRegistry } = await computeAllowedApps(
           sb,
@@ -413,17 +427,49 @@ Deno.serve(async (req) => {
           baseGroup,
           isBuiltInAdmin,
         );
+        const displayGroup = isBuiltInAdmin ? "ฝ่ายบริหารระบบสารสนเทศ" : (roleGroup === "Admin" ? baseGroup : roleGroup);
         return respond({
           valid: true,
           user: {
             uid: sess.user_id,
-            name: sess.display_name,
-            roleGroup,
+            name: liveName,
+            roleGroup: displayGroup,
             isAdmin: isSystemAdmin,
             isSystemAdmin,
             allowedApps,
           },
           menuRegistry,
+        });
+      }
+
+      case "getPortalDashboardSummary": {
+        const inactive = new Set(["ลาออก", "พ้นสภาพ", "จบการศึกษา"]);
+        const [stuRes, tchRes, exRes, subRes, appRes, prRes] = await Promise.all([
+          sb.from("students").select("room, status"),
+          sb.from("teachers").select("staff_type"),
+          sb.from("exams").select("exam_id", { count: "exact", head: true }),
+          sb.from("subjects").select("subject_id", { count: "exact", head: true }),
+          sb.from("hr_job_applications").select("id", { count: "exact", head: true }),
+          sb.from("pr_announcements").select("id, title, category, created_at").order("created_at", { ascending: false }).limit(5),
+        ]);
+        const stuRows = (stuRes.data || []).filter((s) => {
+          const rm = String(s.room || "").trim();
+          const st = String(s.status || "").trim() || "กำลังศึกษา";
+          return rm && !inactive.has(st);
+        });
+        const activeRooms = new Set(stuRows.map((s) => String(s.room || "").trim())).size;
+        const groupCounts: Record<string, number> = {};
+        for (const t of tchRes.data || []) {
+          const g = String(t.staff_type || "").trim() || "ยังไม่ระบุกลุ่ม";
+          groupCounts[g] = (groupCounts[g] || 0) + 1;
+        }
+        return respond({
+          success: true,
+          students: { active: stuRows.length, rooms: activeRooms },
+          staff: { total: (tchRes.data || []).length, groupCounts },
+          exams: { totalExams: exRes.count || 0, totalSubjects: subRes.count || 0 },
+          pendingApplicants: appRes.count || 0,
+          recentAnnouncements: prRes.data || [],
         });
       }
 

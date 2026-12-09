@@ -971,8 +971,8 @@ function logout() {
 function initDashboard() {
   document.getElementById('view-login').classList.add('hidden');
   document.getElementById('view-dashboard').classList.remove('hidden');
-  var profileText = currentUser.name + ' (' + currentUser.role + ')';
-  if (currentUser.role === 'Student') profileText = currentUser.name + ' (ห้อง ' + currentUser.room + ')';
+  var profileText = currentUser.name || '';
+  if (currentUser.role === 'Student' && currentUser.room) profileText = currentUser.name + ' (ห้อง ' + currentUser.room + ')';
   document.getElementById('txt-user-profile').innerText = profileText;
   document.getElementById('view-admin').classList.add('hidden');
   document.getElementById('view-teacher').classList.add('hidden');

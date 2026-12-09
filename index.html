@@ -799,6 +799,118 @@
       background: #ffffff;
     }
 
+    /* ================= PORTAL HOME DASHBOARD ================= */
+    .portal-dashboard {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 36px;
+      background: #f0f9ff;
+      color: #0f172a;
+    }
+    .dash-wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .dash-hero {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 58%, #0ea5e9 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.22);
+    }
+    .dash-hero h2 { margin: 0; font-size: 1.32rem; font-weight: 700; color: #ffffff; }
+    .dash-hero p { margin: 4px 0 0; font-size: 0.85rem; color: #e0f2fe; }
+    .dash-hero-btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .dash-hero-btn:hover { background: rgba(255,255,255,0.28); }
+    .dash-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .dash-kpi-card {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .dash-kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .dash-kpi-val { font-size: 1.45rem; font-weight: 700; color: #0f172a; line-height: 1.15; }
+    .dash-kpi-lbl { font-size: 0.78rem; font-weight: 600; color: #475569; margin-top: 2px; }
+    .dash-kpi-sub { font-size: 0.72rem; color: #0284c7; font-weight: 500; margin-top: 2px; }
+    .dash-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .dash-card-title { margin: 0 0 12px; font-size: 0.96rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .dash-quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+    .dash-quick-item {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.82rem;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .dash-quick-item:hover { transform: translateY(-1px); border-color: #0284c7; background: #e0f2fe; }
+    .dash-two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+    .dash-bar-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .dash-bar-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: #334155; }
+    .dash-bar-track { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .dash-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .dash-pr-item { padding: 9px 11px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 8px; font-size: 0.82rem; }
+    .dash-pr-title { font-weight: 600; color: #0f172a; }
+    .dash-pr-meta { font-size: 0.72rem; color: #64748b; margin-top: 2px; }
+    @media (max-width: 1024px) { .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-two-col { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .dash-kpi-grid { grid-template-columns: 1fr; } .portal-dashboard { padding: 14px 12px 28px; } }
+    html[data-theme="dark"] .portal-dashboard { background: #0b1120; color: #f8fafc; }
+    html[data-theme="dark"] .dash-kpi-card,
+    html[data-theme="dark"] .dash-card { background: #1e293b; border-color: #334155; color: #f8fafc; }
+    html[data-theme="dark"] .dash-kpi-val,
+    html[data-theme="dark"] .dash-card-title,
+    html[data-theme="dark"] .dash-pr-title { color: #f8fafc; }
+    html[data-theme="dark"] .dash-kpi-lbl,
+    html[data-theme="dark"] .dash-bar-head,
+    html[data-theme="dark"] .dash-pr-meta { color: #cbd5e1; }
+    html[data-theme="dark"] .dash-kpi-sub { color: #38bdf8; }
+    html[data-theme="dark"] .dash-quick-item,
+    html[data-theme="dark"] .dash-pr-item { background: #0f172a; border-color: #334155; color: #f8fafc; }
+    html[data-theme="dark"] .dash-quick-item:hover { border-color: #38bdf8; background: #1e293b; }
+    html[data-theme="dark"] .dash-bar-track { background: #334155; }
+
     .sidebar-backdrop {
       display: none;
       position: fixed;
@@ -1192,6 +1304,10 @@
       </div>
 
       <nav id="portal-nav" class="portal-nav">
+        <a href="#dashboard" data-app="dashboard" data-title="แดชบอร์ดภาพรวม" class="nav-item active" title="แดชบอร์ดภาพรวม" data-keywords="หน้าหลัก แดชบอร์ด home dashboard ภาพรวม" style="margin-bottom:6px;">
+          <span class="nav-icon ic-blue"><i class="fas fa-chart-pie"></i></span>
+          <span class="nav-label">หน้าหลัก (Dashboard)</span>
+        </a>
         <div class="nav-group" data-group="academic">
           <button type="button" class="nav-group-header">
             <span>ฝ่ายบริหารงานวิชาการ</span>
@@ -1392,6 +1508,67 @@
           </button>
         </div>
       </header>
+      <div id="portal-dashboard" class="portal-dashboard" style="display:none;">
+        <div class="dash-wrap">
+          <div class="dash-hero">
+            <div>
+              <h2><span>สวัสดี</span> <span id="dash-welcome-name">ผู้ใช้งาน</span></h2>
+              <p><span id="dash-welcome-role">โรงเรียนสีตบุตรบำรุง</span> &bull; <span id="dash-today-date"></span></p>
+            </div>
+            <button type="button" class="dash-hero-btn" onclick="loadPortalDashboard()">
+              <i class="fas fa-sync-alt"></i> <span>รีเฟรชข้อมูล</span>
+            </button>
+          </div>
+          <div class="dash-kpi-grid">
+            <div class="dash-kpi-card">
+              <div class="dash-kpi-icon ic-blue"><i class="fas fa-user-graduate"></i></div>
+              <div>
+                <div class="dash-kpi-val" id="dash-kpi-students">-</div>
+                <div class="dash-kpi-lbl">นักเรียนทั้งหมด</div>
+                <div class="dash-kpi-sub" id="dash-kpi-rooms">กำลังโหลด...</div>
+              </div>
+            </div>
+            <div class="dash-kpi-card">
+              <div class="dash-kpi-icon ic-emerald"><i class="fas fa-users"></i></div>
+              <div>
+                <div class="dash-kpi-val" id="dash-kpi-staff">-</div>
+                <div class="dash-kpi-lbl">บุคลากรทั้งหมด</div>
+                <div class="dash-kpi-sub" id="dash-kpi-applicants">เชื่อมต่อฐานข้อมูลกลาง</div>
+              </div>
+            </div>
+            <div class="dash-kpi-card">
+              <div class="dash-kpi-icon ic-indigo"><i class="fas fa-laptop-code"></i></div>
+              <div>
+                <div class="dash-kpi-val" id="dash-kpi-exams">-</div>
+                <div class="dash-kpi-lbl">ชุดข้อสอบออนไลน์</div>
+                <div class="dash-kpi-sub" id="dash-kpi-subjects">กำลังโหลด...</div>
+              </div>
+            </div>
+            <div class="dash-kpi-card">
+              <div class="dash-kpi-icon ic-orange"><i class="fas fa-bullhorn"></i></div>
+              <div>
+                <div class="dash-kpi-val" id="dash-kpi-pr">-</div>
+                <div class="dash-kpi-lbl">ข่าวประชาสัมพันธ์ล่าสุด</div>
+                <div class="dash-kpi-sub">อัปเดตเรียลไทม์จากฐานข้อมูล</div>
+              </div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <h3 class="dash-card-title"><i class="fas fa-th-large" style="color:#0284c7;"></i> <span>ทางลัดระบบงานตามสิทธิ์</span></h3>
+            <div id="dash-quick-grid" class="dash-quick-grid"></div>
+          </div>
+          <div class="dash-two-col">
+            <div class="dash-card">
+              <h3 class="dash-card-title"><i class="fas fa-chart-bar" style="color:#059669;"></i> <span>สัดส่วนบุคลากรตามกลุ่มงาน</span></h3>
+              <div id="dash-staff-groups"><div style="font-size:0.82rem;color:#64748b;">กำลังโหลดข้อมูล...</div></div>
+            </div>
+            <div class="dash-card">
+              <h3 class="dash-card-title"><i class="fas fa-newspaper" style="color:#ea580c;"></i> <span>ข่าวประชาสัมพันธ์ล่าสุด</span></h3>
+              <div id="dash-recent-pr"><div style="font-size:0.82rem;color:#64748b;">กำลังโหลดประกาศ...</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
       <iframe id="app-viewport" title="Sitabutr App" allow="fullscreen *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *"></iframe>
     </div>
   </section>
@@ -1540,6 +1717,12 @@
         var totalVisible = 0;
 
         var isSysAdmin = Boolean(currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin));
+        var dashItem = document.querySelector('#portal-nav .nav-item[data-app="dashboard"]');
+        if (dashItem) {
+          var dMatch = !q || "หน้าหลัก dashboard แดชบอร์ด ภาพรวม".indexOf(q) !== -1;
+          dashItem.style.display = dMatch ? "flex" : "none";
+          if (dMatch) totalVisible++;
+        }
         groups.forEach(function (grp) {
           var items = grp.querySelectorAll(".nav-item");
           var grpVisible = 0;
@@ -1598,17 +1781,72 @@
         });
       }
 
+      window.loadPortalDashboard = async function () {
+        if (!currentUser) return;
+        document.getElementById("dash-welcome-name").textContent = currentUser.name || "ผู้ใช้งาน";
+        document.getElementById("dash-welcome-role").textContent = currentUser.roleGroup || (currentUser.isGuest ? "นักเรียน / บุคคลทั่วไป" : "บุคลากร");
+        try {
+          document.getElementById("dash-today-date").textContent = new Date().toLocaleDateString("th-TH", { dateStyle: "full" });
+        } catch (_e) {}
+
+        var quickHost = document.getElementById("dash-quick-grid");
+        if (quickHost) {
+          var navItems = document.querySelectorAll('#portal-nav .nav-group .nav-item[data-app]');
+          var cards = [];
+          navItems.forEach(function (el) {
+            if (el.style.display === "none") return;
+            var app = el.getAttribute("data-app");
+            var ttl = el.getAttribute("data-title") || (el.querySelector(".nav-label") && el.querySelector(".nav-label").textContent) || app;
+            var iconEl = el.querySelector(".nav-icon");
+            var iconHtml = iconEl ? iconEl.outerHTML : '<span class="nav-icon ic-blue"><i class="fas fa-cube"></i></span>';
+            var esc = window.SitabutrSecurity.escapeHtml;
+            cards.push('<button type="button" class="dash-quick-item" onclick="window.openPortalApp(\'' + esc(app) + '\', \'' + esc(ttl) + '\')">' + iconHtml + '<span>' + esc(ttl) + '</span></button>');
+          });
+          quickHost.innerHTML = cards.join("");
+        }
+
+        try {
+          var res = await window.SitabutrAPI.call("auth-api", "getPortalDashboardSummary", []);
+          if (!res || !res.success) return;
+          document.getElementById("dash-kpi-students").textContent = String((res.students && res.students.active) || 0);
+          document.getElementById("dash-kpi-rooms").textContent = "จำนวน " + ((res.students && res.students.rooms) || 0) + " ห้องเรียน";
+          document.getElementById("dash-kpi-staff").textContent = String((res.staff && res.staff.total) || 0);
+          document.getElementById("dash-kpi-applicants").textContent = "ใบสมัครงานรอพิจารณา " + (res.pendingApplicants || 0) + " รายการ";
+          document.getElementById("dash-kpi-exams").textContent = String((res.exams && res.exams.totalExams) || 0);
+          document.getElementById("dash-kpi-subjects").textContent = "รายวิชาในระบบ " + ((res.exams && res.exams.totalSubjects) || 0) + " วิชา";
+          var prList = res.recentAnnouncements || [];
+          document.getElementById("dash-kpi-pr").textContent = String(prList.length);
+
+          var grpHost = document.getElementById("dash-staff-groups");
+          var gc = (res.staff && res.staff.groupCounts) || {};
+          var totalStaff = Math.max(1, (res.staff && res.staff.total) || 1);
+          var esc = window.SitabutrSecurity.escapeHtml;
+          grpHost.innerHTML = Object.keys(gc).sort(function (a, b) { return gc[b] - gc[a]; }).map(function (k) {
+            var cnt = gc[k] || 0;
+            var pct = Math.round((cnt / totalStaff) * 100);
+            return '<div class="dash-bar-row"><div class="dash-bar-head"><span>' + esc(k) + '</span><span>' + cnt + ' คน (' + pct + '%)</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:' + pct + '%;"></div></div></div>';
+          }).join("") || '<div style="font-size:0.82rem;color:#64748b;">ไม่พบข้อมูลกลุ่มงาน</div>';
+
+          var prHost = document.getElementById("dash-recent-pr");
+          prHost.innerHTML = prList.map(function (p) {
+            var dt = p.created_at ? new Date(p.created_at).toLocaleDateString("th-TH") : "";
+            return '<div class="dash-pr-item"><div class="dash-pr-title">' + esc(p.title || "ประกาศ") + '</div><div class="dash-pr-meta">' + esc(p.category || "ทั่วไป") + (dt ? " &bull; " + esc(dt) : "") + '</div></div>';
+          }).join("") || '<div style="font-size:0.82rem;color:#64748b;">ยังไม่มีประกาศประชาสัมพันธ์</div>';
+        } catch (_e) {}
+      };
+
       window.openPortalApp = function (slug, title) {
         if (!currentUser) {
           showToast("กรุณาเข้าสู่ระบบก่อนใช้งาน");
           return;
         }
         var isSysAdmin = Boolean(currentUser.isAdmin || currentUser.isSystemAdmin);
-        if (!isSysAdmin && (currentUser.allowedApps || []).indexOf(slug) === -1) {
+        if (slug !== "dashboard" && !isSysAdmin && (currentUser.allowedApps || []).indexOf(slug) === -1) {
           showToast("บัญชีของคุณไม่มีสิทธิ์เข้าใช้งานระบบนี้");
           return;
         }
         activeAppSlug = slug;
+        var dashEl = document.getElementById("portal-dashboard");
         var frame = document.getElementById("app-viewport");
         var lbl = document.getElementById("app-stage-title");
         var targetItem = document.querySelector('#portal-nav .nav-item[data-app="' + slug + '"]');
@@ -1621,6 +1859,19 @@
           var parentGrp = targetItem.closest(".nav-group");
           if (parentGrp) parentGrp.classList.remove("collapsed");
         }
+
+        if (slug === "dashboard") {
+          if (dashEl) dashEl.style.display = "block";
+          frame.style.display = "none";
+          frame.removeAttribute("src");
+          window.loadPortalDashboard();
+          document.getElementById("portal-shell").classList.remove("drawer-open");
+          try { history.replaceState({ sitabutrApp: "dashboard" }, "", "#dashboard"); } catch (_e) {}
+          return;
+        }
+
+        if (dashEl) dashEl.style.display = "none";
+        frame.style.display = "block";
 
         var url = (targetItem && targetItem.getAttribute("data-route")) || ("./apps/" + encodeURIComponent(slug) + "/index.html");
         if (slug === "exam") {
@@ -1650,11 +1901,11 @@
         document.getElementById("login-gate").style.display = "none";
         document.getElementById("portal-shell").style.display = "flex";
 
-        var displayLabel = (user.name || "ผู้ใช้งาน") + (user.uid && !user.isGuest ? " (" + user.uid + ")" : "");
+        var displayLabel = user.name || "ผู้ใช้งาน";
         document.getElementById("bar-user-name").textContent = displayLabel;
         var stUser = document.getElementById("stage-user-name");
         if (stUser) stUser.textContent = displayLabel;
-        document.getElementById("bar-user-role").textContent = user.roleGroup || "นักเรียน";
+        document.getElementById("bar-user-role").textContent = user.roleGroup || (user.isGuest ? "นักเรียน / บุคคลทั่วไป" : "บุคลากร");
         document.getElementById("btn-admin-rbac").style.display = isSysAdmin ? "inline-flex" : "none";
         document.getElementById("btn-logout-label").textContent = user.isGuest ? "เข้าสู่ระบบบุคลากร" : "ออกจากระบบ";
 
@@ -1662,14 +1913,8 @@
         updateSidebarVisibility();
 
         var allowed = new Set(user.allowedApps || DEFAULT_STUDENT_APPS);
-        var slugToOpen = preferredSlug && (isSysAdmin || allowed.has(preferredSlug)) ? preferredSlug : "";
-        if (!slugToOpen) {
-          var firstVisible = document.querySelector('#portal-nav .nav-item[data-app]:not([style*="display: none"])');
-          if (firstVisible) slugToOpen = firstVisible.getAttribute("data-app");
-        }
-        if (slugToOpen) {
-          window.openPortalApp(slugToOpen);
-        }
+        var slugToOpen = preferredSlug && (preferredSlug === "dashboard" || isSysAdmin || allowed.has(preferredSlug)) ? preferredSlug : "dashboard";
+        window.openPortalApp(slugToOpen);
       }
 
       async function enterStudentMode(openAppSlug) {
@@ -1776,7 +2021,8 @@
         document.getElementById("portal-shell").classList.remove("drawer-open");
       });
       document.getElementById("btn-reload-app").addEventListener("click", function () {
-        if (activeAppSlug) window.openPortalApp(activeAppSlug);
+        if (activeAppSlug === "dashboard") window.loadPortalDashboard();
+        else if (activeAppSlug) window.openPortalApp(activeAppSlug);
       });
 
       // Group accordion & nav click

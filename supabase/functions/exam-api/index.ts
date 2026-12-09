@@ -112,6 +112,14 @@ async function createSessionToken(uid: string, role: string, room = "", name = "
   return token;
 }
 
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 async function getSessionUser(token: unknown): Promise<SessionUser | null> {
   const clean = String(token ?? "").trim();
   if (!clean) return null;
@@ -120,19 +128,53 @@ async function getSessionUser(token: unknown): Promise<SessionUser | null> {
     .select("*")
     .eq("token", clean)
     .maybeSingle();
-  if (!data) return null;
-  if (new Date(data.expires_at).getTime() < Date.now()) {
-    await supabase.from("exam_sessions").delete().eq("token", clean);
-    return null;
+  if (data) {
+    if (new Date(data.expires_at).getTime() < Date.now()) {
+      await supabase.from("exam_sessions").delete().eq("token", clean);
+      return null;
+    }
+    const extra = (data.extra_json ?? {}) as Record<string, unknown>;
+    return {
+      token: clean,
+      uid: String(data.user_id || ""),
+      role: String(data.role || ""),
+      room: String(data.room || ""),
+      name: String(data.user_name || ""),
+      no: String(extra.no ?? "-"),
+    };
   }
-  const extra = (data.extra_json ?? {}) as Record<string, unknown>;
+
+  // Fallback: validate Portal SSO Session Token from public.portal_sessions
+  const tokenHash = await sha256Hex(clean);
+  const { data: ps } = await supabase
+    .from("portal_sessions")
+    .select("*")
+    .eq("token_hash", tokenHash)
+    .is("revoked_at", null)
+    .maybeSingle();
+  if (!ps || new Date(ps.expires_at).getTime() < Date.now()) return null;
+
+  const uid = String(ps.user_id || "").trim();
+  const allowedApps = Array.isArray(ps.allowed_apps) ? ps.allowed_apps.map(String) : [];
+  let isAdmin = Boolean(ps.is_admin || uid.toLowerCase() === "admin" || allowedApps.includes("exam:admin"));
+  let liveName = String(ps.display_name || uid);
+  if (uid.toLowerCase() !== "admin") {
+    const [{ data: trow }, { data: ov }] = await Promise.all([
+      supabase.from("teachers").select("prefix, first_name, last_name").ilike("teacher_id", uid).maybeSingle(),
+      supabase.from("portal_user_role_overrides").select("is_system_admin").ilike("user_id", uid).maybeSingle(),
+    ]);
+    if (trow) {
+      liveName = `${trow.prefix || ""}${trow.first_name || ""} ${trow.last_name || ""}`.trim() || liveName;
+    }
+    if (ov?.is_system_admin) isAdmin = true;
+  }
   return {
     token: clean,
-    uid: String(data.user_id || ""),
-    role: String(data.role || ""),
-    room: String(data.room || ""),
-    name: String(data.user_name || ""),
-    no: String(extra.no ?? "-"),
+    uid,
+    role: isAdmin ? "Admin" : "Teacher",
+    room: "",
+    name: liveName,
+    no: "-",
   };
 }
 
