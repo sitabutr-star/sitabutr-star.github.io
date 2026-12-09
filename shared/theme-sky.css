@@ -29,7 +29,7 @@ body {
   overflow-x: hidden;
 }
 
-body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not(.material-symbols-rounded):not([class^="bi-"]):not([class*=" bi-"]):not(code):not(pre) {
+body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not(.material-icons):not(.material-icons-round):not(.material-symbols-rounded):not(.material-symbols-outlined):not([class^="bi-"]):not([class*=" bi-"]):not(code):not(pre) {
   font-family: inherit;
 }
 

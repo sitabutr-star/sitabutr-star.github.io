@@ -868,7 +868,11 @@
       border-radius: 16px;
       padding: 18px 20px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
+    .dash-card canvas { max-width: 100% !important; }
     .dash-card-title { margin: 0 0 12px; font-size: 0.96rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
     .dash-quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
     .dash-quick-item {
@@ -2339,6 +2343,14 @@
       window.closeRbacModal = function () {
         document.getElementById("rbac-modal").classList.remove("open");
       };
+
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
       async function callGasSyncApi(payload) {
         var tok = localStorage.getItem(TOKEN_KEY) || "";
