@@ -481,7 +481,8 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        const filename = room ? `รายชื่อนักเรียน_${room}.xls` : 'รายชื่อนักเรียนทั้งหมด.xls';
+        const safeRoom = room ? String(room).replace(/[\\/:*?"<>|\s]+/g, '_') : 'all';
+        const filename = `sitabutr_roster_${safeRoom}.xls`;
         link.setAttribute('download', filename);
         document.body.appendChild(link);
         link.click();

@@ -57,6 +57,7 @@ window.addEventListener('sitabutr:nav', function(e) {
   if (v === 'import-qr') {
     if (typeof openImportQrModal === 'function') openImportQrModal();
   } else {
+    if (typeof closeModal === 'function') closeModal('modal-import-qr');
     switchNav(v);
   }
 });
@@ -77,7 +78,7 @@ function loadInitialData() {
   google.script.run
     .withSuccessHandler(res => {
       if (res && res.success && res.data.length > 0) {
-        AppState.shops = res.data;
+        AppState.shops = res.data.map(s => ({ ...s, shopId: s.shopId || s.id || '', category: s.category || 'ทั่วไป', name: s.name || '' }));
         if (AppState.activeTab === 'pos' && !AppState.activeShop) {
           renderPosShopSelectionGrid();
         }
@@ -143,7 +144,7 @@ function syncShopsSilently() {
         const oldSig = JSON.stringify(AppState.shops.map(s => `${s.shopId}-${s.name}-${s.hasStock}-${s.qrCodeUrl || ''}`));
         const newSig = JSON.stringify(res.data.map(s => `${s.shopId}-${s.name}-${s.hasStock}-${s.qrCodeUrl || ''}`));
         if (oldSig !== newSig) {
-          AppState.shops = res.data;
+          AppState.shops = res.data.map(s => ({ ...s, shopId: s.shopId || s.id || '', category: s.category || 'ทั่วไป', name: s.name || '' }));
           if (AppState.activeTab === 'pos' && !AppState.activeShop) {
             renderPosShopSelectionGrid();
           } else if (AppState.activeTab === 'shops') {

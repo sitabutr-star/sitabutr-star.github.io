@@ -96,7 +96,24 @@ Deno.serve(async (req) => {
       case "apiGetShops": {
         const { data, error } = await sb.from("welfare_shops").select("*").order("id");
         if (error) throw error;
-        return respond({ success: true, data: (data || []).map((s) => ({ ...(s.raw_json || {}), id: s.id, name: s.name, ownerName: s.owner_name, qrCode: s.qr_code, status: s.status })) });
+        return respond({
+          success: true,
+          data: (data || []).map((s) => {
+            const raw = (s.raw_json || {}) as Record<string, unknown>;
+            const sid = String(raw.shopId || s.id || "");
+            return {
+              ...raw,
+              id: s.id,
+              shopId: sid,
+              name: String(s.name || raw.name || ""),
+              category: String(raw.category || "ทั่วไป"),
+              ownerName: String(s.owner_name || raw.ownerName || ""),
+              qrCode: String(s.qr_code || raw.qrCode || ""),
+              qrCodeUrl: String(raw.qrCodeUrl || s.qr_code || ""),
+              status: String(s.status || "active"),
+            };
+          }),
+        });
       }
 
       case "apiSaveShop": {

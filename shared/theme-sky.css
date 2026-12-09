@@ -724,3 +724,93 @@ html[data-theme="dark"] .sita-hover-popover__title {
 html[data-theme="dark"] .sita-hover-popover__item {
   border-bottom-color: #334155;
 }
+
+/* === P0/P1/P2 Fixes: #roster thead, Dark Mode Contrast, Mobile Select Overflow, Duplicate Headers === */
+table thead,
+table thead tr,
+table thead th {
+  background: #f1f5f9 !important;
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+html[data-theme="dark"] table thead,
+html[data-theme="dark"] table thead tr,
+html[data-theme="dark"] table thead th {
+  background: #1e293b !important;
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .glass-card,
+html[data-theme="dark"] .glass-panel,
+html[data-theme="dark"] .section-card,
+html[data-theme="dark"] .modern-card,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .filter-section,
+html[data-theme="dark"] .tip-box,
+html[data-theme="dark"] .tip-box > div,
+html[data-theme="dark"] .tip-box div[style*="background: #ffffff"],
+html[data-theme="dark"] .stb-modal-overlay > div,
+html[data-theme="dark"] .modal-box {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+html[data-theme="dark"] .header-controls.sita-wall-header .filter-section,
+html[data-theme="dark"] .header-controls.sita-wall-header .filter-section select,
+html[data-theme="dark"] .header-controls.sita-wall-header .filter-section input,
+html[data-theme="dark"] .header-controls.sita-wall-header .filter-section label,
+html[data-theme="dark"] .header-controls.sita-wall-header .tip-box,
+html[data-theme="dark"] .header-controls.sita-wall-header .tip-box * {
+  color: #f8fafc !important;
+  background-color: #0f172a !important;
+}
+html[data-theme="dark"] label,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] p,
+html[data-theme="dark"] .text-slate-600,
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-slate-800,
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-dark,
+html[data-theme="dark"] .text-muted {
+  color: #e2e8f0 !important;
+}
+
+/* Duplicate header/banner suppression inside portal iframes */
+body.embedded-in-portal .header-controls.sita-wall-header > div:first-child {
+  display: none !important;
+}
+body.portal-role-teacher #stb-staff-modal {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Mobile Select Overflow Fix (#hr etc.) */
+select,
+.flex select {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Readable helper/footnote floor */
+.text-sm,
+.sb-user-role,
+.sidebar-footer {
+  font-size: 15px !important;
+}

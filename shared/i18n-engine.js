@@ -174,7 +174,48 @@
       zh: "实时查看孩子的学业成绩、考勤与健康状况，采用校园级安全身份认证。"
     },
     "ระบบสารสนเทศผู้ปกครอง": { en: "Parent Information Portal", zh: "家长信息服务平台" },
-    "กลับไปหน้าหลักสำหรับเจ้าหน้าที่และนักเรียน": { en: "Back to Staff & Student Portal", zh: "返回教职工与学生门户" }
+    "กลับไปหน้าหลักสำหรับเจ้าหน้าที่และนักเรียน": { en: "Back to Staff & Student Portal", zh: "返回教职工与学生门户" },
+    "งานประจำวันของครูผู้สอน": { en: "Teacher Daily Workspace", zh: "教师日常工作台" },
+    "สแกนหน้าเข้างาน": { en: "Face Check-in (Kiosk)", zh: "人脸考勤打卡" },
+    "ลงเวลาเวรประจำวัน": { en: "Duty Check-in", zh: "每日值班签到" },
+    "ประวัติเวรของฉัน": { en: "My Duty History", zh: "我的值班记录" },
+    "เช็คชื่อนักเรียน / ปพ.5": { en: "Student Attendance / PP.5", zh: "学生考勤 / PP.5" },
+    "เช็คชื่อโฮมรูม": { en: "Homeroom Attendance", zh: "班主任考勤" },
+    "เช็คชื่อรายวิชา": { en: "Subject Attendance", zh: "学科考勤" },
+    "คุณลักษณะฯ (ปพ.5)": { en: "Desirable Traits (PP.5)", zh: "品德评估 (PP.5)" },
+    "อ่าน คิดวิเคราะห์ เขียน": { en: "Reading, Analysis & Writing", zh: "阅读分析与写作" },
+    "สมรรถนะสำคัญ": { en: "Key Competencies", zh: "核心素养评估" },
+    "ความคิดเห็นนักเรียน": { en: "Student Comments", zh: "学生评语" },
+    "กรอกคะแนนเก็บ–คะแนนสอบ": { en: "Enter Formative & Exam Scores", zh: "录入平时与考试成绩" },
+    "สร้างข้อสอบ & คลังข้อสอบครู": { en: "Create & Manage Teacher Exams", zh: "创建与管理教师题库" },
+    "ส่งงานที่ได้รับมอบหมาย": { en: "Submit Assigned Tasks", zh: "提交分配任务" },
+    "ยื่นใบลาออนไลน์": { en: "Submit Leave Request", zh: "在线提交请假" },
+    "ส่งแผนการสอน (นิเทศฯ)": { en: "Submit Lesson Plan (Supervision)", zh: "提交教学计划 (督导)" },
+    "ประเมินพัฒนาการปฐมวัย": { en: "Kindergarten Development", zh: "幼儿发展评估" },
+    "ประวัติส่วนตัวของฉัน": { en: "My Personal Profile", zh: "我的个人档案" },
+    "ตารางสอน & จัดตารางอัตโนมัติ": { en: "Timetable & Auto-Schedule", zh: "课程表与自动排课" },
+    "จัดครูสอนแทน (ครูว่างในคาบ)": { en: "Substitute Teacher Finder", zh: "代课教师安排" },
+    "สรุปคุณภาพตารางสอน": { en: "Timetable Quality Report", zh: "排课质量报告" },
+    "ห้องสอบนักเรียน": { en: "Student Exam Room", zh: "学生考场" },
+    "จำนวนนักเรียนแยกตามห้องเรียน": { en: "Students by Classroom", zh: "各班级学生人数" },
+    "ห้องเรียนที่เข้าห้องพยาบาลสูงสุด": { en: "Top Infirmary Visits by Room", zh: "各班级校医室就诊排行" },
+    "บุคลากรในสถานศึกษา": { en: "School Personnel", zh: "全校教职工" },
+    "ครูและเจ้าหน้าที่สถานศึกษา": { en: "School Teachers & Staff", zh: "学校教师与工作人员" },
+    "ชุดข้อสอบ & วิชาการ": { en: "Exams & Academics", zh: "试卷与教务" },
+    "งานดูแลนักเรียน & เวร": { en: "Student Care & Duty", zh: "学生护理与值班" },
+    "สวัสดี": { en: "Hello", zh: "您好" },
+    "กลุ่มงาน / ฝ่าย:": { en: "Department:", zh: "部门 / 科室：" },
+    "ทุกกลุ่มงาน / ฝ่าย": { en: "All Departments", zh: "所有部门" },
+    "เตือนล่วงหน้า 3 เดือน": { en: "3-Month Alert", zh: "提前3个月提醒" },
+    "เตือนล่วงหน้า 6 เดือน": { en: "6-Month Alert", zh: "提前6个月提醒" },
+    "ส่งออก Excel": { en: "Export Excel", zh: "导出 Excel" },
+    "สร้างชุดข้อสอบใหม่": { en: "Create New Exam", zh: "新建试卷" },
+    "นำเข้าไฟล์กู้คืน (.json)": { en: "Import Backup (.json)", zh: "导入备份 (.json)" },
+    "คลังข้อสอบหลักของคุณ": { en: "Your Exam Bank", zh: "您的主试卷库" },
+    "ภาระงานของฉันและส่งงานที่มอบหมาย": { en: "My Assigned Tasks & Submissions", zh: "我的任务与提交" },
+    "ระบบบริหารจัดการฐานข้อมูลครูและรับสมัครงาน": { en: "HR & Recruitment Management System", zh: "教职工档案与招聘管理系统" },
+    "รีเฟรชสถิติ": { en: "Refresh Stats", zh: "刷新统计" },
+    "หน้าแรกเลือกโหมด": { en: "Mode Selection Home", zh: "模式选择首页" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
@@ -189,7 +230,8 @@
     var out = str;
     for (var i = 0; i < PHRASE_KEYS.length; i++) {
       var k = PHRASE_KEYS[i];
-      if (k.length < 7) continue;
+      // Prevent naive substring splicing of short Thai words inside longer Thai sentences
+      if (k.length < 18) continue;
       if (out.indexOf(k) !== -1 && DICT[k] && DICT[k][lang]) {
         out = out.split(k).join(DICT[k][lang]);
       }

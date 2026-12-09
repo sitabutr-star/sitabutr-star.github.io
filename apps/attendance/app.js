@@ -1143,6 +1143,8 @@
                 this.classList.add('active');
                 
                 currentPP5Type = type;
+                const mainHdr = document.getElementById('main-heading-text');
+                if (mainHdr) mainHdr.innerHTML = `<i class="fa-solid fa-award"></i> ${pp5MenuMapping[type]} (ปพ.5)`;
                 document.getElementById('pp5MainTitle').textContent = pp5MenuMapping[type];
                 const evalHdr = document.getElementById('pp5EvalColHeader'); if(evalHdr) evalHdr.textContent = pp5MenuMapping[type];
                 const evalName = document.getElementById('pp5ActiveEvalName'); if(evalName) evalName.textContent = pp5MenuMapping[type];

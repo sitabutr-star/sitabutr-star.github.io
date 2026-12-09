@@ -1132,6 +1132,19 @@ function executeCashTopUp() {
     applyTopupPortalView(v);
   });
   document.addEventListener('DOMContentLoaded', function() {
+    if (!isStaffLoggedIn() && window.SitabutrSSO && typeof window.SitabutrSSO.getUser === 'function') {
+      var su = window.SitabutrSSO.getUser();
+      if (su && !su.isGuest && su.uid) {
+        try {
+          sessionStorage.setItem('SCHOOL_STAFF_SESSION', JSON.stringify({
+            username: su.uid,
+            fullName: su.name || su.uid,
+            role: (su.isAdmin || su.isSystemAdmin) ? 'ADMIN' : (su.roleGroup || 'STAFF')
+          }));
+          updateStaffAuthUI();
+        } catch (_e) {}
+      }
+    }
     var iv = (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') ? window.SitabutrSSO.getView() : '';
     if (!iv && document.body && document.body.classList.contains('embedded-in-portal')) iv = 'check';
     if (iv) setTimeout(function() { applyTopupPortalView(iv); }, 120);

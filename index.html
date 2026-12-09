@@ -998,10 +998,18 @@
       justify-content: space-between;
     }
     .modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
-    .modal-close {
-      border: none;
-      background: rgba(255, 255, 255, 0.18);
+    .modal-head {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-close {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff !important;
       width: 32px; height: 32px;
       border-radius: 8px;
       cursor: pointer;
@@ -1067,7 +1075,11 @@
       .split-left, .split-right { padding: 22px 18px; }
       .glass-grid, .role-cards { grid-template-columns: 1fr; }
       .hero-heading { font-size: 1.55rem; }
-      .stage-user-pill { max-width: 125px; padding: 4px 8px; font-size: 0.74rem; }
+      #app-stage-title { min-width: 0; flex: 1; font-size: 1rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #stage-user-name { display: none !important; }
+      .stage-user-pill { max-width: none; padding: 5px 8px; }
+      .i18n-controls { gap: 3px !important; padding: 2px !important; }
+      .i18n-flag-btn { padding: 2px !important; }
     }
 
     /* ================= DARK MODE ([data-theme="dark"], WCAG >= 4.5:1) ================= */
@@ -3034,6 +3046,12 @@
         } catch (_e) {}
       }
 
+      window.addEventListener("resize", function () {
+        if (window.innerWidth >= 1024) {
+          var sh = document.getElementById("portal-shell");
+          if (sh) sh.classList.remove("drawer-open");
+        }
+      });
       window.addEventListener("focus", refreshLivePermissions);
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") refreshLivePermissions();
