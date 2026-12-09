@@ -44,6 +44,14 @@ function fmtDateTime(d: unknown): string {
   return `${dd}/${mm}/${yy} ${hh}:${mi}`;
 }
 
+function isSchoolStaff(row: Record<string, unknown>): boolean {
+  const tid = String(row.teacher_id || "").trim().toUpperCase();
+  const dept = String(row.staff_type || "").trim();
+  if (/^(OCA|FD|K\d)/i.test(tid)) return false;
+  if (/Oriental Culture Academy|ชมรมนักร้อง|มูลนิธิ/i.test(dept)) return false;
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -74,15 +82,40 @@ Deno.serve(async (req) => {
         return respond({ success: true });
       }
 
+      case "getSchoolStaffList": {
+        const { data, error } = await sb.from("teachers").select("teacher_id, staff_type, prefix, first_name, last_name, position, phone").order("seq_no");
+        if (error) throw error;
+        const list = (data || [])
+          .filter((t) => isSchoolStaff(t as Record<string, unknown>))
+          .map((t) => ({
+            teacherId: String(t.teacher_id || ""),
+            fullName: `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim(),
+            position: String(t.position || "ครูผู้สอน"),
+            department: String(t.staff_type || "ครูและบุคลากรทางการศึกษา"),
+            phone: String(t.phone || ""),
+          }));
+        return respond({ success: true, staff: list, count: list.length });
+      }
+
       case "submitLeaveRequest": {
         const f = (args[0] || {}) as Record<string, unknown>;
         const reqId = `REQ-${Date.now()}`;
+        let resolvedPos = String(f.position || "").trim();
+        let resolvedDept = String(f.department || "").trim();
+        const sid = String(f.staffId || "").trim();
+        if (sid && (!resolvedPos || !resolvedDept)) {
+          const { data: tRow } = await sb.from("teachers").select("position, staff_type").ilike("teacher_id", sid).maybeSingle();
+          if (tRow) {
+            if (!resolvedPos) resolvedPos = String(tRow.position || "");
+            if (!resolvedDept) resolvedDept = String(tRow.staff_type || "");
+          }
+        }
         const row = {
           id: reqId,
-          staff_id: String(f.staffId || ""),
+          staff_id: sid,
           staff_name: String(f.name || ""),
-          position: String(f.position || ""),
-          department: String(f.department || ""),
+          position: resolvedPos,
+          department: resolvedDept,
           leave_type: String(f.leaveType || ""),
           start_date: f.startDate ? String(f.startDate).slice(0, 10) : null,
           end_date: f.endDate ? String(f.endDate).slice(0, 10) : null,

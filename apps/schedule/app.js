@@ -1023,20 +1023,8 @@
         localStorage.removeItem('school_server_data_cache');
       }
       try {
-        const savedSchedule = localStorage.getItem('school_timetable_cache');
-        if (savedSchedule) {
-          schedule = JSON.parse(savedSchedule);
-          if (Array.isArray(schedule)) {
-            schedule.forEach(s => {
-              if (s.room) s.room = String(s.room).replace(/\s*\(CEC\)/gi, '').trim();
-            });
-          }
-        }
-      } catch (err) {
-        console.warn('Corrupted schedule cache detected, clearing localStorage cache:', err);
         localStorage.removeItem('school_timetable_cache');
-        schedule = [];
-      }
+      } catch (_e) {}
       try {
         const savedPrintLayout = localStorage.getItem('school_print_layout_format') || 'landscape_single';
         ensurePrintLayoutApplied(savedPrintLayout);

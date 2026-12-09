@@ -70,6 +70,14 @@ function getMonthEndDate(ym: string): string {
   return `${y}-${String(m).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
 }
 
+function isSchoolStaff(row: Record<string, unknown>): boolean {
+  const tid = String(row.teacher_id || "").trim().toUpperCase();
+  const dept = String(row.staff_type || row.department || "").trim();
+  if (/^(OCA|FD|K\d)/i.test(tid)) return false;
+  if (/Oriental Culture Academy|ชมรมนักร้อง|มูลนิธิ/i.test(dept)) return false;
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -88,7 +96,7 @@ Deno.serve(async (req) => {
     const getStaffAll = async () => {
       const { data, error } = await sb.from("teachers").select("*").order("teacher_id");
       if (error) throw error;
-      return (data || []).map((t) => ({
+      return (data || []).filter((t) => isSchoolStaff(t as Record<string, unknown>)).map((t) => ({
         staffId: String(t.teacher_id || ""),
         fullName: String(t.full_name || `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim()),
         department: String(t.department || "ครูและบุคลากรทางการศึกษา"),

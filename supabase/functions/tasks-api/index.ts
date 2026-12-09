@@ -64,6 +64,14 @@ function mapTask(r: Record<string, unknown>) {
   };
 }
 
+function isSchoolStaff(row: Record<string, unknown>): boolean {
+  const tid = String(row.teacher_id || "").trim().toUpperCase();
+  const dept = String(row.staff_type || "").trim();
+  if (/^(OCA|FD|K\d)/i.test(tid)) return false;
+  if (/Oriental Culture Academy|ชมรมนักร้อง|มูลนิธิ/i.test(dept)) return false;
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -78,7 +86,7 @@ Deno.serve(async (req) => {
     const loadTeachers = async () => {
       const { data, error } = await sb.from("teachers").select("*").order("seq_no");
       if (error) throw error;
-      return (data || []).map((t) => mapTeacher(t));
+      return (data || []).filter((t) => isSchoolStaff(t as Record<string, unknown>)).map((t) => mapTeacher(t));
     };
 
     switch (action) {

@@ -23,6 +23,14 @@ function getSupabase() {
   );
 }
 
+function isSchoolStaff(row: Record<string, unknown>): boolean {
+  const tid = String(row.teacher_id || "").trim().toUpperCase();
+  const dept = String(row.staff_type || "").trim();
+  if (/^(OCA|FD|K\d)/i.test(tid)) return false;
+  if (/Oriental Culture Academy|ชมรมนักร้อง|มูลนิธิ/i.test(dept)) return false;
+  return true;
+}
+
 const DEFAULT_PERIODS = [
   { index: 0, periodName: "เข้าแถว/โฮมรูม", startTime: "07:45", endTime: "08:30", activity: "เข้าแถวเคารพธงชาติ", rawName: "", time: "07:45 - 08:30", isTeaching: false },
   { index: 1, periodName: "คาบ 1", startTime: "08:30", endTime: "09:20", activity: "", rawName: "คาบ 1", time: "08:30 - 09:20", isTeaching: true },
@@ -171,7 +179,7 @@ Deno.serve(async (req) => {
 
     const getExternal = async () => {
       const [{ data: tRows, error: tErr }, { data: sRows, error: sErr }, { data: swRows, error: swErr }] = await Promise.all([
-        sb.from("teachers").select("prefix, first_name, last_name").order("seq_no"),
+        sb.from("teachers").select("teacher_id, staff_type, prefix, first_name, last_name").order("seq_no"),
         sb.from("students").select("room"),
         sb.from("schedule_workloads").select("subject_code, subject_name"),
       ]);
@@ -179,7 +187,7 @@ Deno.serve(async (req) => {
       if (sErr) throw sErr;
       if (swErr) throw swErr;
       const teachers = Array.from(
-        new Set((tRows || []).map((t) => `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim()).filter(Boolean)),
+        new Set((tRows || []).filter((t) => isSchoolStaff(t as Record<string, unknown>)).map((t) => `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim()).filter(Boolean)),
       );
       const rooms = Array.from(
         new Set((sRows || []).map((s) => String(s.room || "").trim()).filter(Boolean)),
@@ -238,8 +246,8 @@ Deno.serve(async (req) => {
       const periodsConfig = (pRows && pRows.length > 0)
         ? pRows.map((p, idx) => {
             const pName = String(p.activity || `คาบ ${p.period_no}`);
-            const rawName = `คาบ ${p.period_no}`;
             const isTeaching = pName.toLowerCase().includes("คาบ") || (p.raw_json && typeof p.raw_json === "object" && "isTeaching" in p.raw_json ? Boolean((p.raw_json as Record<string, unknown>).isTeaching) : false);
+            const rawName = isTeaching ? `คาบ ${p.period_no}` : "";
             return {
               index: idx,
               periodName: pName,
@@ -287,7 +295,28 @@ Deno.serve(async (req) => {
         return respond(await loadBundle(String(args[0] || "2569"), String(args[1] || "1")));
 
       case "updateWorkloadSettings": {
-        const s = (args[0] || {}) as Record<string, unknown>;
+        const firstArg = args[0];
+        if (args.length >= 4 || (firstArg && typeof firstArg === "object" && ("sheetRow" in (firstArg as Record<string, unknown>) || "consecutive" in (firstArg as Record<string, unknown>) || "fixedDay" in (firstArg as Record<string, unknown>) || "fixedPeriod" in (firstArg as Record<string, unknown>)))) {
+          const isObj = firstArg && typeof firstArg === "object";
+          const p = (isObj ? firstArg : {}) as Record<string, unknown>;
+          const rowId = Number(isObj ? (p.sheetRow || p.id || p.taskId) : (args[3] || args[0]));
+          if (!rowId) throw new Error("ไม่พบรหัสแถวรายวิชาที่ต้องการบันทึกเงื่อนไข");
+          const consecutive = Math.max(1, Number(isObj ? p.consecutive : args[1]) || 1);
+          const groupId = String((isObj ? p.groupId : args[2]) || "").trim();
+          const fixedDay = String((isObj ? p.fixedDay : args[4]) || "").trim();
+          const rawFp = isObj ? p.fixedPeriod : args[5];
+          const fixedPeriod = rawFp !== undefined && rawFp !== null && String(rawFp).trim() !== "" ? String(rawFp).trim() : null;
+          const { error } = await sb.from("schedule_workloads").update({
+            consecutive,
+            group_id: groupId,
+            fixed_day: fixedDay,
+            fixed_period: fixedPeriod,
+            updated_at: new Date().toISOString(),
+          }).eq("id", rowId);
+          if (error) throw error;
+          return respond({ success: true, message: "บันทึกเงื่อนไขรายวิชาเรียบร้อยแล้ว" });
+        }
+        const s = (firstArg || {}) as Record<string, unknown>;
         const year = String(s.academicYear || args[0] || "2569");
         const term = String(s.academicTerm || args[1] || "1");
         const { error } = await sb.from("schedule_results").upsert({

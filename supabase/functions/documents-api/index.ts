@@ -208,6 +208,33 @@ Deno.serve(async (req) => {
         return respond({ status: "success", room, students, attendance: att || [] });
       }
 
+      case "getSchoolTerms": {
+        const { data } = await sb
+          .from("duty_settings")
+          .select("value")
+          .eq("key", "documents_school_terms_v1")
+          .maybeSingle();
+        let terms = null;
+        if (data?.value) {
+          try { terms = JSON.parse(String(data.value)); } catch (_e) { terms = null; }
+        }
+        return respond({ success: true, terms });
+      }
+
+      case "saveSchoolTerms": {
+        const terms = (args[0] || {}) as Record<string, unknown>;
+        const { error } = await sb.from("duty_settings").upsert(
+          {
+            key: "documents_school_terms_v1",
+            value: JSON.stringify(terms),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" },
+        );
+        if (error) throw error;
+        return respond({ success: true, terms });
+      }
+
       default:
         return json({ ok: false, error: `Unknown documents action: ${action}` }, 400);
     }

@@ -66,6 +66,14 @@ const DEFAULT_SCHEDULE = {
   customHolidays: [],
 };
 
+function isSchoolStaff(row: Record<string, unknown>): boolean {
+  const tid = String(row.teacher_id || "").trim().toUpperCase();
+  const dept = String(row.staff_type || "").trim();
+  if (/^(OCA|FD|K\d)/i.test(tid)) return false;
+  if (/Oriental Culture Academy|ชมรมนักร้อง|มูลนิธิ/i.test(dept)) return false;
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -112,7 +120,7 @@ Deno.serve(async (req) => {
         const { data, error } = await sb.from("teachers").select("*").order("seq_no");
         if (error) throw error;
         return respond(
-          (data || []).map((t) => ({
+          (data || []).filter((t) => isSchoolStaff(t as Record<string, unknown>)).map((t) => ({
             studentId: String(t.teacher_id || ""),
             fullName: `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim(),
             classRoom: String(t.position || t.staff_type || "บุคลากร"),
@@ -124,7 +132,7 @@ Deno.serve(async (req) => {
       case "getAllStudentsWithFaceStatus": {
         const [{ data: students }, { data: teachers }, { data: faces }] = await Promise.all([
           sb.from("students").select("student_id, prefix, first_name, last_name, room, card_number").order("room").order("seat_no"),
-          sb.from("teachers").select("teacher_id, prefix, first_name, last_name, position, card_id").order("seq_no"),
+          sb.from("teachers").select("teacher_id, staff_type, prefix, first_name, last_name, position, card_id").order("seq_no"),
           sb.from("face_vectors").select("person_id, descriptor_json, photo_url, updated_at"),
         ]);
         const fMap: Record<string, Record<string, unknown>> = {};
@@ -146,7 +154,7 @@ Deno.serve(async (req) => {
             userType: "STUDENT",
           });
         }
-        for (const t of teachers || []) {
+        for (const t of (teachers || []).filter((r) => isSchoolStaff(r as Record<string, unknown>))) {
           const id = String(t.teacher_id || "").trim();
           const f = fMap[id];
           out.push({

@@ -2413,8 +2413,6 @@
         if (!pad) return;
         const dataUrl = pad.canvas.toDataURL('image/png');
         const monthKey = getSelectedReportMonth();
-        localStorage.setItem(storageKey + '_' + monthKey, dataUrl);
-
         const fieldName = (canvasId === 'canvasSignPrepared') ? 'preparedSignDataUrl' : 'directorSignDataUrl';
         queueSignatureSync(monthKey, { [fieldName]: dataUrl });
       } catch (err) {
@@ -2425,15 +2423,11 @@
     function restoreCanvasForMonth(canvasId, storageKey, monthKey) {
       const pad = SIGNATURE_PADS[canvasId];
       if (!pad) return;
-      monthKey = monthKey || getSelectedReportMonth();
-      try {
-        const dataUrl = localStorage.getItem(storageKey + '_' + monthKey);
-        if (dataUrl && String(dataUrl).startsWith('data:image')) {
-          pad.drawDataUrl(dataUrl);
-        } else {
-          pad.clear(false);
-        }
-      } catch (err) {
+      const srv = window._latestServerSignatures || {};
+      const dataUrl = (canvasId === 'canvasSignPrepared') ? srv.preparedSignDataUrl : srv.directorSignDataUrl;
+      if (dataUrl && String(dataUrl).startsWith('data:image')) {
+        pad.drawDataUrl(dataUrl);
+      } else {
         pad.clear(false);
       }
     }
@@ -2456,9 +2450,6 @@
         const pVal = pInput ? pInput.value.trim() : '';
         const dVal = dInput ? dInput.value.trim() : '';
 
-        if (pInput) localStorage.setItem('SBS_SIGN_NAME_PREPARED_' + monthKey, pVal);
-        if (dInput) localStorage.setItem('SBS_SIGN_NAME_DIR_' + monthKey, dVal);
-
         queueSignatureSync(monthKey, {
           preparedSignerName: pVal,
           directorSignerName: dVal
@@ -2468,17 +2459,11 @@
 
     function restoreSignerNames(monthKey) {
       try {
-        monthKey = monthKey || getSelectedReportMonth();
+        const srv = window._latestServerSignatures || {};
         const pInput = document.getElementById('signNamePrepared');
         const dInput = document.getElementById('signNameDirector');
-        if (pInput) {
-          const savedP = localStorage.getItem('SBS_SIGN_NAME_PREPARED_' + monthKey);
-          pInput.value = (savedP !== null) ? savedP : '';
-        }
-        if (dInput) {
-          const savedD = localStorage.getItem('SBS_SIGN_NAME_DIR_' + monthKey);
-          dInput.value = (savedD !== null) ? savedD : '';
-        }
+        if (pInput) pInput.value = srv.preparedSignerName || '';
+        if (dInput) dInput.value = srv.directorSignerName || '';
       } catch (e) {}
     }
 
@@ -2517,24 +2502,7 @@
 
     function restoreMonthlySignatures(monthKey, serverSignatures) {
       monthKey = monthKey || getSelectedReportMonth();
-
-      // หากมีข้อมูลจาก Server (เช่น โหลดจาก getMonthlyDutyReport สำเร็จ) ให้อัปเดตลง Local Cache
-      if (serverSignatures) {
-        try {
-          if (serverSignatures.preparedSignDataUrl) {
-            localStorage.setItem('SBS_SIGN_PREPARED_' + monthKey, serverSignatures.preparedSignDataUrl);
-          }
-          if (serverSignatures.preparedSignerName !== undefined && serverSignatures.preparedSignerName !== '') {
-            localStorage.setItem('SBS_SIGN_NAME_PREPARED_' + monthKey, serverSignatures.preparedSignerName);
-          }
-          if (serverSignatures.directorSignDataUrl) {
-            localStorage.setItem('SBS_SIGN_DIRECTOR_' + monthKey, serverSignatures.directorSignDataUrl);
-          }
-          if (serverSignatures.directorSignerName !== undefined && serverSignatures.directorSignerName !== '') {
-            localStorage.setItem('SBS_SIGN_NAME_DIR_' + monthKey, serverSignatures.directorSignerName);
-          }
-        } catch (e) {}
-      }
+      window._latestServerSignatures = serverSignatures || {};
 
       // วาดหรือล้าง Canvas และอัปเดตช่องชื่อ
       if (SIGNATURE_PADS['canvasSignPrepared']) {

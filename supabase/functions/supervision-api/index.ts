@@ -23,6 +23,14 @@ function getSupabase() {
   );
 }
 
+function isSchoolStaff(row: Record<string, unknown>): boolean {
+  const tid = String(row.teacher_id || "").trim().toUpperCase();
+  const dept = String(row.staff_type || "").trim();
+  if (/^(OCA|FD|K\d)/i.test(tid)) return false;
+  if (/Oriental Culture Academy|ชมรมนักร้อง|มูลนิธิ/i.test(dept)) return false;
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -197,11 +205,34 @@ Deno.serve(async (req) => {
         return respond(JSON.stringify(events));
       }
 
+      case "getSchoolTeachers": {
+        const { data, error } = await sb.from("teachers").select("teacher_id, staff_type, prefix, first_name, last_name, position").order("seq_no");
+        if (error) throw error;
+        const list = (data || [])
+          .filter((t) => isSchoolStaff(t as Record<string, unknown>))
+          .map((t) => ({
+            teacherId: String(t.teacher_id || ""),
+            fullName: `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim(),
+            position: String(t.position || "ครูผู้สอน"),
+            department: String(t.staff_type || "ครูและบุคลากรทางการศึกษา"),
+          }));
+        return respond({ success: true, teachers: list, count: list.length });
+      }
+
       case "getDashboardData": {
-        const [{ data: evs }, { data: plans }] = await Promise.all([
+        const [{ data: evs }, { data: plans }, { data: tRows }] = await Promise.all([
           sb.from("supervision_events").select("*").order("created_at", { ascending: false }),
           sb.from("supervision_plans").select("*").order("created_at", { ascending: false }),
+          sb.from("teachers").select("teacher_id, staff_type, prefix, first_name, last_name, position").order("seq_no"),
         ]);
+        const schoolTeachers = (tRows || [])
+          .filter((t) => isSchoolStaff(t as Record<string, unknown>))
+          .map((t) => ({
+            teacherId: String(t.teacher_id || ""),
+            fullName: `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim(),
+            position: String(t.position || "ครูผู้สอน"),
+            department: String(t.staff_type || "ครูและบุคลากรทางการศึกษา"),
+          }));
         const upcoming: unknown[] = [];
         const completedList: unknown[] = [];
         let pending = 0;
@@ -250,6 +281,7 @@ Deno.serve(async (req) => {
             },
             upcoming,
             completedList,
+            schoolTeachers,
           }),
         );
       }

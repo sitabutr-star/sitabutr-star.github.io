@@ -369,11 +369,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Settings Logic
+        // Settings Logic (Centralized in Supabase via documents-api)
+        let cachedServerTerms = null;
         function getSettings() {
-            const saved = localStorage.getItem('schoolTerms');
-            if (saved) return JSON.parse(saved);
-            return DEFAULT_SETTINGS;
+            return cachedServerTerms || DEFAULT_SETTINGS;
+        }
+        if (window.SitabutrAPI && typeof window.SitabutrAPI.call === 'function') {
+            window.SitabutrAPI.call('documents-api', 'getSchoolTerms', []).then((res) => {
+                if (res && res.terms) {
+                    cachedServerTerms = res.terms;
+                    syncTermSelectsWithSettings();
+                    updateStatsFromSettings();
+                }
+            }).catch(() => {});
         }
 
         
@@ -441,7 +449,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 t2Start: document.getElementById('term2Start').value,
                 t2End: document.getElementById('term2End').value
             };
-            localStorage.setItem('schoolTerms', JSON.stringify(s));
+            cachedServerTerms = s;
+            try { localStorage.removeItem('schoolTerms'); } catch (_e) {}
+            if (window.SitabutrAPI && typeof window.SitabutrAPI.call === 'function') {
+                window.SitabutrAPI.call('documents-api', 'saveSchoolTerms', [s]).catch(() => {});
+            }
             settingsModal.style.display = 'none';
             updateStatsFromSettings();
             syncTermSelectsWithSettings();
