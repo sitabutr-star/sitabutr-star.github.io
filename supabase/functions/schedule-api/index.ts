@@ -485,6 +485,70 @@ Deno.serve(async (req) => {
         return respond({ success: true, message: "ลบรายวิชาเรียบร้อยแล้ว" });
       }
 
+      case "getSubstituteData": {
+        const dateStr = String(args[0] || new Date().toISOString().slice(0, 10)).slice(0, 10);
+        const subKey = `SUB_${dateStr}`;
+        const [{ data: subRow }, { data: leaveRows }] = await Promise.all([
+          sb.from("schedule_results").select("result_json").eq("id", subKey).maybeSingle(),
+          sb
+            .from("leave_requests")
+            .select("staff_id, staff_name, leave_type, status, start_date, end_date")
+            .lte("start_date", dateStr)
+            .gte("end_date", dateStr),
+        ]);
+        const substitutions = Array.isArray(subRow?.result_json) ? subRow.result_json : [];
+        const onLeaveTeachers = (leaveRows || [])
+          .filter((l) => !/ไม่อนุมัติ|ยกเลิก/i.test(String(l.status || "")))
+          .map((l) => ({
+            staffId: String(l.staff_id || "").trim(),
+            name: String(l.staff_name || "").trim(),
+            leaveType: String(l.leave_type || "ลางาน"),
+            status: String(l.status || ""),
+          }))
+          .filter((l) => l.name);
+        return respond({ success: true, date: dateStr, substitutions, onLeaveTeachers });
+      }
+
+      case "saveSubstituteEntry": {
+        const dateStr = String(args[0] || new Date().toISOString().slice(0, 10)).slice(0, 10);
+        const entry = (args[1] || {}) as Record<string, unknown>;
+        const subKey = `SUB_${dateStr}`;
+        const { data: subRow } = await sb.from("schedule_results").select("result_json").eq("id", subKey).maybeSingle();
+        const list: Array<Record<string, unknown>> = Array.isArray(subRow?.result_json)
+          ? ([...subRow.result_json] as Array<Record<string, unknown>>)
+          : [];
+        const id = String(entry.id || `SUB-${Date.now()}-${Math.floor(Math.random() * 1000)}`);
+        const record = { ...entry, id, date: dateStr, updatedAt: new Date().toISOString() };
+        const idx = list.findIndex((x) => String(x.id || "") === id);
+        if (idx >= 0) list[idx] = record;
+        else list.push(record);
+        const { error } = await sb.from("schedule_results").upsert({
+          id: subKey,
+          room: "SUBSTITUTE",
+          result_json: list,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+        return respond({ success: true, date: dateStr, substitutions: list, message: "บันทึกการจัดครูสอนแทนเรียบร้อยแล้ว" });
+      }
+
+      case "deleteSubstituteEntry": {
+        const dateStr = String(args[0] || new Date().toISOString().slice(0, 10)).slice(0, 10);
+        const subId = String(args[1] || "").trim();
+        const subKey = `SUB_${dateStr}`;
+        const { data: subRow } = await sb.from("schedule_results").select("result_json").eq("id", subKey).maybeSingle();
+        const list: Array<Record<string, unknown>> = (Array.isArray(subRow?.result_json) ? subRow.result_json : [])
+          .filter((x: Record<string, unknown>) => String(x?.id || "") !== subId);
+        const { error } = await sb.from("schedule_results").upsert({
+          id: subKey,
+          room: "SUBSTITUTE",
+          result_json: list,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+        return respond({ success: true, date: dateStr, substitutions: list, message: "ลบรายการสอนแทนเรียบร้อยแล้ว" });
+      }
+
       default:
         return json({ ok: false, error: `Unknown schedule action: ${action}` }, 400);
     }

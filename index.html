@@ -1441,10 +1441,18 @@
                 </a>
               </div>
             </div>
-            <a href="#schedule" data-app="schedule" data-title="ระบบจัดตารางสอน" class="nav-item" title="ระบบจัดตารางสอน" data-keywords="ตารางสอน ตารางเรียน schedule timetable วิชาการ">
-              <span class="nav-icon ic-indigo"><i class="fas fa-calendar-alt"></i></span>
-              <span class="nav-label">ระบบจัดตารางสอน</span>
-            </a>
+            <div class="nav-parent" data-parent-app="schedule">
+              <a href="#schedule" data-app="schedule" data-title="ระบบจัดตารางสอน" class="nav-item nav-parent-link" title="ระบบจัดตารางสอน" data-keywords="ตารางสอน ตารางเรียน จัดครูสอนแทน schedule timetable วิชาการ">
+                <span class="nav-icon ic-indigo"><i class="fas fa-calendar-alt"></i></span>
+                <span class="nav-label">ระบบจัดตารางสอน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#schedule" data-app="schedule" data-view="timetable" data-title="ตารางสอน &amp; จัดตารางอัตโนมัติ" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-table"></i></span><span class="nav-label">ตารางสอน &amp; จัดตารางอัตโนมัติ</span></a>
+                <a href="#schedule" data-app="schedule" data-view="substitute" data-title="จัดครูสอนแทน (ครูว่างในคาบ)" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-user-clock"></i></span><span class="nav-label">จัดครูสอนแทน (ครูว่างในคาบ)</span></a>
+                <a href="#schedule" data-app="schedule" data-view="quality" data-title="สรุปคุณภาพตารางสอน" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-line"></i></span><span class="nav-label">สรุปคุณภาพตารางสอน</span></a>
+              </div>
+            </div>
             <div class="nav-parent" data-parent-app="supervision">
               <a href="#supervision" data-app="supervision" data-role="staff" data-title="ระบบนิเทศการสอน" class="nav-item nav-parent-link" title="ระบบนิเทศการสอน" data-keywords="นิเทศการสอน ประเมิน supervision วิชาการ">
                 <span class="nav-icon ic-emerald"><i class="fas fa-chalkboard-teacher"></i></span>

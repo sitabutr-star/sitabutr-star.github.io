@@ -3182,6 +3182,67 @@
         const teachingPeriods = periodsConfig.filter(p => p.isTeaching);
         let failedToAssign = [];
         let hasNewDataToAssign = false;
+        let autoSwappedCount = 0;
+
+        function isTeacherBusyForSlot(teacherName, day, targetPeriod, roomName, ignoreSlot) {
+          const normT = normalizeTeacher(teacherName);
+          return schedule.some(s => {
+            if (ignoreSlot && s === ignoreSlot) return false;
+            if (s.day !== day) return false;
+            if (normalizeTeacher(s.teacher) !== normT) return false;
+            const isSlotKg = isKindergartenRoom(s.room);
+            const isTargetKg = isKindergartenRoom(roomName);
+            if (isSlotKg === isTargetKg) return s.periodIndex === targetPeriod.index;
+            if (s.startTime && s.endTime && targetPeriod.startTime && targetPeriod.endTime) {
+              return isTimeOverlapping(s.startTime, s.endTime, targetPeriod.startTime, targetPeriod.endTime);
+            }
+            return false;
+          });
+        }
+
+        function attemptAutoSwapRepair(taskItem, daysList, teachPeriods) {
+          for (const day of daysList) {
+            for (const targetPeriod of teachPeriods) {
+              if (isTeacherBusyForSlot(taskItem.teacher, day, targetPeriod, taskItem.room)) continue;
+              const blockers = schedule.filter(s => s.day === day && s.periodIndex === targetPeriod.index && s.room === taskItem.room);
+              if (blockers.length !== 1) continue;
+              const blocker = blockers[0];
+              if (blocker.isLocked || blocker.groupId) continue;
+
+              const bKg = isKindergartenRoom(blocker.room);
+              const bPeriods = (bKg ? ((serverData.periodsConfigKindergarten && serverData.periodsConfigKindergarten.length > 0) ? serverData.periodsConfigKindergarten : getKindergartenDefaultPeriods()) : periodsConfig).filter(p => p.isTeaching);
+              for (const altDay of daysList) {
+                for (const altPeriod of bPeriods) {
+                  if (altDay === day && altPeriod.index === targetPeriod.index) continue;
+                  const altRoomBusy = schedule.some(s => s !== blocker && s.day === altDay && s.periodIndex === altPeriod.index && s.room === blocker.room);
+                  if (altRoomBusy) continue;
+                  if (isTeacherBusyForSlot(blocker.teacher, altDay, altPeriod, blocker.room, blocker)) continue;
+
+                  blocker.day = altDay;
+                  blocker.periodIndex = altPeriod.index;
+                  blocker.periodName = altPeriod.periodName;
+                  blocker.startTime = altPeriod.startTime || '';
+                  blocker.endTime = altPeriod.endTime || '';
+                  schedule.push({
+                    day,
+                    periodIndex: targetPeriod.index,
+                    periodName: targetPeriod.periodName,
+                    startTime: targetPeriod.startTime || '',
+                    endTime: targetPeriod.endTime || '',
+                    room: taskItem.room,
+                    subjectCode: taskItem.subjectCode,
+                    subject: taskItem.subject,
+                    teacher: taskItem.teacher,
+                    groupId: '',
+                    isLocked: false
+                  });
+                  return true;
+                }
+              }
+            }
+          }
+          return false;
+        }
 
         //  แทนที่ตำแหน่งเดิม: เก็บเฉพาะวิชาที่ผู้ใช้ล็อคไว้ () โดยหากวิชานั้นมี fixedDay/fixedPeriod ในฐานข้อมูลตารางสอน ให้เคลียร์ตำแหน่งเก่าที่ไม่ตรงออก
         schedule = schedule.filter(s => {
@@ -3566,6 +3627,20 @@
             }
           }
 
+          if (assignedCount < group.maxPeriodsNeeded && group.consecutiveReq === 1 && !group.generatedGroupId && group.subItems.length === 1) {
+            const singleSub = group.subItems[0];
+            const sKg = isKindergartenRoom(singleSub.item.room);
+            const sPeriods = (sKg ? ((serverData.periodsConfigKindergarten && serverData.periodsConfigKindergarten.length > 0) ? serverData.periodsConfigKindergarten : getKindergartenDefaultPeriods()) : periodsConfig).filter(p => p.isTeaching);
+            while (assignedCount < group.maxPeriodsNeeded) {
+              if (attemptAutoSwapRepair(singleSub.item, days, sPeriods)) {
+                assignedCount++;
+                autoSwappedCount++;
+              } else {
+                break;
+              }
+            }
+          }
+
           if (assignedCount < group.maxPeriodsNeeded) {
             group.subItems.forEach(sub => {
               if (assignedCount < sub.remaining) failedToAssign.push(`- วิชา${sub.item.subject} ห้อง ${sub.item.room} ครู${sub.item.teacher}`);
@@ -3573,10 +3648,12 @@
           }
         }
 
+        window._lastAutoSwappedCount = autoSwappedCount;
         saveStateToLocal(false);
         updateFilterOptions();
         renderWorkloadList();
         renderTableDisplay();
+        renderQualityReport();
         executeAutoSaveToDatabase();
 
         if (!hasNewDataToAssign) { 
@@ -3584,8 +3661,9 @@
         } else if (failedToAssign.length > 0) { 
           showToast("แจ้งเตือน", "จัดวิชาบางส่วนลงตารางไม่สำเร็จ:\n" + [...new Set(failedToAssign)].join("\n"), "warning", 6000);
         } else { 
-          showStatus('จัดตารางสอนเรียบร้อยแล้ว'); 
-          showToast("สำเร็จ", "จัดตารางสอนเรียบร้อยแล้ว", "success");
+          const swapNote = autoSwappedCount > 0 ? ` (Auto-Swap ช่วยแก้ ${autoSwappedCount} คาบ)` : '';
+          showStatus('จัดตารางสอนเรียบร้อยแล้ว' + swapNote); 
+          showToast("สำเร็จ", "จัดตารางสอนเรียบร้อยแล้ว" + swapNote, "success");
         }
       })
       .withFailureHandler(err => {
@@ -7009,3 +7087,427 @@
         display.innerHTML = originalHTML; 
       }, 500);
     }
+
+    // =========================================================================
+    // QUALITY REPORT (ITEM 6) & REAL-TIMETABLE SUBSTITUTE TEACHER FINDER
+    // =========================================================================
+    function getActiveSemesterTeachers() {
+      const map = new Map();
+      const addT = (rawTeacher, roomName) => {
+        if (!rawTeacher) return;
+        const lv = isKindergartenRoom(roomName) ? 'อนุบาล' : (/^ม\./.test(String(roomName || '').trim()) ? 'มัธยม' : 'ประถม');
+        String(rawTeacher).split(',').map(x => x.trim()).filter(Boolean).forEach(name => {
+          const norm = normalizeTeacher(name);
+          if (!norm) return;
+          if (!map.has(norm)) map.set(norm, { name, norm, levels: new Set() });
+          map.get(norm).levels.add(lv);
+        });
+      };
+      (schedule || []).forEach(s => addT(s.teacher, s.room));
+      ((serverData && serverData.workload) || []).forEach(w => addT(w.teacher, w.room));
+      return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'th'));
+    }
+
+    function getThaiDayFromDateStr(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      const map = { 1: 'จันทร์', 2: 'อังคาร', 3: 'พุธ', 4: 'พฤหัสบดี', 5: 'ศุกร์' };
+      return map[d.getDay()] || '';
+    }
+
+    function getTeacherDailyPeriodCount(teacherNorm, thaiDay) {
+      if (!thaiDay) return 0;
+      const keys = new Set();
+      (schedule || []).forEach(s => {
+        if (s.day !== thaiDay) return;
+        const tList = String(s.teacher || '').split(',').map(x => normalizeTeacher(x));
+        if (tList.includes(teacherNorm)) {
+          keys.add((isKindergartenRoom(s.room) ? 'KG_' : 'PRI_') + s.periodIndex);
+        }
+      });
+      return keys.size;
+    }
+
+    function isEligibleTeacherFreeAt(teacherNorm, thaiDay, targetSlot, dateStr, onLeaveSet, assignedSubs) {
+      if (!teacherNorm || !thaiDay) return false;
+      if (onLeaveSet.has(teacherNorm)) return false;
+      const busyInSchedule = (schedule || []).some(s => {
+        if (s.day !== thaiDay) return false;
+        const tList = String(s.teacher || '').split(',').map(x => normalizeTeacher(x));
+        if (!tList.includes(teacherNorm)) return false;
+        const sKg = isKindergartenRoom(s.room);
+        const tKg = isKindergartenRoom(targetSlot.room);
+        if (sKg === tKg) return Number(s.periodIndex) === Number(targetSlot.periodIndex);
+        if (s.startTime && s.endTime && targetSlot.startTime && targetSlot.endTime) {
+          return isTimeOverlapping(s.startTime, s.endTime, targetSlot.startTime, targetSlot.endTime);
+        }
+        return false;
+      });
+      if (busyInSchedule) return false;
+      const busySub = (assignedSubs || []).some(sub =>
+        String(sub.date || '') === dateStr &&
+        Number(sub.periodIndex) === Number(targetSlot.periodIndex) &&
+        normalizeTeacher(sub.substituteTeacher) === teacherNorm
+      );
+      return !busySub;
+    }
+
+    window._subState = { date: '', substitutions: [], onLeaveTeachers: [] };
+
+    function loadSubstitutePanel() {
+      const dateInp = document.getElementById('subDateInput');
+      if (dateInp && !dateInp.value) {
+        dateInp.value = new Date().toISOString().slice(0, 10);
+      }
+      const dateStr = (dateInp && dateInp.value) || new Date().toISOString().slice(0, 10);
+      const thaiDay = getThaiDayFromDateStr(dateStr);
+      const badge = document.getElementById('subThaiDayBadge');
+      if (badge) badge.textContent = thaiDay ? ('วัน' + thaiDay) : 'วันหยุด (เสาร์–อาทิตย์)';
+
+      const sel = document.getElementById('subAbsentTeacherSelect');
+      const eligible = getActiveSemesterTeachers();
+      if (sel) {
+        const prev = sel.value;
+        if (!eligible.length) {
+          sel.innerHTML = '<option value="">-- ยังไม่มีข้อมูลครูผู้สอนในภาคเรียนนี้ --</option>';
+        } else {
+          sel.innerHTML = '<option value="">-- เลือกครูผู้สอน (' + eligible.length + ' ท่าน) --</option>' +
+            eligible.map(t => '<option value="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + ' [' + Array.from(t.levels).join('/') + ']</option>').join('');
+          if (prev && eligible.some(t => t.name === prev)) sel.value = prev;
+        }
+      }
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            window._subState = {
+              date: dateStr,
+              substitutions: (res && res.substitutions) || [],
+              onLeaveTeachers: (res && res.onLeaveTeachers) || []
+            };
+            renderOnLeaveChips();
+            renderSubstituteTeacherPeriods();
+            renderSavedSubstitutions();
+          })
+          .withFailureHandler(function() {
+            renderOnLeaveChips();
+            renderSubstituteTeacherPeriods();
+            renderSavedSubstitutions();
+          })
+          .getSubstituteData(dateStr);
+      } else {
+        renderOnLeaveChips();
+        renderSubstituteTeacherPeriods();
+        renderSavedSubstitutions();
+      }
+    }
+
+    function renderOnLeaveChips() {
+      const box = document.getElementById('subLeaveChips');
+      if (!box) return;
+      const leaves = (window._subState && window._subState.onLeaveTeachers) || [];
+      if (!leaves.length) {
+        box.innerHTML = '<span>ไม่มีข้อมูลครูยื่นใบลาในวันนี้</span>';
+        return;
+      }
+      const eligibleNorms = new Set(getActiveSemesterTeachers().map(t => t.norm));
+      const chips = leaves.map(l => {
+        const isTeaching = eligibleNorms.has(normalizeTeacher(l.name));
+        const safeN = escapeHtml(l.name);
+        return '<button type="button" onclick="selectAbsentTeacherFromLeave(\'' + safeN.replace(/'/g, "\\'") + '\')" style="background:#ffffff;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:4px 12px;font-weight:700;cursor:pointer;">' +
+          safeN + ' (' + escapeHtml(l.leaveType) + ')' + (isTeaching ? '' : ' • ไม่ใช่ครูผู้สอน') +
+        '</button>';
+      });
+      box.innerHTML = chips.join('');
+    }
+
+    function selectAbsentTeacherFromLeave(name) {
+      const sel = document.getElementById('subAbsentTeacherSelect');
+      if (!sel) return;
+      const norm = normalizeTeacher(name);
+      const match = Array.from(sel.options).find(o => normalizeTeacher(o.value) === norm);
+      if (match) {
+        sel.value = match.value;
+        renderSubstituteTeacherPeriods();
+      } else {
+        showToast('แจ้งเตือน', name + ' ไม่มีภาระสอนในตารางสอนภาคเรียนนี้', 'info', 3500);
+      }
+    }
+
+    function renderSubstituteTeacherPeriods() {
+      const tbody = document.getElementById('subPeriodsTableBody');
+      if (!tbody) return;
+      const dateStr = (document.getElementById('subDateInput') || {}).value || '';
+      const thaiDay = getThaiDayFromDateStr(dateStr);
+      const teacherName = (document.getElementById('subAbsentTeacherSelect') || {}).value || '';
+
+      if (!thaiDay) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748b;">วันที่เลือกตรงกับวันเสาร์–อาทิตย์ ไม่มีตารางสอน</td></tr>';
+        return;
+      }
+      if (!teacherName) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748b;">กรุณาเลือกครูผู้สอนที่ต้องการจัดคนสอนแทน</td></tr>';
+        return;
+      }
+
+      const targetNorm = normalizeTeacher(teacherName);
+      const slots = (schedule || []).filter(s => {
+        if (s.day !== thaiDay) return false;
+        return String(s.teacher || '').split(',').map(x => normalizeTeacher(x)).includes(targetNorm);
+      }).sort((a, b) => Number(a.periodIndex) - Number(b.periodIndex));
+
+      if (!slots.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748b;">ครู' + escapeHtml(teacherName) + ' ไม่มีคาบสอนในวัน' + thaiDay + '</td></tr>';
+        return;
+      }
+
+      const eligible = getActiveSemesterTeachers();
+      const onLeaveSet = new Set(((window._subState && window._subState.onLeaveTeachers) || []).map(l => normalizeTeacher(l.name)));
+      onLeaveSet.add(targetNorm);
+      const savedSubs = (window._subState && window._subState.substitutions) || [];
+
+      tbody.innerHTML = slots.map((s, idx) => {
+        const sLevel = isKindergartenRoom(s.room) ? 'อนุบาล' : (/^ม\./.test(String(s.room || '').trim()) ? 'มัธยม' : 'ประถม');
+        const freeList = eligible
+          .filter(t => isEligibleTeacherFreeAt(t.norm, thaiDay, s, dateStr, onLeaveSet, savedSubs))
+          .map(t => ({
+            name: t.name,
+            sameLevel: t.levels.has(sLevel),
+            levelsStr: Array.from(t.levels).join('/'),
+            dailyCount: getTeacherDailyPeriodCount(t.norm, thaiDay)
+          }))
+          .sort((a, b) => {
+            if (a.sameLevel !== b.sameLevel) return a.sameLevel ? -1 : 1;
+            return a.dailyCount - b.dailyCount;
+          });
+
+        const existing = savedSubs.find(sub => Number(sub.periodIndex) === Number(s.periodIndex) && sub.room === s.room && normalizeTeacher(sub.absentTeacher) === targetNorm);
+        const optsHtml = '<option value="">-- เลือกครูว่าง (' + freeList.length + ' ท่าน) --</option>' +
+          freeList.map(f => {
+            const selAttr = existing && existing.substituteTeacher === f.name ? ' selected' : '';
+            return '<option value="' + escapeHtml(f.name) + '"' + selAttr + '>' +
+              escapeHtml(f.name) + ' — ว่าง (สอนวันนี้ ' + f.dailyCount + ' คาบ • ' + escapeHtml(f.levelsStr) + ')' +
+            '</option>';
+          }).join('');
+
+        const timeTxt = (s.startTime && s.endTime) ? (s.startTime + ' - ' + s.endTime) : (s.periodName || ('คาบ ' + s.periodIndex));
+        return '<tr>' +
+          '<td style="text-align:center;font-weight:700;">' + escapeHtml(s.periodName || ('คาบ ' + s.periodIndex)) + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(timeTxt) + '</td>' +
+          '<td style="text-align:center;font-weight:700;">' + escapeHtml(s.room) + '</td>' +
+          '<td>' + escapeHtml((s.subjectCode ? s.subjectCode + ' ' : '') + s.subject) + '</td>' +
+          '<td><select id="subPick_' + idx + '" style="width:100%;min-width:220px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;color:#0f172a;">' + optsHtml + '</select></td>' +
+          '<td><input type="text" id="subNote_' + idx + '" value="' + escapeHtml(existing ? (existing.note || '') : '') + '" placeholder="เช่น มอบใบงาน" style="width:100%;min-width:120px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;color:#0f172a;"></td>' +
+          '<td style="text-align:center;"><button type="button" onclick="saveSubstituteRow(' + idx + ',' + Number(s.periodIndex) + ',\'' + escapeHtml(s.periodName || '').replace(/'/g, "\\'") + '\',\'' + escapeHtml(timeTxt).replace(/'/g, "\\'") + '\',\'' + escapeHtml(s.room).replace(/'/g, "\\'") + '\',\'' + escapeHtml(s.subject).replace(/'/g, "\\'") + '\',\'' + escapeHtml(existing ? existing.id : '').replace(/'/g, "\\'") + '\')" style="background:#10b981;color:#0f172a;border:none;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer;">บันทึก</button></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function saveSubstituteRow(idx, periodIndex, periodName, timeTxt, room, subject, existingId) {
+      const dateStr = (document.getElementById('subDateInput') || {}).value || new Date().toISOString().slice(0, 10);
+      const absentTeacher = (document.getElementById('subAbsentTeacherSelect') || {}).value || '';
+      const subTeacher = (document.getElementById('subPick_' + idx) || {}).value || '';
+      const note = (document.getElementById('subNote_' + idx) || {}).value || '';
+      if (!subTeacher) {
+        showToast('แจ้งเตือน', 'กรุณาเลือกครูสอนแทนก่อนบันทึก', 'warning', 3000);
+        return;
+      }
+      const entry = {
+        id: existingId || ('SUB-' + Date.now() + '-' + idx),
+        date: dateStr,
+        periodIndex: periodIndex,
+        periodName: periodName,
+        timeText: timeTxt,
+        room: room,
+        subject: subject,
+        absentTeacher: absentTeacher,
+        substituteTeacher: subTeacher,
+        note: note
+      };
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              window._subState.substitutions = res.substitutions || [];
+              renderSubstituteTeacherPeriods();
+              renderSavedSubstitutions();
+              showToast('สำเร็จ', res.message || 'บันทึกเรียบร้อยแล้ว', 'success', 3000);
+            }
+          })
+          .withFailureHandler(function(err) {
+            showToast('ข้อผิดพลาด', err.message || 'บันทึกไม่สำเร็จ', 'error', 4000);
+          })
+          .saveSubstituteEntry(dateStr, entry);
+      }
+    }
+
+    function deleteSubstituteRow(subId) {
+      const dateStr = (document.getElementById('subDateInput') || {}).value || new Date().toISOString().slice(0, 10);
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              window._subState.substitutions = res.substitutions || [];
+              renderSubstituteTeacherPeriods();
+              renderSavedSubstitutions();
+              showToast('สำเร็จ', 'ลบรายการเรียบร้อยแล้ว', 'info', 2500);
+            }
+          })
+          .deleteSubstituteEntry(dateStr, subId);
+      }
+    }
+
+    function renderSavedSubstitutions() {
+      const tbody = document.getElementById('subSavedTableBody');
+      if (!tbody) return;
+      const list = (window._subState && window._subState.substitutions) || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748b;">ยังไม่มีรายการสอนแทนในวันนี้</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(sub =>
+        '<tr>' +
+          '<td style="text-align:center;">' + escapeHtml(sub.periodName || ('คาบ ' + sub.periodIndex)) + ' (' + escapeHtml(sub.timeText || '-') + ')</td>' +
+          '<td style="text-align:center;font-weight:700;">' + escapeHtml(sub.room) + '</td>' +
+          '<td>' + escapeHtml(sub.subject) + '</td>' +
+          '<td>' + escapeHtml(sub.absentTeacher) + '</td>' +
+          '<td style="font-weight:700;color:#1d4ed8;">' + escapeHtml(sub.substituteTeacher) + '</td>' +
+          '<td>' + escapeHtml(sub.note || '-') + '</td>' +
+          '<td style="text-align:center;"><button type="button" onclick="deleteSubstituteRow(\'' + escapeHtml(sub.id).replace(/'/g, "\\'") + '\')" style="background:#ef4444;color:#ffffff;border:none;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;">ลบ</button></td>' +
+        '</tr>'
+      ).join('');
+    }
+
+    function printSubstituteSheet() {
+      const dateStr = (document.getElementById('subDateInput') || {}).value || '';
+      const list = (window._subState && window._subState.substitutions) || [];
+      if (!list.length) {
+        showToast('แจ้งเตือน', 'ยังไม่มีรายการสอนแทนสำหรับพิมพ์', 'info', 3000);
+        return;
+      }
+      const display = document.getElementById('tableDisplay');
+      const originalHTML = display.innerHTML;
+      const rowsHtml = list.map((sub, i) =>
+        '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(sub.periodName || ('คาบ ' + sub.periodIndex)) + ' (' + escapeHtml(sub.timeText || '-') + ')</td><td>' + escapeHtml(sub.room) + '</td><td>' + escapeHtml(sub.subject) + '</td><td>' + escapeHtml(sub.absentTeacher) + '</td><td><b>' + escapeHtml(sub.substituteTeacher) + '</b></td><td>' + escapeHtml(sub.note || '-') + '</td></tr>'
+      ).join('');
+      display.innerHTML = '<div style="padding:12px;"><h2 style="text-align:center;margin-bottom:8px;">ใบสั่งปฏิบัติการสอนแทน ประจำวันที่ ' + escapeHtml(dateStr) + '</h2>' +
+        '<table style="width:100%;border-collapse:collapse;" border="1"><thead><tr><th>ที่</th><th>คาบ / เวลา</th><th>ห้อง</th><th>รายวิชา</th><th>ครูเจ้าของวิชา</th><th>ครูสอนแทน</th><th>หมายเหตุ</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+      setTimeout(() => { window.print(); display.innerHTML = originalHTML; }, 350);
+    }
+
+    function renderQualityReport() {
+      const wl = (serverData && serverData.workload) || [];
+      const totalReq = wl.reduce((acc, w) => acc + (Number(w.periods) || 0), 0);
+      let assignedTotal = 0;
+      const incompleteRows = [];
+      wl.forEach(w => {
+        const cnt = getAssignedPeriodsCount(w);
+        assignedTotal += Math.min(cnt, Number(w.periods) || 0);
+        if (cnt < (Number(w.periods) || 0)) {
+          incompleteRows.push({ room: w.room, subject: w.subject, teacher: w.teacher, missing: (Number(w.periods) || 0) - cnt });
+        }
+      });
+      const rate = totalReq > 0 ? Math.round((assignedTotal / totalReq) * 100) : 100;
+      const rEl = document.getElementById('qualRateValue');
+      const rSub = document.getElementById('qualRateSub');
+      const sEl = document.getElementById('qualSwapValue');
+      const cEl = document.getElementById('qualConflictValue');
+      const kEl = document.getElementById('qualConsecValue');
+      if (rEl) rEl.textContent = rate + '%';
+      if (rSub) rSub.textContent = 'จัดได้ ' + assignedTotal + ' / ' + totalReq + ' คาบ';
+      if (sEl) sEl.textContent = (window._lastAutoSwappedCount || 0) + ' คาบ';
+
+      // Check consecutive > 3 periods/day per teacher
+      const consecWarnings = [];
+      const daysList = (serverData && serverData.days) || ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์'];
+      const byTeacherDay = {};
+      (schedule || []).forEach(s => {
+        String(s.teacher || '').split(',').map(x => x.trim()).filter(Boolean).forEach(t => {
+          const key = normalizeTeacher(t) + '||' + s.day;
+          if (!byTeacherDay[key]) byTeacherDay[key] = { teacher: t, day: s.day, indices: new Set() };
+          byTeacherDay[key].indices.add(Number(s.periodIndex));
+        });
+      });
+      Object.values(byTeacherDay).forEach(entry => {
+        const sorted = Array.from(entry.indices).sort((a, b) => a - b);
+        let run = [sorted[0]];
+        for (let i = 1; i < sorted.length; i++) {
+          if (sorted[i] - sorted[i - 1] === 1) {
+            run.push(sorted[i]);
+          } else {
+            if (run.length > 3) consecWarnings.push({ teacher: entry.teacher, day: entry.day, span: 'คาบ ' + run[0] + '–' + run[run.length - 1] + ' (' + run.length + ' คาบติด)' });
+            run = [sorted[i]];
+          }
+        }
+        if (run.length > 3) consecWarnings.push({ teacher: entry.teacher, day: entry.day, span: 'คาบ ' + run[0] + '–' + run[run.length - 1] + ' (' + run.length + ' คาบติด)' });
+      });
+
+      // Count exact conflicts
+      let conflictCount = 0;
+      const roomSlotSeen = new Set();
+      const teacherSlotSeen = new Set();
+      (schedule || []).forEach(s => {
+        const rk = s.day + '|' + s.periodIndex + '|' + s.room + '|' + (s.groupId || '');
+        if (!s.groupId && roomSlotSeen.has(rk)) conflictCount++;
+        roomSlotSeen.add(rk);
+        String(s.teacher || '').split(',').map(x => normalizeTeacher(x)).filter(Boolean).forEach(tn => {
+          const tk = s.day + '|' + s.periodIndex + '|' + tn + '|' + (s.groupId || '');
+          if (!s.groupId && teacherSlotSeen.has(tk)) conflictCount++;
+          teacherSlotSeen.add(tk);
+        });
+      });
+
+      if (cEl) cEl.textContent = conflictCount + ' จุด';
+      if (kEl) kEl.textContent = consecWarnings.length + ' รายการ';
+
+      const cb = document.getElementById('qualityConsecBody');
+      if (cb) {
+        cb.innerHTML = consecWarnings.length
+          ? consecWarnings.map(w => '<tr><td>' + escapeHtml(w.teacher) + '</td><td>' + escapeHtml(w.day) + '</td><td style="color:#b45309;font-weight:700;">' + escapeHtml(w.span) + '</td></tr>').join('')
+          : '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:12px;">ไม่มีรายการสอนติดกันเกิน 3 คาบ</td></tr>';
+      }
+      const ib = document.getElementById('qualityIncompleteBody');
+      if (ib) {
+        ib.innerHTML = incompleteRows.length
+          ? incompleteRows.slice(0, 60).map(r => '<tr><td>' + escapeHtml(r.room) + '</td><td>' + escapeHtml(r.subject) + '</td><td>' + escapeHtml(r.teacher) + '</td><td style="color:#dc2626;font-weight:700;text-align:center;">' + r.missing + '</td></tr>').join('')
+          : '<tr><td colspan="4" style="text-align:center;color:#15803d;font-weight:700;padding:12px;">จัดลงครบ 100% ทุกวิชา</td></tr>';
+      }
+    }
+
+    function switchScheduleView(view) {
+      const v = (view || 'timetable').trim().toLowerCase();
+      const headerCtrl = document.querySelector('.header-controls');
+      const mainLayout = document.querySelector('.main-layout');
+      const subEl = document.getElementById('view-substitute');
+      const qualEl = document.getElementById('view-quality');
+
+      if (v === 'substitute') {
+        if (headerCtrl) headerCtrl.style.display = 'none';
+        if (mainLayout) mainLayout.style.display = 'none';
+        if (qualEl) qualEl.style.display = 'none';
+        if (subEl) subEl.style.display = 'block';
+        loadSubstitutePanel();
+      } else if (v === 'quality') {
+        if (headerCtrl) headerCtrl.style.display = 'none';
+        if (mainLayout) mainLayout.style.display = 'none';
+        if (subEl) subEl.style.display = 'none';
+        if (qualEl) qualEl.style.display = 'block';
+        renderQualityReport();
+      } else {
+        if (headerCtrl) headerCtrl.style.display = 'block';
+        if (mainLayout) mainLayout.style.display = '';
+        if (subEl) subEl.style.display = 'none';
+        if (qualEl) qualEl.style.display = 'none';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      const iv = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
+      if (iv === 'substitute' || iv === 'quality') {
+        setTimeout(() => switchScheduleView(iv), 250);
+      }
+    });
+    window.addEventListener('sitabutr:nav', function(ev) {
+      const v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+      if (v) switchScheduleView(v);
+    });
