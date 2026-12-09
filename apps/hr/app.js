@@ -2568,7 +2568,7 @@ const STB_APP = {
 
   loadMyProfileView: function() {
     this.isMyProfileMode = true;
-    ['stb-view-home', 'stb-view-staff-login', 'stb-view-staff-dashboard', 'stb-view-apply'].forEach(id => {
+    ['stb-view-dashboard', 'stb-view-apply', 'stb-view-staff', 'stb-view-home', 'stb-view-staff-login', 'stb-view-staff-dashboard'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
