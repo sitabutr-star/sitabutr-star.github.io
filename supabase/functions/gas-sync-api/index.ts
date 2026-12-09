@@ -30,6 +30,11 @@ function getSupabase() {
   );
 }
 
+async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function authorizeAdminOrSecret(req: Request, sb: ReturnType<typeof getSupabase>): Promise<{ ok: boolean; actor: string }> {
   const syncSecret = req.headers.get("x-gas-sync-secret") || "";
   const expectedSecret = Deno.env.get("GAS_SYNC_SECRET") || "";
@@ -38,14 +43,23 @@ async function authorizeAdminOrSecret(req: Request, sb: ReturnType<typeof getSup
   }
   const token = req.headers.get("x-sitabutr-token") || "";
   if (!token) return { ok: false, actor: "" };
+  const tokenHash = await sha256Hex(token);
   const { data: sess } = await sb
     .from("portal_sessions")
-    .select("user_id, role, expires_at")
-    .eq("token", token)
+    .select("user_id, is_admin, expires_at")
+    .eq("token_hash", tokenHash)
+    .is("revoked_at", null)
     .maybeSingle();
   if (!sess) return { ok: false, actor: "" };
   if (sess.expires_at && new Date(sess.expires_at).getTime() < Date.now()) return { ok: false, actor: "" };
-  if (String(sess.role || "").toLowerCase() !== "admin") return { ok: false, actor: "" };
+  if (!sess.is_admin) {
+    const { data: ov } = await sb
+      .from("portal_user_role_overrides")
+      .select("is_system_admin")
+      .eq("user_id", sess.user_id)
+      .maybeSingle();
+    if (!ov?.is_system_admin) return { ok: false, actor: "" };
+  }
   return { ok: true, actor: String(sess.user_id || "admin") };
 }
 
