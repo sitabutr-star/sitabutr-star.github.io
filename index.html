@@ -2353,7 +2353,7 @@
       }
 
       async function callGasSyncApi(payload) {
-        var tok = localStorage.getItem(TOKEN_KEY) || "";
+        var tok = localStorage.getItem("sitabutr_portal_token_v1") || sessionStorage.getItem("sitabutr_portal_token_v1") || "";
         var resp = await fetch(window.SitabutrAPI.SUPABASE_URL + "/functions/v1/gas-sync-api", {
           method: "POST",
           headers: {
