@@ -86,6 +86,27 @@
   } else {
     markEmbedded();
   }
+
+  // Layer 2 Staff Route Guard: prevent Students/Guests from opening staff-only URLs directly
+  (function enforceStaffRouteGuard() {
+    try {
+      var p = (global.location.pathname || "").toLowerCase();
+      if (p.indexOf("/apps/") === -1) return;
+      var m = getMode();
+      var isPublicAllowed =
+        (p.indexOf("/apps/exam/") !== -1 && m !== "teacher" && m !== "admin") ||
+        (p.indexOf("/apps/election/") !== -1) ||
+        (p.indexOf("/apps/admission/") !== -1 && p.indexOf("dashboard") === -1) ||
+        (p.indexOf("/apps/hr/") !== -1 && m === "apply");
+      if (isPublicAllowed) return;
+      var u = getUser();
+      var tok = getToken();
+      if (!tok || !u || u.isGuest) {
+        var portalRoot = new URL("../../index.html", global.location.href).href;
+        try { (global.top || global).location.replace(portalRoot); } catch (_e) { global.location.replace(portalRoot); }
+      }
+    } catch (_e) {}
+  })();
   applyTheme(getTheme());
 
   global.addEventListener("message", function (ev) {

@@ -267,15 +267,11 @@ Deno.serve(async (req) => {
 
     switch (action) {
       case "getPublicMenuConfig": {
-        const [{ data: perms }, menuRegistry] = await Promise.all([
-          sb.from("portal_menu_permissions").select("app_id, allowed").eq("role_group", "นักเรียน"),
-          getMenuRegistry(sb),
-        ]);
-        const allowedApps = (perms || []).filter((p) => p.allowed).map((p) => String(p.app_id));
+        const menuRegistry = await getMenuRegistry(sb);
         return respond({
           success: true,
           roleGroup: "นักเรียน",
-          allowedApps: allowedApps.length ? allowedApps : ["exam", "election", "admission", "pr", "hr:apply"],
+          allowedApps: ["exam", "election"],
           apps: ALL_APPS,
           groups: ALL_GROUPS,
           menuRegistry,
@@ -654,6 +650,112 @@ Deno.serve(async (req) => {
           action: "ADMIN_USER_OVERRIDE",
           detail: `ปรับสิทธิ์เฉพาะบุคคล ${userId}${isSysAdminFlag ? " (System Admin)" : ""}`,
         });
+        return respond({ success: true });
+      }
+
+      case "getFormGateStatus": {
+        const formKey = String(args[0] || "admission").trim();
+        const defaultMsg = formKey === "hr_apply"
+          ? "ขณะนี้ปิดรับสมัครงานบุคลากร กรุณาติดต่อฝ่ายบุคคลโรงเรียนสีตบุตรบำรุง"
+          : "ขณะนี้ปิดรับสมัครนักเรียนใหม่ กรุณาติดต่อห้องธุรการโรงเรียนสีตบุตรบำรุง";
+        const { data } = await sb
+          .from("duty_settings")
+          .select("value")
+          .eq("key", `PORTAL_FORM_GATE_${formKey}`)
+          .maybeSingle();
+        let gate = { isOpen: true, accessCode: "", closedMessage: defaultMsg };
+        if (data?.value) {
+          try {
+            const parsedGate = JSON.parse(String(data.value));
+            gate = {
+              isOpen: parsedGate.isOpen !== false,
+              accessCode: String(parsedGate.accessCode || ""),
+              closedMessage: String(parsedGate.closedMessage || defaultMsg),
+            };
+          } catch (_e) {}
+        }
+        return respond({
+          success: true,
+          formKey,
+          isOpen: gate.isOpen,
+          requiresCode: Boolean(gate.accessCode.trim()),
+          closedMessage: gate.closedMessage,
+        });
+      }
+
+      case "verifyFormAccessCode": {
+        const formKey = String(args[0] || "admission").trim();
+        const entered = String(args[1] || "").trim().toLowerCase();
+        const { data } = await sb
+          .from("duty_settings")
+          .select("value")
+          .eq("key", `PORTAL_FORM_GATE_${formKey}`)
+          .maybeSingle();
+        let expected = "";
+        if (data?.value) {
+          try {
+            expected = String(JSON.parse(String(data.value)).accessCode || "").trim().toLowerCase();
+          } catch (_e) {}
+        }
+        if (!expected) return respond({ success: true, valid: true });
+        return respond({ success: true, valid: entered === expected });
+      }
+
+      case "adminGetFormGates": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const parsed = await verifyPortalToken(token);
+        const { isSystemAdmin: liveSysAdmin } = parsed
+          ? await computeAllowedApps(sb, String(parsed.uid), String(parsed.roleGroup || ""), String(parsed.uid).toLowerCase() === "admin")
+          : { isSystemAdmin: false };
+        if (!parsed || (!parsed.isAdmin && !liveSysAdmin)) {
+          return respond({ success: false, message: "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น" }, 403);
+        }
+        const { data: rows } = await sb
+          .from("duty_settings")
+          .select("key, value, updated_at")
+          .in("key", ["PORTAL_FORM_GATE_admission", "PORTAL_FORM_GATE_hr_apply"]);
+        const byKey: Record<string, { isOpen: boolean; accessCode: string; closedMessage: string }> = {
+          admission: { isOpen: true, accessCode: "", closedMessage: "ขณะนี้ปิดรับสมัครนักเรียนใหม่ กรุณาติดต่อห้องธุรการโรงเรียนสีตบุตรบำรุง" },
+          hr_apply: { isOpen: true, accessCode: "", closedMessage: "ขณะนี้ปิดรับสมัครงานบุคลากร กรุณาติดต่อฝ่ายบุคคลโรงเรียนสีตบุตรบำรุง" },
+        };
+        for (const r of rows || []) {
+          const fk = String(r.key).replace("PORTAL_FORM_GATE_", "");
+          try {
+            const p = JSON.parse(String(r.value || "{}"));
+            byKey[fk] = {
+              isOpen: p.isOpen !== false,
+              accessCode: String(p.accessCode || ""),
+              closedMessage: String(p.closedMessage || byKey[fk]?.closedMessage || ""),
+            };
+          } catch (_e) {}
+        }
+        return respond({ success: true, gates: byKey });
+      }
+
+      case "adminSaveFormGate": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const parsed = await verifyPortalToken(token);
+        const { isSystemAdmin: liveSysAdmin } = parsed
+          ? await computeAllowedApps(sb, String(parsed.uid), String(parsed.roleGroup || ""), String(parsed.uid).toLowerCase() === "admin")
+          : { isSystemAdmin: false };
+        if (!parsed || (!parsed.isAdmin && !liveSysAdmin)) {
+          return respond({ success: false, message: "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น" }, 403);
+        }
+        const formKey = String(args[1] || "").trim();
+        if (formKey !== "admission" && formKey !== "hr_apply") {
+          return respond({ success: false, message: "Invalid formKey" }, 400);
+        }
+        const payload = {
+          isOpen: Boolean(args[2]),
+          accessCode: String(args[3] || "").trim(),
+          closedMessage: String(args[4] || "").trim(),
+        };
+        const { error } = await sb.from("duty_settings").upsert({
+          key: `PORTAL_FORM_GATE_${formKey}`,
+          value: JSON.stringify(payload),
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
         return respond({ success: true });
       }
 

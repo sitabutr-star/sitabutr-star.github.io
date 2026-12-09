@@ -546,7 +546,7 @@
       background: transparent;
       color: #bae6fd;
       font-family: inherit;
-      font-size: 0.72rem;
+      font-size: 0.86rem;
       font-weight: 700;
       letter-spacing: 0.02em;
       padding: 6px 8px 4px;
@@ -573,8 +573,8 @@
       border-radius: 10px;
       text-decoration: none;
       color: #ffffff;
-      font-size: 0.84rem;
-      font-weight: 500;
+      font-size: 1.0rem;
+      font-weight: 600;
       transition: background 0.15s, color 0.15s;
       border-left: 3px solid transparent;
     }
@@ -747,7 +747,7 @@
     }
     .btn-sidebar-toggle:hover { background: #e0f2fe; }
     .topbar-title {
-      font-size: 0.96rem;
+      font-size: 1.16rem;
       font-weight: 700;
       color: #0f172a;
       white-space: nowrap;
@@ -923,8 +923,18 @@
     .nav-parent:not(.expanded) .sub-toggle { transform: rotate(-90deg); }
     .nav-sub-list { display: none; flex-direction: column; gap: 2px; margin: 2px 0 4px 16px; padding-left: 10px; border-left: 1.5px solid rgba(255,255,255,0.28); }
     .nav-parent.expanded .nav-sub-list { display: flex; }
-    .nav-item.nav-sub-item { padding: 6px 9px; font-size: 0.79rem; border-radius: 8px; gap: 8px; opacity: 0.94; }
+    .nav-item.nav-sub-item { padding: 7px 10px; font-size: 0.94rem; border-radius: 8px; gap: 8px; opacity: 0.95; }
     .nav-item.nav-sub-item .nav-icon { width: 22px; height: 22px; font-size: 0.72rem; border-radius: 6px; }
+    .rbac-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .rbac-switch input { opacity: 0; width: 0; height: 0; }
+    .rbac-slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 999px; transition: 0.2s; }
+    .rbac-slider:before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .rbac-switch input:checked + .rbac-slider { background: #1d4ed8; }
+    .rbac-switch input:checked + .rbac-slider:before { transform: translateX(20px); }
+    .rbac-cat-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; background: #f8fafc; margin-bottom: 12px; }
+    .rbac-cat-title { font-size: 0.96rem; font-weight: 800; color: #1e3a8a; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .rbac-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .rbac-sticky-foot { position: sticky; bottom: 0; background: #ffffff; border-top: 1px solid #e2e8f0; padding: 12px 0 4px; margin-top: 12px; display: flex; justify-content: flex-end; gap: 10px; z-index: 5; }
 
     .sidebar-backdrop {
       display: none;
@@ -1227,7 +1237,7 @@
               </div>
               <div class="input-shell">
                 <div class="input-addon"><i class="fas fa-id-badge"></i></div>
-                <input id="login-username" type="text" placeholder="เช่น SBS01, SB001, 00118" autocomplete="username" required>
+                <input id="login-username" name="username" type="text" placeholder="เช่น SBS01, SB001, 00118" autocomplete="username" required>
               </div>
             </div>
 
@@ -1238,7 +1248,7 @@
               </div>
               <div class="input-shell">
                 <div class="input-addon"><i class="fas fa-phone"></i></div>
-                <input id="login-password" type="password" placeholder="กรอกเบอร์โทรศัพท์ 10 หลัก" autocomplete="current-password" required>
+                <input id="login-password" name="password" type="password" placeholder="กรอกเบอร์โทรศัพท์ 10 หลัก" autocomplete="current-password" required>
                 <button type="button" id="btn-toggle-pwd" class="pwd-toggle" aria-label="แสดงหรือซ่อนเบอร์โทรศัพท์">
                   <i class="fas fa-eye"></i>
                 </button>
@@ -1281,8 +1291,19 @@
 
           <button type="button" id="btn-student-access" class="btn-secondary-full">
             <i class="fas fa-user-graduate"></i>
-            <span>เข้าใช้งานสำหรับนักเรียน / บุคคลทั่วไป (สอบ / เลือกตั้ง / สมัครเรียน / สมัครงานบุคลากร)</span>
+            <span>เข้าใช้งานสำหรับนักเรียน (ห้องสอบออนไลน์ / เลือกตั้งสภานักเรียน)</span>
           </button>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+            <a href="./apps/admission/index.html" class="btn-secondary-full" style="margin-top:0; text-decoration:none; font-size:0.88rem; padding:9px 10px;">
+              <i class="fas fa-user-plus" style="color:#ea580c;"></i>
+              <span>สมัครเรียนใหม่ (ผู้ปกครอง)</span>
+            </a>
+            <a href="./apps/hr/index.html?mode=apply" class="btn-secondary-full" style="margin-top:0; text-decoration:none; font-size:0.88rem; padding:9px 10px;">
+              <i class="fas fa-file-signature" style="color:#059669;"></i>
+              <span>สมัครงานบุคลากร (ภายนอก)</span>
+            </a>
+          </div>
 
           <button type="button" id="btn-login-pwa-guide" class="btn-secondary-full">
             <i class="fas fa-download"></i>
@@ -1345,7 +1366,7 @@
                   <span class="nav-icon ic-slate"><i class="fas fa-user-graduate"></i></span>
                   <span class="nav-label">ห้องสอบนักเรียน</span>
                 </a>
-                <a href="#exam" data-app="exam" data-view="teacher" data-route="./apps/exam/index.html?mode=teacher" data-title="จัดการข้อสอบครู" class="nav-item nav-sub-item" data-keywords="จัดการข้อสอบ ครู ออกข้อสอบ">
+                <a href="#exam" data-app="exam" data-view="teacher" data-staff-only="true" data-route="./apps/exam/index.html?mode=teacher" data-title="จัดการข้อสอบครู" class="nav-item nav-sub-item" data-keywords="จัดการข้อสอบ ครู ออกข้อสอบ">
                   <span class="nav-icon ic-blue"><i class="fas fa-chalkboard"></i></span>
                   <span class="nav-label">จัดการข้อสอบครู</span>
                 </a>
@@ -1411,7 +1432,7 @@
               </a>
               <div class="nav-sub-list">
                 <a href="#admission" data-app="admission" data-view="form" data-route="./apps/admission/index.html" data-title="ฟอร์มสมัครเรียน" class="nav-item nav-sub-item"><span class="nav-icon ic-orange"><i class="fas fa-edit"></i></span><span class="nav-label">ฟอร์มสมัครเรียน</span></a>
-                <a href="#admission" data-app="admission" data-view="dashboard" data-route="./apps/admission/dashboard.html" data-title="จัดการใบสมัคร &amp; สถิติ" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">จัดการใบสมัคร &amp; สถิติ</span></a>
+                <a href="#admission" data-app="admission" data-view="dashboard" data-staff-only="true" data-route="./apps/admission/dashboard.html" data-title="จัดการใบสมัคร &amp; สถิติ" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">จัดการใบสมัคร &amp; สถิติ</span></a>
               </div>
             </div>
             <div class="nav-parent" data-parent-app="roster">
@@ -1742,60 +1763,46 @@
   <div id="rbac-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rbac-modal-title">
     <div class="modal-panel">
       <div class="modal-head">
-        <h3 id="rbac-modal-title"><i class="fas fa-user-shield"></i> กำหนดสิทธิ์การเข้าเมนู (แยกตามกลุ่มและรายบุคคล)</h3>
+        <h3 id="rbac-modal-title"><i class="fas fa-user-shield"></i> กำหนดสิทธิ์เฉพาะบุคคล &amp; ควบคุมระบบ</h3>
         <button type="button" class="modal-close" onclick="closeRbacModal()" aria-label="ปิดหน้าต่าง"><i class="fas fa-times"></i></button>
       </div>
       <div class="modal-body">
         <div class="rbac-tabs">
-          <button type="button" id="rbac-tab-group" class="bar-btn bar-btn-primary" onclick="switchRbacTab('group')">
-            <i class="fas fa-layer-group"></i> สิทธิ์ตามกลุ่ม (7 กลุ่ม)
+          <button type="button" id="rbac-tab-user" class="bar-btn bar-btn-primary" onclick="switchRbacTab('user')">
+            <i class="fas fa-user-check"></i> สิทธิ์เฉพาะบุคคล
           </button>
-          <button type="button" id="rbac-tab-user" class="bar-btn" onclick="switchRbacTab('user')">
-            <i class="fas fa-user-edit"></i> สิทธิ์เฉพาะบุคคล (Override)
+          <button type="button" id="rbac-tab-gates" class="bar-btn" onclick="switchRbacTab('gates')">
+            <i class="fas fa-shield-alt"></i> ควบคุมรับสมัครภายนอก
           </button>
           <button type="button" id="rbac-tab-registry" class="bar-btn" onclick="switchRbacTab('registry')">
-            <i class="fas fa-sync-alt"></i> ทะเบียนเมนูอัตโนมัติ (Sync)
+            <i class="fas fa-sync-alt"></i> ทะเบียนเมนูอัตโนมัติ
           </button>
         </div>
 
-        <div id="rbac-pane-group">
-          <p style="margin:0 0 10px; font-size:0.84rem; color:#475569;">
-            ติ๊กเลือกเมนูที่อนุญาตให้แต่ละกลุ่มเข้าถึงได้ (Admin เข้าได้ทุกเมนูเสมอ)
-          </p>
-          <div class="rbac-table-wrap">
-            <table class="rbac-table" id="rbac-matrix-table">
-              <thead><tr><th>ระบบงาน (20 เมนู)</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:10px;">
-            <button type="button" class="bar-btn" onclick="closeRbacModal()">ปิด</button>
-            <button type="button" id="btn-save-rbac-matrix" class="bar-btn bar-btn-primary" onclick="saveRbacMatrix()">
-              <i class="fas fa-save"></i> บันทึกสิทธิ์ทั้งตาราง
-            </button>
-          </div>
-        </div>
-
-        <div id="rbac-pane-user" style="display:none;">
+        <div id="rbac-pane-user">
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-            <input type="text" id="rbac-user-search" placeholder="ค้นหาชื่อหรือรหัสบุคลากร..." style="flex:1; min-width:220px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit;">
-            <select id="rbac-user-select" style="flex:2; min-width:260px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit;"></select>
+            <input type="text" id="rbac-user-search" placeholder="ค้นหาชื่อหรือรหัสบุคลากร (เช่น SB020)..." style="flex:1; min-width:200px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit;">
+            <select id="rbac-user-select" style="flex:2; min-width:250px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit;"></select>
           </div>
-          <div style="margin-bottom:12px;">
-            <label style="font-size:0.84rem; font-weight:600; display:block; margin-bottom:4px;">กลุ่มสิทธิ์หลักของบุคคลนี้:</label>
-            <select id="rbac-user-group-override" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit;"></select>
-          </div>
-          <div style="margin-bottom:12px;">
-            <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:700;padding:8px 12px;border-radius:10px;background:#fef08a;color:#0f172a;cursor:pointer;">
+          <div id="rbac-selected-card" style="padding:12px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div id="rbac-card-name" style="font-weight:800; color:#1e3a8a; font-size:1.05rem;">-</div>
+              <div id="rbac-card-meta" style="font-size:0.88rem; color:#475569;">-</div>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:10px;font-size:0.94rem;font-weight:700;padding:8px 14px;border-radius:10px;background:#fef08a;color:#0f172a;cursor:pointer;border:1px solid #f59e0b;">
               <input type="checkbox" id="rbac-user-is-sysadmin">
-              <span>แต่งตั้งเป็นผู้ดูแลระบบหลัก (System Admin)</span>
+              <span>ผู้ดูแลระบบหลัก (System Admin)</span>
             </label>
           </div>
-          <div style="margin-bottom:12px;">
-            <div style="font-size:0.84rem; font-weight:600; margin-bottom:6px;">เปิดสิทธิ์เมนูเพิ่มเติมเฉพาะบุคคล:</div>
-            <div id="rbac-user-extra-apps" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:6px;"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <input type="text" id="rbac-menu-search" placeholder="ค้นหาชื่อเมนู..." style="flex:1; min-width:190px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit;">
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="bar-btn" onclick="toggleAllRbacUserMenus(true)"><i class="fas fa-check-double"></i> เปิดทั้งหมด</button>
+              <button type="button" class="bar-btn" onclick="toggleAllRbacUserMenus(false)"><i class="fas fa-ban"></i> ปิดทั้งหมด</button>
+            </div>
           </div>
-          <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <div id="rbac-user-extra-apps"></div>
+          <div class="rbac-sticky-foot">
             <button type="button" class="bar-btn" onclick="closeRbacModal()">ปิด</button>
             <button type="button" class="bar-btn bar-btn-primary" onclick="saveUserOverride()">
               <i class="fas fa-save"></i> บันทึกสิทธิ์รายบุคคล
@@ -1803,8 +1810,18 @@
           </div>
         </div>
 
+        <div id="rbac-pane-gates" style="display:none;">
+          <p style="margin:0 0 12px; font-size:0.92rem; color:#475569;">
+            ควบคุมการเปิด-ปิดและรหัสผ่านเข้าฟอร์มรับสมัครภายนอก (ป้องกันนักเรียนเข้ามากรอกเล่น)
+          </p>
+          <div id="rbac-gates-list" style="display:grid; gap:12px;">กำลังโหลดการตั้งค่า...</div>
+          <div class="rbac-sticky-foot">
+            <button type="button" class="bar-btn" onclick="closeRbacModal()">ปิด</button>
+          </div>
+        </div>
+
         <div id="rbac-pane-registry" style="display:none;">
-          <p style="margin:0 0 10px; font-size:0.84rem;">
+          <p style="margin:0 0 10px; font-size:0.9rem;">
             ระบบจะดึงรายการเมนูหลักและเมนูย่อยจากฐานข้อมูลโดยตรง หากมีการพัฒนาเมนูใหม่สามารถกดซิงค์จากไฟล์ทะเบียนกลางหรือเพิ่มรายการใหม่ด้านล่างได้ทันที
           </p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
@@ -1880,7 +1897,22 @@
 
   <script>
     (function () {
-      var DEFAULT_STUDENT_APPS = ["exam", "election", "admission", "pr", "hr:apply"];
+      var DEFAULT_STUDENT_APPS = ["exam", "election"];
+      var REMEMBER_LOGIN_KEY = "sitabutr_remembered_login_v1";
+
+      function restoreRememberedLogin() {
+        try {
+          var raw = localStorage.getItem(REMEMBER_LOGIN_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var uEl = document.getElementById("login-username");
+          var pEl = document.getElementById("login-password");
+          var rEl = document.getElementById("login-remember");
+          if (uEl && parsed.u) uEl.value = parsed.u;
+          if (pEl && parsed.p) pEl.value = parsed.p;
+          if (rEl) rEl.checked = true;
+        } catch (_e) {}
+      }
       var currentUser = null;
       var currentQuery = "";
       var activeAppSlug = "";
@@ -1907,19 +1939,28 @@
         var totalVisible = 0;
 
         var isSysAdmin = Boolean(currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin));
+        var isGuestUser = Boolean(currentUser && currentUser.isGuest);
         var dashItem = document.querySelector('#portal-nav .nav-item[data-app="dashboard"]');
         if (dashItem) {
-          var dMatch = !q || "หน้าหลัก dashboard แดชบอร์ด ภาพรวม".indexOf(q) !== -1;
+          var dMatch = !isGuestUser && (!q || "หน้าหลัก dashboard แดชบอร์ด ภาพรวม".indexOf(q) !== -1);
           dashItem.style.display = dMatch ? "flex" : "none";
           if (dMatch) totalVisible++;
         }
         groups.forEach(function (grp) {
+          if (isGuestUser && grp.getAttribute("data-group") === "budget") {
+            grp.style.display = "none";
+            return;
+          }
           var items = grp.querySelectorAll(".nav-item");
           var grpVisible = 0;
           items.forEach(function (item) {
             if (item.id === "nav-system-control") {
               item.style.display = isSysAdmin ? "flex" : "none";
               if (isSysAdmin) { grpVisible++; totalVisible++; }
+              return;
+            }
+            if (isGuestUser && item.getAttribute("data-staff-only") === "true") {
+              item.style.display = "none";
               return;
             }
             var appId = item.getAttribute("data-app");
@@ -2200,6 +2241,15 @@
         updateSidebarVisibility();
 
         var allowed = new Set(user.allowedApps || DEFAULT_STUDENT_APPS);
+        if (user.isGuest) {
+          var guestSlug = (preferredSlug && allowed.has(preferredSlug)) ? preferredSlug : "exam";
+          if (guestSlug === "exam") {
+            window.openPortalApp("exam", "ห้องสอบนักเรียน", "student", "./apps/exam/index.html?mode=student");
+          } else {
+            window.openPortalApp(guestSlug);
+          }
+          return;
+        }
         var slugToOpen = preferredSlug && (preferredSlug === "dashboard" || isSysAdmin || allowed.has(preferredSlug)) ? preferredSlug : "dashboard";
         window.openPortalApp(slugToOpen);
       }
@@ -2252,6 +2302,13 @@
         try {
           var res = await window.SitabutrAPI.call("auth-api", "login", [u, p]);
           if (res && res.success && res.token && res.user) {
+            try {
+              if (remember) {
+                localStorage.setItem(REMEMBER_LOGIN_KEY, JSON.stringify({ u: u, p: p }));
+              } else {
+                localStorage.removeItem(REMEMBER_LOGIN_KEY);
+              }
+            } catch (_e) {}
             window.SitabutrSecurity.setSession(res.user, res.token, remember);
             var hashSlug = String(window.location.hash || "").replace(/^#/, "").trim();
             applyRoleView(res.user, hashSlug, res.menuRegistry);
@@ -2291,6 +2348,7 @@
         shell.classList.remove("drawer-open");
         shell.style.display = "none";
         document.getElementById("login-gate").style.display = "flex";
+        restoreRememberedLogin();
         document.getElementById("login-password").value = "";
         history.replaceState(null, "", "./");
       });
@@ -2367,13 +2425,14 @@
       async function openSystemControlModal() {
         if (!currentUser || (!currentUser.isAdmin && !currentUser.isSystemAdmin)) return;
         document.getElementById("rbac-modal").classList.add("open");
+        switchRbacTab("user");
         var tok = window.SitabutrSecurity.getSessionToken();
         try {
           rbacData = await window.SitabutrAPI.call("auth-api", "adminGetMatrix", [tok]);
-          renderRbacMatrix();
           renderRbacUsers();
+          loadFormGates();
         } catch (err) {
-          showToast("โหลดตารางสิทธิ์ไม่สำเร็จ: " + err.message);
+          showToast("โหลดข้อมูลสิทธิ์ไม่สำเร็จ: " + err.message);
         }
       }
       document.getElementById("btn-admin-rbac").addEventListener("click", openSystemControlModal);
@@ -2472,12 +2531,12 @@
       if (btnGasSyncEl) btnGasSyncEl.addEventListener("click", window.openGasSyncModal);
 
       window.switchRbacTab = function (tab) {
-        document.getElementById("rbac-pane-group").style.display = tab === "group" ? "block" : "none";
-        document.getElementById("rbac-pane-user").style.display = tab === "user" ? "block" : "none";
-        document.getElementById("rbac-pane-registry").style.display = tab === "registry" ? "block" : "none";
-        document.getElementById("rbac-tab-group").className = "bar-btn" + (tab === "group" ? " bar-btn-primary" : "");
-        document.getElementById("rbac-tab-user").className = "bar-btn" + (tab === "user" ? " bar-btn-primary" : "");
-        document.getElementById("rbac-tab-registry").className = "bar-btn" + (tab === "registry" ? " bar-btn-primary" : "");
+        ["user", "gates", "registry"].forEach(function (t) {
+          var pane = document.getElementById("rbac-pane-" + t);
+          var btn = document.getElementById("rbac-tab-" + t);
+          if (pane) pane.style.display = t === tab ? "block" : "none";
+          if (btn) btn.className = "bar-btn" + (t === tab ? " bar-btn-primary" : "");
+        });
       };
 
       window.syncRegistryFromJson = async function () {
@@ -2491,7 +2550,6 @@
             updateSidebarVisibility();
           }
           rbacData = await window.SitabutrAPI.call("auth-api", "adminGetMatrix", [tok]);
-          renderRbacMatrix();
           renderRbacUsers();
           showToast("ซิงค์ทะเบียนเมนูเข้าฐานข้อมูลเรียบร้อยแล้ว");
         } catch (err) {
@@ -2522,7 +2580,6 @@
             updateSidebarVisibility();
           }
           rbacData = await window.SitabutrAPI.call("auth-api", "adminGetMatrix", [tok]);
-          renderRbacMatrix();
           renderRbacUsers();
           document.getElementById("reg-new-key").value = "";
           document.getElementById("reg-new-title").value = "";
@@ -2533,70 +2590,50 @@
         }
       };
 
-      function renderRbacMatrix() {
-        if (!rbacData) return;
-        var tbl = document.getElementById("rbac-matrix-table");
-        var permMap = {};
-        (rbacData.matrix || []).forEach(function (m) {
-          permMap[m.role_group + "::" + m.app_id] = Boolean(m.allowed);
+      window.toggleAllRbacUserMenus = function (state) {
+        document.querySelectorAll(".ov-extra-cb").forEach(function (cb) {
+          var row = cb.closest(".rbac-menu-row");
+          if (!row || row.style.display !== "none") cb.checked = Boolean(state);
         });
-        var theadHtml = "<tr><th>ระบบงาน (" + rbacData.apps.length + " เมนู)</th>";
-        rbacData.groups.forEach(function (g) {
-          theadHtml += "<th>" + window.SitabutrSecurity.escapeHtml(g) + "</th>";
-        });
-        theadHtml += "</tr>";
-        tbl.querySelector("thead").innerHTML = theadHtml;
+      };
 
-        var tbodyHtml = "";
-        rbacData.apps.forEach(function (app) {
-          var isChild = Boolean(app.parentId || String(app.id).indexOf(":") !== -1);
-          var parentKey = app.parentId || (isChild ? String(app.id).split(":")[0] : "");
-          var labelHtml = isChild
-            ? '<span style="padding-left:18px;color:#0284c7;font-weight:600;">&#8627; ' + window.SitabutrSecurity.escapeHtml(app.title) + '</span>'
-            : window.SitabutrSecurity.escapeHtml(app.title);
-          tbodyHtml += "<tr><td>" + labelHtml + "</td>";
-          rbacData.groups.forEach(function (g) {
-            var checked = permMap[g + "::" + app.id] ? "checked" : "";
-            tbodyHtml += '<td><input type="checkbox" class="rbac-cb" data-group="' +
-              window.SitabutrSecurity.escapeHtml(g) + '" data-app="' +
-              window.SitabutrSecurity.escapeHtml(app.id) + '" data-parent="' +
-              window.SitabutrSecurity.escapeHtml(parentKey) + '" ' + checked + "></td>";
-          });
-          tbodyHtml += "</tr>";
-        });
-        tbl.querySelector("tbody").innerHTML = tbodyHtml;
-        tbl.querySelectorAll(".rbac-cb").forEach(function (cb) {
-          cb.addEventListener("change", function () {
-            var g = cb.getAttribute("data-group");
-            var appId = cb.getAttribute("data-app");
-            var parentId = cb.getAttribute("data-parent");
-            if (cb.checked && parentId) {
-              var parentCb = tbl.querySelector('.rbac-cb[data-group="' + g + '"][data-app="' + parentId + '"]');
-              if (parentCb) parentCb.checked = true;
-            }
-            if (!cb.checked) {
-              tbl.querySelectorAll('.rbac-cb[data-group="' + g + '"][data-parent="' + appId + '"]').forEach(function (ch) {
-                ch.checked = false;
-              });
-            }
-          });
-        });
+      async function loadFormGates() {
+        var box = document.getElementById("rbac-gates-list");
+        if (!box) return;
+        var tok = window.SitabutrSecurity.getSessionToken();
+        try {
+          var res = await window.SitabutrAPI.call("auth-api", "adminGetFormGates", [tok]);
+          var gates = (res && res.gates) || {};
+          var defs = [
+            { key: "admission", title: "1. ฟอร์มสมัครเรียนใหม่ (ผู้ปกครอง)", desc: "หากปิดไว้ หรือตั้งรหัสผ่าน นักเรียนที่สุ่มเข้าลิงก์จะไม่สามารถกรอกเล่นได้" },
+            { key: "hr_apply", title: "2. ฟอร์มสมัครงานบุคลากร (ภายนอก)", desc: "เปิด/ปิด หรือกำหนดรหัสผ่านสำหรับผู้สมัครงานภายนอก" }
+          ];
+          box.innerHTML = defs.map(function (d) {
+            var g = gates[d.key] || { isOpen: true, accessCode: "", closedMessage: "" };
+            return '<div class="rbac-cat-card">' +
+              '<div class="rbac-cat-title"><span>' + d.title + '</span>' +
+              '<label class="rbac-switch"><input type="checkbox" id="gate-open-' + d.key + '" ' + (g.isOpen !== false ? "checked" : "") + '><span class="rbac-slider"></span></label></div>' +
+              '<div style="font-size:0.86rem;color:#475569;margin-bottom:8px;">' + d.desc + '</div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              '<input type="text" id="gate-code-' + d.key + '" value="' + escapeHtml(g.accessCode || "") + '" placeholder="รหัสเปิดฟอร์ม (เว้นว่างถ้าไม่ใช้รหัส)" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;">' +
+              '<button type="button" class="bar-btn bar-btn-primary" onclick="saveFormGate(\'' + d.key + '\')"><i class="fas fa-save"></i> บันทึก</button>' +
+              '</div></div>';
+          }).join("");
+        } catch (err) {
+          box.innerHTML = '<div style="color:#dc2626;">โหลดไม่สำเร็จ: ' + escapeHtml(err.message) + '</div>';
+        }
       }
 
-      window.saveRbacMatrix = async function () {
+      window.saveFormGate = async function (formKey) {
         var tok = window.SitabutrSecurity.getSessionToken();
-        var updates = [];
-        document.querySelectorAll(".rbac-cb").forEach(function (cb) {
-          updates.push({
-            role_group: cb.getAttribute("data-group"),
-            app_id: cb.getAttribute("data-app"),
-            allowed: cb.checked
-          });
-        });
+        var isOpen = Boolean(document.getElementById("gate-open-" + formKey)?.checked);
+        var code = (document.getElementById("gate-code-" + formKey)?.value || "").trim();
+        var msg = formKey === "hr_apply"
+          ? "ขณะนี้ปิดรับสมัครงานบุคลากร กรุณาติดต่อฝ่ายบุคคลโรงเรียนสีตบุตรบำรุง"
+          : "ขณะนี้ปิดรับสมัครนักเรียนใหม่ กรุณาติดต่อห้องธุรการโรงเรียนสีตบุตรบำรุง";
         try {
-          await window.SitabutrAPI.call("auth-api", "adminSaveMatrix", [tok, updates]);
-          showToast("บันทึกสิทธิ์การเข้าเมนูเรียบร้อยแล้ว");
-          window.closeRbacModal();
+          await window.SitabutrAPI.call("auth-api", "adminSaveFormGate", [tok, formKey, isOpen, code, msg]);
+          showToast("บันทึกการตั้งค่าฟอร์มรับสมัครเรียบร้อยแล้ว");
         } catch (err) {
           showToast("บันทึกไม่สำเร็จ: " + err.message);
         }
@@ -2604,32 +2641,71 @@
 
       function renderRbacUsers() {
         if (!rbacData) return;
-        var grpSel = document.getElementById("rbac-user-group-override");
-        grpSel.innerHTML = '<option value="">(ใช้กลุ่มตามฐานข้อมูล)</option>' +
-          rbacData.groups.map(function (g) {
-            return '<option value="' + window.SitabutrSecurity.escapeHtml(g) + '">' + window.SitabutrSecurity.escapeHtml(g) + "</option>";
-          }).join("");
-
-        var appsDiv = document.getElementById("rbac-user-extra-apps");
-        appsDiv.innerHTML = rbacData.apps.map(function (a) {
-          return '<label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;"><input type="checkbox" class="ov-extra-cb" value="' +
-            window.SitabutrSecurity.escapeHtml(a.id) + '"> ' + window.SitabutrSecurity.escapeHtml(a.title) + "</label>";
-        }).join("");
-
+        var permMap = {};
+        (rbacData.matrix || []).forEach(function (m) {
+          permMap[m.role_group + "::" + m.app_id] = Boolean(m.allowed);
+        });
+        var staffMap = {};
+        (rbacData.staffList || []).forEach(function (s) {
+          staffMap[String(s.uid || "").toUpperCase()] = s;
+        });
         var ovMap = {};
         (rbacData.overrides || []).forEach(function (o) {
           ovMap[String(o.user_id || "").toUpperCase()] = o;
         });
 
+        var catLabels = {
+          academic: "ฝ่ายบริหารงานวิชาการ",
+          student: "ฝ่ายบริการกิจการนักเรียน",
+          budget: "ฝ่ายบริหารงานงบประมาณและบุคคล",
+          general: "ฝ่ายบริหารงานทั่วไปและสื่อสารองค์กร",
+          welfare: "ร้านค้าสวัสดิการและอื่นๆ",
+          kindergarten: "เตรียมอนุบาล / อนุบาล",
+          control: "การควบคุมระบบ"
+        };
+        var appsDiv = document.getElementById("rbac-user-extra-apps");
+        var groupsOrder = ["academic", "student", "budget", "general", "welfare", "kindergarten", "control"];
+        var byCat = {};
+        (rbacData.apps || []).forEach(function (a) {
+          var c = a.category || "general";
+          if (!byCat[c]) byCat[c] = [];
+          byCat[c].push(a);
+        });
+        var html = "";
+        groupsOrder.forEach(function (cat) {
+          var list = byCat[cat];
+          if (!list || !list.length) return;
+          html += '<div class="rbac-cat-card" data-cat="' + cat + '"><div class="rbac-cat-title"><span>' + escapeHtml(catLabels[cat] || cat) + '</span><span style="font-size:0.82rem;color:#64748b;">' + list.length + ' เมนู</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">';
+          list.forEach(function (a) {
+            html += '<label class="rbac-menu-row" data-title="' + escapeHtml((a.title || "").toLowerCase()) + '" style="cursor:pointer;">' +
+              '<span style="font-size:0.92rem;font-weight:600;color:#0f172a;">' + escapeHtml(a.title) + '</span>' +
+              '<span class="rbac-switch"><input type="checkbox" class="ov-extra-cb" value="' + escapeHtml(a.id) + '"><span class="rbac-slider"></span></span>' +
+              '</label>';
+          });
+          html += '</div></div>';
+        });
+        appsDiv.innerHTML = html;
+
         var syncSelectedUserFields = function () {
           var uid = (document.getElementById("rbac-user-select").value || "").toUpperCase();
+          var st = staffMap[uid] || {};
           var ov = ovMap[uid] || {};
-          document.getElementById("rbac-user-group-override").value = ov.role_group || "";
-          document.getElementById("rbac-user-is-sysadmin").checked = Boolean(ov.is_system_admin);
+          var effGroup = ov.role_group || st.roleGroup || "";
+          var isSys = Boolean(ov.is_system_admin);
+          document.getElementById("rbac-user-is-sysadmin").checked = isSys;
           var extraSet = new Set(Array.isArray(ov.extra_apps) ? ov.extra_apps : []);
+          var deniedSet = new Set(Array.isArray(ov.denied_apps) ? ov.denied_apps : []);
+          var onCount = 0;
           document.querySelectorAll(".ov-extra-cb").forEach(function (cb) {
-            cb.checked = extraSet.has(cb.value);
+            var baseAllowed = Boolean(permMap[effGroup + "::" + cb.value]);
+            var effectiveAllowed = isSys || extraSet.has(cb.value) || (baseAllowed && !deniedSet.has(cb.value));
+            cb.checked = effectiveAllowed;
+            if (effectiveAllowed) onCount++;
           });
+          var cardName = document.getElementById("rbac-card-name");
+          var cardMeta = document.getElementById("rbac-card-meta");
+          if (cardName) cardName.textContent = (st.uid || uid) + " — " + (st.name || "-");
+          if (cardMeta) cardMeta.textContent = (effGroup || "บุคลากร") + " • เปิดใช้งาน " + onCount + " / " + (rbacData.apps || []).length + " เมนู";
         };
 
         var filterFn = function () {
@@ -2637,28 +2713,42 @@
           var sel = document.getElementById("rbac-user-select");
           var list = (rbacData.staffList || []).filter(function (s) {
             return !q || s.name.toLowerCase().indexOf(q) !== -1 || s.uid.toLowerCase().indexOf(q) !== -1;
-          }).slice(0, 80);
+          }).slice(0, 100);
           sel.innerHTML = list.map(function (s) {
-            return '<option value="' + window.SitabutrSecurity.escapeHtml(s.uid) + '">' +
-              window.SitabutrSecurity.escapeHtml(s.uid + " — " + s.name + " (" + s.roleGroup + ")") + "</option>";
+            return '<option value="' + escapeHtml(s.uid) + '">' +
+              escapeHtml(s.uid + " — " + s.name) + "</option>";
           }).join("");
           syncSelectedUserFields();
         };
         document.getElementById("rbac-user-search").oninput = filterFn;
         document.getElementById("rbac-user-select").onchange = syncSelectedUserFields;
+        var menuSearchEl = document.getElementById("rbac-menu-search");
+        if (menuSearchEl) {
+          menuSearchEl.oninput = function () {
+            var mq = (menuSearchEl.value || "").toLowerCase().trim();
+            document.querySelectorAll("#rbac-user-extra-apps .rbac-menu-row").forEach(function (row) {
+              row.style.display = (!mq || (row.getAttribute("data-title") || "").indexOf(mq) !== -1) ? "flex" : "none";
+            });
+          };
+        }
         filterFn();
       }
 
       window.saveUserOverride = async function () {
         var tok = window.SitabutrSecurity.getSessionToken();
         var uid = document.getElementById("rbac-user-select").value;
-        var grp = document.getElementById("rbac-user-group-override").value || null;
         var isSysAdminFlag = Boolean(document.getElementById("rbac-user-is-sysadmin").checked);
         var extra = [];
-        document.querySelectorAll(".ov-extra-cb:checked").forEach(function (cb) { extra.push(cb.value); });
+        var denied = [];
+        document.querySelectorAll(".ov-extra-cb").forEach(function (cb) {
+          if (cb.checked) extra.push(cb.value);
+          else denied.push(cb.value);
+        });
         try {
-          await window.SitabutrAPI.call("auth-api", "adminSaveUserOverride", [tok, uid, grp, extra, [], isSysAdminFlag]);
+          await window.SitabutrAPI.call("auth-api", "adminSaveUserOverride", [tok, uid, null, extra, denied, isSysAdminFlag]);
           showToast("บันทึกสิทธิ์เฉพาะบุคคลเรียบร้อยแล้ว");
+          rbacData = await window.SitabutrAPI.call("auth-api", "adminGetMatrix", [tok]);
+          renderRbacUsers();
           await refreshLivePermissions();
         } catch (err) {
           showToast("บันทึกไม่สำเร็จ: " + err.message);
@@ -2727,6 +2817,7 @@
         });
       }
 
+      restoreRememberedLogin();
       bootstrapAuth();
     })();
   </script>

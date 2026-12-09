@@ -20,10 +20,14 @@
   --sita-muted: #475569;
 }
 
-/* 60% Clean Sky Base + MOE Official Typography */
+/* 60% Clean Sky Base + MOE Official Typography (Readable 18px base for TH Sarabun New) */
+html {
+  font-size: 18px;
+}
 html,
 body {
   font-family: var(--sita-font-official) !important;
+  line-height: 1.55;
   background-color: var(--sita-bg) !important;
   color: var(--sita-text);
   overflow-x: hidden;
@@ -443,9 +447,11 @@ body.embedded-in-portal .main-header {
   height: 100vh !important;
   max-height: 100vh !important;
   border-radius: 16px 0 0 16px !important;
-  display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
+}
+.swal2-popup.swal2-show {
+  display: flex !important;
   animation: sitaDrawerSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 

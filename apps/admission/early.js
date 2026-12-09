@@ -419,9 +419,16 @@
             return;
         }
         const studentId = (payload.student_id || "").trim();
-        if (!studentId || studentId.length < 13) {
+        if (!studentId || studentId.length < 13 || (window.SitabutrFormGate && !window.SitabutrFormGate.validateThaiId(studentId))) {
             toastWarning(getT("กรุณากรอกเลขประจำตัวประชาชน 13 หลักให้ครบถ้วนถูกต้อง"));
             return;
+        }
+        if (window.SitabutrFormGate) {
+            const cd = window.SitabutrFormGate.checkCooldown('admission', 60);
+            if (!cd.allowed) {
+                toastWarning("กรุณารออีก " + cd.waitSeconds + " วินาที ก่อนส่งใบสมัครอีกครั้ง");
+                return;
+            }
         }
         const studentName = (payload.student_name_th || "").trim();
         if (!studentName) {
@@ -446,6 +453,7 @@
             }
 
             google.script.run.withSuccessHandler(()=>{
+                if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('admission');
                 showPopup({
                     type: 'success',
                     title: getT('สำเร็จ'),
@@ -913,9 +921,14 @@
             }
 
             google.script.run.withSuccessHandler(()=>{
+                if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('admission');
                 alert("บันทึกการแก้ไขข้อมูลผู้สมัครเสร็จสมบูรณ์! สามารถปิดแท็บนี้ได้ครับ"); window.close(); 
             }).withFailureHandler(e=>{
                 alert("เกิดข้อผิดพลาด: "+e.message); btn.innerHTML = " บันทึกแก้ไขและเขียนทับข้อมูลเดิม"; btn.disabled = false;
             }).updateRegistrationData(payload);
         } catch(e) { alert("เกิดข้อผิดพลาด กรุณาลองใหม่"); btn.innerHTML = " บันทึกแก้ไขและเขียนทับข้อมูลเดิม"; btn.disabled = false; }
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.SitabutrFormGate) window.SitabutrFormGate.initGate('admission');
+    });

@@ -1101,6 +1101,7 @@ const STB_APP = {
             btnSubmit.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>เข้าสู่ระบบจัดการ</span>';
           }
           if (res && res.success) {
+            if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('hr_apply');
             this.currentUser = res.user;
             SafeStorage.setSession('STB_AUTH_USER', JSON.stringify(res.user));
             this.updateStaffUserBadge();
@@ -1512,6 +1513,20 @@ const STB_APP = {
     e.preventDefault();
     const btnSubmit = document.getElementById('stb-btn-submit-app');
     const consentCheck = document.getElementById('stb-app-consent-check');
+    const citizenRaw = (document.getElementById('stb-app-citizen-id')?.value || '').trim();
+    const citizenDigits = citizenRaw.replace(/\D/g, '');
+    if (window.SitabutrFormGate) {
+      if ((/^\d{13}$/.test(citizenDigits) || !/[a-zA-Z]/.test(citizenRaw)) && !window.SitabutrFormGate.validateThaiId(citizenRaw)) {
+        this.showToast('กรุณากรอกเลขประจำตัวประชาชน 13 หลักที่ถูกต้องตามกฎหมาย (หรือเลขหนังสือเดินทางสำหรับชาวต่างชาติ)', false, 'เลขบัตรประชาชนไม่ถูกต้อง');
+        document.getElementById('stb-app-citizen-id')?.focus();
+        return;
+      }
+      const cd = window.SitabutrFormGate.checkCooldown('hr_apply', 60);
+      if (!cd.allowed) {
+        this.showToast('กรุณารออีก ' + cd.waitSeconds + ' วินาที ก่อนส่งใบสมัครอีกครั้ง', false, 'ป้องกันการส่งซ้ำ');
+        return;
+      }
+    }
 
     //  บังคับติ๊กยินยอม PDPA ก่อน จึงจะบันทึกข้อมูลได้
     if (!consentCheck || !consentCheck.checked) {
@@ -1645,6 +1660,7 @@ const STB_APP = {
           clearTimeout(requestTimeout);
           resetSubmitBtn();
           if (res && res.success) {
+            if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('hr_apply');
             this.showToast(res.message, true, 'สมัครงานสำเร็จ');
             this.broadcastRealtimeEvent('NEW_APPLICATION', { name: appData.firstName + ' ' + appData.lastName });
             document.getElementById('stb-job-apply-form').reset();
@@ -2086,6 +2102,7 @@ const STB_APP = {
       google.script.run
         .withSuccessHandler((res) => {
           if (res && res.success) {
+            if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('hr_apply');
             if (res.photoUrl) staff.photoUrl = res.photoUrl;
             if (res.documents) staff.documents = res.documents;
           }
@@ -3085,6 +3102,7 @@ const STB_APP = {
         .withSuccessHandler((res) => {
           resetSaveBtn();
           if (res && res.success) {
+            if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('hr_apply');
             this.showToast(res.message, true, 'แก้ไขสำเร็จ');
             this.broadcastRealtimeEvent('STAFF_UPDATED', { staffId: staffItem.staffId });
             this.closeStaffModal();
@@ -3152,6 +3170,7 @@ const STB_APP = {
         .withSuccessHandler((res) => {
           resetDeleteBtn();
           if (res && res.success) {
+            if (window.SitabutrFormGate) window.SitabutrFormGate.recordSubmit('hr_apply');
             this.showToast(res.message, true, 'ลบข้อมูลสำเร็จ');
             this.broadcastRealtimeEvent('STAFF_DELETED', { staffId });
             this.closeDeleteModal();
@@ -4182,6 +4201,9 @@ document.addEventListener('click', function(e) {
 function bootStbApp() {
   try {
     STB_APP.init();
+    if (window.SitabutrFormGate && window.SitabutrSSO && window.SitabutrSSO.getMode() === 'apply') {
+      window.SitabutrFormGate.initGate('hr_apply');
+    }
   } catch (err) {
     console.error('STB_APP bootstrap error:', err);
   }
