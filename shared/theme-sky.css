@@ -37,10 +37,6 @@ button, input, select, textarea, table, th, td {
   font-family: var(--sita-font-official);
 }
 
-body.embedded-in-portal .portal-hide-quick-actions {
-  display: none !important;
-}
-
 @media print {
   @page {
     size: A4;
@@ -459,7 +455,17 @@ body.embedded-in-portal .main-header {
   margin: 8mm;
 }
 
-body.embedded-in-portal .portal-hide-quick-actions {
+body.embedded-in-portal .portal-hide-quick-actions,
+body.embedded-in-portal header.app-header,
+body.embedded-in-portal header.sbt-main-header,
+body.embedded-in-portal .ui-top-header .ui-top-brand,
+body.embedded-in-portal #pp5AcadBackToDashboardBtn,
+body.embedded-in-portal #pp1BackToDashboardBtn,
+body.embedded-in-portal #backToDashboardBtn,
+body.embedded-in-portal #pp6BackToDashboardBtn,
+body.embedded-in-portal #btnBackToHomeFromReportBottom,
+body.embedded-in-portal #navItemBackHome,
+body.embedded-in-portal button[onclick*="switchTab('dashboard')"] {
   display: none !important;
 }
 

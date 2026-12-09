@@ -1205,10 +1205,19 @@
         formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
-      // โฟกัสช่องกรอกรหัสพนักงานอัตโนมัติ
+      // โฟกัสและเติมรหัสพนักงานจาก Portal SSO อัตโนมัติ (แก้ไขได้กรณีเข้าเวรแทน)
       setTimeout(function() {
         const staffInput = document.getElementById('kioskStaffId');
-        if (staffInput) staffInput.focus();
+        if (staffInput) {
+          if (!staffInput.value.trim() && window.SitabutrSSO && !window.SitabutrSSO.isGuest()) {
+            const u = window.SitabutrSSO.getUser();
+            if (u && u.uid) {
+              staffInput.value = u.uid;
+              if (typeof handleKioskLookup === 'function') handleKioskLookup(true);
+            }
+          }
+          staffInput.focus();
+        }
       }, 300);
     }
 

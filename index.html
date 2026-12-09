@@ -1480,17 +1480,10 @@
             <i class="fas fa-chevron-down group-chevron"></i>
           </button>
           <div class="nav-group-items">
-            <div class="nav-parent" data-parent-app="hr">
-              <a href="#hr" data-app="hr" data-title="ระบบข้อมูลบุคลากร" class="nav-item nav-parent-link" title="ระบบข้อมูลบุคลากร" data-keywords="บุคลากร ครู hr personnel">
-                <span class="nav-icon ic-slate"><i class="fas fa-id-badge"></i></span>
-                <span class="nav-label">ข้อมูลบุคลากร</span>
-                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-              </a>
-              <div class="nav-sub-list">
-                <a href="#hr" data-app="hr" data-route="./apps/hr/index.html" data-title="จัดการฐานข้อมูลบุคลากร" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-users-cog"></i></span><span class="nav-label">จัดการฐานข้อมูลบุคลากร</span></a>
-                <a href="#hr:apply" data-app="hr:apply" data-route="./apps/hr/index.html?mode=apply" data-title="สมัครงานบุคลากร" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-file-signature"></i></span><span class="nav-label">สมัครงานบุคลากร</span></a>
-              </div>
-            </div>
+            <a href="#hr" data-app="hr" data-route="./apps/hr/index.html" data-title="ข้อมูลบุคลากร" class="nav-item" title="ระบบข้อมูลบุคลากร" data-keywords="บุคลากร ครู hr personnel จัดการฐานข้อมูลบุคลากร">
+              <span class="nav-icon ic-slate"><i class="fas fa-id-badge"></i></span>
+              <span class="nav-label">ข้อมูลบุคลากร</span>
+            </a>
             <div class="nav-parent" data-parent-app="leave">
               <a href="#leave" data-app="leave" data-title="ระบบลางานออนไลน์" class="nav-item nav-parent-link" title="ระบบลางานออนไลน์" data-keywords="ลางาน ใบลา leave">
                 <span class="nav-icon ic-violet"><i class="fas fa-calendar-minus"></i></span>
@@ -2135,6 +2128,9 @@
           var parentGrp = targetItem.closest(".nav-group");
           if (parentGrp) parentGrp.classList.remove("collapsed");
           var parentWrap = targetItem.closest(".nav-parent");
+          document.querySelectorAll("#portal-nav .nav-parent.expanded").forEach(function (el) {
+            if (el !== parentWrap) el.classList.remove("expanded");
+          });
           if (parentWrap) parentWrap.classList.add("expanded");
         }
 
@@ -2330,7 +2326,15 @@
           e.preventDefault();
           e.stopPropagation();
           var pw = tog.closest(".nav-parent");
-          if (pw) pw.classList.toggle("expanded");
+          if (pw) {
+            var willExpand = !pw.classList.contains("expanded");
+            if (willExpand) {
+              document.querySelectorAll("#portal-nav .nav-parent.expanded").forEach(function (el) {
+                if (el !== pw) el.classList.remove("expanded");
+              });
+            }
+            pw.classList.toggle("expanded");
+          }
           return;
         }
         var item = e.target && e.target.closest ? e.target.closest("#portal-nav a.nav-item[data-app]") : null;

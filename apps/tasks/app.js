@@ -7877,5 +7877,35 @@ window.copyDriveReadyLink = copyDriveReadyLink;
       var iv = window.SitabutrSSO.getView();
       if (iv) setTimeout(function() { applyTasksPortalView(iv); }, 120);
     }
+    if (window.SitabutrSSO && typeof window.SitabutrSSO.getUser === 'function') {
+      var ssoUser = window.SitabutrSSO.getUser();
+      if (ssoUser && !ssoUser.isGuest && ssoUser.uid) {
+        if (!appState.loggedTeacher) {
+          appState.loggedTeacher = {
+            empId: ssoUser.uid,
+            fullName: ssoUser.name || ssoUser.uid,
+            department: ssoUser.roleGroup || 'ครูและบุคลากรทางการศึกษา',
+            position: ssoUser.roleGroup || 'ครู/บุคลากร',
+            phone: '-'
+          };
+          setTimeout(function() {
+            if (typeof renderLoggedInTeacherPortal === 'function') renderLoggedInTeacherPortal();
+          }, 180);
+        }
+        var assignerTries = 0;
+        var assignerTimer = setInterval(function() {
+          assignerTries++;
+          var sel = document.getElementById('selectTaskAssigner');
+          if (sel && sel.value) { clearInterval(assignerTimer); return; }
+          var teachers = (appState.teachers && appState.teachers.length > 0) ? appState.teachers : [];
+          if (teachers.length > 0 && typeof selectAssignerTeacher === 'function') {
+            selectAssignerTeacher(ssoUser.uid);
+            clearInterval(assignerTimer);
+          } else if (assignerTries >= 12) {
+            clearInterval(assignerTimer);
+          }
+        }, 400);
+      }
+    }
   });
 })();

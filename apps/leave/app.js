@@ -298,3 +298,21 @@
     };
     fileInput.click();
   }
+
+  // Portal Auto-SSO Pre-fill
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.SitabutrSSO && !window.SitabutrSSO.isGuest()) {
+      var u = window.SitabutrSSO.getUser();
+      if (u && u.name) {
+        var reqName = document.getElementById('reqName');
+        if (reqName && !reqName.value) reqName.value = u.name;
+        var posInput = document.querySelector('input[name="position"]');
+        if (posInput && !posInput.value) posInput.value = u.roleGroup || 'ครูและบุคลากรทางการศึกษา';
+        var searchEl = document.getElementById('searchName');
+        if (searchEl && !searchEl.value) {
+          searchEl.value = u.name;
+          if (typeof filterStatus === 'function') setTimeout(filterStatus, 350);
+        }
+      }
+    }
+  });
