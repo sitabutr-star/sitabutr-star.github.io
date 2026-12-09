@@ -152,8 +152,21 @@ async function getGoogleReadOnlyToken(saJsonRaw: string): Promise<string> {
   return String(tok.access_token);
 }
 
+function extractPhotoUrl(rawCell: unknown): string {
+  const s = String(rawCell || "").trim();
+  if (!s) return "";
+  let url = s;
+  const imgFormula = s.match(/^=IMAGE\(\s*"([^"]+)"/i);
+  if (imgFormula && imgFormula[1]) url = imgFormula[1].trim();
+  if (!/^https?:\/\//i.test(url)) return "";
+  const m1 = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+  const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  const driveId = (m1 && m1[1]) || (m2 && m2[1]) || "";
+  return driveId ? `https://lh3.googleusercontent.com/d/${driveId}` : url;
+}
+
 async function fetchSheetValues(spreadsheetId: string, range: string, accessToken: string): Promise<string[][]> {
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}?valueRenderOption=FORMULA`;
   const resp = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
   const data = await resp.json();
   if (!resp.ok) throw new Error(data?.error?.message || `Sheets API HTTP ${resp.status}`);
@@ -220,19 +233,24 @@ async function upsertSystemSnapshot(
   if (system === "duty") {
     const mapped = rows
       .filter((r) => r.id || r.logId)
-      .map((r) => ({
-        id: String(r.id || r.logId),
-        duty_date: String(r.dutyDate || r.duty_date || ""),
-        duty_type: String(r.dutyShift || r.duty_type || ""),
-        location: String(r.dutyLocation || r.location || ""),
-        staff_id: resolveTeacherId(r.staffId || r.staff_id, teacherMap),
-        staff_name: String(r.staffName || r.staff_name || ""),
-        position: String(r.department || r.position || ""),
-        duty_time: String(r.checkInTime || r.duty_time || ""),
-        status: String(r.status || "มาปฏิบัติหน้าที่"),
-        note: String(r.notes || r.note || ""),
-        raw_json: r,
-      }));
+      .map((r) => {
+        const photoUrl = extractPhotoUrl(r.photoUrl || r.Photo_URL || r.photo_url || r.image || r["รูปภาพ"]);
+        const rawObj = { ...r, photoUrl };
+        return {
+          id: String(r.id || r.logId),
+          duty_date: String(r.dutyDate || r.duty_date || ""),
+          duty_type: String(r.dutyShift || r.duty_type || ""),
+          location: String(r.dutyLocation || r.location || ""),
+          staff_id: resolveTeacherId(r.staffId || r.staff_id, teacherMap),
+          staff_name: String(r.staffName || r.staff_name || ""),
+          position: String(r.department || r.position || ""),
+          duty_time: String(r.checkInTime || r.duty_time || ""),
+          status: String(r.status || "มาปฏิบัติหน้าที่"),
+          note: String(r.notes || r.note || ""),
+          photo_url: photoUrl,
+          raw_json: rawObj,
+        };
+      });
     if (mapped.length > 0) {
       const { error } = await sb.from("duty_logs").upsert(mapped, { onConflict: "id" });
       if (error) throw error;
@@ -257,7 +275,7 @@ async function upsertSystemSnapshot(
         raw_json: r,
       }));
     if (mapped.length > 0) {
-      const { error } = await sb.from("nurse_visits").upsert(mapped, { onConflict: "id" });
+      const { error } = await sb.from("nurse_infirmary_visits").upsert(mapped, { onConflict: "id" });
       if (error) throw error;
     }
     return mapped.length;

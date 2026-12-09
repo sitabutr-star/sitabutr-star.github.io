@@ -1179,6 +1179,30 @@
         } catch(e) {}
         faceRegStream = null;
       }
+      // Pause background kiosk webcam before opening primary registration camera to avoid Camera Busy errors
+      try {
+        const bgCam = document.getElementById('backgroundKioskWebcam');
+        if (bgCam && bgCam.srcObject && typeof bgCam.srcObject.getTracks === 'function') {
+          bgCam.srcObject.getTracks().forEach(t => t.stop());
+          bgCam.srcObject = null;
+        }
+      } catch (_e) {}
+
+      if (!window._workAttCamUnloadBound) {
+        window._workAttCamUnloadBound = true;
+        const releaseAllCam = () => {
+          document.querySelectorAll('video').forEach(v => {
+            try {
+              if (v.srcObject && typeof v.srcObject.getTracks === 'function') {
+                v.srcObject.getTracks().forEach(t => t.stop());
+                v.srcObject = null;
+              }
+            } catch (_e) {}
+          });
+        };
+        window.addEventListener('pagehide', releaseAllCam);
+        window.addEventListener('beforeunload', releaseAllCam);
+      }
 
       let stream = null;
 

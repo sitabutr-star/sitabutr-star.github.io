@@ -455,7 +455,12 @@ Deno.serve(async (req) => {
 
       case "getPortalDashboardSummary": {
         const inactive = new Set(["ลาออก", "พ้นสภาพ", "จบการศึกษา"]);
-        const [stuRes, tchRes, exRes, subRes, repRes, nurseRes, dutyRes, voteRes, taskRes, appRes, prRes] = await Promise.all([
+        const [
+          stuRes, tchRes, exRes, subRes, repRes,
+          nurseRes, dutyRes, voteRes, taskRes,
+          schedRes, leaveRes, supRes, currRes,
+          nurseRowsRes, dutyRowsRes,
+        ] = await Promise.all([
           sb.from("students").select("room, status"),
           sb.from("teachers").select("staff_type"),
           sb.from("exams").select("exam_id", { count: "exact", head: true }),
@@ -465,8 +470,12 @@ Deno.serve(async (req) => {
           sb.from("duty_logs").select("id", { count: "exact", head: true }),
           sb.from("election_votes").select("id", { count: "exact", head: true }),
           sb.from("task_submissions").select("id", { count: "exact", head: true }),
-          sb.from("hr_job_applications").select("id", { count: "exact", head: true }),
-          sb.from("pr_announcements").select("id, title, category, created_at").order("created_at", { ascending: false }).limit(5),
+          sb.from("schedule_workloads").select("id", { count: "exact", head: true }),
+          sb.from("leave_requests").select("id", { count: "exact", head: true }),
+          sb.from("supervision_plans").select("id", { count: "exact", head: true }),
+          sb.from("curriculums").select("id", { count: "exact", head: true }),
+          sb.from("nurse_infirmary_visits").select("visit_date, room").limit(3000),
+          sb.from("duty_logs").select("duty_date").limit(3000),
         ]);
         const stuRows = (stuRes.data || []).filter((s) => {
           const rm = String(s.room || "").trim();
@@ -474,9 +483,19 @@ Deno.serve(async (req) => {
           return rm && !inactive.has(st);
         });
         const roomMap: Record<string, number> = {};
+        const levelMap: Record<string, number> = {
+          "เตรียมอนุบาล": 0,
+          "อนุบาล": 0,
+          "ประถมศึกษา": 0,
+          "มัธยมศึกษา": 0,
+        };
         for (const s of stuRows) {
           const rm = String(s.room || "").trim();
           roomMap[rm] = (roomMap[rm] || 0) + 1;
+          if (rm.startsWith("เตรียมอนุบาล")) levelMap["เตรียมอนุบาล"]++;
+          else if (rm.startsWith("อ.")) levelMap["อนุบาล"]++;
+          else if (rm.startsWith("ป.")) levelMap["ประถมศึกษา"]++;
+          else if (rm.startsWith("ม.")) levelMap["มัธยมศึกษา"]++;
         }
         const roomOrder = ["เตรียมอนุบาล", "อ.", "ป.", "ม."];
         const byRoom = Object.keys(roomMap).sort((a, b) => {
@@ -485,24 +504,74 @@ Deno.serve(async (req) => {
           if (ai !== bi) return ai - bi;
           return a.localeCompare(b, "th");
         }).map((room) => ({ room, count: roomMap[room] }));
-        const groupCounts: Record<string, number> = {};
+        const byLevel = Object.entries(levelMap)
+          .filter(([, count]) => count > 0)
+          .map(([level, count]) => ({ level, count }));
+
+        const isExternalOrg = (g: string) => {
+          const low = g.toLowerCase();
+          return low.includes("oriental culture") ||
+            low.includes("oca") ||
+            low.includes("ชมรมนักร้อง") ||
+            low.includes("มูลนิธิไทย-จีน") ||
+            low.includes("มูลนิธิจี๋ซิน");
+        };
+        const schoolGroupCounts: Record<string, number> = {};
+        let schoolTotal = 0;
         for (const t of tchRes.data || []) {
-          const g = String(t.staff_type || "").trim() || "ยังไม่ระบุกลุ่ม";
-          groupCounts[g] = (groupCounts[g] || 0) + 1;
+          const g = String(t.staff_type || "").trim() || "บุคลากรทางการศึกษา";
+          if (isExternalOrg(g)) continue;
+          schoolGroupCounts[g] = (schoolGroupCounts[g] || 0) + 1;
+          schoolTotal++;
         }
+
+        const nurseRoomMap: Record<string, number> = {};
+        const trendMap: Record<string, { duty: number; nurse: number }> = {};
+        for (const nr of nurseRowsRes.data || []) {
+          const rm = String(nr.room || "").trim();
+          if (rm && rm !== "-" && !rm.includes("บุคลากร")) {
+            nurseRoomMap[rm] = (nurseRoomMap[rm] || 0) + 1;
+          }
+          const ym = String(nr.visit_date || "").slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(ym)) {
+            if (!trendMap[ym]) trendMap[ym] = { duty: 0, nurse: 0 };
+            trendMap[ym].nurse++;
+          }
+        }
+        for (const dr of dutyRowsRes.data || []) {
+          const ym = String(dr.duty_date || "").slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(ym)) {
+            if (!trendMap[ym]) trendMap[ym] = { duty: 0, nurse: 0 };
+            trendMap[ym].duty++;
+          }
+        }
+        const monthlyTrend = Object.keys(trendMap)
+          .sort()
+          .slice(-6)
+          .map((month) => ({ month, duty: trendMap[month].duty, nurse: trendMap[month].nurse }));
+        const nurseTopRooms = Object.entries(nurseRoomMap)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .map(([room, count]) => ({ room, count }));
+
         return respond({
           success: true,
-          students: { active: stuRows.length, rooms: byRoom.length, byRoom },
-          staff: { total: (tchRes.data || []).length, groupCounts },
+          students: { active: stuRows.length, rooms: byRoom.length, byRoom, byLevel },
+          staff: { total: schoolTotal, schoolTotal, totalAll: (tchRes.data || []).length, groupCounts: schoolGroupCounts },
           exams: { totalExams: exRes.count || 0, totalSubjects: subRes.count || 0, totalReports: repRes.count || 0 },
           operations: {
             nurseVisits: nurseRes.count || 0,
+            examReports: repRes.count || 0,
             dutyLogs: dutyRes.count || 0,
             electionVotes: voteRes.count || 0,
+            scheduleWorkloads: schedRes.count || 0,
             taskSubmissions: taskRes.count || 0,
+            leaveRequests: leaveRes.count || 0,
+            supervisionPlans: supRes.count || 0,
+            curriculums: currRes.count || 0,
           },
-          pendingApplicants: appRes.count || 0,
-          recentAnnouncements: prRes.data || [],
+          monthlyTrend,
+          nurseTopRooms,
         });
       }
 

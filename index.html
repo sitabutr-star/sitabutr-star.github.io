@@ -5,7 +5,7 @@
   <title>Sitabutr Bamrung School | Central Portal</title>
 
   <!-- Security & Mobile / PWA Tags -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://gpnbwowqvbwevxcooqte.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com data: blob:; img-src 'self' https://gpnbwowqvbwevxcooqte.supabase.co data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline'; frame-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://gpnbwowqvbwevxcooqte.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com data: blob:; img-src 'self' https://gpnbwowqvbwevxcooqte.supabase.co https://lh3.googleusercontent.com https://drive.google.com data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline'; frame-src 'self';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1d4ed8">
@@ -1552,7 +1552,6 @@
                 <a href="#duty-log" data-app="duty-log" data-view="paneKiosk" data-title="ลงเวลาเวรประจำวัน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-camera"></i></span><span class="nav-label">ลงเวลาเวรประจำวัน</span></a>
                 <a href="#duty-log" data-app="duty-log" data-view="paneLogs" data-title="ประวัติการบันทึกเวร" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการบันทึกเวร</span></a>
                 <a href="#duty-log" data-app="duty-log" data-view="panePdfReport" data-title="รายงานเวรประจำเดือน" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-file-pdf"></i></span><span class="nav-label">รายงานเวรประจำเดือน</span></a>
-                <a href="#duty-log" data-app="duty-log" data-view="paneShards" data-title="จัดการฐานข้อมูลเวร" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-database"></i></span><span class="nav-label">จัดการฐานข้อมูลเวร</span></a>
               </div>
             </div>
             <a href="#pr" data-app="pr" data-title="ระบบประชาสัมพันธ์ผู้ปกครอง" class="nav-item" title="ระบบประชาสัมพันธ์ผู้ปกครอง" data-keywords="ประชาสัมพันธ์ ข่าวสาร ประกาศ pr">
@@ -1716,43 +1715,59 @@
               </div>
             </div>
             <div class="dash-kpi-card">
-              <div class="dash-kpi-icon ic-emerald"><i class="fas fa-users"></i></div>
+              <div class="dash-kpi-icon ic-emerald"><i class="fas fa-chalkboard-teacher"></i></div>
               <div>
                 <div class="dash-kpi-val" id="dash-kpi-staff">-</div>
-                <div class="dash-kpi-lbl">บุคลากรทั้งหมด</div>
-                <div class="dash-kpi-sub" id="dash-kpi-applicants">เชื่อมต่อฐานข้อมูลกลาง</div>
+                <div class="dash-kpi-lbl">บุคลากรในสถานศึกษา</div>
+                <div class="dash-kpi-sub" id="dash-kpi-applicants">ไม่รวมหน่วยงานภายนอก</div>
               </div>
             </div>
             <div class="dash-kpi-card">
-              <div class="dash-kpi-icon ic-indigo"><i class="fas fa-laptop-code"></i></div>
+              <div class="dash-kpi-icon ic-indigo"><i class="fas fa-book-open"></i></div>
               <div>
                 <div class="dash-kpi-val" id="dash-kpi-exams">-</div>
-                <div class="dash-kpi-lbl">ชุดข้อสอบออนไลน์</div>
+                <div class="dash-kpi-lbl">ชุดข้อสอบ &amp; วิชาการ</div>
                 <div class="dash-kpi-sub" id="dash-kpi-subjects">กำลังโหลด...</div>
               </div>
             </div>
             <div class="dash-kpi-card">
-              <div class="dash-kpi-icon ic-orange"><i class="fas fa-bullhorn"></i></div>
+              <div class="dash-kpi-icon ic-orange"><i class="fas fa-clipboard-check"></i></div>
               <div>
-                <div class="dash-kpi-val" id="dash-kpi-pr">-</div>
-                <div class="dash-kpi-lbl">ข่าวประชาสัมพันธ์ล่าสุด</div>
-                <div class="dash-kpi-sub">อัปเดตเรียลไทม์จากฐานข้อมูล</div>
+                <div class="dash-kpi-val" id="dash-kpi-ops">-</div>
+                <div class="dash-kpi-lbl">งานดูแลนักเรียน &amp; เวร</div>
+                <div class="dash-kpi-sub" id="dash-kpi-ops-sub">ห้องพยาบาล • เวร • มอบหมายงาน</div>
               </div>
             </div>
           </div>
           <div class="dash-two-col">
             <div class="dash-card">
-              <h3 class="dash-card-title"><i class="fas fa-chart-column" style="color:#0284c7;"></i> <span>จำนวนนักเรียนแยกตามห้องเรียน</span></h3>
+              <h3 class="dash-card-title"><i class="fas fa-chart-column" style="color:#0284c7;"></i> <span>จำนวนนักเรียนแยกตามห้องเรียน (21 ห้อง)</span></h3>
               <div style="position:relative;height:280px;"><canvas id="chart-students-room"></canvas></div>
             </div>
             <div class="dash-card">
-              <h3 class="dash-card-title"><i class="fas fa-chart-pie" style="color:#059669;"></i> <span>สัดส่วนบุคลากรตามกลุ่มงาน</span></h3>
-              <div style="position:relative;height:280px;"><canvas id="chart-staff-groups"></canvas></div>
+              <h3 class="dash-card-title"><i class="fas fa-layer-group" style="color:#0ea5e9;"></i> <span>สัดส่วนนักเรียนแยกตามระดับชั้น</span></h3>
+              <div style="position:relative;height:280px;"><canvas id="chart-students-level"></canvas></div>
             </div>
           </div>
-          <div class="dash-card">
-            <h3 class="dash-card-title"><i class="fas fa-chart-bar" style="color:#4f46e5;"></i> <span>สถิติการใช้งานระบบสารสนเทศโรงเรียน (ข้อมูลจริง)</span></h3>
-            <div style="position:relative;height:240px;"><canvas id="chart-system-activity"></canvas></div>
+          <div class="dash-two-col">
+            <div class="dash-card">
+              <h3 class="dash-card-title"><i class="fas fa-chart-pie" style="color:#059669;"></i> <span>บุคลากรภายในโรงเรียน (ไม่รวมหน่วยงานนอก)</span></h3>
+              <div style="position:relative;height:270px;"><canvas id="chart-staff-groups"></canvas></div>
+            </div>
+            <div class="dash-card">
+              <h3 class="dash-card-title"><i class="fas fa-notes-medical" style="color:#ef4444;"></i> <span>ห้องเรียนที่เข้าห้องพยาบาลสูงสุด (Top 8)</span></h3>
+              <div style="position:relative;height:270px;"><canvas id="chart-nurse-rooms"></canvas></div>
+            </div>
+          </div>
+          <div class="dash-two-col">
+            <div class="dash-card">
+              <h3 class="dash-card-title"><i class="fas fa-chart-line" style="color:#8b5cf6;"></i> <span>แนวโน้มเข้าเวร &amp; ห้องพยาบาล (6 เดือนล่าสุด)</span></h3>
+              <div style="position:relative;height:270px;"><canvas id="chart-monthly-trend"></canvas></div>
+            </div>
+            <div class="dash-card">
+              <h3 class="dash-card-title"><i class="fas fa-chart-bar" style="color:#4f46e5;"></i> <span>สถิติการใช้งานระบบบริหารโรงเรียนทุกด้าน</span></h3>
+              <div style="position:relative;height:270px;"><canvas id="chart-system-activity"></canvas></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1862,6 +1877,15 @@
           <i class="fas fa-shield-alt"></i> โหมดอ่านอย่างเดียว (Zero-Touch GAS): ไม่แก้ไขโค้ดหรือข้อมูลใน GAS เดิม ซิงค์ข้อมูลเฉพาะทางเดียวเข้าสู่ฐานข้อมูลใหม่
         </div>
         <div id="gas-sync-status-list" style="display:grid; gap:10px; margin-bottom:16px;">กำลังโหลดสถานะ...</div>
+        <div style="padding:12px 14px; border-radius:10px; background:#f8fafc; border:1px solid #cbd5e1; margin-bottom:14px;">
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; font-weight:700;">
+            <span><i class="fas fa-clock" style="color:#0284c7;"></i> ซิงค์อัตโนมัติทุก 15 นาที (ขณะเปิดหน้าเว็บ Admin)</span>
+            <span class="rbac-switch"><input type="checkbox" id="chk-gas-autosync" onchange="toggleGasAutoSync(this.checked)"><span class="rbac-slider"></span></span>
+          </label>
+          <div style="font-size:0.82rem; color:#475569; margin-top:6px;">
+            ตั้งค่า Read-Only 3 ขั้นตอน (ไม่แก้โค้ด GAS): (1) สร้าง Google Service Account (2) กดแชร์ชีต 4 ระบบแบบ <b>ผู้มีสิทธิ์อ่าน (Viewer)</b> ให้อีเมลนั้น (3) วาง JSON ใน Supabase Secret ชื่อ <code>GOOGLE_SA_JSON</code>
+          </div>
+        </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; border-top:1px solid #e2e8f0; padding-top:14px;">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" id="btn-run-gas-sync" class="bar-btn bar-btn-primary" onclick="runGasSheetsSync()">
@@ -2016,6 +2040,54 @@
       var dashCharts = {};
       var lastDashSummary = null;
 
+      var sitaDataLabelsPlugin = {
+        id: "sitaDataLabels",
+        afterDatasetsDraw: function (chart) {
+          var ctx = chart.ctx;
+          var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          var labelColor = isDark ? "#f8fafc" : "#0f172a";
+          var type = chart.config.type;
+          var isHorizontal = chart.options && chart.options.indexAxis === "y";
+          ctx.save();
+          ctx.font = "700 12px 'TH Sarabun New', 'Sarabun', sans-serif";
+          ctx.textBaseline = "middle";
+
+          if (type === "doughnut" || type === "pie") {
+            var ds0 = chart.data.datasets[0];
+            var meta0 = chart.getDatasetMeta(0);
+            var total = (ds0.data || []).reduce(function (a, b) { return a + Number(b || 0); }, 0);
+            meta0.data.forEach(function (arc, idx) {
+              var val = Number(ds0.data[idx] || 0);
+              if (!val || !total) return;
+              var pct = Math.round((val / total) * 100);
+              if (pct < 5) return;
+              var pos = arc.tooltipPosition();
+              ctx.fillStyle = "#ffffff";
+              ctx.textAlign = "center";
+              ctx.fillText(val + " (" + pct + "%)", pos.x, pos.y);
+            });
+          } else {
+            chart.data.datasets.forEach(function (ds, dsIdx) {
+              var meta = chart.getDatasetMeta(dsIdx);
+              if (!meta || meta.hidden) return;
+              meta.data.forEach(function (el, idx) {
+                var val = ds.data[idx];
+                if (val === null || val === undefined) return;
+                ctx.fillStyle = labelColor;
+                if (isHorizontal) {
+                  ctx.textAlign = "left";
+                  ctx.fillText(String(val), el.x + 6, el.y);
+                } else {
+                  ctx.textAlign = "center";
+                  ctx.fillText(String(val), el.x, el.y - 9);
+                }
+              });
+            });
+          }
+          ctx.restore();
+        }
+      };
+
       function renderDashboardCharts(res) {
         if (!res || typeof Chart === "undefined") return;
         lastDashSummary = res;
@@ -2032,6 +2104,7 @@
         if (c1) {
           dashCharts.students = new Chart(c1.getContext("2d"), {
             type: "bar",
+            plugins: [sitaDataLabelsPlugin],
             data: {
               labels: roomData.map(function (r) { return r.room; }),
               datasets: [{
@@ -2044,11 +2117,35 @@
             options: {
               responsive: true,
               maintainAspectRatio: false,
+              layout: { padding: { top: 20 } },
               plugins: { legend: { display: false } },
               scales: {
                 x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
-                y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }
+                y: { beginAtZero: true, grace: "15%", ticks: { color: textColor }, grid: { color: gridColor } }
               }
+            }
+          });
+        }
+
+        var levelData = (res.students && res.students.byLevel) || [];
+        var cLvl = document.getElementById("chart-students-level");
+        if (cLvl) {
+          dashCharts.levels = new Chart(cLvl.getContext("2d"), {
+            type: "doughnut",
+            plugins: [sitaDataLabelsPlugin],
+            data: {
+              labels: levelData.map(function (l) { return l.level + " (" + l.count + ")"; }),
+              datasets: [{
+                data: levelData.map(function (l) { return l.count; }),
+                backgroundColor: ["#f59e0b", "#10b981", "#0284c7", "#6366f1"],
+                borderWidth: 2,
+                borderColor: isDark ? "#1e293b" : "#ffffff"
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: "bottom", labels: { color: textColor, boxWidth: 12, font: { size: 12 } } } }
             }
           });
         }
@@ -2059,11 +2156,12 @@
         if (c2) {
           dashCharts.staff = new Chart(c2.getContext("2d"), {
             type: "doughnut",
+            plugins: [sitaDataLabelsPlugin],
             data: {
-              labels: gKeys,
+              labels: gKeys.map(function (k) { return k + " (" + gc[k] + ")"; }),
               datasets: [{
                 data: gKeys.map(function (k) { return gc[k]; }),
-                backgroundColor: ["#0284c7", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#06b6d4"],
+                backgroundColor: ["#0284c7", "#10b981", "#6366f1", "#f59e0b"],
                 borderWidth: 2,
                 borderColor: isDark ? "#1e293b" : "#ffffff"
               }]
@@ -2071,8 +2169,75 @@
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              plugins: {
-                legend: { position: "bottom", labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }
+              plugins: { legend: { position: "bottom", labels: { color: textColor, boxWidth: 12, font: { size: 12 } } } }
+            }
+          });
+        }
+
+        var nurseRooms = res.nurseTopRooms || [];
+        var cNurse = document.getElementById("chart-nurse-rooms");
+        if (cNurse) {
+          dashCharts.nurseRooms = new Chart(cNurse.getContext("2d"), {
+            type: "bar",
+            plugins: [sitaDataLabelsPlugin],
+            data: {
+              labels: nurseRooms.map(function (r) { return r.room; }),
+              datasets: [{
+                label: "จำนวนครั้งที่เข้าห้องพยาบาล",
+                data: nurseRooms.map(function (r) { return r.count; }),
+                backgroundColor: "#ef4444",
+                borderRadius: 6
+              }]
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: false,
+              layout: { padding: { right: 34 } },
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { beginAtZero: true, grace: "15%", ticks: { color: textColor }, grid: { color: gridColor } },
+                y: { ticks: { color: textColor, font: { size: 12 } }, grid: { display: false } }
+              }
+            }
+          });
+        }
+
+        var trend = res.monthlyTrend || [];
+        var cTrend = document.getElementById("chart-monthly-trend");
+        if (cTrend) {
+          dashCharts.trend = new Chart(cTrend.getContext("2d"), {
+            type: "line",
+            plugins: [sitaDataLabelsPlugin],
+            data: {
+              labels: trend.map(function (t) { return t.month; }),
+              datasets: [
+                {
+                  label: "ห้องพยาบาล (ครั้ง)",
+                  data: trend.map(function (t) { return t.nurse; }),
+                  borderColor: "#10b981",
+                  backgroundColor: "rgba(16,185,129,0.18)",
+                  tension: 0.3,
+                  fill: true
+                },
+                {
+                  label: "บันทึกเวร (ครั้ง)",
+                  data: trend.map(function (t) { return t.duty; }),
+                  borderColor: "#3b82f6",
+                  backgroundColor: "rgba(59,130,246,0.16)",
+                  tension: 0.3,
+                  fill: true
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              layout: { padding: { top: 20 } },
+              plugins: { legend: { position: "bottom", labels: { color: textColor, boxWidth: 12, font: { size: 12 } } } },
+              scales: {
+                x: { ticks: { color: textColor }, grid: { display: false } },
+                y: { beginAtZero: true, grace: "15%", ticks: { color: textColor }, grid: { color: gridColor } }
               }
             }
           });
@@ -2084,12 +2249,13 @@
         if (c3) {
           dashCharts.activity = new Chart(c3.getContext("2d"), {
             type: "bar",
+            plugins: [sitaDataLabelsPlugin],
             data: {
-              labels: ["เข้าใช้ห้องพยาบาล", "ส่งข้อสอบออนไลน์", "บันทึกเวรประจำวัน", "เลือกตั้งสภานักเรียน", "ส่งมอบหมายงาน", "ชุดข้อสอบทั้งหมด"],
+              labels: ["ห้องพยาบาล", "ส่งข้อสอบออนไลน์", "บันทึกเวรประจำวัน", "เลือกตั้งสภา", "ตารางสอน (วิชา)", "ส่งมอบหมายงาน", "หลักสูตร", "ใบลา", "นิเทศการสอน"],
               datasets: [{
                 label: "จำนวนรายการในฐานข้อมูล",
-                data: [ops.nurseVisits || 0, ex.totalReports || 0, ops.dutyLogs || 0, ops.electionVotes || 0, ops.taskSubmissions || 0, ex.totalExams || 0],
-                backgroundColor: ["#10b981", "#3b82f6", "#6366f1", "#f59e0b", "#0ea5e9", "#8b5cf6"],
+                data: [ops.nurseVisits || 0, ex.totalReports || 0, ops.dutyLogs || 0, ops.electionVotes || 0, ops.scheduleWorkloads || 0, ops.taskSubmissions || 0, ops.curriculums || 0, ops.leaveRequests || 0, ops.supervisionPlans || 0],
+                backgroundColor: ["#10b981", "#3b82f6", "#6366f1", "#f59e0b", "#0ea5e9", "#8b5cf6", "#14b8a6", "#ec4899", "#64748b"],
                 borderRadius: 6
               }]
             },
@@ -2097,10 +2263,11 @@
               indexAxis: "y",
               responsive: true,
               maintainAspectRatio: false,
+              layout: { padding: { right: 42 } },
               plugins: { legend: { display: false } },
               scales: {
-                x: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
-                y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+                x: { beginAtZero: true, grace: "15%", ticks: { color: textColor }, grid: { color: gridColor } },
+                y: { ticks: { color: textColor, font: { size: 12 } }, grid: { display: false } }
               }
             }
           });
@@ -2128,12 +2295,16 @@
           if (!res || !res.success) return;
           document.getElementById("dash-kpi-students").textContent = String((res.students && res.students.active) || 0);
           document.getElementById("dash-kpi-rooms").textContent = "จำนวน " + ((res.students && res.students.rooms) || 0) + " ห้องเรียน";
-          document.getElementById("dash-kpi-staff").textContent = String((res.staff && res.staff.total) || 0);
-          document.getElementById("dash-kpi-applicants").textContent = "ใบสมัครงานรอพิจารณา " + (res.pendingApplicants || 0) + " รายการ";
+          document.getElementById("dash-kpi-staff").textContent = String((res.staff && (res.staff.schoolTotal ?? res.staff.total)) || 0);
+          document.getElementById("dash-kpi-applicants").textContent = "ครูและเจ้าหน้าที่สถานศึกษา";
           document.getElementById("dash-kpi-exams").textContent = String((res.exams && res.exams.totalExams) || 0);
-          document.getElementById("dash-kpi-subjects").textContent = "รายวิชาในระบบ " + ((res.exams && res.exams.totalSubjects) || 0) + " วิชา";
-          var prList = res.recentAnnouncements || [];
-          document.getElementById("dash-kpi-pr").textContent = String(prList.length);
+          var ops = res.operations || {};
+          document.getElementById("dash-kpi-subjects").textContent = (ops.curriculums || 0) + " หลักสูตร • " + (ops.scheduleWorkloads || 0) + " ภาระสอน";
+          var totalOps = (ops.nurseVisits || 0) + (ops.dutyLogs || 0) + (ops.taskSubmissions || 0);
+          var opsEl = document.getElementById("dash-kpi-ops");
+          if (opsEl) opsEl.textContent = String(totalOps);
+          var opsSub = document.getElementById("dash-kpi-ops-sub");
+          if (opsSub) opsSub.textContent = "พยาบาล " + (ops.nurseVisits || 0) + " • เวร " + (ops.dutyLogs || 0);
           renderDashboardCharts(res);
         } catch (_e) {}
       };
@@ -2501,6 +2672,33 @@
           box.innerHTML = "<div style='color:#b91c1c;'>เกิดข้อผิดพลาด: " + escapeHtml(err.message) + "</div>";
         }
       }
+
+      var gasAutoSyncTimer = null;
+      window.toggleGasAutoSync = function (enabled) {
+        try { localStorage.setItem("sitabutr_gas_autosync_v1", enabled ? "1" : "0"); } catch (_e) {}
+        if (gasAutoSyncTimer) { clearInterval(gasAutoSyncTimer); gasAutoSyncTimer = null; }
+        if (enabled) {
+          gasAutoSyncTimer = setInterval(function () {
+            if (currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin)) {
+              callGasSyncApi({ action: "syncFromSheets", systems: ["schedule", "duty", "nurse"] }).catch(function () {});
+            }
+          }, 15 * 60 * 1000);
+          showToast("เปิดระบบซิงค์อัตโนมัติทุก 15 นาทีแล้ว");
+        } else {
+          showToast("ปิดระบบซิงค์อัตโนมัติแล้ว");
+        }
+      };
+      try {
+        if (localStorage.getItem("sitabutr_gas_autosync_v1") === "1") {
+          var chkAuto = document.getElementById("chk-gas-autosync");
+          if (chkAuto) chkAuto.checked = true;
+          gasAutoSyncTimer = setInterval(function () {
+            if (currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin)) {
+              callGasSyncApi({ action: "syncFromSheets", systems: ["schedule", "duty", "nurse"] }).catch(function () {});
+            }
+          }, 15 * 60 * 1000);
+        }
+      } catch (_e) {}
 
       window.openGasSyncModal = function () {
         document.getElementById("gas-sync-modal").classList.add("open");

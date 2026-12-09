@@ -2951,13 +2951,23 @@
       if (!tbody) return;
 
       if (items.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--duty-text-muted); padding: 24px;">ไม่พบรายการบันทึกเวรตามเงื่อนไข</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--duty-text-muted); padding: 24px;">ไม่พบรายการบันทึกเวรตามเงื่อนไข</td></tr>';
         return;
       }
 
       let html = '';
       items.forEach(item => {
         const isSub = (item.status === 'เข้าเวรแทน') || (item.status && item.status.includes('แทน')) || (item.staffName && item.staffName.includes('แทน')) || Boolean(item.isSubstitute);
+        const rawPhoto = String(item.photoUrl || item.url || '').trim();
+        let photoCellHtml = '<span style="color:#94a3b8;font-size:0.8rem;">-</span>';
+        if (rawPhoto) {
+          const m1 = rawPhoto.match(/\/d\/([a-zA-Z0-9_-]+)/);
+          const m2 = rawPhoto.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          const dId = (m1 && m1[1]) || (m2 && m2[1]) || '';
+          const thumbSrc = dId ? ('https://lh3.googleusercontent.com/d/' + dId) : rawPhoto;
+          const fullSrc = dId ? ('https://drive.google.com/file/d/' + dId + '/view?usp=sharing') : rawPhoto;
+          photoCellHtml = `<a href="${escapeHtml(fullSrc)}" target="_blank" rel="noopener noreferrer" title="ดูภาพถ่ายขนาดเต็ม"><img src="${escapeHtml(thumbSrc)}" alt="ภาพเข้าเวร" referrerpolicy="no-referrer" style="width:48px;height:36px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;vertical-align:middle;"></a>`;
+        }
         html += `
           <tr>
             <td data-label="วันที่">${escapeHtml(item.dutyDate)}</td>
@@ -2971,6 +2981,9 @@
             <td data-label="สถานะ">
               ${isSub ? '<span class="duty-badge duty-badge--sub" style="background-color: #FEF08A !important; color: #854D0E !important; border: 1.5px solid #F59E0B !important; font-weight: 700 !important; border-radius: 9999px !important; padding: 4px 10px !important; font-size: 0.78rem !important; display: inline-block !important; white-space: nowrap !important;">เข้าเวรแทน</span>' : '<span class="duty-badge duty-badge--success">' + escapeHtml(item.status || 'บันทึกแล้ว') + '</span>'}
             </td>
+            <td data-label="ภาพถ่าย" style="text-align:center;">
+              ${photoCellHtml}
+            </td>
             <td data-label="จัดการ">
               <button class="duty-btn duty-btn--danger" style="min-height: 32px; padding: 4px 10px; font-size: 0.8rem;" onclick="confirmDeleteDutyLog('${escapeHtml(item.logId)}')">ลบ</button>
             </td>
@@ -2979,6 +2992,18 @@
       });
       tbody.innerHTML = html;
     }
+
+    function releaseDutyCameraOnExit() {
+      try {
+        const v = document.getElementById('kioskVideo');
+        if (v && v.srcObject && typeof v.srcObject.getTracks === 'function') {
+          v.srcObject.getTracks().forEach(function(t) { t.stop(); });
+          v.srcObject = null;
+        }
+      } catch (_e) {}
+    }
+    window.addEventListener('pagehide', releaseDutyCameraOnExit);
+    window.addEventListener('beforeunload', releaseDutyCameraOnExit);
 
     function updateLogsPagination(meta) {
       const info = document.getElementById('logsPaginationInfo');

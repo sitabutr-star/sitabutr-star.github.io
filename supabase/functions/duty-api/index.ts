@@ -170,6 +170,7 @@ Deno.serve(async (req) => {
             checkInTime: r.duty_time,
             checkOutTime: String(raw.checkOutTime || ""),
             status: r.status,
+            photoUrl: String(raw.photoUrl || r.photo_url || ""),
             notes: r.note,
           };
         });

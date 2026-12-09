@@ -3425,43 +3425,53 @@
               html5QrCodeScanner = new Html5Qrcode("readerStudentCard");
             }
             const config = { fps: 15, qrbox: { width: 260, height: 160 } };
-            html5QrCodeScanner.start(
-              { facingMode: "environment" },
-              config,
-              function onScanSuccess(decodedText) {
-                if (decodedText) {
-                  const cleanCode = decodedText.trim();
-                  closeCardScanner();
-                  playScanSuccessBeep('normal');
-                  if (activeScanTarget === 'personnel_health') {
-                    document.getElementById('inputPersonnelHealthSearch').value = cleanCode;
-                    SBModal.toast('สแกนพบบัตรบุคลากร: ' + cleanCode, 'success');
-                    executePersonnelHealthLookup(cleanCode, false);
-                  } else if (activeScanTarget === 'visit') {
-                    document.getElementById('inputCodeId').value = cleanCode;
-                    SBModal.toast('สแกนพบบัตร: ' + cleanCode, 'success');
-                    executePersonSearch(cleanCode, false);
-                  } else if (activeScanTarget === 'student_health') {
-                    document.getElementById('inputHealthStudentId').value = cleanCode;
-                    const hSearch = document.getElementById('inputHealthSearchStudent');
-                    if (hSearch) hSearch.value = cleanCode;
-                    SBModal.toast('สแกนพบบัตรนักเรียน: ' + cleanCode, 'success');
-                    executeHealthStudentLookup(cleanCode, false);
-                  } else {
-                    document.getElementById('inputReportStudentSearch').value = cleanCode;
-                    SBModal.toast('สแกนพบบัตรนักเรียน: ' + cleanCode, 'success');
-                    searchAndLoadReportStudent(cleanCode);
-                  }
+            const onScanSuccess = function(decodedText) {
+              if (decodedText) {
+                const cleanCode = decodedText.trim();
+                closeCardScanner();
+                playScanSuccessBeep('normal');
+                if (activeScanTarget === 'personnel_health') {
+                  document.getElementById('inputPersonnelHealthSearch').value = cleanCode;
+                  SBModal.toast('สแกนพบบัตรบุคลากร: ' + cleanCode, 'success');
+                  executePersonnelHealthLookup(cleanCode, false);
+                } else if (activeScanTarget === 'visit') {
+                  document.getElementById('inputCodeId').value = cleanCode;
+                  SBModal.toast('สแกนพบบัตร: ' + cleanCode, 'success');
+                  executePersonSearch(cleanCode, false);
+                } else if (activeScanTarget === 'student_health') {
+                  document.getElementById('inputHealthStudentId').value = cleanCode;
+                  const hSearch = document.getElementById('inputHealthSearchStudent');
+                  if (hSearch) hSearch.value = cleanCode;
+                  SBModal.toast('สแกนพบบัตรนักเรียน: ' + cleanCode, 'success');
+                  executeHealthStudentLookup(cleanCode, false);
+                } else {
+                  document.getElementById('inputReportStudentSearch').value = cleanCode;
+                  SBModal.toast('สแกนพบบัตรนักเรียน: ' + cleanCode, 'success');
+                  searchAndLoadReportStudent(cleanCode);
                 }
-              },
-              function onScanFailure(error) {
-                // อยู่ระหว่างสแกนเฟรม
               }
-            ).then(function() {
-              document.getElementById('txtScanCardStatus').textContent = 'พร้อมสแกน หันบาร์โค้ดบัตรเข้าหากล้อง';
-            }).catch(function(err) {
-              document.getElementById('txtScanCardStatus').textContent = 'ไม่สามารถเปิดกล้องได้: ' + (err.message || err);
-            });
+            };
+            const onScanFailure = function() {};
+            html5QrCodeScanner.start({ facingMode: "environment" }, config, onScanSuccess, onScanFailure)
+              .catch(function() {
+                return html5QrCodeScanner.start({ facingMode: "user" }, config, onScanSuccess, onScanFailure);
+              })
+              .catch(function() {
+                return Html5Qrcode.getCameras().then(function(cams) {
+                  if (cams && cams.length > 0) {
+                    return html5QrCodeScanner.start(cams[0].id, config, onScanSuccess, onScanFailure);
+                  }
+                  throw new Error('ไม่พบอุปกรณ์กล้องบนเครื่องนี้');
+                });
+              })
+              .then(function() {
+                document.getElementById('txtScanCardStatus').textContent = 'พร้อมสแกน หันบาร์โค้ดบัตรเข้าหากล้อง';
+              })
+              .catch(function(err) {
+                document.getElementById('txtScanCardStatus').textContent = 'ไม่สามารถเปิดกล้องได้: ' + (err.message || err);
+              });
+            window.addEventListener('pagehide', function() { try { closeCardScanner(); } catch (_e) {} });
+            window.addEventListener('beforeunload', function() { try { closeCardScanner(); } catch (_e) {} });
           } else {
             document.getElementById('txtScanCardStatus').textContent = 'พร้อมรับสัญญาณเครื่องยิงบาร์โค้ด USB/Bluetooth';
           }
