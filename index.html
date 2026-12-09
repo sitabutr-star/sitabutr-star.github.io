@@ -2047,7 +2047,7 @@
           if (!key) return;
           var existing = document.querySelector('#portal-nav .nav-item[data-app="' + key + '"]');
           if (existing) {
-            if (m.route_url) existing.setAttribute("data-route", m.route_url);
+            if (m.route_url && !existing.getAttribute("data-route")) existing.setAttribute("data-route", m.route_url);
             return;
           }
           var grp = document.querySelector('#portal-nav .nav-group[data-group="' + (m.category || "general") + '"] .nav-group-items');
