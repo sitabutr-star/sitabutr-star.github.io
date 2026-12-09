@@ -2418,3 +2418,31 @@ window.saveSupervisor = saveSupervisor;
 window.deleteSup = deleteSup;
 window.loadSystemDiagnostics = loadSystemDiagnostics;
 window.runAutomatedTests = runAutomatedTests;
+
+(function initSupervisionPortalNav() {
+  function applySupView(view) {
+    if (!view) return;
+    if (view === 'dashboard' || view === 'dash') {
+      if (typeof showSec === 'function') showSec('dash');
+      if (typeof loadDash === 'function') loadDash();
+    } else if (view === 'report' || view === 'approve') {
+      if (typeof showSec === 'function') showSec('approve');
+      if (typeof loadApprovals === 'function') loadApprovals();
+    }
+  }
+  function bootSupView() {
+    if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
+      var v = window.SitabutrSSO.getView();
+      if (v) applySupView(v);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(bootSupView, 80); });
+  } else {
+    setTimeout(bootSupView, 80);
+  }
+  window.addEventListener('sitabutr:nav', function(ev) {
+    var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+    applySupView(v);
+  });
+})();

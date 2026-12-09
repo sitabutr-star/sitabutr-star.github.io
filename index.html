@@ -33,6 +33,7 @@
   <script src="./shared/security.js"></script>
   <script src="./shared/sb-client.js"></script>
   <script src="./shared/i18n-engine.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
@@ -1354,10 +1355,17 @@
               <span class="nav-icon ic-indigo"><i class="fas fa-calendar-alt"></i></span>
               <span class="nav-label">ระบบจัดตารางสอน</span>
             </a>
-            <a href="#supervision" data-app="supervision" data-title="ระบบนิเทศการสอน" class="nav-item" title="ระบบนิเทศการสอน" data-keywords="นิเทศการสอน ประเมิน supervision วิชาการ">
-              <span class="nav-icon ic-emerald"><i class="fas fa-chalkboard-teacher"></i></span>
-              <span class="nav-label">ระบบนิเทศการสอน</span>
-            </a>
+            <div class="nav-parent" data-parent-app="supervision">
+              <a href="#supervision" data-app="supervision" data-title="ระบบนิเทศการสอน" class="nav-item nav-parent-link" title="ระบบนิเทศการสอน" data-keywords="นิเทศการสอน ประเมิน supervision วิชาการ">
+                <span class="nav-icon ic-emerald"><i class="fas fa-chalkboard-teacher"></i></span>
+                <span class="nav-label">ระบบนิเทศการสอน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#supervision" data-app="supervision" data-view="dashboard" data-title="จัดการการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-tasks"></i></span><span class="nav-label">จัดการการนิเทศ</span></a>
+                <a href="#supervision" data-app="supervision" data-view="report" data-title="รายงานสรุปการนิเทศ" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">รายงานสรุปการนิเทศ</span></a>
+              </div>
+            </div>
             <div class="nav-parent" data-parent-app="curriculum">
               <a href="#curriculum" data-app="curriculum" data-title="ระบบหลักสูตร" class="nav-item nav-parent-link" title="ระบบหลักสูตร" data-keywords="หลักสูตร รายวิชา curriculum วิชาการ">
                 <span class="nav-icon ic-violet"><i class="fas fa-book-open"></i></span>
@@ -1371,10 +1379,18 @@
                 <a href="#curriculum" data-app="curriculum" data-view="assign" data-title="กำหนดหลักสูตรนักเรียน" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-user-tag"></i></span><span class="nav-label">กำหนดหลักสูตรนักเรียน</span></a>
               </div>
             </div>
-            <a href="#documents" data-app="documents" data-title="ระบบเอกสารสำคัญ" class="nav-item" title="ระบบเอกสารสำคัญ" data-keywords="เอกสารสำคัญ ปพ ใบรับรอง documents วิชาการ">
-              <span class="nav-icon ic-slate"><i class="fas fa-file-alt"></i></span>
-              <span class="nav-label">ระบบเอกสารสำคัญ</span>
-            </a>
+            <div class="nav-parent" data-parent-app="documents">
+              <a href="#documents" data-app="documents" data-title="ระบบเอกสารสำคัญ" class="nav-item nav-parent-link" title="ระบบเอกสารสำคัญ" data-keywords="เอกสารสำคัญ ปพ ใบรับรอง documents วิชาการ">
+                <span class="nav-icon ic-slate"><i class="fas fa-file-alt"></i></span>
+                <span class="nav-label">ระบบเอกสารสำคัญ</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#documents" data-app="documents" data-view="pp1" data-title="รายงาน ปพ.1" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-certificate"></i></span><span class="nav-label">รายงาน ปพ.1</span></a>
+                <a href="#documents" data-app="documents" data-view="pp5" data-title="รายงาน ปพ.5" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-file-invoice"></i></span><span class="nav-label">รายงาน ปพ.5</span></a>
+                <a href="#documents" data-app="documents" data-view="pp6" data-title="รายงาน ปพ.6" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-id-card"></i></span><span class="nav-label">รายงาน ปพ.6</span></a>
+              </div>
+            </div>
             <div class="nav-parent" data-parent-app="admission">
               <a href="#admission" data-app="admission" data-title="ระบบลงทะเบียนนักเรียน" class="nav-item nav-parent-link" title="ระบบลงทะเบียนนักเรียน" data-keywords="ลงทะเบียน สมัครเรียน admission วิชาการ">
                 <span class="nav-icon ic-orange"><i class="fas fa-user-plus"></i></span>
@@ -1480,10 +1496,18 @@
             <i class="fas fa-chevron-down group-chevron"></i>
           </button>
           <div class="nav-group-items">
-            <a href="#duty-log" data-app="duty-log" data-title="ระบบบันทึกเวรประจำวัน" class="nav-item" title="ระบบบันทึกเวรประจำวัน" data-keywords="บันทึกเวร เวรประจำวัน duty log">
-              <span class="nav-icon ic-slate"><i class="fas fa-shield-alt"></i></span>
-              <span class="nav-label">บันทึกเวรประจำวัน</span>
-            </a>
+            <div class="nav-parent" data-parent-app="duty-log">
+              <a href="#duty-log" data-app="duty-log" data-title="ระบบบันทึกเวรประจำวัน" class="nav-item nav-parent-link" title="ระบบบันทึกเวรประจำวัน" data-keywords="บันทึกเวร เวรประจำวัน duty log">
+                <span class="nav-icon ic-slate"><i class="fas fa-shield-alt"></i></span>
+                <span class="nav-label">บันทึกเวรประจำวัน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#duty-log" data-app="duty-log" data-view="paneKiosk" data-title="ลงเวลาเวรประจำวัน" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-camera"></i></span><span class="nav-label">ลงเวลาเวรประจำวัน</span></a>
+                <a href="#duty-log" data-app="duty-log" data-view="paneLogs" data-title="ประวัติการบันทึกเวร" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการบันทึกเวร</span></a>
+                <a href="#duty-log" data-app="duty-log" data-view="panePdfReport" data-title="รายงานเวรประจำเดือน" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-file-pdf"></i></span><span class="nav-label">รายงานเวรประจำเดือน</span></a>
+              </div>
+            </div>
             <a href="#pr" data-app="pr" data-title="ระบบประชาสัมพันธ์ผู้ปกครอง" class="nav-item" title="ระบบประชาสัมพันธ์ผู้ปกครอง" data-keywords="ประชาสัมพันธ์ ข่าวสาร ประกาศ pr">
               <span class="nav-icon ic-blue"><i class="fas fa-bullhorn"></i></span>
               <span class="nav-label">ประชาสัมพันธ์</span>
@@ -1519,10 +1543,17 @@
                 <a href="#welfare-shop" data-app="welfare-shop" data-view="reports" data-title="รายงานร้านค้า" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-file-invoice-dollar"></i></span><span class="nav-label">รายงาน</span></a>
               </div>
             </div>
-            <a href="#nurse" data-app="nurse" data-title="ระบบห้องพยาบาล" class="nav-item" title="ระบบห้องพยาบาล" data-keywords="พยาบาล ห้องพยาบาล nurse clinic">
-              <span class="nav-icon ic-emerald"><i class="fas fa-first-aid"></i></span>
-              <span class="nav-label">ห้องพยาบาล</span>
-            </a>
+            <div class="nav-parent" data-parent-app="nurse">
+              <a href="#nurse" data-app="nurse" data-title="ระบบห้องพยาบาล" class="nav-item nav-parent-link" title="ระบบห้องพยาบาล" data-keywords="พยาบาล ห้องพยาบาล nurse clinic">
+                <span class="nav-icon ic-emerald"><i class="fas fa-first-aid"></i></span>
+                <span class="nav-label">ห้องพยาบาล</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#nurse" data-app="nurse" data-view="moduleHistory" data-title="แผงควบคุม &amp; บันทึกการรักษา" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-notes-medical"></i></span><span class="nav-label">บันทึกการรักษา</span></a>
+                <a href="#nurse" data-app="nurse" data-view="moduleReport" data-title="รายงานสุขภาพ &amp; การรักษา" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-bar"></i></span><span class="nav-label">รายงานสุขภาพ</span></a>
+              </div>
+            </div>
             <a href="#topup" data-app="topup" data-title="ระบบเติมเงินบัตรประจำตัว" class="nav-item" title="ระบบเติมเงิน" data-keywords="เติมเงิน บัตร topup">
               <span class="nav-icon ic-rose"><i class="fas fa-credit-card"></i></span>
               <span class="nav-label">ระบบเติมเงิน</span>
@@ -1646,19 +1677,19 @@
               </div>
             </div>
           </div>
-          <div class="dash-card">
-            <h3 class="dash-card-title"><i class="fas fa-th-large" style="color:#0284c7;"></i> <span>ทางลัดระบบงานตามสิทธิ์</span></h3>
-            <div id="dash-quick-grid" class="dash-quick-grid"></div>
-          </div>
           <div class="dash-two-col">
             <div class="dash-card">
-              <h3 class="dash-card-title"><i class="fas fa-chart-bar" style="color:#059669;"></i> <span>สัดส่วนบุคลากรตามกลุ่มงาน</span></h3>
-              <div id="dash-staff-groups"><div style="font-size:0.82rem;color:#64748b;">กำลังโหลดข้อมูล...</div></div>
+              <h3 class="dash-card-title"><i class="fas fa-chart-column" style="color:#0284c7;"></i> <span>จำนวนนักเรียนแยกตามห้องเรียน</span></h3>
+              <div style="position:relative;height:280px;"><canvas id="chart-students-room"></canvas></div>
             </div>
             <div class="dash-card">
-              <h3 class="dash-card-title"><i class="fas fa-newspaper" style="color:#ea580c;"></i> <span>ข่าวประชาสัมพันธ์ล่าสุด</span></h3>
-              <div id="dash-recent-pr"><div style="font-size:0.82rem;color:#64748b;">กำลังโหลดประกาศ...</div></div>
+              <h3 class="dash-card-title"><i class="fas fa-chart-pie" style="color:#059669;"></i> <span>สัดส่วนบุคลากรตามกลุ่มงาน</span></h3>
+              <div style="position:relative;height:280px;"><canvas id="chart-staff-groups"></canvas></div>
             </div>
+          </div>
+          <div class="dash-card">
+            <h3 class="dash-card-title"><i class="fas fa-chart-bar" style="color:#4f46e5;"></i> <span>สถิติการใช้งานระบบสารสนเทศโรงเรียน (ข้อมูลจริง)</span></h3>
+            <div style="position:relative;height:240px;"><canvas id="chart-system-activity"></canvas></div>
           </div>
         </div>
       </div>
@@ -1874,6 +1905,108 @@
         });
       }
 
+      var dashCharts = {};
+      var lastDashSummary = null;
+
+      function renderDashboardCharts(res) {
+        if (!res || typeof Chart === "undefined") return;
+        lastDashSummary = res;
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        var textColor = isDark ? "#e2e8f0" : "#334155";
+        var gridColor = isDark ? "rgba(148,163,184,0.18)" : "rgba(148,163,184,0.25)";
+
+        Object.keys(dashCharts).forEach(function (k) {
+          if (dashCharts[k]) { dashCharts[k].destroy(); dashCharts[k] = null; }
+        });
+
+        var roomData = (res.students && res.students.byRoom) || [];
+        var c1 = document.getElementById("chart-students-room");
+        if (c1) {
+          dashCharts.students = new Chart(c1.getContext("2d"), {
+            type: "bar",
+            data: {
+              labels: roomData.map(function (r) { return r.room; }),
+              datasets: [{
+                label: "จำนวนนักเรียน (คน)",
+                data: roomData.map(function (r) { return r.count; }),
+                backgroundColor: "#0284c7",
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
+                y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }
+              }
+            }
+          });
+        }
+
+        var gc = (res.staff && res.staff.groupCounts) || {};
+        var gKeys = Object.keys(gc).sort(function (a, b) { return gc[b] - gc[a]; });
+        var c2 = document.getElementById("chart-staff-groups");
+        if (c2) {
+          dashCharts.staff = new Chart(c2.getContext("2d"), {
+            type: "doughnut",
+            data: {
+              labels: gKeys,
+              datasets: [{
+                data: gKeys.map(function (k) { return gc[k]; }),
+                backgroundColor: ["#0284c7", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#06b6d4"],
+                borderWidth: 2,
+                borderColor: isDark ? "#1e293b" : "#ffffff"
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: "bottom", labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }
+              }
+            }
+          });
+        }
+
+        var ops = res.operations || {};
+        var ex = res.exams || {};
+        var c3 = document.getElementById("chart-system-activity");
+        if (c3) {
+          dashCharts.activity = new Chart(c3.getContext("2d"), {
+            type: "bar",
+            data: {
+              labels: ["เข้าใช้ห้องพยาบาล", "ส่งข้อสอบออนไลน์", "บันทึกเวรประจำวัน", "เลือกตั้งสภานักเรียน", "ส่งมอบหมายงาน", "ชุดข้อสอบทั้งหมด"],
+              datasets: [{
+                label: "จำนวนรายการในฐานข้อมูล",
+                data: [ops.nurseVisits || 0, ex.totalReports || 0, ops.dutyLogs || 0, ops.electionVotes || 0, ops.taskSubmissions || 0, ex.totalExams || 0],
+                backgroundColor: ["#10b981", "#3b82f6", "#6366f1", "#f59e0b", "#0ea5e9", "#8b5cf6"],
+                borderRadius: 6
+              }]
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
+                y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+              }
+            }
+          });
+        }
+      }
+
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(function () {
+          if (lastDashSummary && document.getElementById("portal-dashboard").style.display === "block") {
+            renderDashboardCharts(lastDashSummary);
+          }
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      }
+
       window.loadPortalDashboard = async function () {
         if (!currentUser) return;
         document.getElementById("dash-welcome-name").textContent = currentUser.name || "ผู้ใช้งาน";
@@ -1881,22 +2014,6 @@
         try {
           document.getElementById("dash-today-date").textContent = new Date().toLocaleDateString("th-TH", { dateStyle: "full" });
         } catch (_e) {}
-
-        var quickHost = document.getElementById("dash-quick-grid");
-        if (quickHost) {
-          var navItems = document.querySelectorAll('#portal-nav .nav-group .nav-item[data-app]:not(.nav-sub-item)');
-          var cards = [];
-          navItems.forEach(function (el) {
-            if (el.style.display === "none") return;
-            var app = el.getAttribute("data-app");
-            var ttl = el.getAttribute("data-title") || (el.querySelector(".nav-label") && el.querySelector(".nav-label").textContent) || app;
-            var iconEl = el.querySelector(".nav-icon");
-            var iconHtml = iconEl ? iconEl.outerHTML : '<span class="nav-icon ic-blue"><i class="fas fa-cube"></i></span>';
-            var esc = window.SitabutrSecurity.escapeHtml;
-            cards.push('<button type="button" class="dash-quick-item" onclick="window.openPortalApp(\'' + esc(app) + '\', \'' + esc(ttl) + '\')">' + iconHtml + '<span>' + esc(ttl) + '</span></button>');
-          });
-          quickHost.innerHTML = cards.join("");
-        }
 
         try {
           var res = await window.SitabutrAPI.call("auth-api", "getPortalDashboardSummary", []);
@@ -1909,22 +2026,7 @@
           document.getElementById("dash-kpi-subjects").textContent = "รายวิชาในระบบ " + ((res.exams && res.exams.totalSubjects) || 0) + " วิชา";
           var prList = res.recentAnnouncements || [];
           document.getElementById("dash-kpi-pr").textContent = String(prList.length);
-
-          var grpHost = document.getElementById("dash-staff-groups");
-          var gc = (res.staff && res.staff.groupCounts) || {};
-          var totalStaff = Math.max(1, (res.staff && res.staff.total) || 1);
-          var esc = window.SitabutrSecurity.escapeHtml;
-          grpHost.innerHTML = Object.keys(gc).sort(function (a, b) { return gc[b] - gc[a]; }).map(function (k) {
-            var cnt = gc[k] || 0;
-            var pct = Math.round((cnt / totalStaff) * 100);
-            return '<div class="dash-bar-row"><div class="dash-bar-head"><span>' + esc(k) + '</span><span>' + cnt + ' คน (' + pct + '%)</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:' + pct + '%;"></div></div></div>';
-          }).join("") || '<div style="font-size:0.82rem;color:#64748b;">ไม่พบข้อมูลกลุ่มงาน</div>';
-
-          var prHost = document.getElementById("dash-recent-pr");
-          prHost.innerHTML = prList.map(function (p) {
-            var dt = p.created_at ? new Date(p.created_at).toLocaleDateString("th-TH") : "";
-            return '<div class="dash-pr-item"><div class="dash-pr-title">' + esc(p.title || "ประกาศ") + '</div><div class="dash-pr-meta">' + esc(p.category || "ทั่วไป") + (dt ? " &bull; " + esc(dt) : "") + '</div></div>';
-          }).join("") || '<div style="font-size:0.82rem;color:#64748b;">ยังไม่มีประกาศประชาสัมพันธ์</div>';
+          renderDashboardCharts(res);
         } catch (_e) {}
       };
 

@@ -5063,6 +5063,18 @@
         }, true);
       })();
 
+      function applyNursePortalView(view) {
+        if (!view) return;
+        var map = {
+          moduleHistory: 'moduleHistory',
+          moduleReport: 'moduleReports',
+          moduleReports: 'moduleReports'
+        };
+        var targetId = map[view];
+        if (!targetId) return;
+        switchModule(targetId);
+      }
+
       document.addEventListener('DOMContentLoaded', function() {
         initNavigation();
         initModalEvents();
@@ -5075,5 +5087,14 @@
         initThaiDateTimePicker('#inputVisitDate, #editVisitDate');
         initVisitDateDefault();
         initApp();
+        if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
+          var initialView = window.SitabutrSSO.getView();
+          if (initialView) setTimeout(function() { applyNursePortalView(initialView); }, 60);
+        }
+      });
+
+      window.addEventListener('sitabutr:nav', function(ev) {
+        var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+        applyNursePortalView(v);
       });
     })();

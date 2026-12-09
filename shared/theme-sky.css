@@ -321,6 +321,36 @@ body.embedded-in-portal .app-main {
   max-width: 100% !important;
 }
 
+/* ================= EMBEDDED IN PORTAL: HIDE DUPLICATE LANG SWITCHERS, LOGOUT & REDUNDANT HEADERS ================= */
+body.embedded-in-portal #topLangSwitcher,
+body.embedded-in-portal #modalLangSwitcher,
+body.embedded-in-portal .duty-top-lang-switcher,
+body.embedded-in-portal .duty-modal-lang-switcher,
+body.embedded-in-portal .lang-switcher,
+body.embedded-in-portal .stb-lang-btn,
+body.embedded-in-portal [id^="stb-lang-"] {
+  display: none !important;
+}
+
+body.embedded-in-portal button[onclick*="logout" i],
+body.embedded-in-portal button[onclick*="executeStaffLogout"],
+body.embedded-in-portal button[onclick*="goHome"],
+body.embedded-in-portal a.logout-link,
+body.embedded-in-portal #btn-logout,
+body.embedded-in-portal .btn-logout {
+  display: none !important;
+}
+
+body.embedded-in-portal .sb-navbar,
+body.embedded-in-portal .duty-top-navbar,
+body.embedded-in-portal .roster-header,
+body.embedded-in-portal .top-header-bar,
+body.embedded-in-portal .app-topbar,
+body.embedded-in-portal header.sita-wall-header,
+body.embedded-in-portal .main-header {
+  display: none !important;
+}
+
 /* ================= GLOBAL RIGHT SLIDE-OVER DRAWER SYSTEM ================= */
 @keyframes sitaDrawerSlideIn {
   from { transform: translateX(100%); }

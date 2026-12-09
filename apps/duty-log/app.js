@@ -149,7 +149,10 @@
         initInitialData();
         setDefaultDates();
         startTimeTicker();
-        setTimeout(openDutyRulesModal, 150);
+        const initView = (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') ? window.SitabutrSSO.getView() : '';
+        if (!initView || initView === 'paneKiosk') {
+          setTimeout(openDutyRulesModal, 150);
+        }
         window.addEventListener('orientationchange', function() {
           setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 150);
         });
@@ -158,7 +161,10 @@
       initInitialData();
       setDefaultDates();
       startTimeTicker();
-      setTimeout(openDutyRulesModal, 150);
+      const initView2 = (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') ? window.SitabutrSSO.getView() : '';
+      if (!initView2 || initView2 === 'paneKiosk') {
+        setTimeout(openDutyRulesModal, 150);
+      }
       window.addEventListener('orientationchange', function() {
         setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 150);
       });
@@ -1329,6 +1335,11 @@
           showToast('เลือกภาพถ่ายสำเร็จ', 'โหลดภาพจากอุปกรณ์เรียบร้อย', 'success', 2500);
         };
         img.src = e.target.result;
+      };
+      reader.onerror = function() {
+        showToast('ไม่สามารถอ่านไฟล์ภาพได้', 'กรุณาลองถ่ายภาพใหม่อีกครั้ง หรือเลือกไฟล์รูปภาพจากอุปกรณ์', 'error', 3500);
+        const btnCam = document.getElementById('btnNativeCamera');
+        if (btnCam) btnCam.focus();
       };
       reader.readAsDataURL(file);
       try { event.target.value = ''; } catch (err) {}
@@ -3262,3 +3273,36 @@
         return '0123456789'['๐๑๒๓๔๕๖๗๘๙'.indexOf(d)];
       });
     }
+
+    (function initDutyPortalNav() {
+      var allowed = { paneKiosk: true, paneLogs: true, panePdfReport: true };
+      function applyView(view) {
+        if (!view || !allowed[view]) return;
+        if (view !== 'paneKiosk') {
+          var modal = document.getElementById('dutyRulesModal');
+          if (modal) {
+            modal.style.display = 'none';
+            modal.style.visibility = 'hidden';
+            modal.style.opacity = '0';
+          }
+        }
+        if (typeof switchPane === 'function') {
+          switchPane(view);
+        }
+      }
+      function bootView() {
+        if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
+          var v = window.SitabutrSSO.getView();
+          if (v) applyView(v);
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() { setTimeout(bootView, 50); });
+      } else {
+        setTimeout(bootView, 50);
+      }
+      window.addEventListener('sitabutr:nav', function(ev) {
+        var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+        applyView(v);
+      });
+    })();

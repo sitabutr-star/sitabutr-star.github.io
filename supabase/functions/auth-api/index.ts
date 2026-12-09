@@ -459,11 +459,16 @@ Deno.serve(async (req) => {
 
       case "getPortalDashboardSummary": {
         const inactive = new Set(["ลาออก", "พ้นสภาพ", "จบการศึกษา"]);
-        const [stuRes, tchRes, exRes, subRes, appRes, prRes] = await Promise.all([
+        const [stuRes, tchRes, exRes, subRes, repRes, nurseRes, dutyRes, voteRes, taskRes, appRes, prRes] = await Promise.all([
           sb.from("students").select("room, status"),
           sb.from("teachers").select("staff_type"),
           sb.from("exams").select("exam_id", { count: "exact", head: true }),
           sb.from("subjects").select("subject_id", { count: "exact", head: true }),
+          sb.from("exam_reports").select("id", { count: "exact", head: true }),
+          sb.from("nurse_infirmary_visits").select("id", { count: "exact", head: true }),
+          sb.from("duty_logs").select("id", { count: "exact", head: true }),
+          sb.from("election_votes").select("id", { count: "exact", head: true }),
+          sb.from("task_submissions").select("id", { count: "exact", head: true }),
           sb.from("hr_job_applications").select("id", { count: "exact", head: true }),
           sb.from("pr_announcements").select("id, title, category, created_at").order("created_at", { ascending: false }).limit(5),
         ]);
@@ -472,7 +477,18 @@ Deno.serve(async (req) => {
           const st = String(s.status || "").trim() || "กำลังศึกษา";
           return rm && !inactive.has(st);
         });
-        const activeRooms = new Set(stuRows.map((s) => String(s.room || "").trim())).size;
+        const roomMap: Record<string, number> = {};
+        for (const s of stuRows) {
+          const rm = String(s.room || "").trim();
+          roomMap[rm] = (roomMap[rm] || 0) + 1;
+        }
+        const roomOrder = ["เตรียมอนุบาล", "อ.", "ป.", "ม."];
+        const byRoom = Object.keys(roomMap).sort((a, b) => {
+          const ai = roomOrder.findIndex((p) => a.startsWith(p));
+          const bi = roomOrder.findIndex((p) => b.startsWith(p));
+          if (ai !== bi) return ai - bi;
+          return a.localeCompare(b, "th");
+        }).map((room) => ({ room, count: roomMap[room] }));
         const groupCounts: Record<string, number> = {};
         for (const t of tchRes.data || []) {
           const g = String(t.staff_type || "").trim() || "ยังไม่ระบุกลุ่ม";
@@ -480,9 +496,15 @@ Deno.serve(async (req) => {
         }
         return respond({
           success: true,
-          students: { active: stuRows.length, rooms: activeRooms },
+          students: { active: stuRows.length, rooms: byRoom.length, byRoom },
           staff: { total: (tchRes.data || []).length, groupCounts },
-          exams: { totalExams: exRes.count || 0, totalSubjects: subRes.count || 0 },
+          exams: { totalExams: exRes.count || 0, totalSubjects: subRes.count || 0, totalReports: repRes.count || 0 },
+          operations: {
+            nurseVisits: nurseRes.count || 0,
+            dutyLogs: dutyRes.count || 0,
+            electionVotes: voteRes.count || 0,
+            taskSubmissions: taskRes.count || 0,
+          },
           pendingApplicants: appRes.count || 0,
           recentAnnouncements: prRes.data || [],
         });

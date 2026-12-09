@@ -313,11 +313,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             
                             loadingSection.style.display = 'none';
                             showSection('dashboard');
+                            if (typeof window.__applyDocumentsInitialView === 'function') window.__applyDocumentsInitialView();
                         } catch (e) {
                             console.error(e);
                             alert('เกิดข้อผิดพลาดขณะเตรียมข้อมูลเริ่มต้น: ' + e.message);
                             loadingSection.style.display = 'none';
                             showSection('dashboard');
+                            if (typeof window.__applyDocumentsInitialView === 'function') window.__applyDocumentsInitialView();
                         }
                     })
                     .withFailureHandler(function(error) {
@@ -325,6 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         alert('ไม่สามารถโหลดข้อมูลจากฐานข้อมูลได้: ' + error.message);
                         loadingSection.style.display = 'none';
                         showSection('dashboard');
+                        if (typeof window.__applyDocumentsInitialView === 'function') window.__applyDocumentsInitialView();
                     })
                     .getInitialData();
             } else {
@@ -361,6 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     loadingSection.style.display = 'none';
                     showSection('dashboard');
+                    if (typeof window.__applyDocumentsInitialView === 'function') window.__applyDocumentsInitialView();
                 }, 600);
             }
         });
@@ -5084,3 +5088,32 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
 
         })();
         // ─── end PP6 ───
+
+        (function initDocumentsPortalNav() {
+            function applyDocView(view) {
+                if (!view) return;
+                if (view === 'dashboard') {
+                    if (typeof showSection === 'function') {
+                        showSection('dashboard');
+                        return;
+                    }
+                }
+                var btnId = null;
+                if (view === 'pp1') btnId = 'btnOpenPP1';
+                else if (view === 'pp5') btnId = 'btnOpenPP5Academic';
+                else if (view === 'pp6') btnId = 'btnOpenPP6';
+                if (!btnId) return;
+                var btn = document.getElementById(btnId);
+                if (btn) btn.click();
+            }
+            window.__applyDocumentsInitialView = function() {
+                if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
+                    var v = window.SitabutrSSO.getView();
+                    if (v && v !== 'dashboard') applyDocView(v);
+                }
+            };
+            window.addEventListener('sitabutr:nav', function(ev) {
+                var v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+                applyDocView(v);
+            });
+        })();

@@ -941,10 +941,10 @@ Deno.serve(async (req: Request) => {
       case "getTeacherExams": {
         const session = await getSessionUser(args[0]);
         if (!hasRole(session, "Teacher") || !session) return jsonRes([]);
-        const effectiveUid = session.role.toLowerCase() === "admin" ? String(args[1] || session.uid) : session.uid;
+        const ownerUid = session.uid;
         const { data: examsRows } = await supabase.from("exams").select("*").order("created_at", { ascending: true });
         const exams = (examsRows || [])
-          .filter((ex) => session.role.toLowerCase() === "admin" || isTeacherOwner(ex.teacher_id, effectiveUid))
+          .filter((ex) => isTeacherOwner(ex.teacher_id, ownerUid))
           .map((ex) => {
             const qArr = Array.isArray(ex.questions_json) ? ex.questions_json : [];
             const roomsStr = String(ex.rooms || "");

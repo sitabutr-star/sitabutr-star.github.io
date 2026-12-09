@@ -1193,11 +1193,13 @@
         try {
           stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
         } catch (err2) {
-          console.log('Iframe camera stream blocked by GAS browser policy, launching Standalone Window fallback:', err2.message);
+          console.log('Iframe camera stream blocked or unavailable:', err2.message);
           if (status) {
             status.style.color = '#f59e0b';
-            status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> เบราว์เซอร์บล็อกกล้องใน iframe -> กำลังเปิดหน้าต่าง Standalone Window แทนอัตโนมัติ...';
+            status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ไม่สามารถเปิดกล้องในหน้านี้ได้ (ถูกบล็อกสิทธิ์หรือไม่พบกล้อง) — กำลังเปิดหน้าต่างแยก หรือกด "ถ่ายรูป/อัปโหลดภาพ" ด้านล่างได้ทันที';
           }
+          const faceFileBtn = document.querySelector('button[onclick*="faceFileInput"]');
+          if (faceFileBtn) faceFileBtn.focus();
           openStandaloneFaceRegWindow();
           return;
         }
@@ -1363,8 +1365,11 @@
                   const fallback = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                   video.srcObject = fallback;
                 } catch(err) {
-                  document.getElementById('popStatus').style.color = '#f87171';
-                  document.getElementById('popStatus').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ไม่สามารถดึงสัญญาณกล้องได้: ' + err.message;
+                  var popStatus = document.getElementById('popStatus');
+                  if (popStatus) {
+                    popStatus.style.color = '#fbbf24';
+                    popStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ไม่สามารถเปิดกล้องสดได้ (' + (err && err.message ? err.message : 'ถูกบล็อกสิทธิ์') + ') — กรุณาอนุญาตสิทธิ์กล้อง หรือใช้ปุ่ม "ถ่ายรูป/อัปโหลดภาพ" บนหน้าหลักแทน';
+                  }
                 }
               }
             }
@@ -2233,9 +2238,13 @@
       } catch (err) {
         console.log('Camera Connection Notice:', err.name, err.message);
         if (badge) {
-          badge.style.background = '#dcfce7';
-          badge.style.color = '#15803d';
-          badge.textContent = 'ระบบตัวอ่านบัตร 13.56 MHz & กล้อง พร้อมใช้งานเบื้องหลัง 100%';
+          badge.style.background = '#fef3c7';
+          badge.style.color = '#92400e';
+          badge.textContent = 'ไม่สามารถเปิดกล้องสดได้ (ใช้ตัวอ่านบัตร 13.56 MHz หรือถ่ายภาพจากอุปกรณ์แทน)';
+        }
+        const nativeCamInput = document.getElementById('kioskNativeCameraInput');
+        if (nativeCamInput && permPrompt) {
+          permPrompt.style.display = 'block';
         }
       }
     }
@@ -3138,8 +3147,8 @@
                 console.error('Kiosk camera error:', err);
                 if (statusLight) statusLight.classList.remove('active');
                 if (statusText) {
-                  statusText.style.color = '#ef4444';
-                  statusText.textContent = 'ไม่สามารถเปิดกล้องได้: ' + err.message;
+                  statusText.style.color = '#fbbf24';
+                  statusText.innerHTML = 'ไม่สามารถเปิดกล้องสดได้ (' + (err && err.message ? err.message : 'ถูกบล็อกสิทธิ์') + ') — <button type="button" onclick="if(window.opener&&window.opener.document.getElementById(\'kioskNativeCameraInput\')){window.opener.document.getElementById(\'kioskNativeCameraInput\').click();}else{var f=document.getElementById(\'popFallbackCamInput\');if(f)f.click();}" style="margin-left:6px;padding:4px 10px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">ถ่ายภาพจากอุปกรณ์แทน</button><input type="file" id="popFallbackCamInput" accept="image/*" capture="user" style="display:none;">';
                 }
               }
             }
@@ -3198,6 +3207,16 @@
         await enumerateCameraDevices();
       } catch (err) {
         console.log('Camera Access Notice:', err.name, err.message);
+        const badge = document.getElementById('cameraStatusBadge');
+        if (badge) {
+          badge.style.background = '#fef3c7';
+          badge.style.color = '#92400e';
+          badge.textContent = 'เบราว์เซอร์บล็อกสิทธิ์กล้องหรือไม่พบกล้อง — กดถ่ายภาพจากอุปกรณ์แทนได้';
+        }
+        const nativeCamInput = document.getElementById('kioskNativeCameraInput');
+        if (nativeCamInput) {
+          try { nativeCamInput.click(); } catch (_e) {}
+        }
       }
     }
 

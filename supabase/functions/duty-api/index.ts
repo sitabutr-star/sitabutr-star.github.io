@@ -61,6 +61,15 @@ function toArabicDigits(s: string): string {
   return s.replace(/[๐-๙]/g, (c) => map[c] ?? c);
 }
 
+function getMonthEndDate(ym: string): string {
+  const parts = String(ym || "").split("-");
+  const y = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  if (!y || !m) return `${ym}-28`;
+  const lastDay = new Date(y, m, 0).getDate();
+  return `${y}-${String(m).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -247,7 +256,8 @@ Deno.serve(async (req) => {
         const month = String(postBody.month || params.month || "");
         const pin = String(postBody.pin || params.pin || "");
         if (pin !== (await getAdminPin())) return respond({ success: false, error: "รหัส Admin PIN ไม่ถูกต้อง" });
-        const { error } = await sb.from("duty_logs").delete().gte("duty_date", `${month}-01`).lte("duty_date", `${month}-31`);
+        const endDate = getMonthEndDate(month);
+        const { error } = await sb.from("duty_logs").delete().gte("duty_date", `${month}-01`).lte("duty_date", endDate);
         if (error) throw error;
         return respond({ success: true });
       }
@@ -293,11 +303,12 @@ Deno.serve(async (req) => {
 
       case "getMonthlyDutyReport": {
         const monthStr = String(params.month || params.date || postBody.month || getBangkokNow().dateStr.slice(0, 7));
+        const endDate = getMonthEndDate(monthStr);
         const { data, error } = await sb
           .from("duty_logs")
           .select("*")
           .gte("duty_date", `${monthStr}-01`)
-          .lte("duty_date", `${monthStr}-31`)
+          .lte("duty_date", endDate)
           .order("duty_date");
         if (error) throw error;
         return respond({
