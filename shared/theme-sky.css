@@ -133,6 +133,21 @@ aside.app-sidebar {
   color: inherit;
 }
 
+/* Schedule .header-controls contrast lock (dark-blue header vs light filter-section) */
+.header-controls.sita-wall-header > div:first-child h2,
+.header-controls.sita-wall-header > div:first-child div {
+  color: #ffffff !important;
+}
+.header-controls.sita-wall-header .filter-section,
+.header-controls.sita-wall-header .filter-section select,
+.header-controls.sita-wall-header .filter-section input,
+.header-controls.sita-wall-header .filter-section label:not([style*="color:"]) {
+  color: #0f172a !important;
+}
+.header-controls.sita-wall-header .tip-box {
+  color: #0369a1 !important;
+}
+
 /* Keep light/gold badges inside dark headers strictly high-contrast */
 .app-header .badge,
 .duty-top-navbar .badge,
