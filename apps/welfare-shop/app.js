@@ -18,6 +18,7 @@ const AppState = {
   stockFilter: 'ALL',
   stockSearch: '',
   modalShopHasStock: false,
+  pendingImportQrModal: false,
   stats: {
     totalShops: 0,
     totalProducts: 0,
@@ -36,6 +37,28 @@ document.addEventListener('DOMContentLoaded', () => {
   setupCardReaderListener();
   initWebNfcIfAvailable();
   startRealtimeBackgroundSync();
+  const initialView = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
+  if (initialView) {
+    if (initialView === 'import-qr') {
+      if (AppState.shops && AppState.shops.length > 0) {
+        if (typeof openImportQrModal === 'function') openImportQrModal();
+      } else {
+        AppState.pendingImportQrModal = true;
+      }
+    } else {
+      switchNav(initialView);
+    }
+  }
+});
+
+window.addEventListener('sitabutr:nav', function(e) {
+  const v = e && e.detail && e.detail.view;
+  if (!v) return;
+  if (v === 'import-qr') {
+    if (typeof openImportQrModal === 'function') openImportQrModal();
+  } else {
+    switchNav(v);
+  }
 });
 
 /**
@@ -61,6 +84,10 @@ function loadInitialData() {
         if (AppState.activeTab === 'shops') renderShopsTable();
         populateReportsShopFilter();
         populateImportQrShopDropdown();
+        if (AppState.pendingImportQrModal) {
+          AppState.pendingImportQrModal = false;
+          if (typeof openImportQrModal === 'function') openImportQrModal();
+        }
       }
     })
     .withFailureHandler(err => {
@@ -2266,7 +2293,7 @@ function openReportPdfViewer(shopId) {
     totalStockProjectedProfit: 0
   };
 
-  const schoolLogoUrl = 'https://i.postimg.cc/GhZgMM3p/tra-rr.png';
+  const schoolLogoUrl = '../../assets/school-logo.png';
   const shopOwner = rep.ownerName || (AppState.shops.find(s => s.shopId === rep.shopId) ? AppState.shops.find(s => s.shopId === rep.shopId).ownerName : '') || '-';
 
   if (printableEl) {
@@ -2544,7 +2571,7 @@ function printReportPdfViewer() {
         }
         @page {
           size: A4 portrait;
-          margin: 1cm 1cm 1cm 1cm;
+          margin: 8mm;
         }
       </style>
     </head>
@@ -3366,7 +3393,7 @@ function printLowStockSummary() {
         <style>
           @page {
             size: A4 portrait;
-            margin: 1cm 1cm 1cm 1cm;
+            margin: 8mm;
           }
           * { box-sizing: border-box; }
           body {

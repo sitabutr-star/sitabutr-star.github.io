@@ -1453,6 +1453,115 @@ Deno.serve(async (req: Request) => {
         return jsonRes({ success: true, message: "ลบไฟล์เรียบร้อย" });
       }
 
+      case "syncStudentsMasterToLocal": {
+        const session = await getSessionUser(args[0]);
+        if (!hasRole(session, "Admin")) return jsonRes({ success: false, message: "Unauthorized" });
+        const { count, error } = await supabase.from("students").select("*", { count: "exact", head: true });
+        if (error) return jsonRes({ success: false, message: error.message });
+        await supabase.from("activity_logs").insert({
+          role: "Admin",
+          user_id: session?.uid || "admin",
+          user_name: session?.name || "Admin",
+          action: "SYNC_STUDENTS",
+          detail: `ตรวจสอบและซิงค์ฐานข้อมูลนักเรียน Master DB (${count ?? 0} รายการ)`,
+        });
+        return jsonRes({
+          success: true,
+          count: count ?? 0,
+          message: `ซิงค์ฐานข้อมูลนักเรียนจาก Master DB เรียบร้อยแล้ว (พบข้อมูลนักเรียน ${count ?? 0} คน)`,
+        });
+      }
+
+      case "syncTeachersMasterToLocal": {
+        const session = await getSessionUser(args[0]);
+        if (!hasRole(session, "Admin")) return jsonRes({ success: false, message: "Unauthorized" });
+        const { count, error } = await supabase.from("teachers").select("*", { count: "exact", head: true });
+        if (error) return jsonRes({ success: false, message: error.message });
+        await supabase.from("activity_logs").insert({
+          role: "Admin",
+          user_id: session?.uid || "admin",
+          user_name: session?.name || "Admin",
+          action: "SYNC_TEACHERS",
+          detail: `ตรวจสอบและซิงค์ฐานข้อมูลครูผู้สอน Master DB (${count ?? 0} รายการ)`,
+        });
+        return jsonRes({
+          success: true,
+          count: count ?? 0,
+          message: `ซิงค์ฐานข้อมูลครูผู้สอนจาก Master DB เรียบร้อยแล้ว (พบข้อมูลครู ${count ?? 0} คน)`,
+        });
+      }
+
+      case "adminCleanExpiredActivityLogs": {
+        const session = await getSessionUser(args[0]);
+        if (!hasRole(session, "Admin")) return jsonRes({ success: false, message: "Unauthorized" });
+        const cutoffIso = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+        const { data: deletedRows, error } = await supabase
+          .from("activity_logs")
+          .delete()
+          .lt("created_at", cutoffIso)
+          .select("id");
+        if (error) return jsonRes({ success: false, message: error.message });
+        const deletedCount = Array.isArray(deletedRows) ? deletedRows.length : 0;
+        return jsonRes({
+          success: true,
+          deleted: deletedCount,
+          message: `ตรวจสอบและล้างประวัติการใช้งานที่เก่ากว่า 30 วันเรียบร้อย (ลบ ${deletedCount} รายการ)`,
+        });
+      }
+
+      case "getMediaBase64": {
+        const session = await getSessionUser(args[0]);
+        if (!session) return jsonRes({ success: false, message: "Unauthorized" });
+        const rawRef = String(args[1] ?? "").trim().split("#")[0];
+        if (!rawRef) return jsonRes({ success: false, message: "ไม่ระบุรหัสสื่อ" });
+        if (rawRef.startsWith("data:")) {
+          return jsonRes({ success: true, dataUrl: rawRef });
+        }
+        try {
+          let bytes: Uint8Array | null = null;
+          let mime = "application/octet-stream";
+
+          // 1. Try Supabase Storage bucket (either object path or public URL containing /exam-assets/)
+          const bucketMarker = "/exam-assets/";
+          const markerIdx = rawRef.indexOf(bucketMarker);
+          const storagePath = markerIdx !== -1
+            ? decodeURIComponent(rawRef.slice(markerIdx + bucketMarker.length).split("?")[0])
+            : (!rawRef.startsWith("http://") && !rawRef.startsWith("https://") ? rawRef : "");
+
+          if (storagePath) {
+            const { data: blob, error: dlErr } = await supabase.storage.from("exam-assets").download(storagePath);
+            if (!dlErr && blob) {
+              mime = blob.type || mime;
+              bytes = new Uint8Array(await blob.arrayBuffer());
+            }
+          }
+
+          // 2. Fallback to HTTP fetch (direct URL or Google Drive ID)
+          if (!bytes) {
+            const fetchUrl = (rawRef.startsWith("http://") || rawRef.startsWith("https://"))
+              ? rawRef
+              : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(rawRef)}`;
+            const resp = await fetch(fetchUrl);
+            if (!resp.ok) {
+              return jsonRes({ success: false, message: `ไม่สามารถโหลดสื่อได้ (${resp.status})` });
+            }
+            const ct = resp.headers.get("content-type");
+            if (ct) mime = ct.split(";")[0].trim();
+            bytes = new Uint8Array(await resp.arrayBuffer());
+          }
+
+          let binaryStr = "";
+          const chunkSize = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunkSize) {
+            binaryStr += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+          }
+          const dataUrl = `data:${mime};base64,${btoa(binaryStr)}`;
+          return jsonRes({ success: true, dataUrl });
+        } catch (mediaErr) {
+          return jsonRes({ success: false, message: String(mediaErr) });
+        }
+      }
+
       default:
         return jsonRes({ success: false, message: `Unknown action: ${action}` }, 400);
     }

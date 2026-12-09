@@ -1951,7 +1951,7 @@
 
         // Header with Official School Logo & Name
         html.push('  <div class="sita-wall-pdf-header">');
-        html.push('    <img class="sita-wall-pdf-logo" src="https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-" alt="โลโก้โรงเรียนสีตบุตรบำรุง">');
+        html.push('    <img class="sita-wall-pdf-logo" src="../../assets/school-logo.png" alt="โลโก้โรงเรียนสีตบุตรบำรุง">');
         html.push('    <div class="sita-wall-pdf-header-text">');
         html.push('      <h2>โรงเรียนสีตบุตรบำรุง</h2>');
         html.push('      <h3>' + bookTitle + '</h3>');

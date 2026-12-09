@@ -4057,7 +4057,7 @@ function openTaskSubmissionsReport(targetTaskId) {
   var assignerDisplay = task.assignedBy ? formatAssignerName(task.assignedBy) : 'ผู้บริหาร / ผู้มอบหมาย';
 
   // School logo URL
-  var schoolLogoUrl = 'https://i.postimg.cc/GhZgMM3p/tra-rr.png';
+  var schoolLogoUrl = '../../assets/school-logo.png';
   var appLogoEl = document.getElementById('appLogoImg');
   if (appLogoEl && appLogoEl.src && appLogoEl.src.indexOf('http') !== -1) {
     schoolLogoUrl = appLogoEl.src;
@@ -4246,7 +4246,7 @@ function openReportInNewWindow() {
     '<html><head><meta charset="UTF-8"><title>' + escapeHtml(title) + ' - รายงานการส่งงาน</title>' +
     '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">' +
     '<style>' +
-    '@page { size: A4 portrait; margin: 10mm; }' +
+    '@page { size: A4 portrait; margin: 8mm; }' +
     'body { font-family: "Sarabun", "Prompt", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 20px; background: #64748B; color: #1E293B; }' +
     '.a4-paper { width: 210mm; min-height: 297mm; height: auto; padding: 10mm; margin: 0 auto; background: #FFF; box-shadow: 0 4px 20px rgba(0,0,0,0.15); box-sizing: border-box; }' +
     '.top-bar { max-width: 210mm; margin: 0 auto 12px auto; display: flex; justify-content: space-between; align-items: center; }' +
@@ -4529,7 +4529,7 @@ function printPdfViewerFile() {
       if (pWin2) {
         var pDoc = pWin2.document;
         pDoc.open();
-        var printContent = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>พิมพ์เอกสาร PDF</title><style>@page { size: A4 portrait; margin: 10mm; } body { margin: 0; padding: 0; text-align: center; } .page { page-break-after: always; break-after: page; margin-bottom: 20px; } img { max-width: 100%; height: auto; }</style></head><body>';
+        var printContent = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>พิมพ์เอกสาร PDF</title><style>@page { size: A4 portrait; margin: 8mm; } body { margin: 0; padding: 0; text-align: center; } .page { page-break-after: always; break-after: page; margin-bottom: 20px; } img { max-width: 100%; height: auto; }</style></head><body>';
         for (var c = 0; c < canvases.length; c++) {
           printContent += '<div class="page"><img src="' + canvases[c].toDataURL('image/png') + '"></div>';
         }

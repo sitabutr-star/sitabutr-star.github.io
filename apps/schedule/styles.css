@@ -1243,7 +1243,8 @@
     }
     .sita-dialog-btn.btn-warning {
       background: #f59e0b;
-      color: white;
+      color: #0f172a;
+      font-weight: 700;
     }
     .sita-dialog-btn.btn-warning:hover {
       background: #d97706;

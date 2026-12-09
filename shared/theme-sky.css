@@ -205,7 +205,15 @@ html[data-theme="dark"] aside.sidebar,
 html[data-theme="dark"] aside.app-sidebar,
 html[data-theme="dark"] .modal-content,
 html[data-theme="dark"] .modal-panel,
-html[data-theme="dark"] .sb-modal-box {
+html[data-theme="dark"] .modal-container,
+html[data-theme="dark"] .modal-box,
+html[data-theme="dark"] .sb-modal-box,
+html[data-theme="dark"] .stb-modal-card,
+html[data-theme="dark"] .sita-modal,
+html[data-theme="dark"] .duty-modal,
+html[data-theme="dark"] .sita-wall-modal-container,
+html[data-theme="dark"] .overlay > .modal,
+html[data-theme="dark"] .swal2-popup {
   background: #1e293b !important;
   background-color: #1e293b !important;
   background-image: none !important;
@@ -279,4 +287,128 @@ html[data-theme="dark"] .sb-badge-amber,
 html[data-theme="dark"] .sb-badge-yellow {
   background-color: #facc15 !important;
   color: #0f172a !important;
+}
+
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background-color:#fff"],
+html[data-theme="dark"] [style*="background-color: #fff"],
+html[data-theme="dark"] [style*="background:#f8fafc"],
+html[data-theme="dark"] [style*="background: #f8fafc"],
+html[data-theme="dark"] [style*="background-color:#f8fafc"],
+html[data-theme="dark"] [style*="background-color: #f8fafc"] {
+  background: #1e293b !important;
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+/* ================= EMBEDDED IN PORTAL: HIDE DUPLICATE SIDEBARS ================= */
+body.embedded-in-portal aside.sidebar:not(.pp1-sidebar-panel),
+body.embedded-in-portal aside.app-sidebar,
+body.embedded-in-portal .sidebar:not(.pp1-sidebar-panel):not(.schedule-palette):not(.exam-question-palette),
+body.embedded-in-portal .app-sidebar,
+body.embedded-in-portal .mobile-nav-bar,
+body.embedded-in-portal #mobile-sidebar-toggle,
+body.embedded-in-portal .mobile-header-bar {
+  display: none !important;
+}
+body.embedded-in-portal .main-content,
+body.embedded-in-portal .content-area,
+body.embedded-in-portal .app-main {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* ================= GLOBAL RIGHT SLIDE-OVER DRAWER SYSTEM ================= */
+@keyframes sitaDrawerSlideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.modal-backdrop:not(#exam-image-lightbox),
+.modal-overlay:not(#exam-image-lightbox),
+.stb-modal-overlay:not(#exam-image-lightbox),
+.sita-modal-overlay:not(#exam-image-lightbox),
+.duty-modal-overlay:not(#exam-image-lightbox),
+.overlay:not(#exam-image-lightbox),
+.modal.fade.show:not(#exam-image-lightbox):not(#exam-focus-guard-overlay),
+.modal.show:not(#exam-image-lightbox):not(#exam-focus-guard-overlay) {
+  justify-content: flex-end !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+}
+
+.modal-panel,
+.modal-container,
+.modal-box,
+.sb-modal-box,
+.stb-modal-card,
+.sita-modal,
+.duty-modal,
+.sita-wall-modal-container,
+.overlay > .modal,
+.modal.show:not(#exam-image-lightbox):not(#exam-focus-guard-overlay) > .modal-dialog {
+  margin: 0 0 0 auto !important;
+  width: min(560px, 100vw) !important;
+  max-width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  border-radius: 16px 0 0 16px !important;
+  overflow-y: auto !important;
+  box-shadow: -12px 0 36px rgba(15, 23, 42, 0.24) !important;
+  animation: sitaDrawerSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal.show:not(#exam-image-lightbox):not(#exam-focus-guard-overlay) > .modal-dialog.modal-lg,
+.modal.show:not(#exam-image-lightbox):not(#exam-focus-guard-overlay) > .modal-dialog.modal-xl,
+.modal-panel.wide,
+.modal-box.wide,
+.stb-modal-card.max-w-4xl,
+.stb-modal-card.max-w-5xl {
+  width: min(820px, 96vw) !important;
+}
+
+.modal.show:not(#exam-image-lightbox):not(#exam-focus-guard-overlay) .modal-content {
+  min-height: 100vh;
+  border-radius: 16px 0 0 16px !important;
+  border: 0 !important;
+}
+
+.swal2-container.swal2-center,
+.swal2-container.swal2-top,
+.swal2-container.swal2-bottom {
+  justify-content: flex-end !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+}
+.swal2-popup {
+  margin: 0 0 0 auto !important;
+  width: min(440px, 100vw) !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  border-radius: 16px 0 0 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  animation: sitaDrawerSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* ================= GLOBAL A4 NARROW MARGIN (8mm) & DARK PRINT RESET ================= */
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  html[data-theme="dark"],
+  html[data-theme="dark"] body,
+  html[data-theme="dark"] * {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
 }

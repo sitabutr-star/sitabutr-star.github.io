@@ -65,25 +65,25 @@
         studentId: 'T001',
         name: 'ครูสมชาย ใจดี',
         role: 'ครู / บุคลากร',
-        avatar: 'https://i.postimg.cc/GhZgMM3p/tra-rr.png'
+        avatar: '../../assets/school-logo.png'
       },
       'A498BF22': {
         studentId: '6701001',
         name: 'นายกิตติ มีสุข',
         role: 'นักเรียน (ม.4/1)',
-        avatar: 'https://i.postimg.cc/GhZgMM3p/tra-rr.png'
+        avatar: '../../assets/school-logo.png'
       },
       'FACE_002': {
         studentId: '6701002',
         name: 'ด.ญ.วิภาวดี รักเรียน',
         role: 'นักเรียน (ม.1/2)',
-        avatar: 'https://i.postimg.cc/GhZgMM3p/tra-rr.png'
+        avatar: '../../assets/school-logo.png'
       },
       'FACE_003': {
         studentId: '6701003',
         name: 'นายณัฐพล เจริญสุข',
         role: 'นักเรียน (ม.5/3)',
-        avatar: 'https://i.postimg.cc/GhZgMM3p/tra-rr.png'
+        avatar: '../../assets/school-logo.png'
       }
     };
 
@@ -233,7 +233,7 @@
     }
 
     let timer = null;
-    const DEFAULT_SCHOOL_LOGO = 'https://i.postimg.cc/GhZgMM3p/tra-rr.png';
+    const DEFAULT_SCHOOL_LOGO = '../../assets/school-logo.png';
     window.GLOBAL_ROSTER_LIST = [];
     window.STUDENTS_BY_ID = new Map();
     window.STUDENTS_BY_RFID = new Map();
@@ -579,7 +579,7 @@
       const statusTextEl = document.getElementById('islandStatusText');
       const progressBar = document.getElementById('islandProgressBar');
 
-      const activeAvatar = avatar || 'https://i.postimg.cc/GhZgMM3p/tra-rr.png';
+      const activeAvatar = avatar || '../../assets/school-logo.png';
       if (avatarEl) avatarEl.src = activeAvatar;
       if (nameEl) nameEl.textContent = fullName || 'ผู้ใช้งาน';
       if (idEl) idEl.textContent = 'รหัส: ' + (studentId || '-');
@@ -3016,7 +3016,7 @@
                 document.getElementById('kioskResultName').textContent = fullName || 'ไม่ทราบชื่อ';
                 document.getElementById('kioskResultStudentId').textContent = studentId === 'UNREGISTERED' ? 'UNREGISTERED CARD' : 'รหัส: ' + (studentId || '-');
                 document.getElementById('kioskResultRole').textContent = classRoom || 'นักเรียน / บุคลากร';
-                document.getElementById('kioskResultAvatar').src = avatar || 'https://i.postimg.cc/GhZgMM3p/tra-rr.png';
+                document.getElementById('kioskResultAvatar').src = avatar || '../../assets/school-logo.png';
                 
                 // Dynamic colors & badges based on time period and status
                 if (studentId === 'UNREGISTERED' || displayMsg.includes('ปฏิเสธ') || displayMsg.includes('ไม่อนุญาต')) {
@@ -3402,4 +3402,21 @@
           })
           .installImageAutoCleanupTriggers();
       }
+
+      (function initPortalSubMenuNav() {
+        function navigateWorkAttendanceView(view) {
+          if (!view) return;
+          const menuEl = document.querySelector('.sidebar-menu .menu-item[onclick*="' + view + '"]');
+          switchTab(view, menuEl);
+        }
+        window.addEventListener('DOMContentLoaded', function() {
+          const initialView = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
+          if (initialView) navigateWorkAttendanceView(initialView);
+        });
+        window.addEventListener('sitabutr:nav', function(e) {
+          if (e && e.detail && e.detail.view) {
+            navigateWorkAttendanceView(e.detail.view);
+          }
+        });
+      })();
   

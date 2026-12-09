@@ -27,6 +27,7 @@ function buildCorsHeaders(req: Request): Record<string, string> {
 
 const ALL_APPS = [
   { id: "exam", title: "ระบบสอบ Online", category: "ฝ่ายบริหารงานวิชาการ" },
+  { id: "exam:admin", title: "ควบคุมระบบสอบ (Admin)", category: "ฝ่ายบริหารงานวิชาการ", parentId: "exam" },
   { id: "schedule", title: "ระบบจัดตารางสอน", category: "ฝ่ายบริหารงานวิชาการ" },
   { id: "supervision", title: "ระบบนิเทศการสอน", category: "ฝ่ายบริหารงานวิชาการ" },
   { id: "curriculum", title: "ระบบหลักสูตร", category: "ฝ่ายบริหารงานวิชาการ" },
@@ -58,6 +59,7 @@ const ALL_GROUPS = [
   "Oriental Culture Academy",
   "คนงาน/แม่บ้าน/พนักงานโรงครัว/คนขับรถ",
   "ร้านอาหารโรงเรียน",
+  "มูลนิธิไทย-จีน เพื่อการศึกษาและวัฒนธรรม",
   "นักเรียน",
 ];
 
@@ -226,6 +228,18 @@ async function computeAllowedApps(
   for (const a of extra) allowedSet.add(String(a));
   for (const a of denied) allowedSet.delete(String(a));
 
+  // Enforce Parent <-> Child RBAC linkage:
+  // If any child menu is allowed, its parent menu must also be visible; if parent is explicitly denied, deny children.
+  for (const m of menuRegistry) {
+    const mk = String(m.menu_key || "");
+    const pk = m.parent_app_id ? String(m.parent_app_id) : (mk.includes(":") ? mk.split(":")[0] : "");
+    if (pk && denied.includes(pk)) {
+      allowedSet.delete(mk);
+    } else if (pk && allowedSet.has(mk)) {
+      allowedSet.add(pk);
+    }
+  }
+
   return {
     roleGroup,
     isSystemAdmin: false,
@@ -253,10 +267,10 @@ Deno.serve(async (req) => {
 
     switch (action) {
       case "getPublicMenuConfig": {
-        const { data: perms } = await sb
-          .from("portal_menu_permissions")
-          .select("app_id, allowed")
-          .eq("role_group", "นักเรียน");
+        const [{ data: perms }, menuRegistry] = await Promise.all([
+          sb.from("portal_menu_permissions").select("app_id, allowed").eq("role_group", "นักเรียน"),
+          getMenuRegistry(sb),
+        ]);
         const allowedApps = (perms || []).filter((p) => p.allowed).map((p) => String(p.app_id));
         return respond({
           success: true,
@@ -264,6 +278,7 @@ Deno.serve(async (req) => {
           allowedApps: allowedApps.length ? allowedApps : ["exam", "election", "admission", "pr", "hr:apply"],
           apps: ALL_APPS,
           groups: ALL_GROUPS,
+          menuRegistry,
         });
       }
 

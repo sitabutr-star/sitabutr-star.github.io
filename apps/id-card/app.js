@@ -708,7 +708,7 @@ const App = {
       ctx.restore();
 
       // School Logo
-      const logoImg = await this.loadImage('https://i.postimg.cc/GhZgMM3p/tra-rr.png');
+      const logoImg = await this.loadImage('../../assets/school-logo.png');
       if (logoImg) {
         if (isPortrait) {
           ctx.drawImage(logoImg, 35, 20, 105, 105);

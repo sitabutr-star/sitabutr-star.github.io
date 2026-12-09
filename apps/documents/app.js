@@ -1,4 +1,4 @@
-const SCHOOL_LOGO_URL = "https://i.postimg.cc/GhZgMM3p/tra-rr.png";
+const SCHOOL_LOGO_URL = "../../assets/school-logo.png";
 document.addEventListener('DOMContentLoaded', () => { 
     const imgs = document.querySelectorAll('#sidebarLogoImg, #appLogoImg, .school-logo'); 
     imgs.forEach(img => { if (img) img.src = SCHOOL_LOGO_URL; }); 
@@ -3225,7 +3225,7 @@ ${inlineStyles}
             const year        = res.year  || term.split('/')[1];
             const scoreMax    = pType === 'basic' ? [60, 20, 20] : [70, 15, 15];
             const SCHOOL_NAME = 'โรงเรียนสีตบุตรบำรุง';
-            const LOGO_URL    = 'https://i.postimg.cc/GhZgMM3p/tra-rr.png';
+            const LOGO_URL    = '../../assets/school-logo.png';
 
             // ── ฟังก์ชันช่วย ──────────────────────────────────────────
             const fmt = v => (v === '' || v === null || v === undefined) ? '-' : v;

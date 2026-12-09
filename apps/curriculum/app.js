@@ -9,10 +9,19 @@
     let currentPageNum = 1;
     let totalRecordsCount = 0;
     
-    // Load dashboard on document load
+    // Load dashboard or requested view on document load
     window.addEventListener('load', function() {
-      switchPage('dashboard');
-      refreshDashboardStats();
+      const initialView = (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' && window.SitabutrSSO.getView()) || 'dashboard';
+      switchPage(initialView);
+      if (initialView !== 'dashboard') {
+        refreshDashboardStats();
+      }
+    });
+
+    window.addEventListener('sitabutr:nav', function(e) {
+      if (e && e.detail && e.detail.view) {
+        switchPage(e.detail.view);
+      }
     });
     
     // Page state router

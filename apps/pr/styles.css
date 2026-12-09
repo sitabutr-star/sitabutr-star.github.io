@@ -516,7 +516,8 @@
 
     .sita-btn-accent {
       background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
     }
 

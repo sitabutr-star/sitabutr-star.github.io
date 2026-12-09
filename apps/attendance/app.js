@@ -197,12 +197,14 @@
                             loadingSection.style.display = 'none';
                             modeSection.style.display = 'block';
                             updateSidebarMenu('mode');
+                            applyInitialAttendanceView();
                         } catch (e) {
                             console.error(e);
                             alert('เกิดข้อผิดพลาดขณะเตรียมข้อมูลเริ่มต้น: ' + e.message);
                             loadingSection.style.display = 'none';
                             modeSection.style.display = 'block';
                             updateSidebarMenu('mode');
+                            applyInitialAttendanceView();
                         }
                     })
                     .withFailureHandler(function(error) {
@@ -211,6 +213,7 @@
                         loadingSection.style.display = 'none';
                         modeSection.style.display = 'block';
                         updateSidebarMenu('mode');
+                        applyInitialAttendanceView();
                     })
                     .getInitialData();
             } else {
@@ -224,6 +227,34 @@
                 loadOptions(subjectSelect, mockSubjects);
                 loadOptions(teacherSelect, mockTeachers);
                 updateSidebarMenu('mode');
+                applyInitialAttendanceView();
+            }
+        });
+
+        function navigateAttendanceView(view) {
+            const viewMap = {
+                'mode': 'nav-mode-link',
+                'homeroom': 'nav-homeroom-link',
+                'subject': 'nav-subject-link',
+                'pp5-c1': 'nav-pp5-c1-link',
+                'pp5-c2': 'nav-pp5-c2-link',
+                'pp5-c3': 'nav-pp5-c3-link',
+                'student-comments': 'nav-student-comments-link'
+            };
+            const targetId = viewMap[view];
+            if (!targetId) return;
+            const el = document.getElementById(targetId);
+            if (el) el.click();
+        }
+
+        function applyInitialAttendanceView() {
+            const initialView = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
+            if (initialView) navigateAttendanceView(initialView);
+        }
+
+        window.addEventListener('sitabutr:nav', function(e) {
+            if (e && e.detail && e.detail.view) {
+                navigateAttendanceView(e.detail.view);
             }
         });
 
@@ -2393,7 +2424,7 @@ function renderPP5Table(students, category) {
                 return;
             }
             const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=' + encodeURIComponent(url);
-            const logoUrl = 'https://i.postimg.cc/GhZgMM3p/tra-rr.png';
+            const logoUrl = '../../assets/school-logo.png';
 
             const printWin = window.open('', '_blank', 'width=800,height=900');
             if (!printWin) {
@@ -2747,7 +2778,7 @@ function renderPP5Table(students, category) {
                     <style>
                         @page {
                             size: A4 portrait;
-                            margin: 15mm 20mm;
+                            margin: 8mm;
                         }
                         * {
                             box-sizing: border-box;

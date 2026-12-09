@@ -1,6 +1,6 @@
 [
   { "menu_key": "exam", "parent_app_id": null, "title": "ระบบสอบ Online", "category": "academic", "icon": "fa-laptop-code", "color_class": "ic-blue", "route_url": "./apps/exam/index.html", "sort_order": 10 },
-  { "menu_key": "exam:admin", "parent_app_id": "exam", "title": "ควบคุมระบบสอบ (Admin)", "category": "control", "icon": "fa-user-shield", "color_class": "ic-indigo", "route_url": "./apps/exam/index.html?mode=admin", "sort_order": 15 },
+  { "menu_key": "exam:admin", "parent_app_id": "exam", "title": "ควบคุมระบบสอบ (Admin)", "category": "academic", "icon": "fa-user-shield", "color_class": "ic-indigo", "route_url": "./apps/exam/index.html?mode=admin", "sort_order": 15 },
   { "menu_key": "schedule", "parent_app_id": null, "title": "ระบบจัดตารางสอน", "category": "academic", "icon": "fa-calendar-alt", "color_class": "ic-indigo", "route_url": "./apps/schedule/index.html", "sort_order": 20 },
   { "menu_key": "supervision", "parent_app_id": null, "title": "ระบบนิเทศการสอน", "category": "academic", "icon": "fa-chalkboard-teacher", "color_class": "ic-emerald", "route_url": "./apps/supervision/index.html", "sort_order": 30 },
   { "menu_key": "curriculum", "parent_app_id": null, "title": "ระบบหลักสูตร", "category": "academic", "icon": "fa-book-open", "color_class": "ic-violet", "route_url": "./apps/curriculum/index.html", "sort_order": 40 },

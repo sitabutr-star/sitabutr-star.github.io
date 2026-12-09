@@ -1870,7 +1870,7 @@ const STB_APP = {
     if (!targetPhoto && staff.startDate && (staff.startDate.includes('thumbnail') || staff.startDate.includes('drive.google'))) {
       targetPhoto = staff.startDate;
     }
-    const photoSrc = this.resolveDirectImageUrl(targetPhoto) || 'https://i.postimg.cc/GhZgMM3p/tra-rr.png';
+    const photoSrc = this.resolveDirectImageUrl(targetPhoto) || '../../assets/school-logo.png';
     const enName = [staff.firstNameEn, staff.lastNameEn].filter(Boolean).join(' ').trim() || '-';
     const dynamicAge = this.calculateAgeFromBirthDate(staff.birthDate);
     const calculatedAge = (dynamicAge && dynamicAge !== '-') ? dynamicAge : (staff.age || '-');
@@ -1918,17 +1918,17 @@ const STB_APP = {
       if (!url || typeof url !== 'string') return false;
       const s = url.trim();
       return (s.startsWith('http://') || s.startsWith('https://') || s.startsWith('data:') || s.includes('drive.google.com') || s.includes('lh3.googleusercontent.com')) &&
-             !s.includes('tra-rr.png');
+             !s.includes('school-logo.png');
     };
 
     const hasDoc = (key) => {
       if (!staff.documents) return false;
       const val = staff.documents[key] || staff.documents[key.toLowerCase()];
-      return !!(val === true || (typeof val === 'string' && val.length > 0 && !val.includes('tra-rr.png')));
+      return !!(val === true || (typeof val === 'string' && val.length > 0 && !val.includes('school-logo.png')));
     };
 
     const docs = [
-      { name: 'รูปถ่ายหน้าตรง / ประจำตัว', has: !!(photoSrc && !photoSrc.includes('tra-rr.png')) },
+      { name: 'รูปถ่ายหน้าตรง / ประจำตัว', has: !!(photoSrc && !photoSrc.includes('school-logo.png')) },
       { name: 'สำเนาทะเบียนบ้าน', has: hasDoc('house_reg') || hasDoc('houseReg') || isUploadedDoc(staff.documents?.houseReg) },
       { name: 'สำเนาบัตรประจำตัวประชาชน', has: hasDoc('citizen_card') || hasDoc('citizenCard') || isUploadedDoc(staff.documents?.citizenCard) },
       { name: 'สำเนาใบประกอบวิชาชีพครู', has: hasDoc('license') || isUploadedDoc(staff.licenseDoc || staff.documents?.license) },
@@ -1946,7 +1946,7 @@ const STB_APP = {
     ).join('');
 
     const styles = [
-      '@page { size: A4 portrait; margin: 10mm; }',
+      '@page { size: A4 portrait; margin: 8mm; }',
       '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }',
       'body { font-family: Sarabun, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.35; font-size: 9.5pt; }',
       '.no-print { position: sticky; top: 0; background: #1e293b; color: #ffffff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 999; }',
@@ -1993,7 +1993,7 @@ const STB_APP = {
       '    <div class="a4-page">\n' +
       '      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2.5px solid #0369a1; padding-bottom: 8px; margin-bottom: 10px;">\n' +
       '        <div style="display: flex; align-items: center; gap: 12px;">\n' +
-      '          <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียน" style="width: 55px; height: 55px; object-fit: contain;">\n' +
+      '          <img src="../../assets/school-logo.png" alt="ตราโรงเรียน" style="width: 55px; height: 55px; object-fit: contain;">\n' +
       '          <div>\n' +
       '            <div style="font-size: 14.5pt; font-weight: 800; color: #0f172a; line-height: 1.2;">โรงเรียนสีตบุตรบำรุง (Sitabutr Bamrung School)</div>\n' +
       '            <div style="font-size: 10.5pt; font-weight: 700; color: #0369a1;">' + (isApplicant ? 'แบบฟอร์มประวัติและใบสมัครงานบุคลากร' : 'แบบฟอร์มประวัติบุคลากรครูประจำการ') + '</div>\n' +
@@ -2006,7 +2006,7 @@ const STB_APP = {
       '      </div>\n' +
       '      <div style="display: flex; gap: 12px; margin-bottom: 10px; align-items: stretch;">\n' +
       '        <div style="width: 110px; height: 135px; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden; padding: 2px; flex-shrink: 0; text-align: center; background: #f8fafc; display: flex; align-items: center; justify-content: center;">\n' +
-      '          <img src="' + photoSrc + '" referrerpolicy="no-referrer" onerror="this.src=\'https://i.postimg.cc/GhZgMM3p/tra-rr.png\'" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">\n' +
+      '          <img src="' + photoSrc + '" referrerpolicy="no-referrer" onerror="this.src=\'../../assets/school-logo.png\'" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">\n' +
       '        </div>\n' +
       '        <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 9.5pt; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">\n' +
       '          <div><strong>ชื่อ - นามสกุล:</strong> ' + escapeHtml(staff.fullName) + '</div>\n' +
@@ -3743,7 +3743,7 @@ const STB_APP = {
     }).join('');
 
     const styles = [
-      '@page { size: A4 landscape; margin: 8mm 10mm; }',
+      '@page { size: A4 landscape; margin: 8mm; }',
       '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }',
       'body { font-family: Sarabun, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.3; font-size: 8.5pt; }',
       '.no-print { position: sticky; top: 0; background: #1e293b; color: #ffffff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 999; }',
@@ -3782,7 +3782,7 @@ const STB_APP = {
       '      <!-- Header Section -->\n' +
       '      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0369a1; padding-bottom: 8px; margin-bottom: 8px;">\n' +
       '        <div style="display: flex; align-items: center; gap: 12px;">\n' +
-      '          <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียน" style="width: 50px; height: 50px; object-fit: contain;">\n' +
+      '          <img src="../../assets/school-logo.png" alt="ตราโรงเรียน" style="width: 50px; height: 50px; object-fit: contain;">\n' +
       '          <div>\n' +
       '            <div style="font-size: 14pt; font-weight: 800; color: #0f172a; line-height: 1.2;">โรงเรียนสีตบุตรบำรุง (Sitabutr Bamrung School)</div>\n' +
       '            <div style="font-size: 10.5pt; font-weight: 700; color: #0369a1;">รายงานสรุปภาพรวมทะเบียนประวัติบุคลากรครูและเจ้าหน้าที่</div>\n' +
@@ -4028,7 +4028,7 @@ const STB_APP = {
     }).join('');
 
     const styles = [
-      '@page { size: A4 landscape; margin: 8mm 10mm; }',
+      '@page { size: A4 landscape; margin: 8mm; }',
       '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }',
       'body { font-family: Sarabun, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; line-height: 1.3; font-size: 8.5pt; }',
       '.no-print { position: sticky; top: 0; background: #1e293b; color: #ffffff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 999; }',
@@ -4067,7 +4067,7 @@ const STB_APP = {
       '      <!-- Header Section -->\n' +
       '      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #d97706; padding-bottom: 8px; margin-bottom: 8px;">\n' +
       '        <div style="display: flex; align-items: center; gap: 12px;">\n' +
-      '          <img src="https://i.postimg.cc/GhZgMM3p/tra-rr.png" alt="ตราโรงเรียน" style="width: 50px; height: 50px; object-fit: contain;">\n' +
+      '          <img src="../../assets/school-logo.png" alt="ตราโรงเรียน" style="width: 50px; height: 50px; object-fit: contain;">\n' +
       '          <div>\n' +
       '            <div style="font-size: 14pt; font-weight: 800; color: #0f172a; line-height: 1.2;">โรงเรียนสีตบุตรบำรุง (Sitabutr Bamrung School)</div>\n' +
       '            <div style="font-size: 10.5pt; font-weight: 700; color: #b45309;">รายงานสรุปผลการติดตามและแจ้งเตือนใบอนุญาตประกอบวิชาชีพครู (' + thresholdText + ')</div>\n' +

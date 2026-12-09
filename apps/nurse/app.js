@@ -547,7 +547,7 @@
               const dataUrl = canvases[i].toDataURL('image/png');
               imgTags += '<div style="page-break-after:always; margin:0; padding:0; text-align:center;"><img src="' + dataUrl + '" style="width:100%; height:auto; display:block;"></div>';
             }
-            frameDoc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{margin:6mm; size:auto;} body{margin:0; padding:0; background:#fff;}</style></head><body>' + imgTags + '</body></html>');
+            frameDoc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size: A4 portrait; margin: 8mm;} body{margin:0; padding:0; background:#fff;}</style></head><body>' + imgTags + '</body></html>');
             frameDoc.close();
 
             setTimeout(function() {

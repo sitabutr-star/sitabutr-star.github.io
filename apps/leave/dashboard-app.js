@@ -329,7 +329,7 @@
 
     let printHtml = '<!DOCTYPE html><html><head><title>' + (document.getElementById('pdfViewerTitle').innerText || 'พิมพ์เอกสาร') + '</title>' +
       '<style>' +
-      '@page { size: A4 portrait; margin: 0; }' +
+      '@page { size: A4 portrait; margin: 8mm; }' +
       '* { box-sizing: border-box; }' +
       'html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; width: 100%; height: 100%; }' +
       '.page-box { width: 100vw; height: 100vh; margin: 0 !important; padding: 0 !important; display: flex; justify-content: center; align-items: center; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }' +

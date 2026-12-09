@@ -65,7 +65,27 @@
     }
   }
 
-  // Apply saved theme immediately inside sub-apps
+  function getView() {
+    try {
+      var sp = new URLSearchParams(global.location.search || "");
+      return (sp.get("view") || "").trim();
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  function markEmbedded() {
+    try {
+      if (global.parent && global.parent !== global && document.body) {
+        document.body.classList.add("embedded-in-portal");
+      }
+    } catch (_e) {}
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", markEmbedded);
+  } else {
+    markEmbedded();
+  }
   applyTheme(getTheme());
 
   global.addEventListener("message", function (ev) {
@@ -74,6 +94,10 @@
       applyTheme(ev.data.theme);
     } else if (ev.data.type === "SITABUTR_LANG" && global.SitabutrI18n) {
       global.SitabutrI18n.setLang(ev.data.lang, false);
+    } else if (ev.data.type === "SITABUTR_NAV") {
+      try {
+        global.dispatchEvent(new CustomEvent("sitabutr:nav", { detail: ev.data }));
+      } catch (_e) {}
     }
   });
 
@@ -81,6 +105,7 @@
     getUser: getUser,
     getToken: getToken,
     getMode: getMode,
+    getView: getView,
     isAdmin: function () {
       var u = getUser();
       return Boolean(u && (u.isAdmin || u.isSystemAdmin));

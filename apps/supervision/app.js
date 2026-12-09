@@ -2355,7 +2355,7 @@ function printEvaluationReport() {
         <style>
           @page {
             size: A4 portrait;
-            margin: 10mm;
+            margin: 8mm;
           }
           * { box-sizing: border-box; margin: 0; padding: 0; }
           body { font-family: 'Sarabun', sans-serif; background: #fff; padding: 0; margin: 0; color: #0f172a; }

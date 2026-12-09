@@ -2795,7 +2795,7 @@
               success: true,
               data: {
                 schoolName: 'โรงเรียนสีตบุตรบำรุง',
-                logoUrl: ('https:' + '/' + '/i.postimg.cc/GhZgMM3p/tra-rr.png'),
+                logoUrl: '../../assets/school-logo.png',
                 staffCount: APP_STATE.staffList.length || 376,
                 dutyShifts: APP_STATE.dutyShifts,
                 shards: { activeShardId: 'SHARD_MAIN', totalShards: 1, shards: [] }

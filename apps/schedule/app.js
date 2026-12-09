@@ -1,5 +1,5 @@
     //  โลโก้ทางการโรงเรียนสีตบุตรบำรุง (Official School Logo URL Link)
-    const OFFICIAL_SCHOOL_LOGO_URL = 'https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-';
+    const OFFICIAL_SCHOOL_LOGO_URL = '../../assets/school-logo.png';
     function getOfficialSchoolLogo() {
       return OFFICIAL_SCHOOL_LOGO_URL;
     }
@@ -5153,7 +5153,7 @@
         <div class="print-header-banner report-title-cell kindergarten-header-banner">
           <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%;">
             <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-              <img src="${getOfficialSchoolLogo() || 'https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-'}" alt="โลโก้โรงเรียนสีตบุตรบำรุง" class="print-school-logo" referrerpolicy="no-referrer" loading="eager">
+              <img src="${getOfficialSchoolLogo() || '../../assets/school-logo.png'}" alt="โลโก้โรงเรียนสีตบุตรบำรุง" class="print-school-logo" referrerpolicy="no-referrer" loading="eager">
               <span style="font-size: 1.18rem; font-weight: 800; color: #1e3a8a;">SitabutrBamrung School</span>
             </div>
             <div class="report-semester-year-banner" style="font-size: 13.5px; font-weight: 700; color: #0369a1;">${kgSubTitle}</div>
@@ -5169,7 +5169,7 @@
         <div class="print-header-banner report-title-cell">
           <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%;">
             <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-              <img src="${getOfficialSchoolLogo() || 'https://lh3.googleusercontent.com/d/1xX85Kyhv36WJJ-0CS35mfKLdy0H0-YU-'}" alt="โลโก้โรงเรียนสีตบุตรบำรุง" class="print-school-logo" referrerpolicy="no-referrer" loading="eager">
+              <img src="${getOfficialSchoolLogo() || '../../assets/school-logo.png'}" alt="โลโก้โรงเรียนสีตบุตรบำรุง" class="print-school-logo" referrerpolicy="no-referrer" loading="eager">
               <span style="font-size: 1.18rem; font-weight: 800; color: #1e3a8a;">${displayTitle}</span>
             </div>
             <div class="report-semester-year-banner" style="font-size: 13.5px; font-weight: 700; color: #0369a1;">${fullSemesterInfo}</div>
@@ -6817,11 +6817,11 @@
       }
 
       if (format === 'landscape_single') {
-        styleTag.innerHTML = '@media print { @page { size: A4 landscape !important; margin: 6mm !important; } }';
+        styleTag.innerHTML = '@media print { @page { size: A4 landscape !important; margin: 8mm !important; } }';
         document.body.classList.remove('print-layout-portrait');
         document.body.classList.add('print-layout-landscape');
       } else {
-        styleTag.innerHTML = '@media print { @page { size: A4 portrait !important; margin: 6mm !important; } }';
+        styleTag.innerHTML = '@media print { @page { size: A4 portrait !important; margin: 8mm !important; } }';
         document.body.classList.remove('print-layout-landscape');
         document.body.classList.add('print-layout-portrait');
       }

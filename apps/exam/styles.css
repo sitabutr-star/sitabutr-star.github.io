@@ -1,8 +1,8 @@
 :root {
       --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
-      --primary: #4f46e5;
-      --primary-glow: rgba(79, 70, 229, 0.15);
-      --primary-dark: #4338ca;
+      --primary: #1d4ed8;
+      --primary-glow: rgba(29, 78, 216, 0.15);
+      --primary-dark: #1e40af;
       --secondary: #64748b;
       --success: #10b981;
       --danger: #ef4444;

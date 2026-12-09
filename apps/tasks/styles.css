@@ -844,15 +844,15 @@ html {
 }
 
 .gradient-priority-ด่วนมาก {
-  background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
+  background: linear-gradient(135deg, #C2410C 0%, #9A3412 100%) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+  box-shadow: 0 4px 12px rgba(194, 65, 12, 0.28);
 }
 
 .gradient-priority-ด่วน {
-  background: linear-gradient(135deg, #D97706 0%, #B45309 100%) !important;
+  background: linear-gradient(135deg, #B45309 0%, #92400E 100%) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+  box-shadow: 0 4px 12px rgba(180, 83, 9, 0.28);
 }
 
 .gradient-priority-ปกติ {
@@ -912,17 +912,17 @@ html {
 }
 
 .badge-priority-ด่วนมาก {
-  background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+  background: linear-gradient(135deg, #C2410C 0%, #9A3412 100%);
   color: #FFFFFF;
   border: none;
-  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+  box-shadow: 0 2px 6px rgba(194, 65, 12, 0.25);
 }
 
 .badge-priority-ด่วน {
-  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+  background: linear-gradient(135deg, #B45309 0%, #92400E 100%);
   color: #FFFFFF;
   border: none;
-  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+  box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
 }
 
 .badge-priority-ปกติ {
@@ -1730,7 +1730,7 @@ textarea.form-control {
 
 @page {
   size: A4 portrait;
-  margin: 10mm; /* 1 cm exact margin on all sides */
+  margin: 8mm;
 }
 
 .modal-report-box {

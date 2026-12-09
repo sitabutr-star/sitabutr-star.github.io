@@ -6500,6 +6500,7 @@ function printAdminExam(examId) {
       .btn-print { display: block; width: 250px; margin: 0 auto 30px; padding: 15px; background: #2563eb; color: white; text-align: center; border: none; border-radius: 8px; font-size: 18px; font-family: inherit; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(37,99,235,0.2); transition: all 0.3s; }
       .btn-print:hover { background: #1d4ed8; transform: translateY(-2px); }
       .score-badge { float: right; font-size: 14px; color: #64748b; font-weight: normal; background: #e2e8f0; padding: 2px 8px; border-radius: 12px; }
+      @page { size: A4 portrait; margin: 8mm; }
       @media print {
         body { background: white; padding: 0; }
         .container { box-shadow: none; padding: 0; }
