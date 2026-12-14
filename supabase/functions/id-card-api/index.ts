@@ -121,7 +121,31 @@ Deno.serve(async (req) => {
         return respond({ success: true, data: { id, mifareUid } });
       }
 
-      case "apiUploadImage":
+      case "apiUploadImage": {
+        const [category, personId, base64Data, mimeType] = args;
+        const pid = String(personId || "").trim();
+        const rawB64 = String(base64Data || "").trim();
+        if (!pid || !rawB64) return respond({ success: false, error: "ข้อมูลรูปภาพหรือรหัสไม่ครบถ้วน" });
+        const dataUri = rawB64.startsWith("data:") ? rawB64 : `data:${String(mimeType || "image/jpeg")};base64,${rawB64}`;
+        const cat = String(category || "").toLowerCase();
+        if (cat === "student" || cat === "students") {
+          const { data: row } = await sb.from("students").select("extra_json").eq("student_id", pid).maybeSingle();
+          if (row) {
+            const nextExtra = { ...((row.extra_json || {}) as Record<string, unknown>), photoUrl: dataUri };
+            const { error } = await sb.from("students").update({ extra_json: nextExtra }).eq("student_id", pid);
+            if (error) throw error;
+          }
+        } else if (cat === "teacher" || cat === "teachers" || cat === "oca" || cat === "staff") {
+          const { data: row } = await sb.from("teachers").select("extra_json").eq("teacher_id", pid).maybeSingle();
+          if (row) {
+            const nextExtra = { ...((row.extra_json || {}) as Record<string, unknown>), photoUrl: dataUri };
+            const { error } = await sb.from("teachers").update({ extra_json: nextExtra }).eq("teacher_id", pid);
+            if (error) throw error;
+          }
+        }
+        return respond({ success: true, data: { url: dataUri } });
+      }
+
       case "apiUploadBatchImages":
       case "apiGetImageBase64":
       case "apiSyncFolderPhotos":

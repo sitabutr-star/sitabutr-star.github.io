@@ -61,6 +61,15 @@ const DEFAULT_SCHEDULE = {
     workInEnd: "08:00",
     workOutStart: "16:30",
     lateTime: "08:15",
+    dayTimes: {},
+  },
+  student: {
+    workDays: ["MON", "TUE", "WED", "THU", "FRI"],
+    workInStart: "06:30",
+    workInEnd: "08:00",
+    workOutStart: "15:30",
+    lateTime: "08:15",
+    dayTimes: {},
   },
   individuals: {},
   customHolidays: [],
@@ -104,7 +113,13 @@ Deno.serve(async (req) => {
           .select("value_json")
           .eq("key", "WORK_SCHEDULE_SETTINGS")
           .maybeSingle();
-        return respond(data?.value_json || DEFAULT_SCHEDULE);
+        const saved = (data?.value_json || {}) as Record<string, unknown>;
+        return respond({
+          global: { ...DEFAULT_SCHEDULE.global, ...((saved.global || {}) as Record<string, unknown>) },
+          student: { ...DEFAULT_SCHEDULE.student, ...((saved.student || {}) as Record<string, unknown>) },
+          individuals: saved.individuals || {},
+          customHolidays: Array.isArray(saved.customHolidays) ? saved.customHolidays : [],
+        });
       }
 
       case "saveWorkScheduleSettings": {
@@ -131,8 +146,8 @@ Deno.serve(async (req) => {
 
       case "getAllStudentsWithFaceStatus": {
         const [{ data: students }, { data: teachers }, { data: faces }] = await Promise.all([
-          sb.from("students").select("student_id, prefix, first_name, last_name, room, card_number").order("room").order("seat_no"),
-          sb.from("teachers").select("teacher_id, staff_type, prefix, first_name, last_name, position, card_id").order("seq_no"),
+          sb.from("students").select("student_id, prefix, first_name, last_name, room, card_number, extra_json").order("room").order("seat_no"),
+          sb.from("teachers").select("teacher_id, staff_type, prefix, first_name, last_name, position, card_id, extra_json").order("seq_no"),
           sb.from("face_vectors").select("person_id, descriptor_json, photo_url, updated_at"),
         ]);
         const fMap: Record<string, Record<string, unknown>> = {};
@@ -141,6 +156,7 @@ Deno.serve(async (req) => {
         for (const s of students || []) {
           const id = String(s.student_id || "").trim();
           const f = fMap[id];
+          const ex = (s.extra_json || {}) as Record<string, unknown>;
           out.push({
             studentId: id,
             fullName: `${s.prefix || ""}${s.first_name || ""} ${s.last_name || ""}`.trim(),
@@ -148,6 +164,7 @@ Deno.serve(async (req) => {
             lastName: s.last_name || "",
             classRoom: s.room || "",
             rfidUid: s.card_number || "",
+            idCardPhotoUrl: String(ex.photoUrl || ""),
             hasFace: Boolean(f && Array.isArray(f.descriptor_json) && (f.descriptor_json as unknown[]).length > 0),
             photoUrl: String(f?.photo_url || ""),
             faceRegDate: f?.updated_at ? String(f.updated_at).slice(0, 10) : "",
@@ -157,6 +174,7 @@ Deno.serve(async (req) => {
         for (const t of (teachers || []).filter((r) => isSchoolStaff(r as Record<string, unknown>))) {
           const id = String(t.teacher_id || "").trim();
           const f = fMap[id];
+          const ex = (t.extra_json || {}) as Record<string, unknown>;
           out.push({
             studentId: id,
             fullName: `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim(),
@@ -164,6 +182,7 @@ Deno.serve(async (req) => {
             lastName: t.last_name || "",
             classRoom: t.position || "บุคลากร",
             rfidUid: t.card_id || "",
+            idCardPhotoUrl: String(ex.photoUrl || ""),
             hasFace: Boolean(f && Array.isArray(f.descriptor_json) && (f.descriptor_json as unknown[]).length > 0),
             photoUrl: String(f?.photo_url || ""),
             faceRegDate: f?.updated_at ? String(f.updated_at).slice(0, 10) : "",
@@ -220,12 +239,30 @@ Deno.serve(async (req) => {
         const d = (args[0] || {}) as Record<string, unknown>;
         const id = String(d.studentId || d.personId || "").trim();
         if (!id) return respond({ success: false, error: "ไม่พบรหัส" });
+        const incomingDesc = d.descriptor || d.faceVector || [];
+        let finalDescriptor: unknown = incomingDesc;
+        if (d.appendDescriptor === true && Array.isArray(incomingDesc) && incomingDesc.length === 128) {
+          const { data: existing } = await sb
+            .from("face_vectors")
+            .select("descriptor_json")
+            .eq("person_id", id)
+            .maybeSingle();
+          const cur = existing?.descriptor_json;
+          let list: number[][] = [];
+          if (Array.isArray(cur) && cur.length > 0) {
+            list = Array.isArray(cur[0]) ? (cur as number[][]) : [cur as number[]];
+          }
+          if (list.length < 3) {
+            list.push(incomingDesc as number[]);
+          }
+          finalDescriptor = list;
+        }
         const { error } = await sb.from("face_vectors").upsert({
           person_id: id,
           person_name: String(d.fullName || ""),
           person_type: String(d.userType || "STUDENT"),
           room_or_dept: String(d.classRoom || ""),
-          descriptor_json: d.descriptor || d.faceVector || [],
+          descriptor_json: finalDescriptor,
           photo_url: String(d.photoUrl || ""),
           updated_at: new Date().toISOString(),
         });
@@ -251,28 +288,125 @@ Deno.serve(async (req) => {
         return respond({ success: true, saved: rows.length });
       }
 
+      case "getTodayAttendanceMap": {
+        const t = getThaiTime();
+        const { data, error } = await sb
+          .from("work_attendance_logs")
+          .select("person_id, direction, log_time")
+          .eq("log_date", t.isoDate)
+          .order("log_time", { ascending: true });
+        if (error) throw error;
+        const map: Record<string, { inTime: string; outTime: string; lastTime: string; count: number }> = {};
+        for (const r of data || []) {
+          const pid = String(r.person_id || "").trim().toUpperCase();
+          if (!pid) continue;
+          if (!map[pid]) map[pid] = { inTime: "", outTime: "", lastTime: "", count: 0 };
+          const dir = String(r.direction || "IN").toUpperCase();
+          const lt = String(r.log_time || "");
+          if (dir === "OUT") {
+            map[pid].outTime = lt;
+          } else if (!map[pid].inTime) {
+            map[pid].inTime = lt;
+          }
+          map[pid].lastTime = lt;
+          map[pid].count += 1;
+        }
+        return respond(map);
+      }
+
       case "logAttendanceBatch": {
         const entries = Array.isArray(args[0]) ? args[0] : [];
         const t = getThaiTime();
-        const rows = entries.map((e: Record<string, unknown>, idx: number) => ({
-          id: String(e.id || `WA-${Date.now()}-${idx}`),
-          log_date: e.date ? toIsoDate(String(e.date)) : t.isoDate,
-          log_time: String(e.time || t.timeStr),
-          person_id: String(e.userId || e.studentId || ""),
-          person_name: String(e.fullName || `${e.firstName || ""} ${e.lastName || ""}`.trim()),
-          person_type: String(e.role || e.userType || "บุคลากร"),
-          room_or_dept: String(e.classRoom || e.department || ""),
-          direction: String(e.direction || "IN"),
-          method: String(e.method || "Face Recognition"),
-          status: String(e.status || "ตรงเวลา"),
-          photo_url: String(e.photoUrl || ""),
-          raw_json: e,
-        }));
-        if (rows.length > 0) {
-          const { error } = await sb.from("work_attendance_logs").insert(rows);
+        const todayDate = t.isoDate;
+        const personIds = Array.from(
+          new Set(
+            entries
+              .map((e: Record<string, unknown>) => String(e.userId || e.studentId || "").trim())
+              .filter(Boolean),
+          ),
+        );
+        const existingMap: Record<string, { inTime: string; outTime: string }> = {};
+        if (personIds.length > 0) {
+          const { data: existingRows } = await sb
+            .from("work_attendance_logs")
+            .select("person_id, direction, log_time")
+            .eq("log_date", todayDate)
+            .in("person_id", personIds);
+          for (const ex of existingRows || []) {
+            const k = String(ex.person_id || "").trim().toUpperCase();
+            if (!existingMap[k]) existingMap[k] = { inTime: "", outTime: "" };
+            const d = String(ex.direction || "IN").toUpperCase();
+            if (d === "OUT") existingMap[k].outTime = String(ex.log_time || "");
+            else if (!existingMap[k].inTime) existingMap[k].inTime = String(ex.log_time || "");
+          }
+        }
+
+        const toMinutes = (hhmmss: string): number => {
+          const parts = String(hhmmss || "").split(":").map(Number);
+          if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return -1;
+          return parts[0] * 60 + parts[1];
+        };
+
+        const toInsert: Record<string, unknown>[] = [];
+        const skippedDuplicates: { userId: string; reason: string; firstScanTime: string }[] = [];
+
+        for (let idx = 0; idx < entries.length; idx++) {
+          const e = entries[idx] as Record<string, unknown>;
+          const pid = String(e.userId || e.studentId || "").trim();
+          const pidKey = pid.toUpperCase();
+          const logDate = e.date ? toIsoDate(String(e.date)) : todayDate;
+          const logTime = String(e.time || t.timeStr);
+
+          if (logDate === todayDate && pidKey) {
+            const cur = existingMap[pidKey] || { inTime: "", outTime: "" };
+            let resolvedDir = "IN";
+            if (cur.inTime) {
+              if (cur.outTime) {
+                skippedDuplicates.push({ userId: pid, reason: "ALREADY_OUT", firstScanTime: cur.outTime });
+                continue;
+              }
+              const inMin = toMinutes(cur.inTime);
+              const nowMin = toMinutes(logTime);
+              if (inMin >= 0 && nowMin >= 0 && nowMin - inMin < 30) {
+                skippedDuplicates.push({ userId: pid, reason: "MIN_INTERVAL", firstScanTime: cur.inTime });
+                continue;
+              }
+              resolvedDir = "OUT";
+              cur.outTime = logTime;
+            } else {
+              cur.inTime = logTime;
+            }
+            existingMap[pidKey] = cur;
+            e.direction = resolvedDir;
+          }
+
+          toInsert.push({
+            id: String(e.id || `WA-${Date.now()}-${idx}`),
+            log_date: logDate,
+            log_time: logTime,
+            person_id: pid,
+            person_name: String(e.fullName || `${e.firstName || ""} ${e.lastName || ""}`.trim()),
+            person_type: String(e.role || e.userType || "บุคลากร"),
+            room_or_dept: String(e.classRoom || e.department || ""),
+            direction: String(e.direction || "IN"),
+            method: String(e.method || e.scanMethod || "Face Recognition"),
+            status: String(e.status || "ตรงเวลา"),
+            photo_url: String(e.photoUrl || e.base64Photo || ""),
+            raw_json: e,
+          });
+        }
+
+        if (toInsert.length > 0) {
+          const { error } = await sb.from("work_attendance_logs").insert(toInsert);
           if (error) throw error;
         }
-        return respond({ success: true, count: rows.length });
+        return respond({
+          success: true,
+          count: toInsert.length,
+          isDuplicate: toInsert.length === 0 && skippedDuplicates.length > 0,
+          firstScanTime: skippedDuplicates[0]?.firstScanTime || "",
+          skippedDuplicates,
+        });
       }
 
       case "getRecentAttendanceLogs": {

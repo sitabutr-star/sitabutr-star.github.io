@@ -1,44 +1,71 @@
-    function calculateStatusForUser(userId, scanDate) {
+    const SCHEDULE_DAY_LIST = [
+      { key: 'MON', label: 'วันจันทร์ (Monday)', bg: '#fefce8', border: '#fde68a', text: '#854d0e', accent: '#ca8a04' },
+      { key: 'TUE', label: 'วันอังคาร (Tuesday)', bg: '#fdf2f8', border: '#fbcfe8', text: '#9d174d', accent: '#db2777' },
+      { key: 'WED', label: 'วันพุธ (Wednesday)', bg: '#f0fdf4', border: '#bbf7d0', text: '#166534', accent: '#16a34a' },
+      { key: 'THU', label: 'วันพฤหัสบดี (Thursday)', bg: '#fff7ed', border: '#fed7aa', text: '#9a3412', accent: '#ea580c' },
+      { key: 'FRI', label: 'วันศุกร์ (Friday)', bg: '#f0f9ff', border: '#bae6fd', text: '#075985', accent: '#0284c7' },
+      { key: 'SAT', label: 'วันเสาร์ (Saturday)', bg: '#eff6ff', border: '#bfdbfe', text: '#1e40af', accent: '#2563eb' },
+      { key: 'SUN', label: 'วันอาทิตย์ (Sunday)', bg: '#faf5ff', border: '#e9d5ff', text: '#6b21a8', accent: '#7c3aed' }
+    ];
+
+    function calculateStatusForUser(userId, scanDate, userType, hasScannedInToday) {
       const cleanUserId = String(userId || '').trim();
+      const isStudent = String(userType || '').toUpperCase() === 'STUDENT';
       let settings = null;
-      if (window.APP_SCHEDULE_SETTINGS && window.APP_SCHEDULE_SETTINGS.individuals) {
-        const indMap = window.APP_SCHEDULE_SETTINGS.individuals;
-        if (indMap[cleanUserId]) {
-          settings = indMap[cleanUserId];
+
+      if (isStudent) {
+        if (window.APP_SCHEDULE_SETTINGS && window.APP_SCHEDULE_SETTINGS.student) {
+          settings = window.APP_SCHEDULE_SETTINGS.student;
         } else {
-          const foundKey = Object.keys(indMap).find(k => k.trim().toUpperCase() === cleanUserId.toUpperCase());
-          if (foundKey) settings = indMap[foundKey];
+          settings = { workDays: ['MON','TUE','WED','THU','FRI'], workInStart: '06:30', workInEnd: '08:00', lateTime: '08:15', workOutStart: '15:30', dayTimes: {} };
+        }
+      } else {
+        if (window.APP_SCHEDULE_SETTINGS && window.APP_SCHEDULE_SETTINGS.individuals) {
+          const indMap = window.APP_SCHEDULE_SETTINGS.individuals;
+          if (indMap[cleanUserId]) {
+            settings = indMap[cleanUserId];
+          } else {
+            const foundKey = Object.keys(indMap).find(k => k.trim().toUpperCase() === cleanUserId.toUpperCase());
+            if (foundKey) settings = indMap[foundKey];
+          }
+        }
+        if (!settings && window.APP_SCHEDULE_SETTINGS) {
+          settings = window.APP_SCHEDULE_SETTINGS.global;
+        }
+        if (!settings) {
+          settings = { workDays: ['MON','TUE','WED','THU','FRI'], workInStart: '07:00', workInEnd: '08:00', lateTime: '08:15', workOutStart: '16:30', dayTimes: {} };
         }
       }
-      if (!settings && window.APP_SCHEDULE_SETTINGS) {
-        settings = window.APP_SCHEDULE_SETTINGS.global;
-      }
-      if (!settings) {
-        settings = { workDays: ['MON','TUE','WED','THU','FRI'], lateTime: '08:15', workOutStart: '16:30' };
-      }
-                     
+
       const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
       const currentDayName = dayNames[scanDate.getDay()];
-      
+      const currentMode = hasScannedInToday ? 'OUT' : 'IN';
       const workDays = settings.workDays || [];
-      if (!workDays.includes(currentDayName)) {
-        return { isHoliday: true, status: 'ไม่อนุญาตให้ลงเวลาในวันหยุดประจำสัปดาห์' };
-      }
-
       const _hDateStr = scanDate.getFullYear() + '-' + String(scanDate.getMonth()+1).padStart(2,'0') + '-' + String(scanDate.getDate()).padStart(2,'0');
       const _customHols = (window.APP_SCHEDULE_SETTINGS && window.APP_SCHEDULE_SETTINGS.customHolidays) || [];
-      if (_customHols.includes(_hDateStr)) {
-        return { isHoliday: true, status: 'ไม่อนุญาตให้ลงเวลาในวันหยุด' };
-      }
-      
-      const hour = scanDate.getHours();
-      const currentMode = hour < 12 ? 'IN' : 'OUT';
-      let statusText = 'ตรงเวลา';
-      const timeNum = scanDate.getHours() * 60 + scanDate.getMinutes();
 
-      // ตรวจสอบว่าวันนี้มีกำหนดเวลากะพิเศษเฉพาะวันหรือไม่ (เช่น วันอาทิตย์ หรือวันเสาร์)
+      if (!workDays.includes(currentDayName) || _customHols.includes(_hDateStr)) {
+        if (isStudent) {
+          return {
+            isHoliday: false,
+            isOvertime: true,
+            direction: currentMode,
+            status: currentMode === 'IN' ? 'มาเรียนนอกวันปกติ' : 'ออกนอกวันเรียนปกติ',
+            shiftText: 'นอกวันเรียนปกติของโรงเรียน'
+          };
+        }
+        return {
+          isHoliday: false,
+          isOvertime: true,
+          direction: currentMode,
+          status: currentMode === 'IN' ? 'เข้าปฏิบัติงานนอกวันปกติ (OT)' : 'ออกปฏิบัติงานนอกวันปกติ (OT)',
+          shiftText: 'ตารางงานวันนี้: ปฏิบัติงานนอกวันปกติ (OT)'
+        };
+      }
+
+      const timeNum = scanDate.getHours() * 60 + scanDate.getMinutes();
       let lateTimeInput = settings.lateTime || '08:15';
-      let workOutStartInput = settings.workOutStart || '16:30';
+      let workOutStartInput = settings.workOutStart || (isStudent ? '15:30' : '16:30');
 
       if (settings.dayTimes && settings.dayTimes[currentDayName] && settings.dayTimes[currentDayName].enabled) {
         const dt = settings.dayTimes[currentDayName];
@@ -52,13 +79,18 @@
       const [oHour, oMin] = workOutStartInput.split(':').map(Number);
       const workOutStartNum = oHour * 60 + oMin;
 
+      let statusText = 'ตรงเวลา';
       if (currentMode === 'IN') {
         statusText = (timeNum > lateTimeNum) ? 'มาสาย' : 'เข้างานตรงเวลา';
       } else {
         statusText = (timeNum < workOutStartNum) ? 'ออกก่อนเวลา' : 'ออกงานปกติ';
       }
-      
-      return { isHoliday: false, status: statusText };
+
+      const shiftText = isStudent
+        ? 'เวลานักเรียนปกติ: เข้าไม่เกิน ' + lateTimeInput + ' น. / เลิกเรียน ' + workOutStartInput + ' น.'
+        : 'ตารางงานของคุณวันนี้: เข้าไม่เกิน ' + lateTimeInput + ' น. / ออก ' + workOutStartInput + ' น.';
+
+      return { isHoliday: false, isOvertime: false, direction: currentMode, status: statusText, shiftText };
     }
 
 
@@ -147,12 +179,52 @@
       }
     }
 
+    function renderCustomDayTimeCards() {
+      const container = document.getElementById('customDayTimesContainer');
+      if (!container || container.dataset.rendered === '1') return;
+      container.dataset.rendered = '1';
+      container.innerHTML = SCHEDULE_DAY_LIST.map(d => `
+        <div class="day-time-card" id="card_dayTime_${d.key}" style="background:${d.bg}; border:1.5px solid ${d.border}; border-radius:12px; padding:12px 14px; transition:all 0.2s;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; color:${d.text}; font-size:0.92rem;">
+              <input type="checkbox" id="chk_custom_${d.key}" onchange="toggleCustomDayTime('${d.key}')" style="width:16px; height:16px; accent-color:${d.accent}; cursor:pointer;">
+              <span>${d.label} — กำหนดเวลาเข้า-ออกเฉพาะวัน</span>
+            </label>
+            <span id="badge_custom_${d.key}" style="font-size:0.78rem; font-weight:600; padding:2px 10px; border-radius:12px; background:#e2e8f0; color:#64748b;">ใช้เวลามาตรฐาน</span>
+          </div>
+          <div id="fields_custom_${d.key}" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid ${d.border};">
+            <div class="responsive-grid-4" style="gap:10px;">
+              <div>
+                <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px; color:${d.text};">เปิดรับสแกนเข้า:</label>
+                <input type="time" id="dayTime_${d.key}_workInStart" value="07:00" onchange="autoSaveSchedule('เวลา${d.key}-เปิดสแกน')" style="width:100%; padding:8px; border-radius:8px; border:1px solid ${d.border}; background:#fff;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px; color:${d.text};">เวลาเข้างานปกติ:</label>
+                <input type="time" id="dayTime_${d.key}_workInEnd" value="08:00" onchange="autoSaveSchedule('เวลา${d.key}-เข้างาน')" style="width:100%; padding:8px; border-radius:8px; border:1px solid ${d.border}; background:#fff;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px; color:${d.text};">เริ่มนับมาสาย:</label>
+                <input type="time" id="dayTime_${d.key}_lateTime" value="08:15" onchange="autoSaveSchedule('เวลา${d.key}-นับสาย')" style="width:100%; padding:8px; border-radius:8px; border:1px solid ${d.border}; background:#fff;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px; color:${d.text};">เริ่มสแกนออก:</label>
+                <input type="time" id="dayTime_${d.key}_workOutStart" value="16:30" onchange="autoSaveSchedule('เวลา${d.key}-สแกนออก')" style="width:100%; padding:8px; border-radius:8px; border:1px solid ${d.border}; background:#fff;">
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function populateScheduleTargetDropdown(selectedId) {
+      renderCustomDayTimeCards();
       const select = document.getElementById('scheduleTarget');
       if (!select) return;
       const currentSelected = String(selectedId || select.value || 'ALL').trim();
 
-      select.innerHTML = '<option value="ALL">>> ค่าเริ่มต้นทั้งหมดสำหรับทุกคน (Global Default) <<</option>';
+      select.innerHTML =
+        '<option value="ALL">>> ค่าเริ่มต้นครูและบุคลากร (Global Staff Default) <<</option>' +
+        '<option value="STUDENT_DEFAULT">>> ค่าเริ่มต้นสำหรับนักเรียน (เวลาเรียนปกติ) <<</option>';
 
       if (personnelList && personnelList.length > 0) {
         personnelList.forEach(p => {
@@ -194,19 +266,24 @@
     }
 
     function loadScheduleForTarget() {
+      renderCustomDayTimeCards();
       const select = document.getElementById('scheduleTarget');
       if (!select) return;
       const targetId = String(select.value || 'ALL').trim();
 
       if (!GLOBAL_SCHEDULE_SETTINGS) {
-        GLOBAL_SCHEDULE_SETTINGS = { global: {}, individuals: {}, customHolidays: [] };
+        GLOBAL_SCHEDULE_SETTINGS = { global: {}, student: {}, individuals: {}, customHolidays: [] };
       }
       if (!GLOBAL_SCHEDULE_SETTINGS.individuals) GLOBAL_SCHEDULE_SETTINGS.individuals = {};
       if (!GLOBAL_SCHEDULE_SETTINGS.global) GLOBAL_SCHEDULE_SETTINGS.global = {};
+      if (!GLOBAL_SCHEDULE_SETTINGS.student) GLOBAL_SCHEDULE_SETTINGS.student = { workDays: ['MON','TUE','WED','THU','FRI'], workInStart: '06:30', workInEnd: '08:00', lateTime: '08:15', workOutStart: '15:30', dayTimes: {} };
 
-      const isIndividual = (targetId !== 'ALL');
+      const isStudentMode = (targetId === 'STUDENT_DEFAULT');
+      const isIndividual = (targetId !== 'ALL' && !isStudentMode);
       const indSettings = isIndividual ? _findIndividualSettings(targetId) : null;
-      const settings = indSettings || GLOBAL_SCHEDULE_SETTINGS.global || {};
+      const settings = isStudentMode
+        ? GLOBAL_SCHEDULE_SETTINGS.student
+        : (indSettings || GLOBAL_SCHEDULE_SETTINGS.global || {});
 
       // Update banner & reset button
       const targetBanner = document.getElementById('scheduleTargetBanner');
@@ -220,7 +297,12 @@
           targetBanner.style.background = '#eff6ff';
           targetBanner.style.borderColor = '#bfdbfe';
           targetBanner.style.color = '#1e40af';
-          targetBanner.innerHTML = '<i class="fa-solid fa-earth-americas"></i> <strong>โหมดค่าเริ่มต้นสำหรับทุกคน (Global Settings):</strong> กำหนดวันทำงานและเวลาเข้า-ออกสำหรับทุกคนในระบบ';
+          targetBanner.innerHTML = '<i class="fa-solid fa-earth-americas"></i> <strong>โหมดค่าเริ่มต้นครูและบุคลากร (Global Staff Default):</strong> ใช้เป็นค่ามาตรฐานสำหรับครูที่ไม่ได้ตั้งเวลาเฉพาะตัว';
+        } else if (isStudentMode) {
+          targetBanner.style.background = '#f0f9ff';
+          targetBanner.style.borderColor = '#bae6fd';
+          targetBanner.style.color = '#0369a1';
+          targetBanner.innerHTML = '<i class="fa-solid fa-user-graduate"></i> <strong>โหมดเวลานักเรียนปกติ (Student Schedule):</strong> แยกการตั้งค่าออกจากตารางทำงานของครูผู้สอน';
         } else {
           const person = (personnelList || []).find(p => p && p.studentId && String(p.studentId).trim().toUpperCase() === targetId.toUpperCase());
           const pName = person ? person.fullName + (person.classRoom ? ' (' + person.classRoom + ')' : '') : targetId;
@@ -249,14 +331,15 @@
       document.getElementById('daySat').checked = normalizedDays.includes('SAT');
       document.getElementById('daySun').checked = normalizedDays.includes('SUN');
 
-      document.getElementById('workInStart').value = settings.workInStart || '07:00';
+      document.getElementById('workInStart').value = settings.workInStart || (isStudentMode ? '06:30' : '07:00');
       document.getElementById('workInEnd').value = settings.workInEnd || '08:00';
       document.getElementById('lateTime').value = settings.lateTime || '08:15';
-      document.getElementById('workOutStart').value = settings.workOutStart || '16:30';
+      document.getElementById('workOutStart').value = settings.workOutStart || (isStudentMode ? '15:30' : '16:30');
 
-      // Load custom per-day times (SUN & SAT)
+      // Load custom per-day times (MON-SUN)
       const dayTimes = settings.dayTimes || {};
-      ['SUN', 'SAT'].forEach(dayKey => {
+      SCHEDULE_DAY_LIST.forEach(dObj => {
+        const dayKey = dObj.key;
         const dt = dayTimes[dayKey];
         const chk = document.getElementById('chk_custom_' + dayKey);
         const fields = document.getElementById('fields_custom_' + dayKey);
@@ -268,18 +351,16 @@
           if (badge) {
             badge.style.background = isEnabled ? '#dcfce7' : '#e2e8f0';
             badge.style.color = isEnabled ? '#15803d' : '#64748b';
-            badge.textContent = isEnabled ? '⭐ กำหนดเวลาพิเศษ' : 'ใช้เวลามาตรฐาน';
+            badge.textContent = isEnabled ? '⭐ กำหนดเวลาเฉพาะวัน' : 'ใช้เวลามาตรฐาน';
           }
-          if (dt) {
-            const inStartEl = document.getElementById('dayTime_' + dayKey + '_workInStart');
-            const inEndEl = document.getElementById('dayTime_' + dayKey + '_workInEnd');
-            const lateEl = document.getElementById('dayTime_' + dayKey + '_lateTime');
-            const outStartEl = document.getElementById('dayTime_' + dayKey + '_workOutStart');
-            if (inStartEl) inStartEl.value = dt.workInStart || '08:00';
-            if (inEndEl) inEndEl.value = dt.workInEnd || (dayKey === 'SUN' ? '09:00' : '08:30');
-            if (lateEl) lateEl.value = dt.lateTime || (dayKey === 'SUN' ? '09:15' : '08:45');
-            if (outStartEl) outStartEl.value = dt.workOutStart || (dayKey === 'SUN' ? '15:00' : '16:00');
-          }
+          const inStartEl = document.getElementById('dayTime_' + dayKey + '_workInStart');
+          const inEndEl = document.getElementById('dayTime_' + dayKey + '_workInEnd');
+          const lateEl = document.getElementById('dayTime_' + dayKey + '_lateTime');
+          const outStartEl = document.getElementById('dayTime_' + dayKey + '_workOutStart');
+          if (inStartEl) inStartEl.value = (dt && dt.workInStart) || settings.workInStart || '07:00';
+          if (inEndEl) inEndEl.value = (dt && dt.workInEnd) || settings.workInEnd || '08:00';
+          if (lateEl) lateEl.value = (dt && dt.lateTime) || settings.lateTime || '08:15';
+          if (outStartEl) outStartEl.value = (dt && dt.workOutStart) || settings.workOutStart || '16:30';
         }
       });
     }
@@ -298,17 +379,18 @@
       if (document.getElementById('daySat').checked) days.push('SAT');
       if (document.getElementById('daySun').checked) days.push('SUN');
 
-      // Collect custom per-day times (SUN & SAT)
+      // Collect custom per-day times (MON-SUN)
       const dayTimes = {};
-      ['SUN', 'SAT'].forEach(dayKey => {
+      SCHEDULE_DAY_LIST.forEach(dObj => {
+        const dayKey = dObj.key;
         const chk = document.getElementById('chk_custom_' + dayKey);
         if (chk && chk.checked) {
           dayTimes[dayKey] = {
             enabled: true,
-            workInStart: document.getElementById('dayTime_' + dayKey + '_workInStart').value || '08:00',
-            workInEnd: document.getElementById('dayTime_' + dayKey + '_workInEnd').value || '09:00',
-            lateTime: document.getElementById('dayTime_' + dayKey + '_lateTime').value || '09:15',
-            workOutStart: document.getElementById('dayTime_' + dayKey + '_workOutStart').value || '15:00'
+            workInStart: document.getElementById('dayTime_' + dayKey + '_workInStart').value || '07:00',
+            workInEnd: document.getElementById('dayTime_' + dayKey + '_workInEnd').value || '08:00',
+            lateTime: document.getElementById('dayTime_' + dayKey + '_lateTime').value || '08:15',
+            workOutStart: document.getElementById('dayTime_' + dayKey + '_workOutStart').value || '16:30'
           };
         }
       });
@@ -323,13 +405,15 @@
       };
 
       if (!GLOBAL_SCHEDULE_SETTINGS) {
-        GLOBAL_SCHEDULE_SETTINGS = { global: {}, individuals: {}, customHolidays: [] };
+        GLOBAL_SCHEDULE_SETTINGS = { global: {}, student: {}, individuals: {}, customHolidays: [] };
       }
       if (!GLOBAL_SCHEDULE_SETTINGS.individuals) GLOBAL_SCHEDULE_SETTINGS.individuals = {};
       if (!GLOBAL_SCHEDULE_SETTINGS.global) GLOBAL_SCHEDULE_SETTINGS.global = {};
 
       if (targetId === 'ALL') {
         GLOBAL_SCHEDULE_SETTINGS.global = settingsObj;
+      } else if (targetId === 'STUDENT_DEFAULT') {
+        GLOBAL_SCHEDULE_SETTINGS.student = settingsObj;
       } else {
         GLOBAL_SCHEDULE_SETTINGS.individuals[targetId] = settingsObj;
       }
@@ -340,11 +424,11 @@
       populateScheduleTargetDropdown(targetId);
       const btnReset = document.getElementById('btnResetIndividual');
       if (btnReset) {
-        btnReset.style.display = (targetId !== 'ALL') ? 'inline-flex' : 'none';
+        btnReset.style.display = (targetId !== 'ALL' && targetId !== 'STUDENT_DEFAULT') ? 'inline-flex' : 'none';
       }
 
       const person = (personnelList || []).find(p => p && p.studentId && String(p.studentId).trim().toUpperCase() === targetId.toUpperCase());
-      const pName = person ? person.fullName : (targetId === 'ALL' ? 'ค่าเริ่มต้นสำหรับทุกคน' : targetId);
+      const pName = person ? person.fullName : (targetId === 'ALL' ? 'ค่าเริ่มต้นครูและบุคลากร' : (targetId === 'STUDENT_DEFAULT' ? 'เวลานักเรียนปกติ' : targetId));
 
       showScheduleToast('กำลังบันทึก...', 'อัปเดต ' + pName + (sourceDesc ? ' (' + sourceDesc + ')' : ''), true, true);
 

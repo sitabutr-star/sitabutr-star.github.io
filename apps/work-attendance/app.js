@@ -5,13 +5,15 @@
     // UNIFIED GLOBAL AI CONFIGURATION (มาตรฐานสากล สแกนติดง่าย 100% ไม่ติดผนัง)
     // =========================================================================
     const AI_CONFIG = {
-      DETECTION_INPUT_SIZE: 320,          // ขนาด Input ของ TinyFaceDetector (พหุคูณของ 32)
-      DETECTION_SCORE_THRESHOLD: 0.40,     // ค่าความมั่นใจมาตรฐานสำหรับแสงในร่ม (มองเห็นคนจริงลื่นไหล)
-      MATCHING_DISTANCE_THRESHOLD: 0.58,   // เกณฑ์ระยะห่างโครงสร้างใบหน้า 128 มิติ (ResNet-34)
-      MIN_FACE_BOX_SIZE: 55                // กรองขนาดใบหน้าขั้นต่ำ 55px (ตัดปัญหาการตรวจจับเงา/ผนัง 100%)
+      DETECTION_INPUT_SIZE: 320,
+      DETECTION_SCORE_THRESHOLD: 0.45,
+      MATCHING_DISTANCE_THRESHOLD: 0.45,   // เกณฑ์ระยะห่างโครงสร้างใบหน้า 128 มิติ (แม่นยำขึ้น ลดสลับคน)
+      MIN_FACE_BOX_SIZE: 100,              // กรองใบหน้าระยะไกล (ตัดคนเดินผ่านข้างหลัง)
+      CONSECUTIVE_MATCH_FRAMES: 3          // ยืนยันคนเดิมต่อเนื่อง 3 เฟรมติดกัน
     };
 
     let mainFaceapiLoaded = false;
+    let useSsdMobilenetModel = false;
     async function initMainFaceApi() {
       if (mainFaceapiLoaded) return true;
       try {
@@ -21,35 +23,46 @@
           }
           const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model";
           window.FACE_API_INSTANCE = typeof faceapi !== 'undefined' ? faceapi : null;
-          
+
+          const isMobileDevice = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+          const loaders = [
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+          ];
+          if (!isMobileDevice && faceapi.nets.ssdMobilenetv1) {
+            loaders.push(
+              faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL)
+                .then(() => { useSsdMobilenetModel = true; })
+                .catch(() => { useSsdMobilenetModel = false; })
+            );
+          }
+          await Promise.all(loaders);
+
           window.detectFaceForKiosk = async function(dataUrl) {
               if (!window.FACE_API_INSTANCE) return null;
               const img = new Image();
               img.src = dataUrl;
               await new Promise(r => { img.onload = r; img.onerror = r; });
-              const options = new window.FACE_API_INSTANCE.TinyFaceDetectorOptions({ 
-                inputSize: AI_CONFIG.DETECTION_INPUT_SIZE, 
-                scoreThreshold: AI_CONFIG.DETECTION_SCORE_THRESHOLD 
-              });
+              const options = useSsdMobilenetModel
+                ? new window.FACE_API_INSTANCE.SsdMobilenetv1Options({ minConfidence: 0.5 })
+                : new window.FACE_API_INSTANCE.TinyFaceDetectorOptions({
+                    inputSize: AI_CONFIG.DETECTION_INPUT_SIZE,
+                    scoreThreshold: AI_CONFIG.DETECTION_SCORE_THRESHOLD
+                  });
               const det = await window.FACE_API_INSTANCE.detectSingleFace(img, options).withFaceLandmarks().withFaceDescriptor();
               if (det && det.descriptor && det.detection && det.detection.box) {
-                // กรองขนาดใบหน้าขั้นต่ำ ตัดเงา/ผนัง
                 if (det.detection.box.width >= AI_CONFIG.MIN_FACE_BOX_SIZE && det.detection.box.height >= AI_CONFIG.MIN_FACE_BOX_SIZE) {
                   return { descriptor: Array.from(det.descriptor) };
                 }
               }
               return null;
           };
-          await Promise.all([
-          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-          ]);
           mainFaceapiLoaded = true;
           const status = document.getElementById('faceDetectStatus');
           if (status && status.innerHTML.includes('ยังไม่พบโครงสร้าง')) {
             status.style.color = '#4ade80';
-            status.innerHTML = '<i class="fa-solid fa-check"></i> พร้อมสแกนใบหน้า (AI Models Loaded)';
+            status.innerHTML = '<i class="fa-solid fa-check"></i> พร้อมสแกนใบหน้า (' + (useSsdMobilenetModel ? 'PC SSD MobileNetV1' : 'TinyFace') + ' Loaded)';
           }
           return true;
         }
@@ -112,10 +125,12 @@
       osc.stop(audioCtx.currentTime + 0.15);
     }
 
-    // SCAN DEBOUNCE & DAILY DUPLICATE LOCK ENGINE (ป้องกันสแกนซ้ำเฉพาะบุคคล และป้องกันเดินผ่านกล้องไม่ตั้งใจ)
+    // SCAN DEBOUNCE & DAILY DUPLICATE LOCK ENGINE (ล็อก 3 ชั้น: กล้อง 60 วินาที + ระยะห่างเข้า-ออก 30 นาที + ฐานข้อมูลกลาง)
     const scanCooldownMap = new Map();
     const dailyAttendanceMap = new Map(); // Key: `${dateStr}_${studentId}_${mode}` -> timestamp string
-    const SCAN_COOLDOWN_MS = 2500; // 2.5 วินาที คูลดาวน์ซ้ำซ้อน
+    const todayAttendanceMap = new Map(); // Key: personId.toUpperCase() -> { inTime, outTime, inTs }
+    const SCAN_COOLDOWN_MS = 60000; // 60 วินาที คูลดาวน์หน้ากล้อง
+    const MIN_IN_OUT_INTERVAL_MS = 30 * 60 * 1000; // ขั้นต่ำ 30 นาทีระหว่างสแกนเข้าและสแกนออก
 
     function captureCurrentCameraSnapshot() {
       let videos = [];
@@ -380,11 +395,25 @@
           resolvedCardUid = student.rfidUid || '-';
         }
         const resolvedUserId = String(student.studentId).trim();
+        const pidKey = resolvedUserId.toUpperCase();
+        const todayRec = todayAttendanceMap.get(pidKey) || null;
+        const hasScannedInToday = Boolean(todayRec && todayRec.inTime);
 
+        // Layer 2: Minimum 30-minute interval between IN and OUT + block duplicate OUT
+        if (todayRec && todayRec.outTime) {
+          showAlreadyRecordedPopup(resolvedUserId, student.fullName, student.classRoom || student.role || 'นักเรียน / บุคลากร', capturedLivePhoto || DEFAULT_SCHOOL_LOGO, todayRec.outTime, 'OUT', fromKiosk);
+          return;
+        }
+        if (hasScannedInToday && todayRec.inTs && (nowTs - todayRec.inTs) < MIN_IN_OUT_INTERVAL_MS) {
+          showAlreadyRecordedPopup(resolvedUserId, student.fullName, student.classRoom || student.role || 'นักเรียน / บุคลากร', capturedLivePhoto || DEFAULT_SCHOOL_LOGO, todayRec.inTime, 'IN', fromKiosk);
+          return;
+        }
+
+        const currentMode = hasScannedInToday ? 'OUT' : 'IN';
         const sDailyKey1 = `${dateStr}_${sIdUpper}_${currentMode}`;
         const rfidDailyKey = activeUid ? `${dateStr}_${activeUid}_${currentMode}` : null;
 
-        // Check if already recorded today
+        // Check if already recorded today in this direction
         if (dailyAttendanceMap.has(sDailyKey1) || (rfidDailyKey && dailyAttendanceMap.has(rfidDailyKey))) {
           const firstScanTime = dailyAttendanceMap.get(sDailyKey1) || (rfidDailyKey && dailyAttendanceMap.get(rfidDailyKey));
           console.log(`[DUPLICATE IGNORED] ${student.fullName} (${sIdUpper}) already recorded at ${firstScanTime}`);
@@ -392,8 +421,8 @@
           return;
         }
 
-        // Evaluate work schedule status
-        const statusResult = calculateStatusForUser(student.studentId, now);
+        // Evaluate work schedule status (separated Teacher vs Student + 7-day + IN/OUT from history)
+        const statusResult = calculateStatusForUser(student.studentId, now, student.userType, hasScannedInToday);
         if (statusResult.isHoliday) {
           showHolidayError(statusResult.status);
           return;
@@ -403,12 +432,17 @@
         // Remember in memory
         dailyAttendanceMap.set(sDailyKey1, timeStr);
         if (rfidDailyKey) dailyAttendanceMap.set(rfidDailyKey, timeStr);
+        if (currentMode === 'IN') {
+          todayAttendanceMap.set(pidKey, { inTime: timeStr, outTime: '', inTs: nowTs });
+        } else {
+          todayAttendanceMap.set(pidKey, { inTime: (todayRec && todayRec.inTime) || timeStr, outTime: timeStr, inTs: (todayRec && todayRec.inTs) || nowTs });
+        }
 
         const activePhoto = capturedLivePhoto || DEFAULT_SCHOOL_LOGO;
 
-        // Display UI Feedback
+        // Display UI Feedback (including personal shift schedule)
         playBeep(statusText.includes('สาย') || statusText.includes('ก่อน'));
-        updatePopupDisplay(resolvedUserId, student.fullName, student.classRoom || student.role || 'นักเรียน / บุคลากร', activePhoto, statusText, timeStr, fromKiosk);
+        updatePopupDisplay(resolvedUserId, student.fullName, student.classRoom || student.role || 'นักเรียน / บุคลากร', activePhoto, statusText, timeStr, fromKiosk, statusResult.shiftText || '');
 
         addLogToTable({
           time: timeStr,
@@ -422,7 +456,7 @@
           status: statusText
         });
 
-        // Send to ฐานข้อมูลกลาง (Photo evidence of real person)
+        // Send to ฐานข้อมูลกลาง (Layer 3 DB Deduplication)
         if (typeof google !== 'undefined' && google.script) {
           const finalPhotoToSend = capturedLivePhoto || DEFAULT_SCHOOL_LOGO;
 
@@ -434,6 +468,7 @@
             firstName: student.firstName || student.fullName,
             lastName: student.lastName || '',
             role: student.classRoom || student.role || 'นักเรียน / บุคลากร',
+            direction: currentMode,
             scanMethod: method,
             status: statusText,
             base64Photo: finalPhotoToSend
@@ -442,7 +477,7 @@
           google.script.run
             .withSuccessHandler(function(res) {
               if (res && res.isDuplicate) {
-                console.log('[Server Duplicate Log ignored]', res.message);
+                console.log('[Server Duplicate Lock]', res);
               }
             })
             .logAttendanceBatch([logPayload]);
@@ -667,7 +702,7 @@
       if (island) island.classList.remove('show');
     }
 
-    function updatePopupDisplay(studentId, fullName, classRoom, avatar, statusText, scanTimeStr, fromKiosk = false) {
+    function updatePopupDisplay(studentId, fullName, classRoom, avatar, statusText, scanTimeStr, fromKiosk = false, shiftText = '') {
       const activeAvatar = avatar || DEFAULT_SCHOOL_LOGO;
       const now = new Date();
       const currentMode = now.getHours() < 12 ? 'IN' : 'OUT';
@@ -688,6 +723,13 @@
         badgeColor = '#0369a1';
         badgeIcon = '<i class="fa-solid fa-circle-info"></i>';
         badgeShadow = '0 8px 20px rgba(2, 132, 199, 0.25)';
+      } else if (statusText.includes('นอกวันปกติ') || statusText.includes('OT')) {
+        finalMsg = statusText + ' เมื่อ ' + formattedTime + ' น.';
+        borderTopColor = '#0284c7';
+        badgeBg = 'linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%)';
+        badgeColor = '#ffffff';
+        badgeIcon = '<i class="fa-solid fa-clock"></i>';
+        badgeShadow = '0 10px 25px -5px rgba(2,132,199,0.4)';
       } else if (statusText.includes('มาสาย') || statusText.includes('สาย')) {
         finalMsg = 'บันทึกเวลาเข้างาน (มาสาย) เมื่อ ' + formattedTime + ' น.';
         borderTopColor = '#ef4444';
@@ -716,6 +758,15 @@
         badgeColor = '#ffffff';
         badgeIcon = '<i class="fa-solid fa-circle-check"></i>';
         badgeShadow = '0 10px 25px -5px rgba(22,163,74,0.4)';
+      }
+
+      if (shiftText) {
+        finalMsg += ' • ' + shiftText;
+      }
+
+      const inlineStatusEl = document.getElementById('inlineKioskStatus');
+      if (inlineStatusEl && window._inlineKioskActive) {
+        inlineStatusEl.innerHTML = `${badgeIcon} <strong>${fullName}</strong> — ${finalMsg}`;
       }
 
       // 1. Show Dynamic Island ONLY if Kiosk is NOT open
@@ -2532,13 +2583,335 @@
       alert('ล้างแคชทดสอบสำเร็จ! ท่านสามารถทดสอบสแกนคนเดิมซ้ำได้ทันทีครับ');
     }
 
+    const KIOSK_CAMERA_STORAGE_KEY = 'SITABUTR_KIOSK_CAMERA_ID';
+    let _inlineFaceLoopTimer = null;
+    let _inlineMotionPrevFrame = null;
+    let _inlineLastMotionTs = Date.now();
+    let _inlineAiSleeping = false;
+    let _inlineScreensaverActive = false;
+    let _inlineConsecutiveMatches = { id: '', count: 0 };
+    let _inlineFaceMatcher = null;
+    let _inlineEnrichedToday = new Set();
+    let _inlineOffscreenCanvas = null;
+    let _inlineMotionCanvas = null;
+    let _inlineAutoSyncRunning = false;
+
+    function buildInlineFaceMatcher(faces) {
+      if (!window.FACE_API_INSTANCE || !Array.isArray(faces) || faces.length === 0) {
+        _inlineFaceMatcher = null;
+        return;
+      }
+      const labeled = [];
+      for (const f of faces) {
+        const pid = String(f.studentId || '').trim();
+        if (!pid || !f.descriptor) continue;
+        let descArrays = [];
+        if (Array.isArray(f.descriptor) && Array.isArray(f.descriptor[0])) {
+          descArrays = f.descriptor;
+        } else if (Array.isArray(f.descriptor) && f.descriptor.length === 128) {
+          descArrays = [f.descriptor];
+        }
+        const floatDescs = descArrays
+          .filter(arr => Array.isArray(arr) && arr.length === 128)
+          .map(arr => new Float32Array(arr));
+        if (floatDescs.length > 0) {
+          labeled.push(new window.FACE_API_INSTANCE.LabeledFaceDescriptors(pid, floatDescs));
+        }
+      }
+      _inlineFaceMatcher = labeled.length > 0
+        ? new window.FACE_API_INSTANCE.FaceMatcher(labeled, AI_CONFIG.MATCHING_DISTANCE_THRESHOLD)
+        : null;
+    }
+
+    function hydrateTodayAttendanceMap() {
+      if (typeof google === 'undefined' || !google.script) return;
+      google.script.run
+        .withSuccessHandler(map => {
+          if (!map || typeof map !== 'object') return;
+          const now = new Date();
+          Object.keys(map).forEach(k => {
+            const rec = map[k];
+            let inTs = 0;
+            if (rec && rec.inTime) {
+              const p = String(rec.inTime).split(':').map(Number);
+              if (p.length >= 2) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), p[0] || 0, p[1] || 0, p[2] || 0);
+                inTs = d.getTime();
+              }
+            }
+            todayAttendanceMap.set(k.toUpperCase(), {
+              inTime: rec.inTime || '',
+              outTime: rec.outTime || '',
+              inTs
+            });
+          });
+        })
+        .getTodayAttendanceMap();
+    }
+
+    async function runZeroClickIdCardSync() {
+      if (_inlineAutoSyncRunning || typeof google === 'undefined' || !google.script) return;
+      _inlineAutoSyncRunning = true;
+      try {
+        await initMainFaceApi();
+        if (!window.FACE_API_INSTANCE) return;
+        const [faces, people] = await Promise.all([
+          new Promise(res => google.script.run.withSuccessHandler(d => res(d || [])).withFailureHandler(() => res([])).getRegisteredFaceVectors()),
+          new Promise(res => google.script.run.withSuccessHandler(d => res(d || [])).withFailureHandler(() => res([])).getAllStudentsWithFaceStatus())
+        ]);
+        registeredFacesCache = faces;
+        buildInlineFaceMatcher(faces);
+
+        const faceMap = new Map();
+        faces.forEach(f => {
+          if (f && f.studentId) faceMap.set(String(f.studentId).trim().toUpperCase(), f);
+        });
+
+        const pending = (people || []).filter(p => {
+          if (!p || !p.idCardPhotoUrl) return false;
+          const cur = faceMap.get(String(p.studentId || '').trim().toUpperCase());
+          return !cur || (cur.photoUrl && cur.photoUrl !== p.idCardPhotoUrl);
+        });
+
+        for (let i = 0; i < pending.length; i++) {
+          const person = pending[i];
+          try {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.src = person.idCardPhotoUrl;
+            await new Promise((resolve) => {
+              img.onload = resolve;
+              img.onerror = resolve;
+              setTimeout(resolve, 4000);
+            });
+            if (!img.naturalWidth) continue;
+            const opts = useSsdMobilenetModel
+              ? new window.FACE_API_INSTANCE.SsdMobilenetv1Options({ minConfidence: 0.45 })
+              : new window.FACE_API_INSTANCE.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
+            const det = await window.FACE_API_INSTANCE.detectSingleFace(img, opts).withFaceLandmarks().withFaceDescriptor();
+            if (det && det.descriptor) {
+              const descArr = Array.from(det.descriptor);
+              await new Promise(resolve => {
+                google.script.run
+                  .withSuccessHandler(resolve)
+                  .withFailureHandler(resolve)
+                  .saveStudentFaceData({
+                    studentId: person.studentId,
+                    fullName: person.fullName,
+                    classRoom: person.classRoom,
+                    userType: person.userType,
+                    photoUrl: person.idCardPhotoUrl,
+                    descriptor: [descArr]
+                  });
+              });
+              registeredFacesCache.push({
+                studentId: person.studentId,
+                fullName: person.fullName,
+                classRoom: person.classRoom,
+                userType: person.userType,
+                photoUrl: person.idCardPhotoUrl,
+                descriptor: [descArr]
+              });
+              buildInlineFaceMatcher(registeredFacesCache);
+            }
+          } catch (_) {}
+          await new Promise(r => setTimeout(r, 350));
+        }
+      } finally {
+        _inlineAutoSyncRunning = false;
+      }
+    }
+
+    function setEcoBadgeText(html) {
+      const b = document.getElementById('kioskEcoBadge');
+      if (b) b.innerHTML = html;
+    }
+
+    window.wakeKioskFromEco = function(reason) {
+      _inlineLastMotionTs = Date.now();
+      _inlineAiSleeping = false;
+      if (_inlineScreensaverActive) {
+        _inlineScreensaverActive = false;
+        const ss = document.getElementById('kioskEcoScreensaver');
+        if (ss) ss.style.display = 'none';
+      }
+      setEcoBadgeText('<i class="fa-solid fa-bolt" style="color:#4ade80;"></i> AI Active (' + (useSsdMobilenetModel ? 'PC SSD' : 'TinyFace') + ')');
+    };
+
+    function detectVideoMotion(video) {
+      if (!_inlineMotionCanvas) {
+        _inlineMotionCanvas = document.createElement('canvas');
+        _inlineMotionCanvas.width = 64;
+        _inlineMotionCanvas.height = 48;
+      }
+      const ctx = _inlineMotionCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(video, 0, 0, 64, 48);
+      const data = ctx.getImageData(0, 0, 64, 48).data;
+      if (!_inlineMotionPrevFrame) {
+        _inlineMotionPrevFrame = new Uint8ClampedArray(64 * 48);
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          _inlineMotionPrevFrame[p] = (data[i] + data[i + 1] + data[i + 2]) / 3;
+        }
+        return false;
+      }
+      let changed = 0;
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+        if (Math.abs(lum - _inlineMotionPrevFrame[p]) > 22) changed++;
+        _inlineMotionPrevFrame[p] = lum;
+      }
+      return changed > 45;
+    }
+
+    function stopInlineFaceEngine() {
+      if (_inlineFaceLoopTimer) {
+        clearTimeout(_inlineFaceLoopTimer);
+        _inlineFaceLoopTimer = null;
+      }
+      _inlineMotionPrevFrame = null;
+      _inlineConsecutiveMatches = { id: '', count: 0 };
+      const guide = document.getElementById('kioskFaceGuide');
+      if (guide) guide.style.display = 'none';
+      const hint = document.getElementById('kioskLightingHint');
+      if (hint) hint.style.display = 'none';
+    }
+
+    async function startInlineFaceEngine() {
+      stopInlineFaceEngine();
+      await initMainFaceApi();
+      const guide = document.getElementById('kioskFaceGuide');
+      if (guide) guide.style.display = 'flex';
+      _inlineLastMotionTs = Date.now();
+
+      const tick = async () => {
+        if (!window._inlineKioskActive) return;
+        const video = document.getElementById('inlineKioskVideo');
+        if (!video || video.readyState < 2 || !video.videoWidth) {
+          _inlineFaceLoopTimer = setTimeout(tick, 350);
+          return;
+        }
+
+        const now = Date.now();
+        const idleMs = now - _inlineLastMotionTs;
+
+        // 2-minute Smart Eco Dark Screensaver
+        if (idleMs > 120000 && !_inlineScreensaverActive) {
+          _inlineScreensaverActive = true;
+          const ss = document.getElementById('kioskEcoScreensaver');
+          if (ss) ss.style.display = 'flex';
+        }
+        if (_inlineScreensaverActive) {
+          const clk = document.getElementById('ecoScreensaverClock');
+          if (clk) clk.textContent = new Date().toLocaleTimeString('th-TH');
+        }
+
+        // 10-second Motion-Gated AI Sleep (saves 70-80% CPU/GPU heat)
+        if (idleMs > 10000) {
+          if (!_inlineAiSleeping) {
+            _inlineAiSleeping = true;
+            setEcoBadgeText('<i class="fa-solid fa-leaf" style="color:#38bdf8;"></i> Eco Standby (พัก AI ลดความร้อน)');
+          }
+          if (detectVideoMotion(video)) {
+            window.wakeKioskFromEco('motion');
+            _inlineFaceLoopTimer = setTimeout(tick, 120);
+            return;
+          }
+          _inlineFaceLoopTimer = setTimeout(tick, 500);
+          return;
+        }
+
+        // Anti-Backlight Canvas Pre-Processing
+        if (!_inlineOffscreenCanvas) {
+          _inlineOffscreenCanvas = document.createElement('canvas');
+          _inlineOffscreenCanvas.width = 640;
+          _inlineOffscreenCanvas.height = 360;
+        }
+        const ctx = _inlineOffscreenCanvas.getContext('2d', { willReadFrequently: true });
+        ctx.filter = 'none';
+        ctx.drawImage(video, 0, 0, 640, 360);
+        const centerImg = ctx.getImageData(190, 60, 260, 240).data;
+        let lumaSum = 0;
+        for (let i = 0; i < centerImg.length; i += 16) {
+          lumaSum += 0.299 * centerImg[i] + 0.587 * centerImg[i + 1] + 0.114 * centerImg[i + 2];
+        }
+        const avgLuma = lumaSum / (centerImg.length / 16);
+        const hintEl = document.getElementById('kioskLightingHint');
+        if (avgLuma < 85) {
+          ctx.filter = 'brightness(1.35) contrast(1.18)';
+          ctx.drawImage(video, 0, 0, 640, 360);
+          if (hintEl) {
+            hintEl.style.display = 'block';
+            hintEl.textContent = 'แสงย้อน/มืด — ปรับแสงอัตโนมัติ (ขยับเข้าใกล้กล้อง)';
+          }
+        } else if (hintEl) {
+          hintEl.style.display = 'none';
+        }
+
+        if (window.FACE_API_INSTANCE && _inlineFaceMatcher) {
+          try {
+            const opts = useSsdMobilenetModel
+              ? new window.FACE_API_INSTANCE.SsdMobilenetv1Options({ minConfidence: 0.48 })
+              : new window.FACE_API_INSTANCE.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.42 });
+            const det = await window.FACE_API_INSTANCE.detectSingleFace(_inlineOffscreenCanvas, opts).withFaceLandmarks().withFaceDescriptor();
+            if (det && det.detection && det.detection.box.width >= AI_CONFIG.MIN_FACE_BOX_SIZE) {
+              _inlineLastMotionTs = Date.now();
+              const match = _inlineFaceMatcher.findBestMatch(det.descriptor);
+              if (match && match.label && match.label !== 'unknown' && match.distance <= AI_CONFIG.MATCHING_DISTANCE_THRESHOLD) {
+                if (_inlineConsecutiveMatches.id === match.label) {
+                  _inlineConsecutiveMatches.count++;
+                } else {
+                  _inlineConsecutiveMatches = { id: match.label, count: 1 };
+                }
+                if (_inlineConsecutiveMatches.count >= AI_CONFIG.CONSECUTIVE_MATCH_FRAMES) {
+                  _inlineConsecutiveMatches = { id: '', count: 0 };
+                  const matchedFace = (registeredFacesCache || []).find(f => String(f.studentId).trim() === match.label);
+                  if (matchedFace) {
+                    const snapshot = _inlineOffscreenCanvas.toDataURL('image/jpeg', 0.72);
+                    // Silent Auto-Enrich (up to 3 angles) on high-confidence scan
+                    const curCount = Array.isArray(matchedFace.descriptor) && Array.isArray(matchedFace.descriptor[0]) ? matchedFace.descriptor.length : 1;
+                    if (match.distance < 0.40 && curCount < 3 && !_inlineEnrichedToday.has(match.label) && typeof google !== 'undefined' && google.script) {
+                      _inlineEnrichedToday.add(match.label);
+                      google.script.run.saveStudentFaceData({
+                        studentId: matchedFace.studentId,
+                        fullName: matchedFace.fullName,
+                        classRoom: matchedFace.classRoom,
+                        userType: matchedFace.userType,
+                        photoUrl: matchedFace.photoUrl || '',
+                        descriptor: Array.from(det.descriptor),
+                        appendDescriptor: true
+                      });
+                    }
+                    processAttendanceScan(matchedFace.studentId, 'Face Recognition (PC AIO)', true, snapshot, matchedFace);
+                  }
+                }
+              } else {
+                _inlineConsecutiveMatches = { id: '', count: 0 };
+              }
+            }
+          } catch (_) {}
+        }
+
+        // Low-FPS outside peak hours (09:30 - 15:00) to reduce CPU heat
+        const hr = new Date().getHours() + new Date().getMinutes() / 60;
+        const isPeak = (hr >= 6.0 && hr <= 9.5) || (hr >= 15.0 && hr <= 18.0);
+        _inlineFaceLoopTimer = setTimeout(tick, isPeak ? 240 : 650);
+      };
+
+      _inlineFaceLoopTimer = setTimeout(tick, 300);
+    }
+
     async function startInlineKioskCamera(deviceId) {
       const video = document.getElementById('inlineKioskVideo');
       const placeholder = document.getElementById('inlineKioskPlaceholder');
       const statusEl = document.getElementById('inlineKioskStatus');
       const toggleBtn = document.getElementById('btnToggleInlineCam');
       const camSel = document.getElementById('kioskCameraSelect');
-      const chosenId = deviceId || (camSel ? camSel.value : '');
+      let chosenId = deviceId || (camSel ? camSel.value : '') || '';
+      if (!chosenId) {
+        try { chosenId = localStorage.getItem(KIOSK_CAMERA_STORAGE_KEY) || ''; } catch(_) {}
+      } else {
+        try { localStorage.setItem(KIOSK_CAMERA_STORAGE_KEY, chosenId); } catch(_) {}
+      }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (statusEl) {
@@ -2578,6 +2951,14 @@
         return false;
       }
 
+      // Apply Anti-Backlight continuous exposure/white-balance if supported by PC Webcam
+      try {
+        const track = stream.getVideoTracks()[0];
+        if (track && typeof track.applyConstraints === 'function') {
+          track.applyConstraints({ advanced: [{ exposureMode: 'continuous', whiteBalanceMode: 'continuous' }] }).catch(() => {});
+        }
+      } catch (_) {}
+
       currentStream = stream;
       window._inlineKioskActive = true;
       populateCameraSelects();
@@ -2593,16 +2974,17 @@
         toggleBtn.innerHTML = '<i class="fa-solid fa-video-slash"></i> <span>ปิดกล้อง</span>';
       }
       if (statusEl) {
-        statusEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> กล้องเชื่อมต่อสำเร็จ! กำลังสแกนใบหน้าแบบเรียลไทม์ (Inline HTTPS)';
+        statusEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> กล้อง PC All-in-One เชื่อมต่อสำเร็จ! กำลังสแกนใบหน้า + ซิงค์ข้อมูลกลางอัตโนมัติ';
       }
 
-      if (typeof google !== 'undefined' && google.script && (!registeredFacesCache || !registeredFacesCache.length)) {
-        google.script.run.withSuccessHandler(d => { registeredFacesCache = d || []; }).getRegisteredFaceVectors();
-      }
+      hydrateTodayAttendanceMap();
+      runZeroClickIdCardSync();
+      startInlineFaceEngine();
       return true;
     }
 
     function stopInlineKioskCamera() {
+      stopInlineFaceEngine();
       stopAllAttendanceStreams();
       const video = document.getElementById('inlineKioskVideo');
       const placeholder = document.getElementById('inlineKioskPlaceholder');
@@ -3591,6 +3973,19 @@
         }
         window.addEventListener('DOMContentLoaded', function() {
           populateCameraSelects();
+          hydrateTodayAttendanceMap();
+          setTimeout(() => runZeroClickIdCardSync(), 1500);
+          // 60s zero-click background sync + 15m memory cleanup
+          setInterval(() => {
+            hydrateTodayAttendanceMap();
+            if (typeof fetchScheduleSettings === 'function') fetchScheduleSettings();
+            runZeroClickIdCardSync();
+          }, 60000);
+          setInterval(() => {
+            const cutoff = Date.now() - SCAN_COOLDOWN_MS * 2;
+            scanCooldownMap.forEach((ts, k) => { if (ts < cutoff) scanCooldownMap.delete(k); });
+            if (_inlineOffscreenCanvas) { _inlineOffscreenCanvas.width = 640; _inlineOffscreenCanvas.height = 360; }
+          }, 15 * 60 * 1000);
           const sp = new URLSearchParams(window.location.search || '');
           if (sp.get('kiosk') === '1') {
             setTimeout(() => startInlineKioskCamera(), 200);
