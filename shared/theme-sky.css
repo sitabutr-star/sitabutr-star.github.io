@@ -34,12 +34,12 @@ body {
   overflow-x: hidden;
 }
 
-body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not(.material-icons):not(.material-icons-round):not(.material-symbols-rounded):not(.material-symbols-outlined):not([class^="bi-"]):not([class*=" bi-"]):not(code):not(pre) {
+body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not(.material-icons):not(.material-icons-round):not(.material-symbols-rounded):not(.material-symbols-outlined):not([class^="bi-"]):not([class*=" bi-"]):not(code):not(pre):not(.official-doc):not(.official-doc *):not(.print-container):not(.print-container *):not(.print-area):not(.print-area *):not(.a4-page):not(.a4-page *):not(.a4-sheet):not(.a4-sheet *):not(.pp1-page):not(.pp1-page *):not(.pp1-preview-sheet):not(.pp1-preview-sheet *):not(#pp5-academic-print-area):not(#pp5-academic-print-area *):not(#pp1-tab-preview-front):not(#pp1-tab-preview-front *):not(#pp1-tab-preview-back):not(#pp1-tab-preview-back *):not(#pp6-print-area):not(#pp6-print-area *):not(.pp5-print-sheet):not(.pp5-print-sheet *):not(.report-a4-sheet):not(.report-a4-sheet *) {
   font-family: inherit;
 }
 
 button, input, select, textarea, table, th, td {
-  font-family: var(--sita-font-ui);
+  font-family: var(--sita-font-ui) !important;
 }
 
 @media print {

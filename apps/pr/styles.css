@@ -26,11 +26,11 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Sarabun", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
     }
 
     h1, h2, h3, h4, .sita-school-title, .sita-tab-btn, .sita-btn {
-      font-family: "Kanit", "Sarabun", sans-serif;
+      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
     }
 
     html, body {

@@ -6,7 +6,7 @@
   <title>ระบบเข้างาน - โรงเรียนสีตบุตรบำรุง</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <link rel="stylesheet" href="./styles.css">
@@ -551,14 +551,14 @@
                 <label style="font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin: 0;">
                   <i class="fa-solid fa-magnifying-glass"></i> ค้นหารายชื่อ (รหัส / ชื่อ / ตำแหน่ง):
                 </label>
-                <select id="faceRoleFilter" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.85rem; background-color: #ffffff; cursor: pointer; color: #334155; font-weight: 500; outline: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px top 50%; background-size: 10px auto; padding-right: 32px;" onchange="filterFaceStudentList()">
+                <select id="faceRoleFilter" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif); font-size: 0.85rem; background-color: #ffffff; cursor: pointer; color: #334155; font-weight: 500; outline: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px top 50%; background-size: 10px auto; padding-right: 32px;" onchange="filterFaceStudentList()">
                   <option value="ALL">รวมนักเรียนและบุคลากร</option>
                   <option value="STUDENT">เฉพาะนักเรียน</option>
                   <option value="PERSONNEL">เฉพาะบุคลากร</option>
                 </select>
               </div>
               <div style="display: flex; gap: 8px;">
-                <input type="text" id="faceStudentSearchInput" placeholder="พิมพ์ชื่อ, รหัส หรือตำแหน่ง..." style="flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem;" onkeyup="filterFaceStudentList()">
+                <input type="text" id="faceStudentSearchInput" placeholder="พิมพ์ชื่อ, รหัส หรือตำแหน่ง..." style="flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif); font-size: 0.9rem;" onkeyup="filterFaceStudentList()">
                 <button type="button" class="btn-action" onclick="loadStudentsForFaceReg()" style="width: auto; padding: 9px 14px; background: #2563eb; color: white; border-radius: 10px; font-size: 0.85rem;">
                   <i class="fa-solid fa-rotate"></i> โหลดข้อมูล
                 </button>
@@ -645,17 +645,17 @@
         <i class="fa-solid fa-file-pdf" style="color: #ef4444; font-size: 1.3rem;"></i> PDF Viewer - ตัวอย่างเอกสารรายงานสรุปการลงเวลา
       </div>
       <div style="display: flex; gap: 12px;">
-        <button type="button" onclick="printPdfDocument()" style="background: #2563eb; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; display: flex; align-items: center; gap: 6px;">
+        <button type="button" onclick="printPdfDocument()" style="background: #2563eb; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif); display: flex; align-items: center; gap: 6px;">
           <i class="fa-solid fa-print"></i> พิมพ์เอกสาร / บันทึก PDF
         </button>
-        <button type="button" onclick="closePdfViewerModal()" style="background: #64748b; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
+        <button type="button" onclick="closePdfViewerModal()" style="background: #64748b; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);">
           <i class="fa-solid fa-xmark"></i> ปิด
         </button>
       </div>
     </div>
 
     <!-- A4 PAPER PRINT CONTAINER -->
-    <div id="pdfA4Paper" class="pdf-a4-paper" style="width: 210mm; min-height: 297mm; background: #ffffff; color: #000000; margin: 0 auto; padding: 14mm 12mm 12mm 12mm; box-shadow: 0 0 25px rgba(0,0,0,0.5); font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; box-sizing: border-box; position: relative;">
+    <div id="pdfA4Paper" class="pdf-a4-paper" style="width: 210mm; min-height: 297mm; background: #ffffff; color: #000000; margin: 0 auto; padding: 14mm 12mm 12mm 12mm; box-shadow: 0 0 25px rgba(0,0,0,0.5); font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif); box-sizing: border-box; position: relative;">
       
       <!-- REPORT HEADER WITH EMBLEM LOGO -->
       <div style="text-align: center; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 10px;">
@@ -778,7 +778,7 @@
   <script src="./app.js"></script>
 
   <!-- CENTERED GREEN MODAL NOTIFICATION -->
-  <div id="faceSaveSuccessModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999999; align-items: center; justify-content: center; padding: 20px; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;">
+  <div id="faceSaveSuccessModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999999; align-items: center; justify-content: center; padding: 20px; font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);">
     <div style="background: white; border-radius: 24px; padding: 32px 28px; max-width: 440px; width: 90%; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); border-top: 6px solid #22c55e;">
       <div style="width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; background: #dcfce7; color: #16a34a;">
         <i class="fa-solid fa-circle-check"></i>
