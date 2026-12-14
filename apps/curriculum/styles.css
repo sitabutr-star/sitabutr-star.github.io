@@ -764,17 +764,35 @@
       display: block;
     }
 
+    body.embedded-in-portal .sidebar {
+      display: none !important;
+    }
+    body.embedded-in-portal .main-content {
+      margin-left: 0 !important;
+      width: 100% !important;
+    }
     @media (max-width: 900px) {
+      .sidebar {
+        display: none !important;
+      }
       .main-content {
         margin-left: 0 !important;
         padding: 16px !important;
         width: 100% !important;
       }
     }
+    html[data-theme="dark"] body {
+      background: #0b1120 !important;
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .brand-title,
     html[data-theme="dark"] .stat-value,
     html[data-theme="dark"] .stat-label,
     html[data-theme="dark"] .chart-label,
     html[data-theme="dark"] .bar-label,
+    html[data-theme="dark"] .bar-chart-row,
+    html[data-theme="dark"] .bar-chart-name,
+    html[data-theme="dark"] .bar-chart-count,
     html[data-theme="dark"] .card-header h3 {
       color: #f8fafc !important;
     }
