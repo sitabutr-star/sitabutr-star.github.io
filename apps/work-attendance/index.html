@@ -111,6 +111,9 @@
               <button type="button" id="btnToggleInlineCam" onclick="toggleInlineKioskCamera()" style="background: #10b981; color: #0f172a; border: none; border-radius: 10px; padding: 9px 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                 <i class="fa-solid fa-video"></i> <span>เปิดกล้องสแกนใบหน้า</span>
               </button>
+              <button type="button" id="btnKioskMirror" onclick="toggleInlineKioskMirror()" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-left-right"></i> <span>กระจกเงา: เปิด</span>
+              </button>
               <button type="button" id="btnKioskFullscreen" onclick="toggleInlineKioskFullscreen()" style="background: #334155; color: #ffffff; border: 1px solid #475569; border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                 <i class="fa-solid fa-expand"></i> <span>ขยายเต็มจอ</span>
               </button>
@@ -121,13 +124,9 @@
               </button>
             </div>
           </div>
-          <div id="inlineKioskVideoWrap" style="position: relative; width: 100%; min-height: 320px; max-height: 460px; background: #020617; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
-            <video id="inlineKioskVideo" autoplay playsinline muted style="width: 100%; max-height: 460px; object-fit: cover; display: none; transform: scaleX(-1);"></video>
+          <div id="inlineKioskVideoWrap">
+            <video id="inlineKioskVideo" autoplay playsinline muted style="display: none; transform: scaleX(-1);"></video>
             <canvas id="inlineKioskCanvas" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>
-            <!-- Face Guide Oval & Daylight / Anti-Backlight Indicator -->
-            <div id="kioskFaceGuide" style="display: none; position: absolute; inset: 0; pointer-events: none; align-items: center; justify-content: center;">
-              <div style="width: 210px; height: 270px; border: 2.5px dashed rgba(56, 189, 248, 0.78); border-radius: 50%; box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.28);"></div>
-            </div>
             <div id="kioskLightingHint" style="display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.88); color: #facc15; border: 1px solid #facc15; border-radius: 999px; padding: 5px 14px; font-size: 0.88rem; font-weight: 700; z-index: 4; pointer-events: none;"></div>
             <div id="kioskEcoBadge" style="position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.82); color: #e2e8f0; border: 1px solid #334155; border-radius: 999px; padding: 4px 12px; font-size: 0.78rem; font-weight: 600; z-index: 4;">
               <i class="fa-solid fa-leaf" style="color: #4ade80;"></i> Smart Eco AIO
@@ -155,14 +154,17 @@
 
       <!-- AUDIT LOG TABLE -->
       <div class="section-card">
-        <div class="section-title" style="justify-content: space-between;">
+        <div class="section-title" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-list-check" style="color: #1e40af;"></i>
             <span>ประวัติการสแกนลงเวลาล่าสุด (Real-Time Audit Logs)</span>
           </div>
-          <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">
-            <span class="live-pulse-dot" style="margin-right:6px;"></span>เชื่อมต่อฐานข้อมูลกลางอัตโนมัติ
-          </span>
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <input type="text" id="kioskQuickLogSearch" oninput="filterTodayKioskLogs(this.value)" placeholder="ค้นหาชื่อ / รหัส ในรายการวันนี้..." style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 10px; min-width: 220px;">
+            <button type="button" id="btnOpenAuditReportFromKiosk" onclick="openAuditReportView()" style="background: #1d4ed8; color: #ffffff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-file-lines"></i> <span>รายงาน &amp; ค้นหาย้อนหลัง 1 ปี (PDF / Excel)</span>
+            </button>
+          </div>
         </div>
 
         <div class="table-container">
@@ -412,9 +414,14 @@
             <i class="fa-solid fa-chart-column" style="color: #1d4ed8;"></i>
             <span>ประวัติการสแกนหน้า &amp; ออกรายงาน (แยกครูและนักเรียน • ย้อนหลัง 1 ปีการศึกษา)</span>
           </div>
-          <span id="academicCalendarPill" class="wa-cal-pill">
-            <i class="fa-solid fa-calendar-check"></i> กำลังเทียบปีการศึกษา/ภาคเรียนจากฐานข้อมูลกลาง...
-          </span>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="academicCalendarPill" class="wa-cal-pill">
+              <i class="fa-solid fa-calendar-check"></i> กำลังเทียบปีการศึกษา/ภาคเรียนจากฐานข้อมูลกลาง...
+            </span>
+            <button type="button" onclick="switchTab('scope-kiosk')" style="background: #0f172a; color: #ffffff; border: none; border-radius: 10px; padding: 7px 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-camera"></i> <span>กลับหน้าสแกนใบหน้า</span>
+            </button>
+          </div>
         </div>
 
         <!-- GROUP SWITCHER TABS: STAFF VS STUDENT -->

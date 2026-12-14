@@ -2770,8 +2770,8 @@
       }
       _inlineMotionPrevFrame = null;
       _inlineConsecutiveMatches = { id: '', count: 0 };
-      const guide = document.getElementById('kioskFaceGuide');
-      if (guide) guide.style.display = 'none';
+      const ov = document.getElementById('inlineKioskCanvas');
+      if (ov) { const octx = ov.getContext('2d'); if (octx) octx.clearRect(0, 0, ov.width, ov.height); }
       const hint = document.getElementById('kioskLightingHint');
       if (hint) hint.style.display = 'none';
     }
@@ -2779,8 +2779,6 @@
     async function startInlineFaceEngine() {
       stopInlineFaceEngine();
       await initMainFaceApi();
-      const guide = document.getElementById('kioskFaceGuide');
-      if (guide) guide.style.display = 'flex';
       _inlineLastMotionTs = Date.now();
 
       const tick = async () => {
@@ -2853,6 +2851,28 @@
               ? new window.FACE_API_INSTANCE.SsdMobilenetv1Options({ minConfidence: 0.48 })
               : new window.FACE_API_INSTANCE.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.42 });
             const det = await window.FACE_API_INSTANCE.detectSingleFace(_inlineOffscreenCanvas, opts).withFaceLandmarks().withFaceDescriptor();
+            const ovCanvas = document.getElementById('inlineKioskCanvas');
+            if (ovCanvas && video.clientWidth && video.clientHeight) {
+              if (ovCanvas.width !== video.clientWidth || ovCanvas.height !== video.clientHeight) {
+                ovCanvas.width = video.clientWidth;
+                ovCanvas.height = video.clientHeight;
+              }
+              const octx = ovCanvas.getContext('2d');
+              octx.clearRect(0, 0, ovCanvas.width, ovCanvas.height);
+              if (det && det.detection && det.detection.box.width >= AI_CONFIG.MIN_FACE_BOX_SIZE) {
+                const sx = ovCanvas.width / 640;
+                const sy = ovCanvas.height / 360;
+                const b = det.detection.box;
+                const mirrored = window._inlineKioskMirrored !== false;
+                const bx = mirrored ? (ovCanvas.width - (b.x + b.width) * sx) : (b.x * sx);
+                const by = b.y * sy;
+                const bw = b.width * sx;
+                const bh = b.height * sy;
+                octx.strokeStyle = '#38bdf8';
+                octx.lineWidth = 3;
+                octx.strokeRect(bx, by, bw, bh);
+              }
+            }
             if (det && det.detection && det.detection.box.width >= AI_CONFIG.MIN_FACE_BOX_SIZE) {
               _inlineLastMotionTs = Date.now();
               const match = _inlineFaceMatcher.findBestMatch(det.descriptor);
@@ -3010,14 +3030,87 @@
       }
     }
 
-    function toggleInlineKioskFullscreen() {
+    window._inlineKioskMirrored = true;
+    function toggleInlineKioskMirror() {
+      window._inlineKioskMirrored = !window._inlineKioskMirrored;
+      const video = document.getElementById('inlineKioskVideo');
+      if (video) {
+        video.style.transform = window._inlineKioskMirrored ? 'scaleX(-1)' : 'none';
+      }
+      const btn = document.getElementById('btnKioskMirror');
+      if (btn) {
+        btn.innerHTML = window._inlineKioskMirrored
+          ? '<i class="fa-solid fa-left-right"></i> <span>กระจกเงา: เปิด</span>'
+          : '<i class="fa-solid fa-left-right"></i> <span>กระจกเงา: ปิด</span>';
+        btn.style.borderColor = window._inlineKioskMirrored ? '#38bdf8' : '#64748b';
+        btn.style.color = window._inlineKioskMirrored ? '#38bdf8' : '#cbd5e1';
+      }
+    }
+
+    function syncFullscreenButtonState() {
+      const stage = document.getElementById('inlineKioskStage');
+      const btn = document.getElementById('btnKioskFullscreen');
+      if (!btn || !stage) return;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || stage.classList.contains('kiosk-pseudo-fullscreen'));
+      btn.innerHTML = isFs
+        ? '<i class="fa-solid fa-compress"></i> <span>ย่อหน้าจอ</span>'
+        : '<i class="fa-solid fa-expand"></i> <span>ขยายเต็มจอ</span>';
+    }
+    document.addEventListener('fullscreenchange', syncFullscreenButtonState);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenButtonState);
+
+    async function toggleInlineKioskFullscreen() {
       const stage = document.getElementById('inlineKioskStage');
       if (!stage) return;
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      } else if (stage.requestFullscreen) {
-        stage.requestFullscreen().catch(() => {});
+      const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (nativeFs) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch (_) {}
+        stage.classList.remove('kiosk-pseudo-fullscreen');
+        syncFullscreenButtonState();
+        return;
       }
+      if (stage.classList.contains('kiosk-pseudo-fullscreen')) {
+        stage.classList.remove('kiosk-pseudo-fullscreen');
+        syncFullscreenButtonState();
+        return;
+      }
+      let enteredNative = false;
+      try {
+        if (stage.requestFullscreen) {
+          await stage.requestFullscreen();
+          enteredNative = true;
+        } else if (stage.webkitRequestFullscreen) {
+          stage.webkitRequestFullscreen();
+          enteredNative = true;
+        }
+      } catch (_) {
+        enteredNative = false;
+      }
+      if (!enteredNative) {
+        stage.classList.add('kiosk-pseudo-fullscreen');
+      }
+      syncFullscreenButtonState();
+    }
+
+    function filterTodayKioskLogs(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const rows = document.querySelectorAll('#logsTableBody tr');
+      rows.forEach((tr) => {
+        if (tr.querySelector('td[colspan]')) return;
+        const txt = (tr.textContent || '').toLowerCase();
+        tr.style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';
+      });
+    }
+
+    function openAuditReportView() {
+      if (typeof switchTab === 'function') {
+        switchTab('scope-audit-logs');
+      }
+      const el = document.getElementById('scope-audit-logs');
+      if (el) el.style.display = 'block';
     }
 
     function openRealHttpsKioskWindow() {

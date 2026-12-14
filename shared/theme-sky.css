@@ -553,7 +553,6 @@ body.embedded-in-portal button[onclick*="switchTab('dashboard')"] {
 /* work-attendance */
 body.portal-role-teacher aside.app-sidebar,
 body.portal-role-teacher #scope-schedule-settings,
-body.portal-role-teacher #scope-audit-logs,
 body.portal-role-teacher #scope-face-registration,
 body.portal-role-teacher #scope-backup-panel,
 /* duty-log */
