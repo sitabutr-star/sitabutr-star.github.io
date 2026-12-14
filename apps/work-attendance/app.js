@@ -2065,7 +2065,13 @@
           }
           alert('เกิดข้อผิดพลาด: ' + err.message);
         })
-        .saveStudentFaceData(currentRegStudent.studentId, vectorJson);
+        .saveStudentFaceData({
+          studentId: currentRegStudent.studentId,
+          fullName: currentRegStudent.fullName || '',
+          classRoom: currentRegStudent.classRoom || '',
+          userType: currentRegStudent.userType || 'STUDENT',
+          descriptor: JSON.parse(vectorJson)
+        });
         } catch(e) {
           console.error(e);
           alert('เกิดข้อผิดพลาดในการสกัดใบหน้า');
@@ -2679,7 +2685,7 @@
         const pending = (people || []).filter(p => {
           if (!p || !p.idCardPhotoUrl) return false;
           const cur = faceMap.get(String(p.studentId || '').trim().toUpperCase());
-          return !cur || (cur.photoUrl && cur.photoUrl !== p.idCardPhotoUrl);
+          return !cur || cur.photoUrl !== p.idCardPhotoUrl;
         });
 
         for (let i = 0; i < pending.length; i++) {
@@ -2713,17 +2719,22 @@
                     descriptor: [descArr]
                   });
               });
-              registeredFacesCache.push({
+              const idx = registeredFacesCache.findIndex(f => String(f.studentId || '').trim().toUpperCase() === String(person.studentId || '').trim().toUpperCase());
+              const entry = {
                 studentId: person.studentId,
                 fullName: person.fullName,
                 classRoom: person.classRoom,
                 userType: person.userType,
                 photoUrl: person.idCardPhotoUrl,
                 descriptor: [descArr]
-              });
+              };
+              if (idx >= 0) registeredFacesCache[idx] = entry;
+              else registeredFacesCache.push(entry);
               buildInlineFaceMatcher(registeredFacesCache);
             }
-          } catch (_) {}
+          } catch (syncErr) {
+            console.warn('Face extract skipped for', person && person.studentId, syncErr && syncErr.message);
+          }
           await new Promise(r => setTimeout(r, 350));
         }
       } finally {

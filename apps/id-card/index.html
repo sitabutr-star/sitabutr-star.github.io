@@ -155,7 +155,7 @@
           <div style="display: flex; gap: 6px; align-items: center;">
             <button type="button" class="btn-secondary" style="flex: 1; justify-content: center; font-size: 12.5px; padding: 6px 10px; border-style: dashed; border-color: var(--color-primary); color: var(--color-primary);" onclick="document.getElementById('genFrontBgFileInput').click()">
               <svg class="svg-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              <span>ใส่เทมเพลตด้านหน้า (Google Drive)</span>
+              <span>อัปโหลดเทมเพลตด้านหน้า</span>
             </button>
             <span id="genFrontBgBadge" style="font-size: 11px; padding: 4px 8px; border-radius: 4px; background: #e2e8f0; color: #475569; white-space: nowrap;">ค่าเริ่มต้น</span>
           </div>
@@ -167,14 +167,14 @@
           <div style="display: flex; gap: 6px; align-items: center;">
             <button type="button" class="btn-secondary" style="flex: 1; justify-content: center; font-size: 12.5px; padding: 6px 10px; border-style: dashed; border-color: var(--color-primary); color: var(--color-primary);" onclick="document.getElementById('genBackBgFileInput').click()">
               <svg class="svg-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              <span>ใส่เทมเพลตด้านหลัง (Google Drive)</span>
+              <span>อัปโหลดเทมเพลตด้านหลัง</span>
             </button>
             <span id="genBackBgBadge" style="font-size: 11px; padding: 4px 8px; border-radius: 4px; background: #e2e8f0; color: #475569; white-space: nowrap;">ค่าเริ่มต้น</span>
           </div>
         </div>
 
         <div style="margin: 8px 0 0 0; font-size: 11.5px; color: #64748b; text-align: center; display: flex; flex-direction: column; gap: 2px;">
-          <span> บันทึกใน Google Drive &nbsp;|&nbsp; แนะนำ 638x1012 px (&lt; 1MB)</span>
+          <span> บันทึกใน Supabase Storage &nbsp;|&nbsp; แนะนำ 638x1012 px (&lt; 1MB)</span>
           <button type="button" style="background: none; border: none; color: var(--color-primary); font-size: 11.5px; cursor: pointer; text-decoration: underline; padding: 2px;" onclick="App.openTemplateGuideModal()">
              ดูหมายเหตุและรูปแบบการตั้งชื่อไฟล์เทมเพลตใน Drive
           </button>
@@ -211,7 +211,7 @@
         <input type="file" id="directPhotoUploadInput" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="App.handleDirectPhotoUpload(event)">
         <button class="btn-secondary" style="justify-content: center; width: 100%; border-style: dashed; border-color: var(--color-primary); color: var(--color-primary);" onclick="document.getElementById('directPhotoUploadInput').click()">
           <svg class="svg-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span>เปลี่ยนรูปเฉพาะบุคคลนี้ (Google Drive)</span>
+          <span>เปลี่ยนรูปเฉพาะบุคคลนี้</span>
         </button>
         <p style="margin: 0; font-size: 11px; color: #6b7280; text-align: center;">
            รองรับ JPG, PNG, WEBP &nbsp;|&nbsp; <strong style="color: #dc2626;">ขนาดไฟล์ไม่เกิน 1 MB</strong>
@@ -451,7 +451,7 @@
           • รูปครู/บุคลากร: เช่น <code style="background:#fef3c7; padding:2px 6px; border-radius:4px; font-weight:700;">T001.jpg</code>, <code style="background:#fef3c7; padding:2px 6px; border-radius:4px; font-weight:700;">T002.png</code>
         </div>
         <div>2. สามารถกดเลือกไฟล์ภาพพร้อมกันได้ครั้งละหลายสิบหรือหลายร้อยรูป</div>
-        <div>3. ระบบจะอัปโหลดบันทึกไฟล์ลง Google Drive และจับคู่รูปภาพเข้ากับรายชื่อในตารางให้อัตโนมัติ</div>
+        <div>3. ระบบจะอัปโหลดบันทึกไฟล์ลงฐานข้อมูลกลางและจับคู่รูปภาพเข้ากับรายชื่อในตารางให้อัตโนมัติ</div>
       </div>
 
       <!-- File Chooser Area -->
@@ -616,4 +616,5 @@
   <script src="./api.js"></script>
   <script src="./app.js"></script>
 </body>
+<div id="globalToast" style="position:fixed;top:16px;right:16px;z-index:9999;display:none;padding:10px 16px;border-radius:10px;background:#0f172a;color:#ffffff;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.18);"></div>
 </html>

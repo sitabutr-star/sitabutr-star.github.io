@@ -611,7 +611,7 @@
                 tr.innerHTML = `
                     <td class="text-center" style="font-weight: 600; color: var(--primary-navy);">${student.number}</td>
                     <td>
-                        <div style="font-weight: 500;">${student.name}</div>
+                        <div style="font-weight: 500;">${student.name} ${rec && rec.isPreFilled ? `<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:11px;font-weight:700;"><i class="fa-solid fa-camera"></i> ${rec.remark || 'สแกนหน้าแล้ว'}</span>` : ''}</div>
                         <div style="font-size: 11px; color: var(--text-muted);">รหัสประจำตัว: ${student.id}</div>
                     </td>
                     <td class="text-center">

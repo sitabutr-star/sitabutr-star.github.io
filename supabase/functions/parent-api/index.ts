@@ -249,7 +249,7 @@ Deno.serve(async (req) => {
         const sid = String(args[0] || "").trim();
         const [{ data: stu }, { data: txs }] = await Promise.all([
           sb.from("students").select("student_id, balance, card_number").eq("student_id", sid).maybeSingle(),
-          sb.from("wallet_transactions").select("*").eq("person_id", sid).order("created_at", { ascending: false }).limit(30),
+          sb.from("wallet_transactions").select("*").eq("account_id", sid).order("created_at", { ascending: false }).limit(30),
         ]);
         return respond({
           success: true,
@@ -318,12 +318,33 @@ Deno.serve(async (req) => {
       }
 
       case "apiGetAnnouncements": {
+        const sid = String(args[0] || "").trim();
+        let room = String(args[1] || "").trim();
+        if (!room && sid) {
+          const { data: stu } = await sb.from("students").select("room").eq("student_id", sid).maybeSingle();
+          room = String(stu?.room || "");
+        }
+        const grade = room ? room.split("/")[0].trim() : "";
+        const todayIso = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
         const { data: prs } = await sb
           .from("pr_announcements")
           .select("*")
           .order("created_at", { ascending: false })
-          .limit(30);
-        return respond({ success: true, announcements: prs || [] });
+          .limit(50);
+        const visible = (prs || []).filter((pr) => {
+          const st = String(pr.status || "").trim();
+          if (st === "หมดเวลา" || st === "รอเผยแพร่") return false;
+          if (pr.end_date && String(pr.end_date).slice(0, 10) < todayIso) return false;
+          if (pr.start_date && String(pr.start_date).slice(0, 10) > todayIso) return false;
+          const tt = String(pr.target_type || "ALL").toUpperCase();
+          const tv = String(pr.target_value || "").trim();
+          if (tt === "ALL" || !tv) return true;
+          if (tt === "ROOM") return Boolean(room && tv.includes(room));
+          if (tt === "GRADE") return Boolean(grade && tv.includes(grade));
+          if (tt === "STUDENT") return Boolean(sid && tv.includes(sid));
+          return true;
+        });
+        return respond({ success: true, announcements: visible });
       }
 
       case "apiGetInvoices": {

@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
 
     switch (subAction) {
       case "getNavyTime":
-        return respond(getNavyTimeSyncInfo());
+        return respond({ success: true, data: getNavyTimeSyncInfo() });
 
       case "getStaffList": {
         const search = String(params.search || "").toLowerCase().trim();
@@ -178,7 +178,9 @@ Deno.serve(async (req) => {
             checkInTime: r.duty_time,
             checkOutTime: String(raw.checkOutTime || ""),
             status: r.status,
-            photoUrl: String(raw.photoUrl || r.photo_url || ""),
+            isSubstitute: String(r.status || "").includes("แทน") || Boolean(raw.isSubstitute),
+            substituteFor: String(raw.substituteFor || ""),
+            photoUrl: String(raw.photoUrl || r.photo_url || raw.photoData || ""),
             notes: r.note,
           };
         });
@@ -219,24 +221,68 @@ Deno.serve(async (req) => {
         const logId = String(b.logId || `DUTY-${Date.now()}`);
         const dutyDate = (adminBypass && b.dutyDate) ? String(b.dutyDate) : now.dateStr;
         const dutyTime = (adminBypass && b.checkInTime) ? String(b.checkInTime) : now.timeStr;
+        const dutyShift = String(b.dutyShift || "เวรประจำวัน");
+        const resolvedStaffId = match?.staffId || staffId;
+
+        if (!adminBypass && resolvedStaffId) {
+          const { data: sameDayRows } = await sb
+            .from("duty_logs")
+            .select("id, staff_id")
+            .eq("duty_date", dutyDate)
+            .eq("duty_type", dutyShift);
+          const list = sameDayRows || [];
+          if (list.some((r) => String(r.staff_id || "").toLowerCase() === resolvedStaffId.toLowerCase())) {
+            return respond({ success: false, isDuplicate: true, error: "ท่านได้ลงเวลาปฏิบัติหน้าที่ในจุดเวรนี้วันนี้แล้ว" });
+          }
+          if (list.length >= 3) {
+            return respond({ success: false, error: "จุดปฏิบัติหน้าที่นี้มีผู้ลงเวลาครบ 3 ท่านแล้ว" });
+          }
+        }
+
+        let photoUrl = String(b.photoUrl || "");
+        const rawPhotoData = String(b.photoData || "").trim();
+        if (!photoUrl && rawPhotoData) {
+          try {
+            const m = rawPhotoData.match(/^data:([^;]+);base64,(.+)$/);
+            const contentType = m ? m[1] : "image/jpeg";
+            const b64Body = m ? m[2] : rawPhotoData;
+            const bin = Uint8Array.from(atob(b64Body), (c) => c.charCodeAt(0));
+            const storagePath = `${dutyDate}/${encodeURIComponent(logId)}.jpg`;
+            const { error: upErr } = await sb.storage.from("duty-photos").upload(storagePath, bin, { contentType, upsert: true });
+            if (!upErr) {
+              const { data: pub } = sb.storage.from("duty-photos").getPublicUrl(storagePath);
+              photoUrl = pub.publicUrl;
+            }
+          } catch (_uErr) {}
+        }
+
+        const isSub = Boolean(b.isSubstitute) || String(b.status || "").includes("แทน");
+        const cleanRaw = { ...b, logId, phone: match?.phone || b.phone || "", photoUrl };
+        delete (cleanRaw as Record<string, unknown>).photoData;
+
         const row = {
           id: logId,
           duty_date: dutyDate,
           duty_time: dutyTime,
-          duty_type: String(b.dutyShift || "เวรประจำวัน"),
-          staff_id: match?.staffId || staffId,
+          duty_type: dutyShift,
+          staff_id: resolvedStaffId,
           staff_name: match?.fullName || String(b.staffName || ""),
           position: match?.department || String(b.department || ""),
           location: String(b.dutyLocation || "หน้าโรงเรียน"),
-          status: String(b.status || "ปกติ"),
+          status: isSub ? "เข้าเวรแทน" : String(b.status || "ปกติ"),
           note: String(b.notes || "เหตุการณ์ปกติ"),
-          photo_url: String(b.photoUrl || ""),
+          photo_url: photoUrl,
           lat: b.lat !== undefined ? Number(b.lat) : null,
           lng: b.lng !== undefined ? Number(b.lng) : null,
-          raw_json: { ...b, logId, phone: match?.phone || b.phone || "" },
+          raw_json: cleanRaw,
         };
         const { error } = await sb.from("duty_logs").upsert(row, { onConflict: "id" });
         if (error) throw error;
+        const { count: slotCount } = await sb
+          .from("duty_logs")
+          .select("id", { count: "exact", head: true })
+          .eq("duty_date", dutyDate)
+          .eq("duty_type", dutyShift);
         return respond({
           success: true,
           data: {
@@ -248,6 +294,8 @@ Deno.serve(async (req) => {
             staffName: row.staff_name,
             checkInTime: dutyTime,
             status: row.status,
+            photoUrl,
+            slotCount: slotCount || 1,
           },
         });
       }
@@ -266,9 +314,12 @@ Deno.serve(async (req) => {
         const pin = String(postBody.pin || params.pin || "");
         if (pin !== (await getAdminPin())) return respond({ success: false, error: "รหัส Admin PIN ไม่ถูกต้อง" });
         const endDate = getMonthEndDate(month);
+        const { data: toDel } = await sb.from("duty_logs").select("id, photo_url").gte("duty_date", `${month}-01`).lte("duty_date", endDate);
+        const deletedPhotosCount = (toDel || []).filter((r) => Boolean(r.photo_url)).length;
         const { error } = await sb.from("duty_logs").delete().gte("duty_date", `${month}-01`).lte("duty_date", endDate);
         if (error) throw error;
-        return respond({ success: true });
+        await sb.from("duty_monthly_signatures").delete().eq("month_key", month);
+        return respond({ success: true, deletedCount: (toDel || []).length, deletedPhotosCount });
       }
 
       case "verifyAdminPin": {
@@ -324,7 +375,7 @@ Deno.serve(async (req) => {
           const raw = (r.raw_json || {}) as Record<string, unknown>;
           const statusStr = String(r.status || "");
           const isSub = statusStr.includes("แทน") || Boolean(raw.isSubstitute);
-          const photoUrl = String(raw.photoUrl || r.photo_url || "");
+          const photoUrl = String(raw.photoUrl || r.photo_url || raw.photoData || "");
           return {
             logId: r.id,
             dutyDate: r.duty_date,
@@ -336,10 +387,12 @@ Deno.serve(async (req) => {
             checkInTime: r.duty_time,
             status: r.status,
             isSubstitute: isSub,
+            substituteFor: String(raw.substituteFor || ""),
             photoUrl,
             notes: r.note,
           };
         });
+        const { data: sigRow } = await sb.from("duty_monthly_signatures").select("sig_json").eq("month_key", monthStr).maybeSingle();
         const uniqueStaff = new Set(mapped.map((m) => String(m.staffId || m.staffName || "").trim()).filter(Boolean));
         const substituteCount = mapped.filter((m) => m.isSubstitute).length;
         const normalCount = mapped.length - substituteCount;
@@ -353,6 +406,7 @@ Deno.serve(async (req) => {
             normalCount,
             substituteCount,
             totalPhotos,
+            signatures: sigRow?.sig_json || {},
             records: mapped,
             items: mapped,
           },
@@ -442,8 +496,14 @@ Deno.serve(async (req) => {
       case "recycleOrNewShard":
       case "getQueueStatus":
       case "processBatchWorker":
-      case "autoPurgeRetention3Months":
-        return respond({ success: true, data: {}, message: "ดำเนินการบนฐานข้อมูลกลาง Supabase เรียบร้อยแล้ว" });
+      case "autoPurgeRetention3Months": {
+        const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const { data: oldRows } = await sb.from("duty_logs").select("id").lt("duty_date", cutoff);
+        if (oldRows && oldRows.length > 0) {
+          await sb.from("duty_logs").delete().lt("duty_date", cutoff);
+        }
+        return respond({ success: true, purgedCount: (oldRows || []).length, cutoff, message: "ดำเนินการล้างข้อมูลเกิน 3 เดือนเรียบร้อยแล้ว" });
+      }
 
       default:
         return json({ ok: false, error: `Unknown duty action: ${subAction}` }, 400);

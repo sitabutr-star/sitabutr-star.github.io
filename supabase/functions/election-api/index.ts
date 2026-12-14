@@ -149,11 +149,25 @@ Deno.serve(async (req) => {
         return respond({ success: true, candidates: await getCandidatesList() });
       }
 
-      case "resetAllVotes":
-      case "resetElectionRound": {
+      case "resetAllVotes": {
         const { error } = await sb.from("election_votes").delete().neq("id", "");
         if (error) throw error;
         return respond({ success: true, message: "รีเซ็ตคะแนนเรียบร้อยแล้ว" });
+      }
+
+      case "resetElectionRound": {
+        const opts = (args[0] || {}) as Record<string, unknown>;
+        const keepAbstain = opts.keepAbstain !== false;
+        const { error: vErr } = await sb.from("election_votes").delete().neq("id", "");
+        if (vErr) throw vErr;
+        if (keepAbstain) {
+          const { error: cErr } = await sb.from("election_candidates").delete().neq("candidate_no", 0);
+          if (cErr) throw cErr;
+        } else {
+          const { error: cErr } = await sb.from("election_candidates").delete().neq("id", "");
+          if (cErr) throw cErr;
+        }
+        return respond({ success: true, candidates: await getCandidatesList(), message: "ล้างรอบการเลือกตั้งเรียบร้อยแล้ว" });
       }
 
       default:

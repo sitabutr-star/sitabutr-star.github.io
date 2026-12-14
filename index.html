@@ -1610,10 +1610,18 @@
             <i class="fas fa-chevron-down group-chevron"></i>
           </button>
           <div class="nav-group-items">
-            <a href="#work-attendance" data-app="work-attendance" data-view="scope-kiosk" data-role="teacher" data-staff-only="true" data-title="สแกนหน้าเข้างาน" class="nav-item" title="สแกนหน้าเข้างาน" data-keywords="สแกนหน้า เข้างาน ลงเวลา ครู work attendance kiosk">
-              <span class="nav-icon ic-teal"><i class="fas fa-camera"></i></span>
-              <span class="nav-label">สแกนหน้าเข้างาน</span>
-            </a>
+            <div class="nav-parent" data-parent-app="work-attendance-teacher">
+              <a href="#work-attendance" data-app="work-attendance" data-view="scope-kiosk" data-role="teacher" data-staff-only="true" data-title="สแกนหน้าเข้างาน" class="nav-item nav-parent-link" title="สแกนหน้าเข้างาน" data-keywords="สแกนหน้า เข้างาน ลงเวลา ครู work attendance kiosk">
+                <span class="nav-icon ic-teal"><i class="fas fa-camera"></i></span>
+                <span class="nav-label">สแกนหน้าเข้างาน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#work-attendance" data-app="work-attendance" data-view="scope-kiosk" data-role="teacher" data-staff-only="true" data-title="จุดสแกนใบหน้า" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-camera"></i></span><span class="nav-label">จุดสแกนใบหน้า</span></a>
+                <a href="#work-attendance" data-app="work-attendance" data-view="scope-audit-logs-staff" data-role="teacher" data-staff-only="true" data-title="รายงานสแกนหน้า (ครู/บุคลากร)" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-chalkboard-user"></i></span><span class="nav-label">รายงานสแกนหน้า (ครู/บุคลากร)</span></a>
+                <a href="#work-attendance" data-app="work-attendance" data-view="scope-audit-logs-student" data-role="teacher" data-staff-only="true" data-title="รายงานสแกนหน้า (นักเรียน)" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-user-graduate"></i></span><span class="nav-label">รายงานสแกนหน้า (นักเรียน)</span></a>
+              </div>
+            </div>
             <a href="#my-timetable" data-app="schedule" data-route="./apps/schedule/my-timetable.html?role=teacher" data-role="teacher" data-staff-only="true" data-title="ตารางสอนของฉัน" class="nav-item" title="ตารางสอนของฉัน" data-keywords="ตารางสอน ตารางสอนของฉัน ครู my timetable realtime">
               <span class="nav-icon ic-blue"><i class="fas fa-calendar-day"></i></span>
               <span class="nav-label">ตารางสอนของฉัน</span>
@@ -1707,7 +1715,6 @@
               <div class="nav-sub-list">
                 <a href="#schedule" data-app="schedule" data-view="timetable" data-title="ตารางสอน &amp; จัดตารางอัตโนมัติ" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-table"></i></span><span class="nav-label">ตารางสอน &amp; จัดตารางอัตโนมัติ</span></a>
                 <a href="#schedule" data-app="schedule" data-view="substitute" data-title="จัดครูสอนแทน (ครูว่างในคาบ)" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-user-clock"></i></span><span class="nav-label">จัดครูสอนแทน (ครูว่างในคาบ)</span></a>
-                <a href="#schedule" data-app="schedule" data-view="quality" data-title="สรุปคุณภาพตารางสอน" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-line"></i></span><span class="nav-label">สรุปคุณภาพตารางสอน</span></a>
               </div>
             </div>
             <div class="nav-parent" data-parent-app="supervision">

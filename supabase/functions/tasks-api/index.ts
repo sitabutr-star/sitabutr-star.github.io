@@ -195,6 +195,25 @@ Deno.serve(async (req) => {
       case "saveTask": {
         const t = (args[0] || {}) as Record<string, unknown>;
         const taskId = String(t.taskId || `TASK-${Date.now()}`);
+        const assigneeIds = Array.isArray(t.assigneeIds) ? t.assigneeIds.map((x) => String(x || "").trim()).filter(Boolean) : [String(t.assigneeIds || "").trim()].filter(Boolean);
+        let attachUrl = String(t.fileUrl || "");
+        const rawB64 = String(t.fileBase64 || "").trim();
+        if (!attachUrl && rawB64.startsWith("data:")) {
+          try {
+            const m = rawB64.match(/^data:([^;]+);base64,(.+)$/);
+            if (m) {
+              const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+              const path = `tasks/${encodeURIComponent(taskId)}_${Date.now()}`;
+              const { error: uErr } = await sb.storage.from("school-files").upload(path, bin, { contentType: m[1], upsert: true });
+              if (!uErr) {
+                const { data: pub } = sb.storage.from("school-files").getPublicUrl(path);
+                attachUrl = pub.publicUrl;
+              }
+            }
+          } catch (_e) {}
+        }
+        const cleanRaw = { ...t, taskId, fileUrl: attachUrl };
+        delete (cleanRaw as Record<string, unknown>).fileBase64;
         const row = {
           id: taskId,
           title: String(t.title || ""),
@@ -203,14 +222,27 @@ Deno.serve(async (req) => {
           category: String(t.category || "ทั่วไป"),
           priority: String(t.priority || "ปกติ"),
           due_date: String(t.dueDate || ""),
-          assigned_to_json: Array.isArray(t.assigneeIds) ? t.assigneeIds : [String(t.assigneeIds || "")],
+          assigned_to_json: assigneeIds,
+          attachments: attachUrl ? [{ url: attachUrl, name: String(t.fileName || "attachment") }] : [],
           created_by: String(t.assignedBy || "แอดมิน"),
           status: String(t.status || "รอดำเนินการ"),
-          raw_json: { ...t, taskId },
+          raw_json: cleanRaw,
           updated_at: new Date().toISOString(),
         };
         const { error } = await sb.from("tasks").upsert(row, { onConflict: "id" });
         if (error) throw error;
+        if (assigneeIds.length > 0) {
+          try {
+            await sb.from("staff_notifications").insert(assigneeIds.map((tid) => ({
+              user_id: tid,
+              target_teacher_id: tid,
+              title: "ได้รับมอบหมายงานใหม่",
+              body: `${row.title || taskId}${row.due_date ? ` (กำหนดส่ง ${row.due_date})` : ""}`,
+              category: "tasks",
+              payload_json: { taskId },
+            })));
+          } catch (_e) {}
+        }
         return respond({ success: true, taskId, task: mapTask({ ...row, created_at: new Date().toISOString() }) });
       }
 
@@ -233,6 +265,28 @@ Deno.serve(async (req) => {
       case "submitTaskWork": {
         const s = (args[0] || {}) as Record<string, unknown>;
         const subId = String(s.submissionId || `SUB-${Date.now()}`);
+        let fileUrl = String(s.fileUrl || "");
+        let fileName = String(s.fileName || "");
+        const filesArr = Array.isArray(s.files) ? (s.files as Array<Record<string, unknown>>) : [];
+        if (!fileUrl && filesArr.length > 0) {
+          const f0 = filesArr[0];
+          fileName = String(f0.name || f0.fileName || "work_file");
+          const b64 = String(f0.data || f0.base64 || "");
+          if (b64.startsWith("data:") || b64.length > 50) {
+            try {
+              const m = b64.match(/^data:([^;]+);base64,(.+)$/);
+              const ct = m ? m[1] : String(f0.mimeType || "application/octet-stream");
+              const body = m ? m[2] : b64;
+              const bin = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+              const path = `tasks/submissions/${encodeURIComponent(subId)}_${Date.now()}`;
+              const { error: uErr } = await sb.storage.from("school-files").upload(path, bin, { contentType: ct, upsert: true });
+              if (!uErr) {
+                const { data: pub } = sb.storage.from("school-files").getPublicUrl(path);
+                fileUrl = pub.publicUrl;
+              }
+            } catch (_e) {}
+          }
+        }
         const row = {
           id: subId,
           task_id: String(s.taskId || ""),
@@ -240,14 +294,14 @@ Deno.serve(async (req) => {
           teacher_name: String(s.teacherName || ""),
           status: String(s.status || "รอตรวจสอบ"),
           note: String(s.note || s.workDetail || ""),
-          file_url: String(s.fileUrl || ""),
-          file_name: String(s.fileName || ""),
-          raw_json: { ...s, submissionId: subId },
+          file_url: fileUrl,
+          file_name: fileName,
+          raw_json: { ...s, submissionId: subId, fileUrl, fileName },
           updated_at: new Date().toISOString(),
         };
         const { error } = await sb.from("task_submissions").upsert(row, { onConflict: "id" });
         if (error) throw error;
-        return respond({ success: true, submissionId: subId });
+        return respond({ success: true, submissionId: subId, fileUrl });
       }
 
       case "getSubmissions":
@@ -280,11 +334,24 @@ Deno.serve(async (req) => {
         const statusApproval = String(args[1] || "อนุมัติ");
         const feedback = String(args[2] || "");
         const reviewerName = String(args[4] || "ผู้ตรวจ");
+        const { data: subRow } = await sb.from("task_submissions").select("teacher_id, task_id").eq("id", subId).maybeSingle();
         const { error } = await sb
           .from("task_submissions")
           .update({ status: statusApproval, review_note: feedback, reviewed_by: reviewerName, updated_at: new Date().toISOString() })
           .eq("id", subId);
         if (error) throw error;
+        if (subRow && subRow.teacher_id) {
+          try {
+            await sb.from("staff_notifications").insert({
+              user_id: String(subRow.teacher_id),
+              target_teacher_id: String(subRow.teacher_id),
+              title: `ผลการตรวจงาน: ${statusApproval}`,
+              body: feedback || `งาน ${subRow.task_id || subId} ได้รับการตรวจแล้วโดย ${reviewerName}`,
+              category: "tasks",
+              payload_json: { submissionId: subId, taskId: subRow.task_id, status: statusApproval },
+            });
+          } catch (_e) {}
+        }
         return respond({ success: true });
       }
 

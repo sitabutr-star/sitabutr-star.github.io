@@ -110,6 +110,25 @@ Deno.serve(async (req) => {
             if (!resolvedDept) resolvedDept = String(tRow.staff_type || "");
           }
         }
+        let attachUrl = typeof f.attachment === "string" ? f.attachment : "";
+        if (!attachUrl && f.attachment && typeof f.attachment === "object") {
+          const attObj = f.attachment as Record<string, unknown>;
+          const rawData = String(attObj.data || "");
+          if (rawData) {
+            try {
+              const m = rawData.match(/^data:([^;]+);base64,(.+)$/);
+              const ct = m ? m[1] : String(attObj.mimeType || "application/octet-stream");
+              const body = m ? m[2] : rawData;
+              const bin = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+              const path = `leave/${encodeURIComponent(reqId)}_${Date.now()}`;
+              const { error: uErr } = await sb.storage.from("school-files").upload(path, bin, { contentType: ct, upsert: true });
+              if (!uErr) {
+                const { data: pub } = sb.storage.from("school-files").getPublicUrl(path);
+                attachUrl = pub.publicUrl;
+              }
+            } catch (_e) {}
+          }
+        }
         const row = {
           id: reqId,
           staff_id: sid,
@@ -124,7 +143,7 @@ Deno.serve(async (req) => {
           contact: String(f.address || f.phone || ""),
           status: "รอการตรวจสอบ",
           signature_url: String(f.signature || ""),
-          attachment_url: typeof f.attachment === "string" ? f.attachment : "",
+          attachment_url: attachUrl,
           raw_json: {
             ...f,
             id: reqId,
@@ -292,6 +311,18 @@ Deno.serve(async (req) => {
           .update({ status: finalStatus, approver: roleThai, approval_note: comment, raw_json: raw, updated_at: new Date().toISOString() })
           .eq("id", id);
         if (error) throw error;
+        if (ex.staff_id) {
+          try {
+            await sb.from("staff_notifications").insert({
+              user_id: String(ex.staff_id),
+              target_teacher_id: String(ex.staff_id),
+              title: `อัปเดตสถานะใบลา: ${finalStatus}`,
+              body: `${ex.leave_type || "ใบลา"} (${ex.start_date || ""}) ${comment ? "— " + comment : ""}`.trim(),
+              category: "leave",
+              payload_json: { leaveId: id, status: finalStatus },
+            });
+          } catch (_e) {}
+        }
         return respond(act === "REJECT" ? "บันทึกสำเร็จ" : "อนุมัติเรียบร้อย");
       }
 

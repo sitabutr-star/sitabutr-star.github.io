@@ -574,16 +574,30 @@ body.embedded-in-portal .main-header {
 }
 
 .modal-backdrop:not(#exam-image-lightbox),
-.modal-overlay:not(#exam-image-lightbox),
-.stb-modal-overlay:not(#exam-image-lightbox),
-.sita-modal-overlay:not(#exam-image-lightbox),
-.duty-modal-overlay:not(#exam-image-lightbox),
-.overlay:not(#exam-image-lightbox),
+.modal-overlay:not(#exam-image-lightbox):not([data-center-modal="1"]),
+.stb-modal-overlay:not(#exam-image-lightbox):not([data-center-modal="1"]),
+.sita-modal-overlay:not(#exam-image-lightbox):not([data-center-modal="1"]),
+.duty-modal-overlay:not(#exam-image-lightbox):not([data-center-modal="1"]),
+.overlay:not(#exam-image-lightbox):not([data-center-modal="1"]),
 .modal.fade.show:not(#exam-image-lightbox):not(#exam-focus-guard-overlay),
 .modal.show:not(#exam-image-lightbox):not(#exam-focus-guard-overlay) {
   justify-content: flex-end !important;
   align-items: stretch !important;
   padding: 0 !important;
+}
+
+.modal-overlay[data-center-modal="1"] {
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 20px !important;
+}
+.modal-overlay[data-center-modal="1"] .modal-container {
+  margin: auto !important;
+  width: min(700px, 94vw) !important;
+  height: auto !important;
+  max-height: 88vh !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25) !important;
 }
 
 .modal-panel,

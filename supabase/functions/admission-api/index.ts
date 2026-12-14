@@ -109,13 +109,13 @@ Deno.serve(async (req) => {
 
       case "processRegistration": {
         const p = (args[0] || {}) as Record<string, unknown>;
-        const id = String(p.id || p.idCard || `ADM-${Date.now()}`);
-        const fullName = String(p.fullName || `${p.prefix || ""}${p.firstName || ""} ${p.lastName || ""}`.trim());
+        const id = String(p.id || p.idCard || p.student_id || `ADM-${Date.now()}`);
+        const fullName = String(p.fullName || p.student_name_th || `${p.prefix || ""}${p.firstName || ""} ${p.lastName || ""}`.trim());
         const { error } = await sb.from("admission_applications").upsert({
           id,
-          student_id: String(p.studentId || ""),
+          student_id: String(p.studentId || p.student_id || ""),
           full_name: fullName,
-          grade_applied: String(p.grade || p.gradeApplied || ""),
+          grade_applied: String(p.grade || p.gradeApplied || p.level || ""),
           status: "รอตรวจสอบ",
           raw_json: { ...p, id },
           updated_at: new Date().toISOString(),
@@ -144,10 +144,20 @@ Deno.serve(async (req) => {
         const p = (args[0] || {}) as Record<string, unknown>;
         const id = String(p.id || p.idCard || "");
         const { data: ex } = await sb.from("admission_applications").select("raw_json").eq("id", id).maybeSingle();
-        const raw = { ...(ex?.raw_json || {}), docStatus: p.docStatus || "เอกสารครบถ้วน" };
+        const raw = {
+          ...(ex?.raw_json || {}),
+          ...p,
+          docStatus: p.docStatus || (ex?.raw_json as Record<string, unknown>)?.docStatus || "เอกสารครบถ้วน",
+        };
+        const nextStatus = String(p.dirStatus || p.status || p.admissionStatus || "อนุมัติให้รับเข้าเรียน");
         const { error } = await sb
           .from("admission_applications")
-          .update({ status: String(p.status || p.admissionStatus || "อนุมัติให้รับเข้าเรียน"), raw_json: raw, updated_at: new Date().toISOString() })
+          .update({
+            student_id: String(p.staffStudentID || (ex?.raw_json as Record<string, unknown>)?.staffStudentID || ""),
+            status: nextStatus,
+            raw_json: raw,
+            updated_at: new Date().toISOString(),
+          })
           .eq("id", id);
         if (error) throw error;
         return respond({ success: true });
@@ -186,23 +196,48 @@ Deno.serve(async (req) => {
 
       case "importToStudentSheet": {
         const p = (args[0] || {}) as Record<string, unknown>;
-        const sid = String(p.studentId || "").trim();
+        let rj: Record<string, unknown> = {};
+        try { rj = typeof p.rawJson === "string" ? JSON.parse(p.rawJson) : ((p.rawJson as Record<string, unknown>) || {}); } catch (_e) { rj = {}; }
+        const sid = String(p.staffStudentID || p.studentId || rj.staffStudentID || "").trim();
         if (!sid) return respond({ success: false, message: "ไม่พบรหัสนักเรียน" });
+        const fullNameTh = String(rj.student_name_th || p.fullName || "").trim();
+        const nameParts = fullNameTh.replace(/^(เด็กชาย|เด็กหญิง|นาย|นางสาว)\s*/i, "").trim().split(/\s+/);
+        const prefixMatch = fullNameTh.match(/^(เด็กชาย|เด็กหญิง|นาย|นางสาว)/i);
+        const roomVal = String(p.room || (p.staffGradeLevel && p.staffClassRoom ? `${p.staffGradeLevel}/${p.staffClassRoom}` : "") || rj.level || "").trim();
+
+        let photoUrl = String(rj.student_photo_url || "");
+        const rawPhoto = String(rj.student_photo || "");
+        if (!photoUrl && rawPhoto.startsWith("data:")) {
+          try {
+            const m = rawPhoto.match(/^data:([^;]+);base64,(.+)$/);
+            if (m) {
+              const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+              const { error: uErr } = await sb.storage.from("id-card-photos").upload(`students/${encodeURIComponent(sid)}.jpg`, bin, { contentType: m[1], upsert: true });
+              if (!uErr) {
+                const { data: pub } = sb.storage.from("id-card-photos").getPublicUrl(`students/${encodeURIComponent(sid)}.jpg`);
+                photoUrl = `${pub.publicUrl}?v=${Date.now()}`;
+              }
+            }
+          } catch (_e) {}
+        }
+
         const { error } = await sb.from("students").upsert(
           {
             student_id: sid,
-            prefix: String(p.prefix || ""),
-            first_name: String(p.firstName || ""),
-            last_name: String(p.lastName || ""),
-            room: String(p.room || p.grade || ""),
-            national_id: String(p.idCard || ""),
+            prefix: String(p.prefix || (prefixMatch ? prefixMatch[1] : "") || ""),
+            first_name: String(p.firstName || nameParts[0] || ""),
+            last_name: String(p.lastName || nameParts.slice(1).join(" ") || ""),
+            room: roomVal,
+            national_id: String(p.idCard || rj.student_id || rj.idCard || ""),
+            gender: String(rj.gender || p.gender || ""),
+            extra_json: { photoUrl, enrollDate: p.staffEnrollDate || "" },
             status: "กำลังศึกษา",
             updated_at: new Date().toISOString(),
           },
           { onConflict: "student_id" },
         );
         if (error) throw error;
-        return respond({ success: true, studentId: sid });
+        return respond({ success: true, studentId: sid, room: roomVal, photoUrl });
       }
 
       case "getRawDataForPrint": {
@@ -216,8 +251,16 @@ Deno.serve(async (req) => {
         return respond(JSON.stringify(data || []));
       }
 
-      case "restoreAllData":
-        return respond({ success: true });
+      case "restoreAllData": {
+        const raw = args[0];
+        let rows: Array<Record<string, unknown>> = [];
+        try { rows = typeof raw === "string" ? JSON.parse(raw) : (Array.isArray(raw) ? raw : []); } catch (_e) { rows = []; }
+        if (rows.length > 0) {
+          const { error } = await sb.from("admission_applications").upsert(rows, { onConflict: "id" });
+          if (error) throw error;
+        }
+        return respond({ success: true, restoredCount: rows.length });
+      }
 
       default:
         return json({ ok: false, error: `Unknown admission action: ${action}` }, 400);

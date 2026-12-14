@@ -245,21 +245,21 @@ Deno.serve(async (req) => {
       // Homeroom Pre-Fill from Student Face Scan (only for students NOT yet saved by Homeroom Teacher)
       if (m === "homeroom" && students.length > 0) {
         const stuIds = students.map((s) => s.id).filter(Boolean);
-        if (stuIds.length > 0) {
+        const queryIds = Array.from(new Set(stuIds.flatMap((id) => [id, String(id).replace(/^0+/, "")].filter(Boolean))));
+        if (queryIds.length > 0) {
           const { data: scanRows } = await sb
             .from("work_attendance_logs")
             .select("person_id, log_time, status, direction")
             .eq("log_date", isoDate)
-            .in("person_id", stuIds)
+            .in("person_id", queryIds)
             .order("log_time", { ascending: true });
-          const firstScanMap: Record<string, { log_time: string; status: string }> = {};
+          const firstScanMap: Record<string, { log_time: string; status: string; dir: string }> = {};
           for (const sc of scanRows || []) {
             const sid = normalizeStudentId(sc.person_id);
             if (!sid) continue;
-            if (!firstScanMap[sid] || String(sc.direction || "").toUpperCase() === "IN") {
-              if (!firstScanMap[sid]) {
-                firstScanMap[sid] = { log_time: String(sc.log_time || ""), status: String(sc.status || "") };
-              }
+            const dir = String(sc.direction || "").toUpperCase();
+            if (!firstScanMap[sid] || (dir === "IN" && firstScanMap[sid].dir !== "IN")) {
+              firstScanMap[sid] = { log_time: String(sc.log_time || ""), status: String(sc.status || ""), dir };
             }
           }
           for (const sid of Object.keys(firstScanMap)) {
@@ -286,16 +286,21 @@ Deno.serve(async (req) => {
 
     switch (action) {
       case "getInitialData": {
-        const [rooms, subjects, teachers, actor, hrRes] = await Promise.all([
+        const [rooms, subjects, teachers, actor, clsRes, hrRes, mainCfg] = await Promise.all([
           getRoomsList(),
           getSubjectsList(),
           getTeachersList(),
           resolveActorFromToken(sb, req),
+          sb.from("classrooms").select("room, homeroom_teacher_1_name, homeroom_teacher_2_name"),
           sb.from("schedule_homerooms").select("room, teacher_name"),
+          sb.from("school_settings").select("academic_year, current_term, holidays_json").eq("key", "MAIN").maybeSingle(),
         ]);
         const myHomeroomRooms: string[] = [];
         if (actor && (actor.firstName || actor.fullName)) {
-          for (const h of hrRes.data || []) {
+          const hrSources = (clsRes.data && clsRes.data.length > 0)
+            ? clsRes.data.map((c) => ({ room: c.room, teacher_name: `${c.homeroom_teacher_1_name || ""} ${c.homeroom_teacher_2_name || ""}`.trim() }))
+            : (hrRes.data || []);
+          for (const h of hrSources) {
             const tn = String(h.teacher_name || "");
             if ((actor.firstName && tn.includes(actor.firstName)) || (actor.fullName && tn.includes(actor.fullName))) {
               if (h.room) myHomeroomRooms.push(String(h.room));
@@ -303,6 +308,18 @@ Deno.serve(async (req) => {
           }
         }
         return json({
+          ok: true,
+          result: {
+            rooms,
+            subjects,
+            teachers,
+            myHomeroomRooms,
+            academicYear: String(mainCfg.data?.academic_year || new Date().getFullYear() + 543),
+            currentTerm: String(mainCfg.data?.current_term || "1"),
+            holidays: Array.isArray(mainCfg.data?.holidays_json) ? mainCfg.data?.holidays_json : [],
+          },
+        });
+      }
           ok: true,
           result: {
             rooms,
@@ -357,6 +374,9 @@ Deno.serve(async (req) => {
         const teacher = String(first.teacher || "").trim();
         const period = mode === "subject" ? String(first.period || "").trim() : "";
 
+        const { data: mainYearRow } = await sb.from("school_settings").select("academic_year").eq("key", "MAIN").maybeSingle();
+        const acYear = String(mainYearRow?.academic_year || new Date().getFullYear() + 543);
+
         // Delete existing matching batch so re-saving updates cleanly
         let del = sb
           .from("attendance_records")
@@ -364,16 +384,20 @@ Deno.serve(async (req) => {
           .eq("record_date", isoDate)
           .eq("mode", mode)
           .eq("room", room)
-          .eq("subject", subject)
-          .eq("teacher", teacher);
-        if (mode === "subject") del = del.eq("period", period);
+          .eq("subject", subject);
+        if (mode === "subject") {
+          del = del.eq("period", period).eq("teacher", teacher);
+        }
         await del;
 
+        const subjCodeClean = String((list[0] && (list[0] as Record<string, unknown>).subjectCode) || subject || "").split(" ")[0].trim();
         const rows = list.map((item: Record<string, unknown>) => ({
           record_date: isoDate,
           record_time: thaiDate,
           mode,
+          academic_year: acYear,
           subject: String(item.subject || subject),
+          subject_code: String(item.subjectCode || subjCodeClean || ""),
           teacher: String(item.teacher || teacher),
           room: String(item.roomId || room),
           student_id: normalizeStudentId(item.studentId),
@@ -555,15 +579,16 @@ Deno.serve(async (req) => {
       }
 
       case "getGradeInitData": {
-        const [rooms, actor, rsRes, termRes] = await Promise.all([
+        const [rooms, actor, rsRes, mainCfg, termRes] = await Promise.all([
           getRoomsList(),
           resolveActorFromToken(sb, req),
           sb.from("room_subjects").select("room, subject_code, subject_name, category, teacher_name"),
+          sb.from("school_settings").select("academic_year, current_term").eq("key", "MAIN").maybeSingle(),
           sb.from("duty_settings").select("value").eq("key", "documents_school_terms_v1").maybeSingle(),
         ]);
         if (rsRes.error) throw rsRes.error;
-        let currentYear = new Date().getFullYear() + 543;
-        if (termRes.data?.value) {
+        let currentYear = parseInt(String(mainCfg.data?.academic_year || ""), 10) || (new Date().getFullYear() + 543);
+        if (!mainCfg.data?.academic_year && termRes.data?.value) {
           try {
             const parsed = JSON.parse(String(termRes.data.value));
             if (parsed?.academicYear) currentYear = parseInt(String(parsed.academicYear), 10) || currentYear;
@@ -758,7 +783,21 @@ Deno.serve(async (req) => {
 
       case "getCurriculumByGrade": {
         const gradeName = String(args[0] || "").trim();
-        const list = await getSubjectsByRoom(gradeName);
+        let list = await getSubjectsByRoom(gradeName);
+        if (list.length === 0 && gradeName) {
+          const { data: rsGrade } = await sb
+            .from("room_subjects")
+            .select("subject_code, subject_name, category")
+            .ilike("room", `${gradeName.split("/")[0]}%`);
+          const seen = new Set<string>();
+          list = [];
+          for (const r of rsGrade || []) {
+            const code = String(r.subject_code || r.subject_name || "").trim();
+            if (!code || seen.has(code)) continue;
+            seen.add(code);
+            list.push({ code, label: String(r.subject_name || code), category: String(r.category || "พื้นฐาน") });
+          }
+        }
         if (list.length === 0) {
           return json({
             ok: true,

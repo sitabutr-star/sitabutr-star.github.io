@@ -1291,8 +1291,72 @@
         /**
      * ระบบถ่ายภาพผ่านกล้องมือถือ / อุปกรณ์ พร้อมบีบอัดอัตโนมัติ
      */
+    let _dutyLiveStream = null;
+
+    function stopDutyLiveCamera() {
+      if (_dutyLiveStream) {
+        try { _dutyLiveStream.getTracks().forEach(t => t.stop()); } catch (_e) {}
+        _dutyLiveStream = null;
+      }
+      const v = document.getElementById('kioskVideo');
+      if (v) { v.srcObject = null; v.style.display = 'none'; }
+      const snapBtn = document.getElementById('btnSnapLiveCamera');
+      if (snapBtn) snapBtn.style.display = 'none';
+    }
+
+    async function startDutyLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        triggerNativeCamera();
+        return;
+      }
+      stopDutyLiveCamera();
+      const mode = APP_STATE.cameraFacingMode || 'user';
+      try {
+        _dutyLiveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode }, audio: false });
+        const v = document.getElementById('kioskVideo');
+        const ph = document.getElementById('kioskCameraPlaceholder');
+        const prev = document.getElementById('kioskPhotoPreview');
+        const snapBtn = document.getElementById('btnSnapLiveCamera');
+        if (v) { v.srcObject = _dutyLiveStream; v.style.display = 'block'; await v.play().catch(() => {}); }
+        if (ph) ph.style.display = 'none';
+        if (prev) prev.style.display = 'none';
+        if (snapBtn) snapBtn.style.display = 'inline-flex';
+      } catch (_err) {
+        showToast('เปิดกล้องมือถือ', 'ไม่สามารถเข้าถึงกล้องสดในเบราว์เซอร์ ระบบสลับไปใช้กล้องมือถือให้ทันที', 'info', 2500);
+        triggerNativeCamera();
+      }
+    }
+
+    function switchDutyCameraFacing() {
+      APP_STATE.cameraFacingMode = (APP_STATE.cameraFacingMode === 'environment') ? 'user' : 'environment';
+      const lbl = document.getElementById('lblCameraFacing');
+      if (lbl) lbl.textContent = APP_STATE.cameraFacingMode === 'environment' ? 'กล้องหลัง (กดสลับ)' : 'กล้องหน้า (กดสลับ)';
+      if (_dutyLiveStream) startDutyLiveCamera();
+    }
+
+    function captureDutyLiveSnapshot() {
+      const v = document.getElementById('kioskVideo');
+      const canvas = document.getElementById('kioskCanvas');
+      if (!v || !canvas || !v.videoWidth) return;
+      const MAX_DIM = 600;
+      let w = v.videoWidth, h = v.videoHeight;
+      if (w > h && w > MAX_DIM) { h = Math.round(h * (MAX_DIM / w)); w = MAX_DIM; }
+      else if (h >= w && h > MAX_DIM) { w = Math.round(w * (MAX_DIM / h)); h = MAX_DIM; }
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(v, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      APP_STATE.capturedPhotoBase64 = dataUrl;
+      const prev = document.getElementById('kioskPhotoPreview');
+      if (prev) { prev.src = dataUrl; prev.style.display = 'block'; }
+      stopDutyLiveCamera();
+    }
+
+    window.addEventListener('pagehide', stopDutyLiveCamera);
+    window.addEventListener('beforeunload', stopDutyLiveCamera);
+
     function toggleCamera() {
-      triggerNativeCamera();
+      startDutyLiveCamera();
     }
 
     function triggerNativeCamera() {
@@ -2416,7 +2480,7 @@
         const fieldName = (canvasId === 'canvasSignPrepared') ? 'preparedSignDataUrl' : 'directorSignDataUrl';
         queueSignatureSync(monthKey, { [fieldName]: dataUrl });
       } catch (err) {
-        Logger.log('saveCanvasToStorage error: ' + err.toString());
+        console.warn('saveCanvasToStorage error:', err);
       }
     }
 

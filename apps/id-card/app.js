@@ -335,7 +335,7 @@ const App = {
 
               this.updateTemplateEditorForm();
               this.renderTemplateEditorView();
-              this.showToast(`บันทึกภาพเทมเพลต${side === 'front' ? 'ด้านหน้า' : 'ด้านหลัง'}ลง Google Drive สำเร็จ (ลบไฟล์เก่าแล้ว)`, 'success');
+              this.showToast(`บันทึกภาพเทมเพลต${side === 'front' ? 'ด้านหน้า' : 'ด้านหลัง'}สำเร็จ`, 'success');
             } else {
               this.showToast('อัปโหลดเทมเพลตไม่สำเร็จ: ' + (res ? res.error : 'Unknown error'), 'error');
             }
@@ -473,7 +473,7 @@ const App = {
 
               this.updateGeneratorTemplateBadges();
               this.renderCardGeneratorView();
-              this.showToast(`บันทึกภาพเทมเพลต${side === 'front' ? 'ด้านหน้า' : 'ด้านหลัง'}ลง Google Drive สำเร็จ`, 'success');
+              this.showToast(`บันทึกภาพเทมเพลต${side === 'front' ? 'ด้านหน้า' : 'ด้านหลัง'}สำเร็จ`, 'success');
             } else {
               this.showToast('อัปโหลดเทมเพลตไม่สำเร็จ: ' + (res ? res.error : 'Unknown error'), 'error');
             }
@@ -657,7 +657,7 @@ const App = {
   },
 
   async drawCardFront(ctx, person, template, width, height, isPortrait) {
-    const isTeacher = template.role === 'teacher' || template.role === 'oca';
+    const isTeacher = person && person.studentId ? false : (person && person.teacherId ? true : (template.role === 'teacher' || template.role === 'oca'));
 
     // 1. Background (Custom Uploaded Template or Default School Gradient)
     if (template.frontBgUrl) {
@@ -995,7 +995,7 @@ const App = {
   },
 
   async drawCardBack(ctx, person, template, width, height, isPortrait) {
-    const isTeacher = template.role === 'teacher' || template.role === 'oca';
+    const isTeacher = person && person.studentId ? false : (person && person.teacherId ? true : (template.role === 'teacher' || template.role === 'oca'));
 
     if (template.backBgUrl) {
       const customBackBg = await this.loadImage(template.backBgUrl);
@@ -1606,7 +1606,7 @@ const App = {
               this.imageCache.delete(oldPhotoUrl);
               this.imageCache.delete(res.data.url);
               this.renderCardGeneratorView();
-              this.showToast('อัปเดตรูปและลบรูปเก่าใน Google Drive สำเร็จ (Real-Time)', 'success');
+              this.showToast('อัปเดตรูปภาพบัตรสำเร็จ (Real-Time)', 'success');
             } else {
               this.showToast('อัปเดตรูปไม่สำเร็จ: ' + (res ? res.error : 'Unknown error'), 'error');
             }
@@ -2278,7 +2278,7 @@ const App = {
       const pct = Math.round((completed / total) * 100);
       if (progressBar) progressBar.style.width = `${pct}%`;
       if (percentText) percentText.innerText = `${pct}% (${completed}/${total})`;
-      if (countText) countText.innerText = `กำลังบันทึกลง Google Drive (${completed}/${total} รูป)...`;
+      if (countText) countText.innerText = `กำลังบันทึกลงฐานข้อมูล (${completed}/${total} รูป)...`;
     }
 
     if (countText) countText.innerText = `อัปโหลดสำเร็จเรียบร้อย ${successCount} รูป!`;

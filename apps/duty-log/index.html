@@ -618,12 +618,20 @@
               </div>
             </div>
 
-            <div class="duty-camera-controls" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
-              <button class="duty-btn duty-btn--primary" id="btnNativeCamera" onclick="triggerNativeCamera()" type="button" style="width: 100%; padding: 13px 20px; font-size: 1.02rem; font-weight: 700; border-radius: 9999px; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%); box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                <span>ถ่ายภาพขณะปฏิบัติหน้าที่ (กล้องมือถือ/อุปกรณ์)</span>
+            <div class="duty-camera-controls" style="display: flex; flex-wrap: wrap; gap: 8px; width: 100%;">
+              <button class="sita-btn sita-btn-primary" id="btnStartLiveCamera" onclick="startDutyLiveCamera()" type="button" style="flex: 1; min-width: 170px;">
+                <i class="fa-solid fa-video"></i> <span>เปิดกล้องสด</span>
               </button>
-              <input type="file" id="kioskNativeFileInput" accept="image/*" capture="environment" style="display: none;" onchange="handleNativeFileCapture(event)">
+              <button class="sita-btn sita-btn-success" id="btnSnapLiveCamera" onclick="captureDutyLiveSnapshot()" type="button" style="display: none; flex: 1; min-width: 150px;">
+                <i class="fa-solid fa-camera"></i> <span>ถ่ายภาพหลักฐาน</span>
+              </button>
+              <button class="sita-btn sita-btn-secondary" id="btnSwitchCameraFacing" onclick="switchDutyCameraFacing()" type="button" style="min-width: 140px;">
+                <i class="fa-solid fa-camera-rotate"></i> <span id="lblCameraFacing">สลับกล้อง (หน้า/หลัง)</span>
+              </button>
+              <button class="sita-btn sita-btn-secondary" id="btnNativeCamera" onclick="triggerNativeCamera()" type="button" style="flex: 1; min-width: 170px;">
+                <i class="fa-solid fa-mobile-screen"></i> <span>ใช้กล้องมือถือ / แนบรูป</span>
+              </button>
+              <input type="file" id="kioskNativeFileInput" accept="image/*" style="display: none;" onchange="handleNativeFileCapture(event)">
             </div>
           </div>
 

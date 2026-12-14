@@ -356,6 +356,10 @@ Deno.serve(async (req) => {
       }
 
       case "saveStaffBatch": {
+        const sess = await verifyPortalSession(sb, req, args);
+        if (!sess || !canManageHr(sess)) {
+          return respond({ success: false, message: "Unauthorized: เฉพาะเจ้าหน้าที่ฝ่ายบุคคลหรือผู้ดูแลระบบเท่านั้น" }, 403);
+        }
         const item = (args[0] || {}) as Record<string, unknown>;
         const rawSid = String(item.staffId || "").trim();
         const sid = rawSid || (await generateNextStaffId(sb, String(item.department || "")));
@@ -397,6 +401,10 @@ Deno.serve(async (req) => {
       }
 
       case "deleteStaffRecord": {
+        const sess = await verifyPortalSession(sb, req, args);
+        if (!sess || !canManageHr(sess)) {
+          return respond({ success: false, message: "Unauthorized: เฉพาะเจ้าหน้าที่ฝ่ายบุคคลหรือผู้ดูแลระบบเท่านั้น" }, 403);
+        }
         const sid = String(args[0] || "").trim();
         if (!sid) return respond({ success: false, message: "กรุณาระบุรหัสบุคลากร" });
         if (sid.toUpperCase() === "SB020" || sid.toLowerCase() === "admin") {
@@ -413,6 +421,10 @@ Deno.serve(async (req) => {
       }
 
       case "approveJobApplication": {
+        const sess = await verifyPortalSession(sb, req, args);
+        if (!sess || !canManageHr(sess)) {
+          return respond({ success: false, message: "Unauthorized: เฉพาะเจ้าหน้าที่ฝ่ายบุคคลหรือผู้ดูแลระบบเท่านั้น" }, 403);
+        }
         const appId = String(args[0] || "").trim();
         const assignedDept = String(args[1] || "").trim();
         const customStaffId = String(args[2] || "").trim();
@@ -568,6 +580,12 @@ Deno.serve(async (req) => {
           sb.from("portal_user_role_overrides").update({ user_id: newId }).eq("user_id", oldId),
           sb.from("exam_sessions").update({ user_id: newId }).eq("user_id", oldId),
           sb.from("portal_sessions").update({ user_id: newId }).eq("user_id", oldId),
+          sb.from("leave_requests").update({ staff_id: newId }).eq("staff_id", oldId),
+          sb.from("duty_logs").update({ staff_id: newId }).eq("staff_id", oldId),
+          sb.from("work_attendance_logs").update({ person_id: newId }).eq("person_id", oldId),
+          sb.from("hr_staff_documents").update({ staff_id: newId }).eq("staff_id", oldId),
+          sb.from("staff_notifications").update({ user_id: newId, target_teacher_id: newId }).eq("user_id", oldId),
+          sb.from("schedule_workloads").update({ teacher_id: newId }).eq("teacher_id", oldId),
         ]);
         await sb.from("activity_logs").insert({
           role: "HR",

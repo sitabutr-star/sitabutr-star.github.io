@@ -68,6 +68,7 @@ Deno.serve(async (req) => {
           fullName: `${tea.prefix || ""}${tea.first_name || ""} ${tea.last_name || ""}`.trim(),
           role: "ครู/บุคลากร",
           classroom: tea.position || "",
+          holderName: `${tea.prefix || ""}${tea.first_name || ""} ${tea.last_name || ""}`.trim(),
           balance: Number(tea.balance || 0),
         };
       }
@@ -136,7 +137,7 @@ Deno.serve(async (req) => {
 
       case "apiDirectTopUp": {
         const p = (args[0] || {}) as Record<string, unknown>;
-        const acc = await findAccount(String(p.identifier || p.studentId || ""));
+        const acc = await findAccount(String(p.cardUID || p.cardUid || p.identifier || p.studentId || ""));
         if (!acc) return respond({ success: false, message: "ไม่พบบัญชี" });
         const amt = Number(p.amount || 0);
         if (amt <= 0) return respond({ success: false, message: "จำนวนเงินไม่ถูกต้อง" });
@@ -152,32 +153,57 @@ Deno.serve(async (req) => {
           amount: amt,
           balance_before: acc.balance,
           balance_after: after,
-          operator: String(p.operator || "Staff"),
+          operator: String(p.operatorId || p.operator || "Staff"),
         });
-        return respond({ success: true, data: { txId, balanceAfter: after, account: { ...acc, balance: after } } });
+        return respond({ success: true, data: { txId, balanceAfter: after, account: { ...acc, holderName: acc.fullName, balance: after } } });
       }
 
       case "apiTransferFunds": {
         const p = (args[0] || {}) as Record<string, unknown>;
-        const fromAcc = await findAccount(String(p.fromId || ""));
-        const toAcc = await findAccount(String(p.toId || ""));
+        const fromAcc = await findAccount(String(p.sourceUID || p.fromId || ""));
+        const toAcc = await findAccount(String(p.targetUID || p.toId || ""));
         const amt = Number(p.amount || 0);
         if (!fromAcc || !toAcc) return respond({ success: false, message: "ไม่พบบัญชีต้นทางหรือปลายทาง" });
+        if (fromAcc.studentId === toAcc.studentId) return respond({ success: false, message: "ไม่สามารถโอนเข้าบัญชีเดียวกันได้" });
         if (amt <= 0 || fromAcc.balance < amt) return respond({ success: false, message: "ยอดเงินไม่เพียงพอ" });
-        await sb.from(fromAcc.table).update({ balance: fromAcc.balance - amt }).eq(fromAcc.idCol, fromAcc.studentId);
-        await sb.from(toAcc.table).update({ balance: toAcc.balance + amt }).eq(toAcc.idCol, toAcc.studentId);
+        const fromAfter = fromAcc.balance - amt;
+        const toAfter = toAcc.balance + amt;
+        await sb.from(fromAcc.table).update({ balance: fromAfter }).eq(fromAcc.idCol, fromAcc.studentId);
+        await sb.from(toAcc.table).update({ balance: toAfter }).eq(toAcc.idCol, toAcc.studentId);
         const txId = `TRF-${Date.now()}`;
-        await sb.from("wallet_transactions").insert({
-          id: txId,
-          account_id: fromAcc.studentId,
-          account_name: fromAcc.fullName,
-          tx_type: "transfer",
-          amount: amt,
-          balance_before: fromAcc.balance,
-          balance_after: fromAcc.balance - amt,
-          note: `โอนให้ ${toAcc.studentId}`,
+        await sb.from("wallet_transactions").insert([
+          {
+            id: `${txId}-OUT`,
+            account_id: fromAcc.studentId,
+            account_type: fromAcc.table === "students" ? "student" : "teacher",
+            account_name: fromAcc.fullName,
+            tx_type: "transfer_out",
+            amount: amt,
+            balance_before: fromAcc.balance,
+            balance_after: fromAfter,
+            note: `โอนให้ ${toAcc.studentId}`,
+          },
+          {
+            id: `${txId}-IN`,
+            account_id: toAcc.studentId,
+            account_type: toAcc.table === "students" ? "student" : "teacher",
+            account_name: toAcc.fullName,
+            tx_type: "transfer_in",
+            amount: amt,
+            balance_before: toAcc.balance,
+            balance_after: toAfter,
+            note: `รับโอนจาก ${fromAcc.studentId}`,
+          },
+        ]);
+        return respond({
+          success: true,
+          data: {
+            txId,
+            balanceAfter: fromAfter,
+            source: { ...fromAcc, holderName: fromAcc.fullName, balanceAfter: fromAfter },
+            target: { ...toAcc, holderName: toAcc.fullName, balanceAfter: toAfter },
+          },
         });
-        return respond({ success: true, data: { txId, balanceAfter: fromAcc.balance - amt } });
       }
 
       case "apiGeneratePromptPayQR": {

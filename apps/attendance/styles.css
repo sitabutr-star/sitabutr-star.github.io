@@ -712,7 +712,8 @@
             background: var(--status-late-bg);
         }
         .status-option input[value="late"]:checked + .status-label {
-            color: white;
+            color: #0f172a;
+            font-weight: 700;
             background: var(--status-late);
             border-color: var(--status-late);
             box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);

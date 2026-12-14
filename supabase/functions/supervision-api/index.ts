@@ -97,32 +97,72 @@ Deno.serve(async (req) => {
 
       case "uploadPdfAndSubmit":
       case "reuploadPlan": {
-        const p = (args[0] || {}) as Record<string, unknown>;
+        const isPositional = typeof args[0] === "string" && args.length >= 2;
+        const p = (isPositional ? { id: args[0], fileData: args[1], fileName: args[2] } : (args[0] || {})) as Record<string, unknown>;
         const id = String(p.id || p.planId || `PLAN-${Date.now()}`);
+        let fileUrl = String(p.link || p.fileUrl || "");
+        const rawFile = String(p.fileData || "").trim();
+        if (!fileUrl && rawFile) {
+          try {
+            const m = rawFile.match(/^data:([^;]+);base64,(.+)$/);
+            const ct = m ? m[1] : "application/pdf";
+            const body = m ? m[2] : rawFile;
+            const bin = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+            const path = `supervision/${encodeURIComponent(id)}_${Date.now()}.pdf`;
+            const { error: uErr } = await sb.storage.from("school-files").upload(path, bin, { contentType: ct, upsert: true });
+            if (!uErr) {
+              const { data: pub } = sb.storage.from("school-files").getPublicUrl(path);
+              fileUrl = pub.publicUrl;
+            }
+          } catch (_e) {}
+        }
+        if (isPositional && action === "reuploadPlan") {
+          const { error } = await sb.from("supervision_plans").update({ file_url: fileUrl, status: "รอตรวจ", updated_at: new Date().toISOString() }).eq("id", id);
+          if (error) throw error;
+          return respond({ success: true, id, fileUrl, message: "ส่งแผนการสอนแก้ไขสำเร็จ" });
+        }
+        const cleanRaw = { ...p, fileUrl };
+        delete (cleanRaw as Record<string, unknown>).fileData;
         const { error } = await sb.from("supervision_plans").upsert({
           id,
           teacher_name: String(p.teacher || p.teacherName || ""),
           subject: String(p.subject || ""),
           grade: String(p.grade || ""),
           plan_title: String(p.planTitle || p.subject || ""),
-          file_url: String(p.link || p.fileUrl || ""),
+          file_url: fileUrl,
           status: "รอตรวจ",
-          raw_json: p,
+          raw_json: cleanRaw,
           updated_at: new Date().toISOString(),
         });
         if (error) throw error;
-        return respond({ success: true, id, message: "ส่งแผนการสอนสำเร็จ" });
+        return respond({ success: true, id, fileUrl, message: "ส่งแผนการสอนสำเร็จ" });
       }
 
       case "reviewPlan": {
         const [id, status, sigBase64, comment] = args;
-        const { data: ex } = await sb.from("supervision_plans").select("raw_json").eq("id", String(id)).maybeSingle();
+        const { data: ex } = await sb.from("supervision_plans").select("raw_json, teacher_name, plan_title").eq("id", String(id)).maybeSingle();
         const raw = { ...(ex?.raw_json || {}), signature: sigBase64 || "" };
         const { error } = await sb
           .from("supervision_plans")
           .update({ status: String(status || ""), review_note: String(comment || ""), raw_json: raw, updated_at: new Date().toISOString() })
           .eq("id", String(id));
         if (error) throw error;
+        if (ex?.teacher_name) {
+          try {
+            const { data: tRows } = await sb.from("teachers").select("teacher_id, prefix, first_name, last_name");
+            const hit = (tRows || []).find((t) => String(ex.teacher_name).includes(String(t.first_name || "")));
+            if (hit) {
+              await sb.from("staff_notifications").insert({
+                user_id: String(hit.teacher_id),
+                target_teacher_id: String(hit.teacher_id),
+                title: `ผลตรวจแผนการสอน: ${status}`,
+                body: `${ex.plan_title || id}${comment ? " — " + comment : ""}`,
+                category: "supervision",
+                payload_json: { planId: id, status },
+              });
+            }
+          } catch (_e) {}
+        }
         return respond("บันทึกผลการตรวจแผนสำเร็จ");
       }
 
@@ -135,13 +175,17 @@ Deno.serve(async (req) => {
       }
 
       case "quickBookSupervision": {
-        const b = (args[0] || {}) as Record<string, unknown>;
+        const isPos = typeof args[0] === "string";
+        const b = (isPos
+          ? { date: args[0], period: args[1], subject: args[2], teacher: args[3], sup1: args[4], sup2: args[5], sup3: args[6] }
+          : (args[0] || {})) as Record<string, unknown>;
         const id = String(b.id || `SUP-${Date.now()}`);
+        const supList = [b.sup1, b.sup2, b.sup3, b.supervisor].map((x) => String(x || "").trim()).filter(Boolean);
         const { error } = await sb.from("supervision_events").upsert({
           id,
           plan_id: String(b.planId || ""),
           teacher_name: String(b.teacher || ""),
-          supervisor_name: String(b.sup1 || b.supervisor || ""),
+          supervisor_name: supList.join(", "),
           event_date: String(b.date || ""),
           event_time: String(b.period || ""),
           status: "รอการประเมิน",
@@ -345,9 +389,11 @@ Deno.serve(async (req) => {
 
       case "rejectSupervisionByAdmin": {
         const id = String(args[0] || "");
+        const comment = String(args[1] || "");
+        const { data: ex } = await sb.from("supervision_events").select("raw_json").eq("id", id).maybeSingle();
         const { error } = await sb
           .from("supervision_events")
-          .update({ status: "ไม่อนุมัติ", updated_at: new Date().toISOString() })
+          .update({ status: "ไม่อนุมัติ", raw_json: { ...(ex?.raw_json || {}), adminRejectComment: comment }, updated_at: new Date().toISOString() })
           .eq("id", id);
         if (error) throw error;
         return respond({ success: true });

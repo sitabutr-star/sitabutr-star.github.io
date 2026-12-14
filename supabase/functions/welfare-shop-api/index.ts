@@ -193,34 +193,61 @@ Deno.serve(async (req) => {
 
       case "apiProcessPosPayment": {
         const p = (args[0] || {}) as Record<string, unknown>;
-        const acc = await findAccount(String(p.cardId || p.accountId || ""));
-        if (!acc) return respond({ success: false, error: "ไม่พบบัญชี" });
+        const paymentMethod = String(p.paymentMethod || p.method || "WALLET").toUpperCase();
         const total = Number(p.totalAmount || p.amount || 0);
-        if (acc.balance < total) return respond({ success: false, error: "ยอดเงินคงเหลือไม่เพียงพอ" });
-        const after = acc.balance - total;
-        await sb.from(acc.table).update({ balance: after }).eq(acc.idCol, acc.id);
+        if (total <= 0) return respond({ success: false, error: "ยอดชำระไม่ถูกต้อง" });
+
+        let acc: Awaited<ReturnType<typeof findAccount>> = null;
+        let after = 0;
+        if (paymentMethod !== "PROMPTPAY_QR") {
+          acc = await findAccount(String(p.cardId || p.cardUid || p.payerId || p.accountId || ""));
+          if (!acc) return respond({ success: false, error: "ไม่พบบัญชี" });
+          if (acc.balance < total) return respond({ success: false, error: "ยอดเงินคงเหลือไม่เพียงพอ" });
+          after = acc.balance - total;
+          await sb.from(acc.table).update({ balance: after }).eq(acc.idCol, acc.id);
+        }
+
+        // Deduct product stock if items array provided
+        const items = Array.isArray(p.items) ? (p.items as Array<Record<string, unknown>>) : [];
+        for (const it of items) {
+          const pid = String(it.id || it.productId || "").trim();
+          const qty = Math.max(1, Number(it.qty || it.quantity || 1));
+          if (!pid) continue;
+          const { data: prod } = await sb.from("welfare_products").select("stock").eq("id", pid).maybeSingle();
+          if (prod) {
+            await sb.from("welfare_products").update({ stock: Math.max(0, Number(prod.stock || 0) - qty) }).eq("id", pid);
+          }
+        }
+
         const txId = `POS-${Date.now()}`;
         await sb.from("wallet_transactions").insert({
           id: txId,
-          account_id: acc.id,
-          account_type: acc.table === "students" ? "student" : "teacher",
-          account_name: acc.name,
+          account_id: acc ? acc.id : String(p.payerId || "GUEST"),
+          account_type: acc ? (acc.table === "students" ? "student" : "teacher") : "guest",
+          account_name: acc ? acc.name : "PromptPay Guest",
           tx_type: "purchase",
           amount: total,
-          balance_before: acc.balance,
+          balance_before: acc ? acc.balance : 0,
           balance_after: after,
           shop_id: String(p.shopId || ""),
-          items_json: p.items || [],
+          items_json: items,
           operator: String(p.operator || "POS"),
         });
-        return respond({ success: true, data: { txId, balanceAfter: after } });
+        return respond({
+          success: true,
+          totalAmount: total,
+          remainingBalance: after,
+          data: { txId, balanceAfter: after, totalAmount: total, remainingBalance: after },
+        });
       }
 
       case "apiTopUpCard": {
-        const p = (args[0] || {}) as Record<string, unknown>;
-        const acc = await findAccount(String(p.cardId || p.accountId || ""));
+        const isPosArgs = typeof args[0] === "string" || typeof args[0] === "number";
+        const p = (isPosArgs ? { cardId: args[0], amount: args[1], operator: args[2] } : (args[0] || {})) as Record<string, unknown>;
+        const acc = await findAccount(String(p.cardId || p.cardUid || p.payerId || p.accountId || ""));
         if (!acc) return respond({ success: false, error: "ไม่พบบัญชี" });
         const amt = Number(p.amount || 0);
+        if (amt <= 0) return respond({ success: false, error: "จำนวนเงินไม่ถูกต้อง" });
         const after = acc.balance + amt;
         await sb.from(acc.table).update({ balance: after }).eq(acc.idCol, acc.id);
         const txId = `TOP-${Date.now()}`;
@@ -235,7 +262,13 @@ Deno.serve(async (req) => {
           balance_after: after,
           operator: String(p.operator || "Welfare"),
         });
-        return respond({ success: true, data: { txId, balanceAfter: after } });
+        return respond({
+          success: true,
+          amountAdded: amt,
+          payerName: acc.name,
+          newBalance: after,
+          data: { txId, balanceAfter: after, newBalance: after, amountAdded: amt, payerName: acc.name },
+        });
       }
 
       case "apiGetShopReports": {

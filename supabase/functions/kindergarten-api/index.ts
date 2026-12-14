@@ -185,11 +185,16 @@ Deno.serve(async (req) => {
 
       case "apiDeleteAssessment": {
         const id = String(args[0] || "");
-        const ids = Array.isArray(args[1]) ? args[1] : [id];
-        for (const target of ids) {
-          if (target) await sb.from("kindergarten_assessments").delete().eq("id", String(target));
+        const ids = Array.isArray(args[1])
+          ? args[1].map((x) => String(x || "").trim()).filter(Boolean)
+          : (typeof args[1] === "string" && args[1].trim()
+            ? args[1].split(",").map((x) => x.trim()).filter(Boolean)
+            : [id].filter(Boolean));
+        if (ids.length > 0) {
+          const { error } = await sb.from("kindergarten_assessments").delete().in("id", ids);
+          if (error) throw error;
         }
-        return respond({ success: true });
+        return respond({ success: true, deletedCount: ids.length });
       }
 
       default:

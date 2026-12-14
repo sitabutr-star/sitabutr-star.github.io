@@ -81,8 +81,15 @@ Deno.serve(async (req: Request) => {
   try {
     switch (action) {
       case "getRoomList": {
-        const { data } = await supabase.from("students").select("room, status");
+        const [{ data: clsRows }, { data }] = await Promise.all([
+          supabase.from("classrooms").select("room"),
+          supabase.from("students").select("room, status"),
+        ]);
         const seen = new Set<string>();
+        for (const c of clsRows || []) {
+          const rm = String(c.room || "").trim();
+          if (rm) seen.add(rm);
+        }
         for (const r of data || []) {
           const cls = String(r.room || "").trim();
           const sts = String(r.status || "").trim();
@@ -254,13 +261,14 @@ Deno.serve(async (req: Request) => {
       case "getRoomSettings": {
         const room = String(args[0] || "").trim();
         const defaultYear = String(new Date().getFullYear() + 543);
-        const [{ data: allRows }, { data: schedHr }] = await Promise.all([
+        const [{ data: allRows }, { data: schedHr }, { data: mainCfg }] = await Promise.all([
           supabase.from("roster_room_settings").select("*"),
           room
             ? supabase.from("schedule_homerooms").select("teacher_name").eq("room", room).maybeSingle()
             : Promise.resolve({ data: null }),
+          supabase.from("school_settings").select("academic_year").eq("key", "MAIN").maybeSingle(),
         ]);
-        let year = defaultYear;
+        let year = String(mainCfg?.academic_year || defaultYear);
         let teacher = schedHr?.teacher_name ? String(schedHr.teacher_name) : "";
         for (const row of allRows || []) {
           if (row.academic_year) year = row.academic_year;

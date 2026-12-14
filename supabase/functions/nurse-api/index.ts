@@ -217,6 +217,31 @@ Deno.serve(async (req) => {
         };
         const { error } = await sb.from("nurse_infirmary_visits").upsert(row, { onConflict: "id" });
         if (error) throw error;
+        // Decrement medicine stock atomically
+        for (const med of row.medicines_json as Array<Record<string, unknown>>) {
+          const mName = String(med.name || med.medicineId || "").trim();
+          const mQty = Math.max(1, Number(med.qty || 1));
+          if (mName && Number(med.qty || 0) > 0) {
+            try { await sb.rpc("decrement_medicine_stock", { p_med_id: mName, p_qty: mQty }); } catch (_e) {}
+          }
+        }
+        // Notify homeroom teacher if student is sent home or resting in bed
+        if (/กลับบ้าน|นอนพัก|ส่งต่อ/i.test(row.disposition) && row.room) {
+          try {
+            const { data: cls } = await sb.from("classrooms").select("homeroom_teacher_1_id, homeroom_teacher_2_id").eq("room", row.room).maybeSingle();
+            const tids = [cls?.homeroom_teacher_1_id, cls?.homeroom_teacher_2_id].map((x) => String(x || "").trim()).filter(Boolean);
+            if (tids.length > 0) {
+              await sb.from("staff_notifications").insert(tids.map((tid) => ({
+                user_id: tid,
+                target_teacher_id: tid,
+                title: `แจ้งเตือนห้องพยาบาล (${row.room})`,
+                body: `${row.patient_name}: ${row.symptoms || "-"} → ${row.disposition}`,
+                category: "nurse",
+                payload_json: { visitId, room: row.room, studentId: row.student_id },
+              })));
+            }
+          } catch (_e) {}
+        }
         return respond({ success: true, visitId, data: { visitId, ...row.raw_json } });
       }
 
@@ -767,6 +792,13 @@ Deno.serve(async (req) => {
         });
       }
 
+      case "generatePdfReport": {
+        const { data: visits } = await sb.from("nurse_infirmary_visits").select("*").order("visit_date", { ascending: false }).limit(200);
+        const rowsHtml = (visits || []).map((v, i) => `<tr><td>${i + 1}</td><td>${v.visit_date}</td><td>${v.patient_name}</td><td>${v.room}</td><td>${v.symptoms}</td><td>${v.disposition}</td></tr>`).join("");
+        const html = `<div class="official-doc" style="font-family:'TH Sarabun New',sans-serif;padding:12mm;"><h2>รายงานการให้บริการห้องพยาบาล โรงเรียนสีตบุตรบำรุง</h2><table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;"><thead><tr><th>ที่</th><th>วันที่</th><th>ชื่อ-สกุล</th><th>ห้อง/ฝ่าย</th><th>อาการ</th><th>การดำเนินการ</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+        return respond({ success: true, data: { html, count: (visits || []).length } });
+      }
+
       case "createParentGoogleForm":
       case "getParentGoogleFormInfo":
       case "syncParentFormResponses":
@@ -776,7 +808,6 @@ Deno.serve(async (req) => {
       case "cleanGoogleFormsExampleNames":
       case "recalculateBmiRecordsSheet":
       case "importBmi69Term1Batch":
-      case "generatePdfReport":
       case "startBatchImport":
       case "getBatchJobStatus":
         return respond({

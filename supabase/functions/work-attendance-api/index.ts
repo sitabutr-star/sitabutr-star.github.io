@@ -381,7 +381,12 @@ Deno.serve(async (req) => {
       }
 
       case "saveStudentFaceData": {
-        const d = (args[0] || {}) as Record<string, unknown>;
+        let d = (args[0] && typeof args[0] === "object" ? args[0] : {}) as Record<string, unknown>;
+        if (typeof args[0] === "string") {
+          let parsedVec: unknown = [];
+          try { parsedVec = typeof args[1] === "string" ? JSON.parse(args[1]) : (args[1] || []); } catch (_e) { parsedVec = []; }
+          d = { studentId: args[0], descriptor: parsedVec };
+        }
         const id = String(d.studentId || d.personId || "").trim();
         if (!id) return respond({ success: false, error: "ไม่พบรหัส" });
         const incomingDesc = d.descriptor || d.faceVector || [];
@@ -711,14 +716,14 @@ Deno.serve(async (req) => {
           try {
             const { data: leaveRows } = await sb
               .from("leave_requests")
-              .select("id, emp_id, emp_name, position, leave_type, start_date, end_date, status")
+              .select("id, staff_id, staff_name, position, leave_type, start_date, end_date, status")
               .lte("start_date", toDate)
               .gte("end_date", fromDate);
             for (const lv of leaveRows || []) {
               const lvStatus = String(lv.status || "");
               if (!/อนุมัติ/i.test(lvStatus) && lvStatus.toLowerCase() !== "approved") continue;
-              const pid = String(lv.emp_id || "").trim();
-              const pname = String(lv.emp_name || "").trim();
+              const pid = String(lv.staff_id || "").trim();
+              const pname = String(lv.staff_name || "").trim();
               if (searchQ && !pid.toLowerCase().includes(searchQ) && !pname.toLowerCase().includes(searchQ)) continue;
               const isoDate = String(lv.start_date || fromDate).slice(0, 10);
               const [y, m, d] = isoDate.split("-");

@@ -172,7 +172,11 @@ Deno.serve(async (req) => {
           .update({
             title: String(raw.title || ex.title),
             content: String(raw.content || ex.content),
+            category: String(raw.category || ex.category || "ทั่วไป"),
             target_type: String(raw.targetType || ex.target_type),
+            target_value: String(raw.targetValue || ex.target_value || ""),
+            start_date: raw.startDate ? String(raw.startDate).slice(0, 10) : ex.start_date,
+            end_date: raw.endDate ? String(raw.endDate).slice(0, 10) : ex.end_date,
             status,
             raw_json: raw,
             updated_at: new Date().toISOString(),
@@ -189,8 +193,14 @@ Deno.serve(async (req) => {
         return respond({ success: true, newsCode });
       }
 
-      case "purgeExpiredAnnouncements":
-        return respond({ success: true, purged: 0 });
+      case "purgeExpiredAnnouncements": {
+        const todayIso = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+        const { data: expired } = await sb.from("pr_announcements").select("news_code").lt("end_date", todayIso);
+        if (expired && expired.length > 0) {
+          await sb.from("pr_announcements").delete().lt("end_date", todayIso);
+        }
+        return respond({ success: true, purged: (expired || []).length });
+      }
 
       case "getAnnouncementsPaginated": {
         const page = Math.max(1, parseInt(String(args[0] || "1"), 10) || 1);

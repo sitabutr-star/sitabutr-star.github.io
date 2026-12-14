@@ -314,7 +314,7 @@ function roomChange() {
   var targetGrade = roomToGradeLevel(rm);
   var matched = _d.subjects.filter(function(s){
     if(!s.gradeLevel) return true;
-    return s.gradeLevel === targetGrade || (targetGrade && s.gradeLevel.indexOf(targetGrade) !== -1);
+    return s.gradeLevel === rm || s.gradeLevel === targetGrade || (targetGrade && s.gradeLevel.indexOf(targetGrade) !== -1);
   });
   if(matched.length === 0) matched = _d.subjects;
 
