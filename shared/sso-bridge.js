@@ -117,11 +117,13 @@
       var p = (global.location.pathname || "").toLowerCase();
       if (p.indexOf("/apps/") === -1) return;
       var m = getMode();
+      var spGuard = new URLSearchParams(global.location.search || "");
       var isPublicAllowed =
         (p.indexOf("/apps/exam/") !== -1 && m !== "teacher" && m !== "admin") ||
         (p.indexOf("/apps/election/") !== -1) ||
         (p.indexOf("/apps/admission/") !== -1 && p.indexOf("dashboard") === -1) ||
-        (p.indexOf("/apps/hr/") !== -1 && m === "apply");
+        (p.indexOf("/apps/hr/") !== -1 && m === "apply") ||
+        (p.indexOf("/apps/work-attendance/") !== -1 && spGuard.get("kiosk") === "1");
       if (isPublicAllowed) return;
       var u = getUser();
       var tok = getToken();

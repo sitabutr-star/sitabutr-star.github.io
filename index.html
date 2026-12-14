@@ -767,6 +767,53 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .portal-navy-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 14px;
+      color: #0f172a;
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .portal-navy-clock > i { color: #0284c7; }
+    .portal-navy-time { font-variant-numeric: tabular-nums; font-weight: 800; color: #0f172a; }
+    .portal-navy-label { font-size: 0.85rem; font-weight: 600; color: #0284c7; display: inline-flex; align-items: center; gap: 5px; }
+    @media (max-width: 960px) {
+      .portal-navy-label { display: none; }
+      .portal-navy-clock { padding: 4px 10px; font-size: 0.86rem; }
+    }
+    html[data-theme="dark"] .portal-navy-clock {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .portal-navy-time { color: #f8fafc; }
+    html[data-theme="dark"] .portal-navy-label,
+    html[data-theme="dark"] .portal-navy-clock > i { color: #38bdf8; }
+    .portal-rbac-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 36px;
+      background: #f0f9ff;
+      color: #0f172a;
+    }
+    .rbac-fullpage-card {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    }
+    html[data-theme="dark"] .portal-rbac-view { background: #0b1120; color: #f8fafc; }
+    html[data-theme="dark"] .rbac-fullpage-card { background: #1e293b; border-color: #334155; color: #f8fafc; }
     .topbar-right {
       display: flex;
       align-items: center;
@@ -1892,9 +1939,6 @@
           </div>
         </div>
         <div class="sb-footer-actions">
-          <button type="button" id="btn-admin-rbac" class="sb-footer-btn sb-footer-btn-gold" style="display:none;" title="จัดการสิทธิ์เมนู (RBAC)">
-            <i class="fas fa-sliders-h"></i> <span class="sb-btn-text">จัดการสิทธิ์เมนู (RBAC)</span>
-          </button>
           <button type="button" id="btn-admin-gas-sync" class="sb-footer-btn" style="display:none;background:rgba(16,185,129,0.22);border:1px solid rgba(110,231,183,0.45);" title="ซิงค์ข้อมูลจากระบบเก่า (GAS)">
             <i class="fas fa-cloud-download-alt"></i> <span class="sb-btn-text">ซิงค์ระบบเก่า (GAS)</span>
           </button>
@@ -1917,16 +1961,17 @@
           </button>
           <div id="app-stage-title" class="topbar-title">โรงเรียนสีตบุตรบำรุง</div>
         </div>
+        <div id="portal-navy-clock" class="portal-navy-clock" title="เวลามาตรฐานประเทศไทย (กรมอุทกศาสตร์ กองทัพเรือ)">
+          <i class="far fa-clock"></i>
+          <span id="portal-navy-time" class="portal-navy-time">00:00:00</span>
+          <span class="portal-navy-label"><i class="fas fa-anchor"></i> เวลามาตรฐานประเทศไทย (กรมอุทกศาสตร์ กองทัพเรือ)</span>
+        </div>
         <div class="topbar-right">
           <div id="topbar-i18n-controls"></div>
           <button type="button" id="btn-staff-notif" class="btn-staff-notif" title="แจ้งเตือนการสแกนเข้า-ออกงาน (PWA Push)" aria-label="แจ้งเตือนระบบเจ้าหน้าที่">
             <i class="fas fa-bell"></i>
             <span id="staff-notif-badge" class="staff-notif-badge">0</span>
           </button>
-          <div id="stage-user-pill" class="stage-user-pill">
-            <i class="fas fa-user-circle"></i>
-            <span id="stage-user-name">ผู้ใช้งาน</span>
-          </div>
           <button type="button" id="btn-reload-app" class="btn-reload-app" title="รีโหลดหน้านี้" aria-label="รีโหลดหน้านี้">
             <i class="fas fa-sync-alt"></i>
           </button>
@@ -2010,17 +2055,15 @@
         </div>
       </div>
       <iframe id="app-viewport" title="Sitabutr App" allowfullscreen allow="fullscreen *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *"></iframe>
-    </div>
-  </section>
 
-  <!-- ================= 3. ADMIN RBAC PERMISSION MODAL ================= -->
-  <div id="rbac-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rbac-modal-title">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <h3 id="rbac-modal-title"><i class="fas fa-user-shield"></i> กำหนดสิทธิ์เฉพาะบุคคล &amp; ควบคุมระบบ</h3>
-        <button type="button" class="modal-close" onclick="closeRbacModal()" aria-label="ปิดหน้าต่าง"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="modal-body">
+      <!-- ================= 3. ADMIN RBAC & SYSTEM CONTROL (FULL-PAGE WORKSPACE) ================= -->
+      <div id="portal-rbac-view" class="portal-rbac-view" style="display:none;">
+        <div class="rbac-fullpage-card">
+          <div class="modal-head">
+            <h3 id="rbac-modal-title"><i class="fas fa-user-shield"></i> กำหนดสิทธิ์เฉพาะบุคคล &amp; ควบคุมระบบ</h3>
+            <button type="button" class="modal-close" onclick="closeRbacModal()" aria-label="กลับหน้าหลัก"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="modal-body" style="max-height:none;">
         <div class="rbac-tabs">
           <button type="button" id="rbac-tab-user" class="bar-btn bar-btn-primary" onclick="switchRbacTab('user')">
             <i class="fas fa-user-check"></i> สิทธิ์เฉพาะบุคคล
@@ -2101,7 +2144,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- ================= 5. GAS ONE-WAY SYNC DRAWER ================= -->
   <div id="gas-sync-modal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -2573,6 +2616,8 @@
         activeAppRole = roleArg;
         var dashEl = document.getElementById("portal-dashboard");
         var frame = document.getElementById("app-viewport");
+        var rbacView = document.getElementById("portal-rbac-view");
+        if (rbacView) rbacView.style.display = "none";
         var lbl = document.getElementById("app-stage-title");
         var targetItem = clickedEl || null;
         if (!targetItem && viewArg && roleArg) {
@@ -2672,7 +2717,8 @@
         var stUser = document.getElementById("stage-user-name");
         if (stUser) stUser.textContent = displayLabel;
         document.getElementById("bar-user-role").textContent = user.roleGroup || (user.isGuest ? "นักเรียน / บุคคลทั่วไป" : "บุคลากร");
-        document.getElementById("btn-admin-rbac").style.display = isSysAdmin ? "inline-flex" : "none";
+        var btnAdminRbac = document.getElementById("btn-admin-rbac");
+        if (btnAdminRbac) btnAdminRbac.style.display = isSysAdmin ? "inline-flex" : "none";
         var btnGasSync = document.getElementById("btn-admin-gas-sync");
         if (btnGasSync) btnGasSync.style.display = isSysAdmin ? "inline-flex" : "none";
         document.getElementById("btn-logout-label").textContent = user.isGuest ? "เข้าสู่ระบบบุคลากร" : "ออกจากระบบ";
@@ -2811,6 +2857,18 @@
         }
       });
 
+      function updatePortalNavyClock() {
+        var el = document.getElementById("portal-navy-time");
+        if (!el) return;
+        try {
+          el.textContent = new Date().toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour12: false });
+        } catch (_e) {
+          el.textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+        }
+      }
+      updatePortalNavyClock();
+      setInterval(updatePortalNavyClock, 1000);
+
       restoreRememberedLogin();
         document.getElementById("login-password").value = "";
         history.replaceState(null, "", "./");
@@ -2899,10 +2957,23 @@
         updateSidebarVisibility();
       });
 
-      // Admin RBAC & System Control Console
+      // Admin RBAC & System Control Console (Full-Page Workspace)
       async function openSystemControlModal() {
         if (!currentUser || (!currentUser.isAdmin && !currentUser.isSystemAdmin)) return;
-        document.getElementById("rbac-modal").classList.add("open");
+        activeAppSlug = "system-control";
+        var dashEl = document.getElementById("portal-dashboard");
+        var frame = document.getElementById("app-viewport");
+        var rbacView = document.getElementById("portal-rbac-view");
+        var lbl = document.getElementById("app-stage-title");
+        if (dashEl) dashEl.style.display = "none";
+        if (frame) frame.style.display = "none";
+        if (rbacView) rbacView.style.display = "block";
+        if (lbl) lbl.textContent = "ควบคุมระบบและสิทธิ์";
+        document.querySelectorAll("#portal-nav .nav-item").forEach(function (el) { el.classList.remove("active"); });
+        var navEl = document.getElementById("nav-system-control");
+        if (navEl) navEl.classList.add("active");
+        var sh = document.getElementById("portal-shell");
+        if (sh) sh.classList.remove("drawer-open");
         switchRbacTab("user");
         var tok = window.SitabutrSecurity.getSessionToken();
         try {
@@ -2913,7 +2984,8 @@
           showToast("โหลดข้อมูลสิทธิ์ไม่สำเร็จ: " + err.message);
         }
       }
-      document.getElementById("btn-admin-rbac").addEventListener("click", openSystemControlModal);
+      var btnAdminRbacEl = document.getElementById("btn-admin-rbac");
+      if (btnAdminRbacEl) btnAdminRbacEl.addEventListener("click", openSystemControlModal);
       var navSysCtrl = document.getElementById("nav-system-control");
       if (navSysCtrl) {
         navSysCtrl.addEventListener("click", function (e) {
@@ -2923,7 +2995,11 @@
       }
 
       window.closeRbacModal = function () {
-        document.getElementById("rbac-modal").classList.remove("open");
+        var rbacView = document.getElementById("portal-rbac-view");
+        if (rbacView) rbacView.style.display = "none";
+        if (typeof window.openPortalApp === "function") {
+          window.openPortalApp("dashboard", "แดชบอร์ดภาพรวม");
+        }
       };
 
       function escapeHtml(s) {
@@ -3506,6 +3582,18 @@
           if (vp) vp.classList.toggle("portal-iframe-fullscreen", Boolean(ev.data.active));
         }
       });
+
+      function updatePortalNavyClock() {
+        var el = document.getElementById("portal-navy-time");
+        if (!el) return;
+        try {
+          el.textContent = new Date().toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour12: false });
+        } catch (_e) {
+          el.textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+        }
+      }
+      updatePortalNavyClock();
+      setInterval(updatePortalNavyClock, 1000);
 
       restoreRememberedLogin();
       bootstrapAuth();

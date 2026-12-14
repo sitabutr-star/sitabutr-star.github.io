@@ -2934,8 +2934,8 @@
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (statusEl) {
-          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i> เบราว์เซอร์ไม่รองรับการเปิดกล้องสด — ใช้ปุ่ม "ถ่ายภาพจากมือถือ" แทนได้ทันที';
+        if (typeof showScheduleToast === 'function') {
+          showScheduleToast('ไม่สามารถเปิดกล้องได้', 'เบราว์เซอร์ไม่รองรับการเปิดกล้องสดบนอุปกรณ์นี้', false);
         }
         return false;
       }
@@ -2965,8 +2965,8 @@
       }
 
       if (!stream) {
-        if (statusEl) {
-          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i> ' + describeCameraError(lastErr);
+        if (typeof showScheduleToast === 'function') {
+          showScheduleToast('เชื่อมต่อกล้องไม่สำเร็จ', describeCameraError(lastErr), false);
         }
         return false;
       }
@@ -2993,8 +2993,8 @@
         toggleBtn.style.color = '#ffffff';
         toggleBtn.innerHTML = '<i class="fa-solid fa-video-slash"></i> <span>ปิดกล้อง</span>';
       }
-      if (statusEl) {
-        statusEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> กล้อง PC All-in-One เชื่อมต่อสำเร็จ! กำลังสแกนใบหน้า + ซิงค์ข้อมูลกลางอัตโนมัติ';
+      if (typeof showScheduleToast === 'function') {
+        showScheduleToast('กล้องเชื่อมต่อสำเร็จ', 'พร้อมใช้งานทุกอุปกรณ์ (กำลังสแกนใบหน้าอัตโนมัติ)', true);
       }
 
       hydrateTodayAttendanceMap();
@@ -3017,8 +3017,8 @@
         toggleBtn.style.color = '#0f172a';
         toggleBtn.innerHTML = '<i class="fa-solid fa-video"></i> <span>เปิดกล้องสแกนใบหน้า</span>';
       }
-      if (statusEl) {
-        statusEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color:#38bdf8;"></i> ปิดกล้องเรียบร้อยแล้ว';
+      if (typeof showScheduleToast === 'function') {
+        showScheduleToast('ปิดกล้องแล้ว', 'หยุดการทำงานกล้องสแกนใบหน้าเรียบร้อย', true);
       }
     }
 
@@ -3129,6 +3129,30 @@
       const el = document.getElementById('scope-audit-logs');
       if (el) el.style.display = 'block';
     }
+
+    function copyDedicatedKioskUrl() {
+      const kioskUrl = new URL('../../kiosk.html', window.location.href).href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(kioskUrl).then(() => {
+          if (typeof showScheduleToast === 'function') {
+            showScheduleToast('คัดลอกลิงก์เครื่องสแกนแล้ว', kioskUrl, true);
+          }
+        }).catch(() => {
+          window.prompt('คัดลอกลิงก์เครื่องสแกนหน้า (Kiosk URL):', kioskUrl);
+        });
+      } else {
+        window.prompt('คัดลอกลิงก์เครื่องสแกนหน้า (Kiosk URL):', kioskUrl);
+      }
+    }
+
+    (function hideCopyBtnInStandalone() {
+      try {
+        if (new URLSearchParams(window.location.search).get('standalone') === '1') {
+          const btn = document.getElementById('btnCopyKioskLink');
+          if (btn) btn.style.display = 'none';
+        }
+      } catch (_) {}
+    })();
 
     function openRealHttpsKioskWindow() {
       const url = window.location.pathname + '?kiosk=1&role=teacher';
