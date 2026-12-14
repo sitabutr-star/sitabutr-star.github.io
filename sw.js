@@ -37,6 +37,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/parent/')) return; // Parent PWA manages its own scope
+  if (url.pathname.includes('my-timetable.html') || url.pathname.includes('/functions/v1/')) {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+    return;
+  }
 
   // Network-First (no-store) for all same-origin assets so every device stays 100% live
   event.respondWith(

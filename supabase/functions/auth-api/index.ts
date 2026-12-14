@@ -659,13 +659,13 @@ Deno.serve(async (req) => {
           sb
             .from("staff_notifications")
             .select("id, title, body, category, payload_json, is_read, created_at")
-            .ilike("user_id", uid)
+            .or(`user_id.ilike.${uid},target_teacher_id.ilike.${uid}`)
             .order("created_at", { ascending: false })
             .limit(limit),
           sb
             .from("staff_notifications")
             .select("id", { count: "exact", head: true })
-            .ilike("user_id", uid)
+            .or(`user_id.ilike.${uid},target_teacher_id.ilike.${uid}`)
             .eq("is_read", false),
         ]);
         if (error) throw error;
@@ -679,7 +679,7 @@ Deno.serve(async (req) => {
         await sb
           .from("staff_notifications")
           .update({ is_read: true })
-          .ilike("user_id", String(parsed.uid))
+          .or(`user_id.ilike.${String(parsed.uid)},target_teacher_id.ilike.${String(parsed.uid)}`)
           .eq("is_read", false);
         return respond({ success: true });
       }

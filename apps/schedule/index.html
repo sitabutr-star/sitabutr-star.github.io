@@ -55,23 +55,28 @@
         <div style="font-size: 0.875rem; color: #64748b; font-weight: 600; margin-top: 2px;">ระบบจัดตารางสอน</div>
       </div>
     </div>
-    <div class="btn-group">
-      <button class="btn-auto" onclick="generateTimetable()"><i class="fa-solid fa-wand-magic-sparkles"></i> 1. จัดตารางอัตโนมัติ</button>
-      <button class="btn-lock-all" onclick="applyAndNotifyLockedTasks()" title="นำวิชาที่ล็อควันและคาบไว้ในฐานข้อมูลตารางสอน ใส่ลงในตารางทันที" style="display: none; background: #4338ca; color: white; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; align-items: center; gap: 6px;"><i class="fa-solid fa-lock"></i> ลงคาบล็อคทันที</button>
-      <button class="btn-save" onclick="saveToSheet()" style="display: none;"><i class="fa-solid fa-floppy-disk"></i> 2. บันทึกลงฐานข้อมูล</button>
-      <button class="btn-add-data" onclick="openAddDataModal()"><i class="fa-solid fa-circle-plus"></i> เพิ่มวิชา</button>
-      <button class="btn-template" onclick="downloadWorkloadTemplate()" title="ดาวน์โหลดไฟล์ Excel เทมเพลตโครงสร้างวิชา เพื่อนำไปกรอกข้อมูลภายนอก"><i class="fa-solid fa-file-excel"></i> เทมเพลต Excel</button>
-      <button class="btn-upload-template" onclick="openUploadTemplateModal()" title="อัพโหลดไฟล์เทมเพลต Excel / CSV หรือวางข้อมูลเพื่อนำเข้าโครงสร้างวิชาเข้าสู่ระบบ" style="background: #0f766e; color: white;"><i class="fa-solid fa-file-arrow-up"></i> อัพโหลด เทมเพลต</button>
-      <button class="btn-config-period" onclick="openConfigModal()"><i class="fa-solid fa-clock"></i> ตั้งค่าคาบเวลา</button>
-      <button class="btn-homeroom" onclick="openHomeroomModal()" title="กำหนดครูประจำชั้นแต่ละห้องเรียน" style="display: none;"><i class="fa-solid fa-chalkboard-user"></i> ครูประจำชั้น</button>
-      <button type="button" onclick="if(typeof google!=='undefined'&&google.script){google.script.run.withSuccessHandler(function(r){alert('ดึงรายวิชาจากหลักสูตรกลางเข้าฐานข้อมูลแล้ว '+(r&&r.syncedCount||0)+' รายวิชา ('+(r&&r.roomsCount||0)+' ห้อง)');if(typeof loadServerData==='function')loadServerData();}).syncWorkloadsFromCurriculum();}" style="background: #0284c7; color: white; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-book-open"></i> ดึงรายวิชาจากหลักสูตรกลาง</button>
-      <button class="btn-sync-entities" onclick="syncSchoolEntities(true)" title="ซิงค์ข้อมูลบุคลากรครูและห้องเรียนล่าสุดจากฐานข้อมูลกลาง" style="display: none; background: #0284c7; color: white; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; align-items: center; gap: 6px;"><i class="fa-solid fa-arrows-rotate"></i> ซิงค์ฐานข้อมูล</button>
-      <button id="btnUndo" class="btn-undo" onclick="undoLastAction()" style="display: none;"><i class="fa-solid fa-rotate-left"></i> ย้อนกลับ</button>
-      <button id="btnAudit" class="btn-audit" onclick="inspectScheduleConflicts()" style="display: none;"><i class="fa-solid fa-magnifying-glass-chart"></i> ตรวจสอบตารางชน</button>
-      <button class="btn-pdf" onclick="exportToPDF(false)"><i class="fa-solid fa-print"></i> พิมพ์หน้าปัจจุบัน</button>
-      <button class="btn-pdf" style="background:#6b21a8;" onclick="exportToPDF(true)"><i class="fa-solid fa-print"></i> พิมพ์ทั้งหมด</button>
-      <button class="btn-clear" onclick="clearSchedule()"><i class="fa-solid fa-trash-can"></i> ล้างตาราง</button>
-      <button type="button" class="btn-login" onclick="openSplitScreenLogin()" title="เข้าสู่ระบบผู้ดูแล / เลือกบทบาท" style="display: none;"><i class="fa-solid fa-user-shield"></i> เข้าสู่ระบบ</button>
+    <div class="btn-group btn-toolbar-clusters">
+      <div class="btn-cluster">
+        <button type="button" class="sita-btn sita-btn-primary btn-auto" onclick="generateTimetable()"><i class="fa-solid fa-wand-magic-sparkles"></i> จัดตารางอัตโนมัติ</button>
+        <button type="button" class="sita-btn sita-btn-secondary btn-add-data" onclick="openAddDataModal()"><i class="fa-solid fa-circle-plus"></i> เพิ่มวิชา</button>
+        <button type="button" id="btnToggleSchedulePalette" class="sita-btn sita-btn-secondary" onclick="toggleSchedulePalette()"><i class="fa-solid fa-bars-staggered"></i> <span>แถบวิชา (ลากวาง)</span></button>
+        <button type="button" class="btn-lock-all" onclick="applyAndNotifyLockedTasks()" title="นำวิชาที่ล็อควันและคาบไว้ในฐานข้อมูลตารางสอน ใส่ลงในตารางทันที" style="display: none;"><i class="fa-solid fa-lock"></i> ลงคาบล็อคทันที</button>
+        <button type="button" class="btn-save" onclick="saveToSheet()" style="display: none;"><i class="fa-solid fa-floppy-disk"></i> บันทึกลงฐานข้อมูล</button>
+        <button type="button" class="btn-homeroom" onclick="openHomeroomModal()" style="display: none;"><i class="fa-solid fa-chalkboard-user"></i> ครูประจำชั้น</button>
+        <button type="button" id="btnUndo" class="btn-undo" onclick="undoLastAction()" style="display: none;"><i class="fa-solid fa-rotate-left"></i> ย้อนกลับ</button>
+        <button type="button" id="btnAudit" class="btn-audit" onclick="inspectScheduleConflicts()" style="display: none;"><i class="fa-solid fa-magnifying-glass-chart"></i> ตรวจสอบตารางชน</button>
+      </div>
+      <div class="btn-cluster">
+        <button type="button" id="btnSyncCurriculumToSchedule" class="sita-btn sita-btn-secondary" onclick="syncCurriculumIntoSchedule()"><i class="fa-solid fa-book-open"></i> ดึงรายวิชาจากหลักสูตรกลาง</button>
+        <button type="button" class="sita-btn sita-btn-success btn-template" onclick="downloadWorkloadTemplate()" title="ดาวน์โหลดไฟล์ Excel เทมเพลตโครงสร้างวิชา"><i class="fa-solid fa-file-excel"></i> เทมเพลต Excel</button>
+        <button type="button" class="sita-btn sita-btn-secondary btn-upload-template" onclick="openUploadTemplateModal()" title="นำเข้าโครงสร้างวิชาจาก Excel / CSV"><i class="fa-solid fa-file-arrow-up"></i> นำเข้า Excel</button>
+        <button type="button" class="sita-btn sita-btn-secondary btn-config-period" onclick="openConfigModal()"><i class="fa-solid fa-clock"></i> ตั้งค่าคาบเวลา</button>
+      </div>
+      <div class="btn-cluster">
+        <button type="button" class="sita-btn sita-btn-secondary btn-pdf" onclick="exportToPDF(false)"><i class="fa-solid fa-print"></i> พิมพ์หน้านี้</button>
+        <button type="button" class="sita-btn sita-btn-secondary btn-pdf" onclick="exportToPDF(true)"><i class="fa-solid fa-print"></i> พิมพ์ทั้งหมด</button>
+        <button type="button" class="sita-btn sita-btn-danger btn-clear" onclick="clearSchedule()"><i class="fa-solid fa-trash-can"></i> ล้างตาราง</button>
+      </div>
       <span id="statusAction"></span>
     </div>
     
@@ -166,18 +171,18 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-bottom: 12px;">
           <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px 12px;">
             <div style="font-weight: 700; color: #0284c7; font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;">
-              <i class="fa-solid fa-arrows-rotate"></i> ขั้นที่ 1: ซิงค์ฐานข้อมูล & เลือกระดับชั้น
+              <i class="fa-solid fa-database"></i> ขั้นที่ 1: ดึงหลักสูตร &amp; ปีการศึกษากลางอัตโนมัติ
             </div>
             <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
-              กด <b>"ซิงค์ฐานข้อมูล"</b> เพื่อดึงรายชื่อครูและห้องเรียนล่าสุดจาก ฐานข้อมูลกลาง และเลือก <b>"ระดับชั้น"</b> (อนุบาล, ประถม, มัธยม หรือ ทุกระดับชั้น) พร้อมตั้งค่า <b>"ภาคเรียนและปีการศึกษา"</b>
+              ระบบดึง <b>ปีการศึกษา/ภาคเรียน</b> และ <b>รหัสวิชา–คาบ/สัปดาห์</b> จาก <b>หลักสูตรกลาง</b> ให้อัตโนมัติ (หรือกด <b>"ดึงรายวิชาจากหลักสูตรกลาง"</b> แบบ Safe Merge โดยไม่ทับครูที่กำหนดไว้แล้ว)
             </div>
           </div>
           <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px 12px;">
             <div style="font-weight: 700; color: #0284c7; font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;">
-              <i class="fa-solid fa-circle-plus"></i> ขั้นที่ 2: โครงสร้างวิชา & ครูประจำชั้น
+              <i class="fa-solid fa-users-gear"></i> ขั้นที่ 2: กำหนดครูผู้สอน (รองรับ 1 วิชาหลายคน)
             </div>
             <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
-              กด <b>"เพิ่มวิชา"</b> หรือกด <b>"เทมเพลต Excel"</b> / <b>"อัพโหลด เทมเพลต"</b> เพื่อนำเข้าข้อมูล และเมื่อดูตารางรายห้องสามารถระบุ <b>"ครูประจำชั้น"</b> (อนุบาลดึงชื่อภาษาอังกฤษแบบ Conventional จากฐานข้อมูลหลักอัตโนมัติ)
+              กด <b>"เพิ่มวิชา"</b> (เลือกรหัสวิชาจากหลักสูตรกลาง) หรือนำเข้า <b>Excel</b> เพื่อระบุครูผู้สอนแต่ละห้อง รองรับทั้ง <b>แยกครูคนละห้อง</b>, <b>สอนร่วม (Co-Teaching)</b> และดึงครูประจำชั้นจากข้อมูลกลาง
             </div>
           </div>
           <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px 12px;">
@@ -185,15 +190,15 @@
               <i class="fa-solid fa-wand-magic-sparkles"></i> ขั้นที่ 3: จัดตารางสอนอัจฉริยะ
             </div>
             <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
-              กด <b>"1. จัดตารางอัตโนมัติ"</b> อัลกอริทึมจะกระจายคาบไม่ให้ชน หรือลากวางปรับแต่งเองได้ รองรับครู 1 คนสอนทุกระดับชั้น (1 ครูต่อ 1 ตารางสอน) ป้องกันคาบชนข้ามสายชั้นตามเวลาจริง
+              กด <b>"จัดตารางอัตโนมัติ"</b> หรือเปิด <b>"แถบวิชา (ลากวาง)"</b> เพื่อปรับแต่งเอง ระบบป้องกันคาบครูชนข้ามสายชั้นและเช็กความสมดุลคาบสอนให้ครบถ้วน
             </div>
           </div>
           <div style="background: #ffffff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px 12px;">
             <div style="font-weight: 700; color: #0284c7; font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;">
-              <i class="fa-solid fa-print"></i> ขั้นที่ 4: ตรวจสอบ & พิมพ์เอกสาร
+              <i class="fa-solid fa-bolt"></i> ขั้นที่ 4: อัปเดต Realtime &amp; พิมพ์เอกสาร
             </div>
             <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
-              กด <b>"ตรวจสอบตารางชน"</b> &rarr; กด <b>"2. บันทึกลงฐานข้อมูล"</b> (ระบบจัดเก็บแยกเทอมและลบย้อนหลังเกิน 3 ปีอัตโนมัติ) และเลือก <b>"รูปแบบพิมพ์"</b> เพื่อพิมพ์ A4 แนวนอน หรือ A4 แนวตั้งประหยัดกระดาษ
+              เมื่อบันทึกแล้ว ข้อมูลจะอัปเดต <b>Realtime</b> ไปยัง <b>"ตารางสอนของฉัน"</b> ของครูแต่ละท่าน, ระบบสอบ, ปพ.1/5/6, เช็คชื่อ และแอปผู้ปกครองทันทีโดยไม่ต้องกดส่งแยก
             </div>
           </div>
         </div>
@@ -390,8 +395,8 @@
     </div>
   </section>
 
-  <div class="main-layout sita-wall-main">
-    <div class="sidebar sita-wall-sidebar">
+  <div class="main-layout sita-wall-main palette-collapsed" id="scheduleMainLayout">
+    <div class="sidebar sita-wall-sidebar schedule-palette palette-collapsed" id="schedulePaletteSidebar">
       <h3><i class="fa-solid fa-list-check"></i> วิชาที่ต้องจัดสอน (ลากวางได้)</h3>
       <div id="sidebarProgressContainer" class="sidebar-progress-container">
         <div class="sidebar-progress-text">

@@ -278,17 +278,28 @@ Deno.serve(async (req) => {
       case "apiGetGrades":
       case "fetchPP6ReportData": {
         const sid = String(args[0] || "").trim();
-        const [{ data: stu }, { data: grades }, { data: subjects }, { data: att }] = await Promise.all([
+        const [{ data: stu }, { data: grades }, { data: curRows }, { data: att }] = await Promise.all([
           sb.from("students").select("*").eq("student_id", sid).maybeSingle(),
           sb.from("student_grades").select("*").eq("student_id", sid),
-          sb.from("subjects").select("subject_code, subject_name, credits"),
+          sb.from("curriculums").select("grade_level, details_json").eq("status", "Active"),
           sb.from("attendance_records").select("status, record_date, period").eq("student_id", sid).order("record_date", { ascending: false }).limit(60),
         ]);
+        const subjList: Array<{ subject_code: string; subject_name: string; credits: number }> = [];
+        const seenS = new Set<string>();
+        for (const cur of curRows || []) {
+          const details = Array.isArray(cur.details_json) ? cur.details_json : [];
+          for (const d of details as Array<Record<string, unknown>>) {
+            const c1 = String(d.subject_code_s1 || "").trim();
+            if (c1 && !seenS.has(c1)) { seenS.add(c1); subjList.push({ subject_code: c1, subject_name: String(d.subject_name_s1 || c1), credits: Number(d.credits_s1) || 0 }); }
+            const c2 = String(d.subject_code_s2 || "").trim();
+            if (c2 && !seenS.has(c2)) { seenS.add(c2); subjList.push({ subject_code: c2, subject_name: String(d.subject_name_s2 || c2), credits: Number(d.credits_s2) || 0 }); }
+          }
+        }
         return respond({
           success: true,
           student: stu ? formatStudent(stu) : null,
           grades: grades || [],
-          subjects: subjects || [],
+          subjects: subjList,
           attendance: att || [],
         });
       }
@@ -300,8 +311,10 @@ Deno.serve(async (req) => {
           const { data: stu } = await sb.from("students").select("room").eq("student_id", sid).maybeSingle();
           room = String(stu?.room || "");
         }
-        const { data: sched } = await sb.from("schedule_results").select("*").eq("classroom", room);
-        return respond({ success: true, room, schedules: sched || [] });
+        const { data: latest } = await sb.from("schedule_results").select("result_json").eq("id", "LATEST").maybeSingle();
+        const allSlots = Array.isArray(latest?.result_json) ? (latest.result_json as Array<Record<string, unknown>>) : [];
+        const roomSlots = room ? allSlots.filter((s) => String(s.room || "").trim() === room) : allSlots;
+        return respond({ success: true, room, schedules: roomSlots });
       }
 
       case "apiGetAnnouncements": {

@@ -215,10 +215,124 @@
     "ภาระงานของฉันและส่งงานที่มอบหมาย": { en: "My Assigned Tasks & Submissions", zh: "我的任务与提交" },
     "ระบบบริหารจัดการฐานข้อมูลครูและรับสมัครงาน": { en: "HR & Recruitment Management System", zh: "教职工档案与招聘管理系统" },
     "รีเฟรชสถิติ": { en: "Refresh Stats", zh: "刷新统计" },
-    "หน้าแรกเลือกโหมด": { en: "Mode Selection Home", zh: "模式选择首页" }
+    "หน้าแรกเลือกโหมด": { en: "Mode Selection Home", zh: "模式选择首页" },
+    "ตารางสอนของฉัน": { en: "My Timetable", zh: "我的课程表" },
+    "ตั้งค่าข้อมูลกลางสถานศึกษา": { en: "Central School Settings", zh: "学校中央基础设置" },
+    "ปีการศึกษา & ผู้บริหารลงนาม": { en: "Academic Year & Signatories", zh: "学年与签字领导" },
+    "ห้องเรียน & ครูประจำชั้น": { en: "Classrooms & Homeroom Teachers", zh: "班级与班主任" },
+    "บันทึกกิจกรรมระบบ (Log)": { en: "System Activity Log", zh: "系统操作日志 (Log)" },
+    "บันทึกกิจกรรมระบบส่วนกลาง (Central Activity Log)": { en: "Central Activity Log", zh: "中央系统操作日志" },
+    "บันทึกกิจกรรมระบบ (Activity Log 90 วัน)": { en: "System Activity Log (90 Days)", zh: "系统操作日志（90天）" },
+    "ซิงค์ระบบเก่า (GAS)": { en: "Sync Legacy (GAS)", zh: "同步旧系统 (GAS)" },
+    "ครูและบุคลากรทางการศึกษา": { en: "Teachers & Educational Staff", zh: "教师与教育工作者" },
+    "เวลามาตรฐานประเทศไทย (กรมอุทกศาสตร์ กองทัพเรือ)": { en: "Thailand Standard Time (RTN Hydrographic Dept.)", zh: "泰国标准时间（海军水文局）" },
+    "เปิด/ปิดแถบเมนู": { en: "Toggle Sidebar", zh: "展开/收起菜单栏" },
+    "สลับโหมดมืด/สว่าง": { en: "Toggle Dark/Light Mode", zh: "切换深色/浅色模式" },
+    "แจ้งเตือนระบบเจ้าหน้าที่": { en: "Staff Notifications", zh: "教职工系统通知" },
+    "รีโหลดหน้านี้": { en: "Reload Page", zh: "刷新当前页面" },
+    "เมนูระบบงาน": { en: "System Menu", zh: "系统菜单" },
+    "ตราโรงเรียนสีตบุตรบำรุง": { en: "Sitabutr Bamrung School Crest", zh: "诗达布班隆学校校徽" },
+    "จุดสแกนใบหน้า (PC AIO)": { en: "Face Scan Terminal (PC AIO)", zh: "人脸识别终端 (PC AIO)" },
+    "กำหนดวันทำงาน & เวลา": { en: "Workdays & Shift Settings", zh: "工作日与考勤时间设置" },
+    "รายงานสแกนหน้า (ครู/บุคลากร)": { en: "Attendance Report (Staff)", zh: "人脸考勤报表（教职工）" },
+    "รายงานสแกนหน้า (ครูและบุคลากร)": { en: "Attendance Report (Teachers & Staff)", zh: "人脸考勤报表（教师与职工）" },
+    "รายงานสแกนหน้า (นักเรียน)": { en: "Attendance Report (Students)", zh: "人脸考勤报表（学生）" },
+    "ลงทะเบียนใบหน้า": { en: "Face Enrollment", zh: "人脸注册" },
+    "นำเข้า / แก้ไขหลักสูตร": { en: "Import / Edit Curriculum", zh: "导入 / 编辑课程" },
+    "จัดการหลักสูตรทั้งหมด": { en: "Manage All Curriculums", zh: "管理全部课程" },
+    "กำหนดหลักสูตรนักเรียน": { en: "Assign Student Curriculum", zh: "分配学生课程" },
+    "แผงข้อมูลระบบหลักสูตร": { en: "Curriculum System Dashboard", zh: "课程管理系统面板" },
+    "จำนวนหลักสูตรแยกตามระดับชั้นเรียน": { en: "Curriculums by Grade Level", zh: "各年级课程数量" },
+    "บัญชีเรียกชื่อ": { en: "Student Roll Call", zh: "学生点名册" },
+    "รายงาน ปพ.1": { en: "PP.1 Transcript", zh: "PP.1 成绩单" },
+    "รายงาน ปพ.5": { en: "PP.5 Grade Book", zh: "PP.5 教学记录" },
+    "รายงาน ปพ.6": { en: "PP.6 Report Card", zh: "PP.6 成绩报告卡" },
+    "แจ้งเตือนงานของฉัน (เฉพาะรหัสครู)": { en: "My Notifications (Teacher ID Only)", zh: "我的通知（仅限本人教师编号）" },
+    "ยังไม่มีการแจ้งเตือนสำหรับรหัสประจำตัวของท่าน": { en: "No notifications for your Staff ID yet.", zh: "暂无与您编号相关的通知。" },
+    "เปิดรับแจ้งเตือนบนมือถือเครื่องนี้ (PWA Push)": { en: "Enable Mobile Push Alerts (PWA)", zh: "开启手机推送通知 (PWA)" },
+    "เปิดรับแจ้งเตือน PWA Push บนเครื่องนี้แล้ว (ค้างล็อกอินจนกว่าจะออกจากระบบ)": { en: "PWA Push Alerts enabled on this device.", zh: "本设备已开启 PWA 推送通知。" },
+    "สัดส่วนนักเรียนแยกตามระดับชั้น": { en: "Students by Education Level", zh: "各学段学生比例" },
+    "บุคลากรภายในโรงเรียน (ไม่รวมหน่วยงานนอก)": { en: "Internal School Staff", zh: "校内教职工（不含外部机构）" },
+    "คนงาน/แม่บ้าน/พนักงานโรงครัว/คนขับรถ": { en: "Support Staff (Maintenance / Kitchen / Driver)", zh: "后勤人员（保洁 / 食堂 / 司机）" },
+    "เตรียมอนุบาล": { en: "Pre-Kindergarten", zh: "托班" },
+    "อนุบาล": { en: "Kindergarten", zh: "幼儿园" },
+    "ประถมศึกษา": { en: "Primary", zh: "小学" },
+    "มัธยมศึกษา": { en: "Secondary", zh: "中学" },
+    "รายงานครูและบุคลากร": { en: "Staff Report", zh: "教职工报表" },
+    "รายงานนักเรียน": { en: "Student Report", zh: "学生报表" },
+    "ประวัติการลงเวลา & ออกรายงาน (PDF / Excel)": { en: "Attendance History & Reports (PDF / Excel)", zh: "考勤历史与报表导出 (PDF / Excel)" },
+    "ประวัติการสแกนหน้า & ออกรายงาน (แยกครูและนักเรียน)": { en: "Face Scan History & Reports (Staff / Students)", zh: "人脸识别记录与报表（师生分离）" },
+    "กลับหน้าสแกนใบหน้า": { en: "Back to Face Terminal", zh: "返回人脸识别终端" },
+    "ครูและบุคลากร (Personnel)": { en: "Teachers & Staff (Personnel)", zh: "教师与教职工" },
+    "นักเรียน (Students)": { en: "Students", zh: "学生" },
+    "รายการสแกนทั้งหมด": { en: "Total Scans", zh: "总刷脸次数" },
+    "ตรงเวลา / ปกติ": { en: "On Time / Normal", zh: "准时 / 正常" },
+    "มาสาย": { en: "Late", zh: "迟到" },
+    "ออกก่อน / OT": { en: "Early Out / OT", zh: "早退 / 加班" },
+    "ค้นหาประวัติ": { en: "Search History", zh: "查询记录" },
+    "จัดตารางอัตโนมัติ": { en: "Auto-Schedule", zh: "自动排课" },
+    "เพิ่มวิชา": { en: "Add Subject", zh: "添加课程" },
+    "แถบวิชา (ลากวาง)": { en: "Subject Palette", zh: "课程拖拽栏" },
+    "ดึงรายวิชาจากหลักสูตรกลาง": { en: "Sync Curriculum Subjects", zh: "从中央课程同步科目" },
+    "เทมเพลต Excel": { en: "Excel Template", zh: "Excel 模板" },
+    "นำเข้า Excel": { en: "Import Excel", zh: "导入 Excel" },
+    "ตั้งค่าคาบเวลา": { en: "Period Settings", zh: "节次时间设置" },
+    "พิมพ์หน้านี้": { en: "Print Current", zh: "打印当前页" },
+    "พิมพ์ทั้งหมด": { en: "Print All", zh: "打印全部" },
+    "ล้างตาราง": { en: "Clear Schedule", zh: "清空课表" },
+    "ระบบจัดตารางสอน": { en: "Timetable Management System", zh: "智能排课系统" },
+    "ขั้นตอนการจัดตารางสอนและวิธีจัดตารางอัจฉริยะ": { en: "Timetable Workflow & Smart Scheduling Guide", zh: "排课流程与智能排课指南" },
+    "รีเฟรช": { en: "Refresh", zh: "刷新" },
+    "พิมพ์รายงาน A4": { en: "Print A4 Report", zh: "打印 A4 报表" },
+    "ทุกระดับชั้น (All Levels)": { en: "All Education Levels", zh: "所有学段" },
+    "ตารางเรียนรายห้อง": { en: "Classroom Timetable", zh: "班级课程表" },
+    "ตารางสอนรายครู": { en: "Teacher Timetable", zh: "教师任课表" },
+    "บันทึกข้อมูลกลางสถานศึกษา (ซิงค์ทุกระบบ)": { en: "Save Central Settings (Sync All Systems)", zh: "保存学校中央设置（全系统同步）" },
+    "บันทึกครูประจำชั้นทั้งหมด": { en: "Save All Homeroom Teachers", zh: "保存全部班主任" },
+    "ตั้งค่าข้อมูลกลางสถานศึกษา (ปีการศึกษา, วันหยุด & ผู้บริหารลงนาม)": { en: "Central School Settings (Academic Year, Holidays & Signatories)", zh: "学校中央设置（学年、假期与签字领导）" },
+    "รหัส / ชื่อชุดข้อสอบ": { en: "Exam ID / Title", zh: "试卷编号 / 名称" },
+    "รายวิชา & ห้องที่เปิดสอบ": { en: "Subject & Target Rooms", zh: "科目与考试班级" },
+    "ประเภท / เวลา": { en: "Type / Duration", zh: "类型 / 时长" },
+    "จำนวนข้อ": { en: "Questions", zh: "题数" },
+    "แถบจัดการเครื่องมือ": { en: "Actions", zh: "操作管理" },
+    "ในคลังส่วนตัว": { en: "Personal Bank", zh: "个人题库" },
+    "ปลายภาค": { en: "Final Exam", zh: "期末考试" },
+    "กลางภาค": { en: "Midterm Exam", zh: "期中考试" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
+
+  function translatePattern(str, lang) {
+    var s = str;
+    if (lang === "en") {
+      s = s.replace(/จำนวน\s*(\d+)\s*ห้องเรียน/g, "$1 Classrooms");
+      s = s.replace(/(\d+)\s*ห้องเรียน/g, "$1 Classrooms");
+      s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 Curriculums");
+      s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 Teaching Loads");
+      s = s.replace(/(\d+)\s*นาที/g, "$1 mins");
+      s = s.replace(/(\d+)\s*วิชา/g, "$1 Subjects");
+      s = s.replace(/(\d+)\s*ชุด/g, "$1 Exams");
+      s = s.replace(/ปีการศึกษา\s*(\d{4})/g, "Academic Year $1");
+      s = s.replace(/ภาคเรียนที่\s*(\d+)/g, "Semester $1");
+      s = s.replace(/ส่งออก PDF\s*\(([^)]+)\)/g, "Export PDF ($1)");
+      s = s.replace(/ส่งออก Excel\s*\(([^)]+)\)/g, "Export Excel ($1)");
+      s = s.replace(/พยาบาล\s*(\d+)\s*•\s*เวร\s*(\d+)/g, "Infirmary $1 • Duty $2");
+    } else if (lang === "zh") {
+      s = s.replace(/จำนวน\s*(\d+)\s*ห้องเรียน/g, "共 $1 个班级");
+      s = s.replace(/(\d+)\s*ห้องเรียน/g, "$1 个班级");
+      s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 套课程");
+      s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 项教学任务");
+      s = s.replace(/(\d+)\s*นาที/g, "$1 分钟");
+      s = s.replace(/(\d+)\s*วิชา/g, "$1 门科目");
+      s = s.replace(/(\d+)\s*ชุด/g, "$1 套试卷");
+      s = s.replace(/ปีการศึกษา\s*(\d{4})/g, "$1 学年");
+      s = s.replace(/ภาคเรียนที่\s*(\d+)/g, "第 $1 学期");
+      s = s.replace(/ส่งออก PDF\s*\(([^)]+)\)/g, "导出 PDF ($1)");
+      s = s.replace(/ส่งออก Excel\s*\(([^)]+)\)/g, "导出 Excel ($1)");
+      s = s.replace(/พยาบาล\s*(\d+)\s*•\s*เวร\s*(\d+)/g, "校医室 $1 • 值班 $2");
+    }
+    return s;
+  }
 
   function translateString(str, lang) {
     if (!str || lang === "th") return str;
@@ -230,12 +344,12 @@
     var out = str;
     for (var i = 0; i < PHRASE_KEYS.length; i++) {
       var k = PHRASE_KEYS[i];
-      // Prevent naive substring splicing of short Thai words inside longer Thai sentences
-      if (k.length < 18) continue;
+      if (k.length < 14) continue;
       if (out.indexOf(k) !== -1 && DICT[k] && DICT[k][lang]) {
         out = out.split(k).join(DICT[k][lang]);
       }
     }
+    out = translatePattern(out, lang);
     return out;
   }
 
@@ -264,7 +378,7 @@
       if (!p) continue;
       var tag = p.tagName;
       if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") continue;
-      if (p.closest && p.closest("[data-i18n-skip]")) continue;
+      if (p.closest && p.closest("[data-i18n-skip], .official-doc, .pp1-page-a4, .pp5-page-a4, .pp6-page-a4, #pp5-academic-print-area, #pp6-print-area")) continue;
       var val = node.nodeValue || "";
       if (!val.trim()) continue;
       if (origTextMap) {
@@ -319,6 +433,28 @@
     return t;
   }
 
+  var SCALE_KEY = "sitabutr_text_scale_v1";
+  function applyTextScale(scale, broadcast) {
+    var sc = scale === "lg" ? "lg" : "md";
+    try { localStorage.setItem(SCALE_KEY, sc); } catch (_e) {}
+    if (document.documentElement) {
+      if (sc === "lg") document.documentElement.setAttribute("data-text-scale", "lg");
+      else document.documentElement.removeAttribute("data-text-scale");
+    }
+    var btns = document.querySelectorAll("[data-sita-scale-toggle]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].textContent = sc === "lg" ? "A-" : "A+";
+      btns[i].setAttribute("aria-pressed", sc === "lg" ? "true" : "false");
+    }
+    if (broadcast !== false) {
+      var frame = document.getElementById("app-viewport");
+      if (frame && frame.contentWindow) {
+        try { frame.contentWindow.postMessage({ type: "SITABUTR_TEXT_SCALE", scale: sc }, "*"); } catch (_e) {}
+      }
+    }
+    return sc;
+  }
+
   function setLang(lang, broadcast) {
     currentLang = (lang === "en" || lang === "zh") ? lang : "th";
     try { localStorage.setItem(LANG_KEY, currentLang); } catch (_e) {}
@@ -335,6 +471,9 @@
         try { frame.contentWindow.postMessage({ type: "SITABUTR_LANG", lang: currentLang }, "*"); } catch (_e) {}
       }
     }
+    try {
+      window.dispatchEvent(new CustomEvent("sitabutr:lang-changed", { detail: { lang: currentLang } }));
+    } catch (_e) {}
     return currentLang;
   }
 
@@ -353,6 +492,7 @@
       html += '<button type="button" data-sita-lang="' + l + '" aria-label="' + labels[l] + '" title="' + labels[l] + '" style="padding:3px;border-radius:6px;border:none;background:#ffffff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform 0.12s;">' +
         flagSvg(l) + "</button>";
     }
+    html += '<button type="button" data-sita-scale-toggle="1" aria-label="ปรับขนาดตัวอักษร (มาตรฐาน / ใหญ่)" title="ปรับขนาดตัวอักษร (100% / 110%)" style="width:30px;height:26px;border-radius:7px;border:1px solid rgba(148,163,184,0.45);background:#ffffff;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;">A+</button>';
     html += '<button type="button" data-sita-theme-toggle="1" aria-label="สลับโหมดมืด/สว่าง" title="โหมดมืด / โหมดสว่าง" style="width:30px;height:26px;border-radius:7px;border:1px solid rgba(148,163,184,0.45);background:#ffffff;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:0.82rem;"><i class="fas fa-moon"></i></button>';
     container.innerHTML = html;
 
@@ -360,6 +500,14 @@
     for (var j = 0; j < langBtns.length; j++) {
       langBtns[j].addEventListener("click", function () {
         setLang(this.getAttribute("data-sita-lang"), true);
+      });
+    }
+    var scBtn = container.querySelector("[data-sita-scale-toggle]");
+    if (scBtn) {
+      scBtn.addEventListener("click", function () {
+        var cur = "md";
+        try { cur = localStorage.getItem(SCALE_KEY) === "lg" ? "lg" : "md"; } catch (_e) {}
+        applyTextScale(cur === "lg" ? "md" : "lg", true);
       });
     }
     var thBtn = container.querySelector("[data-sita-theme-toggle]");
@@ -372,6 +520,17 @@
     }
     setLang(currentLang, false);
     try { applyTheme(localStorage.getItem(THEME_KEY) || "light", false); } catch (_e) {}
+    try { applyTextScale(localStorage.getItem(SCALE_KEY) || "md", false); } catch (_e) {}
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("message", function (ev) {
+      var d = ev && ev.data;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "SITABUTR_LANG" && d.lang) setLang(d.lang, false);
+      else if (d.type === "SITABUTR_THEME" && d.theme) applyTheme(d.theme, false);
+      else if (d.type === "SITABUTR_TEXT_SCALE" && d.scale) applyTextScale(d.scale, false);
+    });
   }
 
   function startObserver() {
@@ -391,11 +550,13 @@
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
         try { applyTheme(localStorage.getItem(THEME_KEY) || "light", false); } catch (_e) {}
+        try { applyTextScale(localStorage.getItem(SCALE_KEY) || "md", false); } catch (_e) {}
         if (currentLang !== "th") setLang(currentLang, false);
         startObserver();
       });
     } else {
       try { applyTheme(localStorage.getItem(THEME_KEY) || "light", false); } catch (_e) {}
+      try { applyTextScale(localStorage.getItem(SCALE_KEY) || "md", false); } catch (_e) {}
       if (currentLang !== "th") setLang(currentLang, false);
       startObserver();
     }

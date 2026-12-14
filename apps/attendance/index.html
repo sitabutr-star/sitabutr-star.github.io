@@ -304,7 +304,7 @@
                             </div>
                         </div>
                         <div>
-                            <button id="btnSavePP5Evaluations" style="padding: 10px 24px; border-radius: 25px; background: #10b981; color: white; border: none; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);"><i class="fa-solid fa-save"></i> บันทึกข้อมูล</button>
+                            <button id="btnSavePP5Evaluations" class="sita-btn sita-btn-success" style="border-radius: 25px; padding: 10px 24px;"><i class="fa-solid fa-save"></i> บันทึกข้อมูล</button>
                         </div>
                     </div>
 
@@ -714,7 +714,7 @@
                     <div id="parentFormStatusAlert" style="display: none; padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; font-size: 13.5px; line-height: 1.5;"></div>
 
                     <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px;">
-                        ผู้ปกครองสามารถกรอกความคิดเห็นเกี่ยวกับนักเรียน 7 หัวข้อผ่าน แบบฟอร์มออนไลน์ จากโทรศัพท์มือถือได้สะดวกรวดเร็ว เมื่อส่งแล้วข้อมูลจะถูกบันทึกลงในสเปรดชีตเป้าหมายชีต <code>ParentComments</code> และเชื่อมโยงเข้าสู่ระบบนี้โดยอัตโนมัติ
+                        ผู้ปกครองสามารถกรอกความคิดเห็นเกี่ยวกับนักเรียน 7 หัวข้อผ่านแบบฟอร์มออนไลน์จากโทรศัพท์มือถือได้สะดวกรวดเร็ว เมื่อส่งแล้วข้อมูลจะถูกบันทึกลงในฐานข้อมูลกลางและเชื่อมโยงเข้าสู่ระบบ ปพ.5 / ปพ.6 แบบ Realtime อัตโนมัติ
                     </p>
 
                     <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
@@ -750,7 +750,7 @@
                     </div>
 
                     <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: #166534; line-height: 1.5;">
-                        <i class="fa-solid fa-circle-check"></i> <strong>ระบบรวมข้อมูลในฐานข้อมูลเดียว:</strong> ใช้แบบฟอร์มและ QR Code กลางของโรงเรียนร่วมกันทุกห้องเรียน โดยข้อมูลคำตอบของผู้ปกครองทั้งหมดจะถูกบันทึกรวบรวมไว้ที่ชีต <code>ParentComments</code> ในที่เดียวกัน และเรียงลำดับตามห้องเรียนและตามเลขที่ให้อัตโนมัติ (ไม่สร้างชีตหรือฟอร์มใหม่ซ้ำซ้อน)
+                        <i class="fa-solid fa-circle-check"></i> <strong>ระบบรวมข้อมูลในฐานข้อมูลเดียว (Realtime):</strong> ใช้แบบฟอร์มและ QR Code กลางของโรงเรียนร่วมกันทุกห้องเรียน โดยข้อมูลคำตอบของผู้ปกครองทั้งหมดจะถูกบันทึกลงฐานข้อมูลกลางและจัดเรียงตามห้องเรียนและเลขที่ให้อัตโนมัติ
                     </div>
 
                     <div style="display: flex; gap: 12px; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 15px;">
@@ -758,7 +758,7 @@
                             <i class="fa-solid fa-info-circle"></i> ปรับปรุงรายชื่อห้องในฟอร์ม และจัดเรียงข้อมูลในฐานข้อมูล
                         </span>
                         <button id="btnCreateParentGoogleForm" class="btn btn-primary btn-sm" style="display: none;">
-                            <i class="fa-solid fa-sync"></i> อัปเดตแบบฟอร์มเดิม & จัดเรียงชีต
+                            <i class="fa-solid fa-sync"></i> อัปเดตแบบฟอร์ม &amp; รีเฟรชฐานข้อมูล
                         </button>
                     </div>
                 </div>

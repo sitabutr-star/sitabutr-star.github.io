@@ -113,47 +113,92 @@ Deno.serve(async (req) => {
         });
         if (error) throw error;
 
-        // Auto-sync curriculum subjects into central room_subjects for matching rooms (non-destructive to teacher_name)
+        // Auto-sync curriculum subjects (S1 & S2) into central room_subjects using classrooms.curriculum_id + grade fallback
         try {
           const gLevel = String(meta.grade_level || "").trim();
+          const acYear = String(meta.school_year || meta.academic_year || "2569");
           const gradePrefix = gLevel
             .replace(/ประถมศึกษาปีที่\s*/g, "ป.")
             .replace(/มัธยมศึกษาปีที่\s*/g, "ม.")
             .replace(/อนุบาลปีที่\s*/g, "อ.")
             .trim();
-          if (gradePrefix && mappedDetails.length > 0) {
-            const { data: stuRooms } = await sb.from("students").select("room").ilike("room", `${gradePrefix}/%`);
-            const rooms = Array.from(new Set((stuRooms || []).map((r) => String(r.room || "").trim()).filter(Boolean)));
-            if (rooms.length > 0) {
-              const { data: existingRs } = await sb.from("room_subjects").select("room, subject_code, teacher_name").in("room", rooms);
-              const existingMap = new Map<string, string>();
-              for (const er of existingRs || []) {
-                existingMap.set(`${er.room}|||${er.subject_code}`, String(er.teacher_name || ""));
-              }
-              const upserts: Record<string, unknown>[] = [];
-              for (const rm of rooms) {
-                for (const d of mappedDetails) {
-                  const code = String(d.subject_code_s1 || d.subject_code_s2 || "").trim();
-                  const name = String(d.subject_name_s1 || d.subject_name_s2 || code).trim();
-                  if (!code) continue;
-                  const key = `${rm}|||${code}`;
-                  if (!existingMap.has(key)) {
-                    upserts.push({
-                      room: rm,
-                      subject_code: code,
-                      subject_name: name,
-                      category: String(d.category || "พื้นฐาน"),
-                      teacher_name: "",
-                    });
-                  }
-                }
-              }
-              if (upserts.length > 0) {
-                await sb.from("room_subjects").upsert(upserts, { onConflict: "room,subject_code" });
-              }
+          const [{ data: clsRows }, { data: stuRooms }] = await Promise.all([
+            sb.from("classrooms").select("room, grade_level, curriculum_id"),
+            gradePrefix ? sb.from("students").select("room").ilike("room", `${gradePrefix}/%`) : Promise.resolve({ data: [] }),
+          ]);
+          const roomSet = new Set<string>();
+          for (const c of clsRows || []) {
+            const rm = String(c.room || "").trim();
+            if (!rm) continue;
+            if (c.curriculum_id === curId || (!c.curriculum_id && gradePrefix && rm.startsWith(`${gradePrefix}/`))) {
+              roomSet.add(rm);
             }
           }
-        } catch (_) {}
+          for (const s of stuRooms || []) {
+            const rm = String(s.room || "").trim();
+            if (rm) roomSet.add(rm);
+          }
+          const rooms = Array.from(roomSet);
+          if (rooms.length > 0 && mappedDetails.length > 0) {
+            const { data: existingRs } = await sb
+              .from("room_subjects")
+              .select("id, academic_year, term, room, subject_code")
+              .eq("academic_year", acYear)
+              .in("room", rooms);
+            const existingSet = new Set(
+              (existingRs || []).map((er) => `${er.term || "1"}|||${er.room}|||${er.subject_code}`),
+            );
+            const inserts: Record<string, unknown>[] = [];
+            for (const rm of rooms) {
+              for (const d of mappedDetails as Array<Record<string, unknown>>) {
+                const terms: Array<{ term: string; code: string; name: string; periods: number; credits: number }> = [];
+                const c1 = String(d.subject_code_s1 || "").trim();
+                if (c1) {
+                  terms.push({
+                    term: "1",
+                    code: c1,
+                    name: String(d.subject_name_s1 || c1).trim(),
+                    periods: Number(d.periods_s1) || 1,
+                    credits: Number(d.credits_s1) || 0,
+                  });
+                }
+                const c2 = String(d.subject_code_s2 || "").trim();
+                if (c2) {
+                  terms.push({
+                    term: "2",
+                    code: c2,
+                    name: String(d.subject_name_s2 || c2).trim(),
+                    periods: Number(d.periods_s2) || 1,
+                    credits: Number(d.credits_s2) || 0,
+                  });
+                }
+                for (const t of terms) {
+                  const key = `${t.term}|||${rm}|||${t.code}`;
+                  if (existingSet.has(key)) continue;
+                  existingSet.add(key);
+                  inserts.push({
+                    academic_year: acYear,
+                    term: t.term,
+                    room: rm,
+                    subject_code: t.code,
+                    subject_name: t.name,
+                    periods_per_week: t.periods,
+                    credits: t.credits,
+                    category: String(d.category || "พื้นฐาน"),
+                    learning_area: String(d.learning_area || ""),
+                    teacher_name: "",
+                  });
+                }
+              }
+            }
+            if (inserts.length > 0) {
+              const { error: rsErr } = await sb.from("room_subjects").insert(inserts);
+              if (rsErr) console.error("room_subjects sync warning:", rsErr.message);
+            }
+          }
+        } catch (syncErr) {
+          console.error("curriculum auto-sync error:", syncErr);
+        }
 
         return respond({ success: true, status: "success", curriculum_id: curId });
       }

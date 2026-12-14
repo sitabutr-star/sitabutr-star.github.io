@@ -149,39 +149,58 @@ Deno.serve(async (req) => {
     const respond = (result: unknown) => json({ ok: true, result });
 
     const getActiveTermSettings = async (): Promise<{ year: string; term: string }> => {
-      const { data } = await sb.from("schedule_results").select("result_json").eq("id", "SETTINGS_TERM").maybeSingle();
-      const cfg = (data?.result_json || {}) as Record<string, unknown>;
+      const [{ data: mainCfg }, { data: schedCfg }] = await Promise.all([
+        sb.from("school_settings").select("academic_year, current_term").eq("key", "MAIN").maybeSingle(),
+        sb.from("schedule_results").select("result_json").eq("id", "SETTINGS_TERM").maybeSingle(),
+      ]);
+      const cfg = (schedCfg?.result_json || {}) as Record<string, unknown>;
       return {
-        year: String(cfg.academicYear || "2569"),
-        term: String(cfg.academicTerm || "1"),
+        year: String(mainCfg?.academic_year || cfg.academicYear || "2569"),
+        term: String(mainCfg?.current_term || cfg.academicTerm || "1"),
       };
     };
 
-    const syncRoomSubjectsProjection = async (rows: WorkloadRow[], year: string) => {
+    const syncRoomSubjectsProjection = async (rows: WorkloadRow[], year: string, term = "1") => {
       if (!rows.length) return;
-      const dedup = new Map<string, Record<string, unknown>>();
+      const rooms = Array.from(new Set(rows.map((r) => String(r.room || "").trim()).filter(Boolean)));
+      if (!rooms.length) return;
+      const { data: existing } = await sb
+        .from("room_subjects")
+        .select("id, room, subject_code, teacher_name, term")
+        .eq("academic_year", year)
+        .in("room", rooms);
+      const existingSet = new Set(
+        (existing || []).map((e) => `${e.term || "1"}|${e.room}|${e.subject_code}|${e.teacher_name || ""}`),
+      );
+      const inserts: Record<string, unknown>[] = [];
       for (const r of rows) {
-        const key = `${r.room}|${r.subject_code}|${r.subject_name}`;
-        dedup.set(key, {
+        const t = String(r.academic_term || term || "1");
+        const key = `${t}|${r.room}|${r.subject_code}|${r.teacher_name || ""}`;
+        if (existingSet.has(key)) continue;
+        existingSet.add(key);
+        inserts.push({
+          academic_year: year,
+          term: t,
           room: r.room,
           subject_code: r.subject_code,
           subject_name: r.subject_name,
           teacher_name: r.teacher_name,
           periods_per_week: r.periods,
-          academic_year: year,
+          learning_area: r.learning_area || "",
         });
       }
-      const { error } = await sb
-        .from("room_subjects")
-        .upsert(Array.from(dedup.values()), { onConflict: "room,subject_code,subject_name" });
-      if (error) throw error;
+      if (inserts.length > 0) {
+        const { error } = await sb.from("room_subjects").insert(inserts);
+        if (error) console.error("syncRoomSubjectsProjection warning:", error.message);
+      }
     };
 
     const getExternal = async () => {
-      const [{ data: tRows, error: tErr }, { data: sRows, error: sErr }, { data: swRows, error: swErr }] = await Promise.all([
+      const [{ data: tRows, error: tErr }, { data: sRows, error: sErr }, { data: swRows, error: swErr }, { data: curRows }] = await Promise.all([
         sb.from("teachers").select("teacher_id, staff_type, prefix, first_name, last_name").order("seq_no"),
         sb.from("students").select("room"),
-        sb.from("schedule_workloads").select("subject_code, subject_name"),
+        sb.from("schedule_workloads").select("subject_code, subject_name, periods"),
+        sb.from("curriculums").select("grade_level, details_json").eq("status", "Active"),
       ]);
       if (tErr) throw tErr;
       if (sErr) throw sErr;
@@ -193,12 +212,50 @@ Deno.serve(async (req) => {
         new Set((sRows || []).map((s) => String(s.room || "").trim()).filter(Boolean)),
       ).sort();
       const seenC = new Set<string>();
-      const courseCatalog: { code: string; name: string }[] = [];
+      const courseCatalog: Array<Record<string, unknown>> = [];
+      for (const cur of curRows || []) {
+        const details = Array.isArray(cur.details_json) ? cur.details_json : [];
+        for (const d of details as Array<Record<string, unknown>>) {
+          const pairs = [
+            { code: d.subject_code_s1, name: d.subject_name_s1, periods: d.periods_s1, credits: d.credits_s1 },
+            { code: d.subject_code_s2, name: d.subject_name_s2, periods: d.periods_s2, credits: d.credits_s2 },
+          ];
+          for (const p of pairs) {
+            const c = String(p.code || "").trim();
+            const n = String(p.name || "").trim();
+            if (!c && !n) continue;
+            const key = `${c}|${n}`;
+            if (seenC.has(key)) continue;
+            seenC.add(key);
+            courseCatalog.push({
+              code: c,
+              name: n || c,
+              subjectCode: c,
+              subject: n || c,
+              periods: Number(p.periods) || 1,
+              credits: Number(p.credits) || 0,
+              learningArea: String(d.learning_area || ""),
+              gradeLevel: String(cur.grade_level || ""),
+            });
+          }
+        }
+      }
       for (const r of swRows || []) {
-        const key = `${r.subject_code}|${r.subject_name}`;
-        if (!seenC.has(key)) {
+        const c = String(r.subject_code || "").trim();
+        const n = String(r.subject_name || "").trim();
+        const key = `${c}|${n}`;
+        if (!seenC.has(key) && (c || n)) {
           seenC.add(key);
-          courseCatalog.push({ code: String(r.subject_code || ""), name: String(r.subject_name || "") });
+          courseCatalog.push({
+            code: c,
+            name: n || c,
+            subjectCode: c,
+            subject: n || c,
+            periods: Number(r.periods) || 1,
+            credits: 0,
+            learningArea: "",
+            gradeLevel: "",
+          });
         }
       }
       return { teachers, rooms, courseCatalog };
@@ -344,16 +401,21 @@ Deno.serve(async (req) => {
       }
 
       case "syncWorkloadsFromCurriculum": {
-        const [{ data: curRows }, { data: clsRows }, { data: existingRs }] = await Promise.all([
-          sb.from("curriculums").select("id, grade_level, details_json"),
+        const defaults = await getActiveTermSettings();
+        const year = String(args[0] || defaults.year);
+        const term = String(args[1] || defaults.term);
+        const [{ data: curRows }, { data: clsRows }, { data: existingSw }] = await Promise.all([
+          sb.from("curriculums").select("id, grade_level, details_json").eq("status", "Active"),
           sb.from("classrooms").select("room, grade_level, curriculum_id"),
-          sb.from("room_subjects").select("room, subject_code, teacher_name"),
+          sb.from("schedule_workloads").select("id, room, subject_code, teacher_name").eq("academic_year", year).eq("academic_term", term),
         ]);
-        const existingMap = new Set(
-          (existingRs || []).map((r) => `${String(r.room || "").trim()}|||${String(r.subject_code || "").trim()}`),
+        const existingSet = new Set(
+          (existingSw || []).map((r) => `${String(r.room || "").trim()}|||${String(r.subject_code || "").trim()}`),
         );
-        const upserts: Record<string, unknown>[] = [];
+        const toInsert: WorkloadRow[] = [];
+        let keptCount = 0;
         const roomsTouched = new Set<string>();
+        const nowIso = new Date().toISOString();
         for (const cur of curRows || []) {
           const gPrefix = String(cur.grade_level || "")
             .replace(/ประถมศึกษาปีที่\s*/g, "ป.")
@@ -362,32 +424,53 @@ Deno.serve(async (req) => {
             .trim();
           const details = Array.isArray(cur.details_json) ? cur.details_json : [];
           const matchedRooms = (clsRows || []).filter(
-            (c) => (c.curriculum_id && c.curriculum_id === cur.id) || (gPrefix && String(c.room || "").startsWith(gPrefix + "/")),
+            (c) => (c.curriculum_id && c.curriculum_id === cur.id) || (!c.curriculum_id && gPrefix && String(c.room || "").startsWith(gPrefix + "/")),
           );
           for (const rmObj of matchedRooms) {
             const rm = String(rmObj.room || "").trim();
             if (!rm) continue;
             roomsTouched.add(rm);
             for (const d of details as Record<string, unknown>[]) {
-              const code = String(d.subject_code_s1 || d.subject_code_s2 || "").trim();
-              const name = String(d.subject_name_s1 || d.subject_name_s2 || code).trim();
-              if (!code || existingMap.has(`${rm}|||${code}`)) continue;
-              existingMap.add(`${rm}|||${code}`);
-              upserts.push({
-                room: rm,
+              const code = String(term === "2" ? (d.subject_code_s2 || d.subject_code_s1 || "") : (d.subject_code_s1 || d.subject_code_s2 || "")).trim();
+              const name = String(term === "2" ? (d.subject_name_s2 || d.subject_name_s1 || code) : (d.subject_name_s1 || d.subject_name_s2 || code)).trim();
+              const periods = Math.max(1, Number(term === "2" ? (d.periods_s2 || d.periods_s1) : (d.periods_s1 || d.periods_s2)) || 1);
+              if (!code) continue;
+              const key = `${rm}|||${code}`;
+              if (existingSet.has(key)) {
+                keptCount++;
+                continue;
+              }
+              existingSet.add(key);
+              toInsert.push({
+                academic_year: year,
+                academic_term: term,
                 subject_code: code,
                 subject_name: name,
-                category: String(d.category || "พื้นฐาน"),
                 teacher_name: "",
+                periods,
+                room: rm,
+                group_id: "",
+                consecutive: 1,
+                fixed_day: "",
+                fixed_period: null,
+                learning_area: String(d.learning_area || ""),
+                updated_at: nowIso,
               });
             }
           }
         }
-        if (upserts.length > 0) {
-          const { error } = await sb.from("room_subjects").upsert(upserts, { onConflict: "room,subject_code" });
-          if (error) throw error;
+        if (toInsert.length > 0) {
+          const { error: swErr } = await sb.from("schedule_workloads").insert(toInsert);
+          if (swErr) throw swErr;
+          await syncRoomSubjectsProjection(toInsert, year, term);
         }
-        return respond({ success: true, syncedCount: upserts.length, roomsCount: roomsTouched.size });
+        return respond({
+          success: true,
+          addedCount: toInsert.length,
+          keptCount,
+          syncedCount: toInsert.length,
+          roomsCount: roomsTouched.size,
+        });
       }
 
       case "addNewPeriodConfig": {
@@ -405,6 +488,46 @@ Deno.serve(async (req) => {
         return respond({ success: true });
       }
 
+      case "getMyTeacherTimetable": {
+        const token = req.headers.get("x-sitabutr-token") || "";
+        let teacherId = "";
+        let teacherName = "";
+        if (token) {
+          const { data: sess } = await sb.from("auth_sessions").select("uid, name").eq("token", token).maybeSingle();
+          if (sess) {
+            teacherId = String(sess.uid || "").trim();
+            teacherName = String(sess.name || "").trim();
+          }
+        }
+        const defaults = await getActiveTermSettings();
+        const year = defaults.year;
+        const term = defaults.term;
+        const bundle = await loadBundle(year, term);
+        const matchT = (val: unknown) => {
+          const t = String(val || "").trim();
+          if (!t) return false;
+          if (teacherId && t.includes(teacherId)) return true;
+          if (teacherName) {
+            if (t === teacherName || t.includes(teacherName) || teacherName.includes(t)) return true;
+            const clean = teacherName.replace(/^(นาย|นางสาว|นาง|ดร\.|ครู)\s*/i, "").trim();
+            if (clean.length >= 3 && t.includes(clean)) return true;
+          }
+          return false;
+        };
+        const allSched = Array.isArray(bundle.savedSchedule) ? (bundle.savedSchedule as Array<Record<string, unknown>>) : [];
+        const allWork = Array.isArray(bundle.workload) ? (bundle.workload as Array<Record<string, unknown>>) : [];
+        return respond({
+          success: true,
+          teacherId,
+          teacherName,
+          academicYear: year,
+          academicTerm: term,
+          periodsConfig: bundle.periodsConfig,
+          slots: (teacherId || teacherName) ? allSched.filter((s) => matchT(s.teacher)) : [],
+          workload: (teacherId || teacherName) ? allWork.filter((w) => matchT(w.teacher)) : [],
+        });
+      }
+
       case "saveResultToSheet": {
         const timetableResult = args[0] || [];
         const defaults = await getActiveTermSettings();
@@ -416,6 +539,29 @@ Deno.serve(async (req) => {
           { id: "LATEST", room: "ALL", result_json: timetableResult, updated_at: nowIso },
         ]);
         if (error) throw error;
+        // Per-teacher realtime notification into staff_notifications
+        try {
+          const tNames = Array.from(new Set((Array.isArray(timetableResult) ? timetableResult : []).map((s: Record<string, unknown>) => String(s.teacher || "").trim()).filter(Boolean)));
+          if (tNames.length > 0) {
+            const { data: tRows } = await sb.from("teachers").select("teacher_id, prefix, first_name, last_name");
+            const notifs: Record<string, unknown>[] = [];
+            for (const tr of tRows || []) {
+              const full = `${tr.prefix || ""}${tr.first_name || ""} ${tr.last_name || ""}`.trim();
+              const clean = `${tr.first_name || ""} ${tr.last_name || ""}`.trim();
+              if (tNames.some((n) => n === full || (clean.length >= 3 && n.includes(clean)))) {
+                notifs.push({
+                  user_id: String(tr.teacher_id),
+                  target_teacher_id: String(tr.teacher_id),
+                  title: "อัปเดตตารางสอนของคุณแล้ว",
+                  body: `ตารางสอนภาคเรียนที่ ${term}/${year} มีการบันทึกข้อมูลล่าสุด (ดูได้ที่เมนู ตารางสอนของฉัน)`,
+                  category: "schedule",
+                  payload_json: { academicYear: year, academicTerm: term },
+                });
+              }
+            }
+            if (notifs.length > 0) await sb.from("staff_notifications").insert(notifs);
+          }
+        } catch (_nErr) {}
         return respond({ success: true, message: `บันทึกตารางสอน ${year}/${term} เรียบร้อย` });
       }
 

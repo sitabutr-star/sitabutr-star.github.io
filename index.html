@@ -1614,6 +1614,10 @@
               <span class="nav-icon ic-teal"><i class="fas fa-camera"></i></span>
               <span class="nav-label">สแกนหน้าเข้างาน</span>
             </a>
+            <a href="#my-timetable" data-app="schedule" data-route="./apps/schedule/my-timetable.html?role=teacher" data-role="teacher" data-staff-only="true" data-title="ตารางสอนของฉัน" class="nav-item" title="ตารางสอนของฉัน" data-keywords="ตารางสอน ตารางสอนของฉัน ครู my timetable realtime">
+              <span class="nav-icon ic-blue"><i class="fas fa-calendar-day"></i></span>
+              <span class="nav-label">ตารางสอนของฉัน</span>
+            </a>
             <div class="nav-parent" data-parent-app="duty-log-teacher">
               <a href="#duty-log" data-app="duty-log" data-view="paneKiosk" data-role="teacher" data-staff-only="true" data-title="บันทึกเวรประจำวัน" class="nav-item nav-parent-link" title="บันทึกเวรประจำวัน" data-keywords="บันทึกเวร เวรประจำวัน ครู duty log">
                 <span class="nav-icon ic-slate"><i class="fas fa-shield-alt"></i></span>
@@ -2445,6 +2449,10 @@
           });
         }
 
+        var trI18n = function (s) {
+          return (window.SitabutrI18n && typeof window.SitabutrI18n.translateText === "function") ? window.SitabutrI18n.translateText(s) : s;
+        };
+        window.__lastDashRes = res;
         var levelData = (res.students && res.students.byLevel) || [];
         var cLvl = document.getElementById("chart-students-level");
         if (cLvl) {
@@ -2452,7 +2460,7 @@
             type: "doughnut",
             plugins: [sitaDataLabelsPlugin],
             data: {
-              labels: levelData.map(function (l) { return l.level + " (" + l.count + ")"; }),
+              labels: levelData.map(function (l) { return trI18n(l.level) + " (" + l.count + ")"; }),
               datasets: [{
                 data: levelData.map(function (l) { return l.count; }),
                 backgroundColor: ["#f59e0b", "#10b981", "#0284c7", "#6366f1"],
@@ -2476,7 +2484,7 @@
             type: "doughnut",
             plugins: [sitaDataLabelsPlugin],
             data: {
-              labels: gKeys.map(function (k) { return k + " (" + gc[k] + ")"; }),
+              labels: gKeys.map(function (k) { return trI18n(k) + " (" + gc[k] + ")"; }),
               datasets: [{
                 data: gKeys.map(function (k) { return gc[k]; }),
                 backgroundColor: ["#0284c7", "#10b981", "#6366f1", "#f59e0b"],
@@ -3371,6 +3379,11 @@
       if (window.SitabutrI18n) {
         window.SitabutrI18n.renderControls(document.getElementById("login-i18n-controls"));
         window.SitabutrI18n.renderControls(document.getElementById("topbar-i18n-controls"));
+        window.addEventListener("sitabutr:lang-changed", function () {
+          if (window.__lastDashRes && typeof renderDashboardCharts === "function") {
+            try { renderDashboardCharts(window.__lastDashRes); } catch (_e) {}
+          }
+        });
       }
 
       // PWA Install Handling
@@ -3419,7 +3432,7 @@
           '<div id="staff-notif-backdrop" class="staff-notif-backdrop"></div>' +
           '<aside id="staff-notif-drawer" class="staff-notif-drawer" aria-label="การแจ้งเตือนของเจ้าหน้าที่">' +
             '<div style="padding:16px 18px; border-bottom:1px solid #cbd5e1; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
-              '<div style="font-weight:700; font-size:1.08rem;"><i class="fas fa-bell" style="color:#1d4ed8; margin-right:6px;"></i>แจ้งเตือนสแกนเข้า-ออกงาน</div>' +
+              '<div style="font-weight:700; font-size:1.08rem;"><i class="fas fa-bell" style="color:#1d4ed8; margin-right:6px;"></i>แจ้งเตือนงานของฉัน (เฉพาะรหัสครู)</div>' +
               '<button type="button" id="btn-close-staff-notif" style="border:none; background:transparent; font-size:1.2rem; cursor:pointer; color:inherit;" aria-label="ปิด"><i class="fas fa-times"></i></button>' +
             '</div>' +
             '<div style="padding:14px 16px; border-bottom:1px solid #e2e8f0;">' +
@@ -3464,7 +3477,7 @@
           } else if (Notification.permission === "denied") {
             el.innerHTML = '<span style="color:#dc2626; font-weight:600;">การแจ้งเตือนถูกปิดกั้นไว้ในตั้งค่าเบราว์เซอร์ กรุณาอนุญาตการแจ้งเตือน</span>';
           } else {
-            el.textContent = "กดปุ่มด้านบนเพื่อรับแจ้งเตือนทันทีเมื่อสแกนหน้าเข้า-ออกงานที่เครื่อง PC All-in-One";
+            el.textContent = "กดปุ่มด้านบนเพื่อรับแจ้งเตือนทุกเรื่องที่เกี่ยวกับรหัสครูของคุณแบบเรียลไทม์";
           }
         }
 
@@ -3520,13 +3533,21 @@
             var listEl = document.getElementById("staff-notif-list");
             if (listEl) {
               if (items.length === 0) {
-                listEl.innerHTML = '<div style="text-align:center; opacity:0.7; padding:24px 0;">ยังไม่มีประวัติแจ้งเตือนการสแกนหน้า</div>';
+                listEl.innerHTML = '<div style="text-align:center; opacity:0.7; padding:24px 0;">ยังไม่มีการแจ้งเตือนสำหรับรหัสประจำตัวของท่าน</div>';
               } else {
+                var catLabels = {
+                  attendance: "เข้างาน", schedule: "ตารางสอน", exam: "ระบบสอบ",
+                  tasks: "มอบหมายงาน", leave: "ใบลา", supervision: "นิเทศฯ", duty: "เวรประจำวัน"
+                };
                 listEl.innerHTML = items.map(function (n) {
                   var dt = n.created_at ? new Date(n.created_at).toLocaleString("th-TH") : "";
                   var bg = n.is_read ? "rgba(148,163,184,0.10)" : "rgba(59,130,246,0.14)";
+                  var catTxt = catLabels[n.category] || n.category || "แจ้งเตือน";
                   return '<div style="padding:10px 12px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); background:' + bg + ';">' +
-                    '<div style="font-weight:700; font-size:0.98rem;">' + window.SitabutrSecurity.escapeHtml(n.title) + '</div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;">' +
+                      '<span style="font-weight:700; font-size:0.98rem;">' + window.SitabutrSecurity.escapeHtml(n.title) + '</span>' +
+                      '<span style="font-size:0.75rem;font-weight:700;padding:2px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;white-space:nowrap;">' + window.SitabutrSecurity.escapeHtml(catTxt) + '</span>' +
+                    '</div>' +
                     '<div style="font-size:0.92rem; margin-top:2px;">' + window.SitabutrSecurity.escapeHtml(n.body) + '</div>' +
                     '<div style="font-size:0.78rem; opacity:0.7; margin-top:4px;">' + window.SitabutrSecurity.escapeHtml(dt) + '</div>' +
                   '</div>';

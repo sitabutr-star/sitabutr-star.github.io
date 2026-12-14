@@ -625,19 +625,21 @@ Deno.serve(async (req) => {
         if (stuIds.length === 0) return json({ ok: true, result: { exams: [], scoresByExam: {} } });
 
         const [{ data: examsData }, { data: reportsData }] = await Promise.all([
-          sb.from("exams").select("exam_id, exam_name, subject_id, rooms, questions_json, teacher_id"),
-          sb.from("exam_reports").select("exam_id, student_id, score, subject_name, room").in("student_id", stuIds),
+          sb.from("exams").select("exam_id, exam_name, subject_id, subject_code, rooms, questions_json, teacher_id"),
+          sb.from("exam_reports").select("exam_id, student_id, score, subject_name, subject_code, room").in("student_id", stuIds),
         ]);
 
-        const examMetaMap: Record<string, { examId: string; examName: string; subjectId: string; maxScore: number }> = {};
+        const examMetaMap: Record<string, { examId: string; examName: string; subjectId: string; subjectCode: string; maxScore: number }> = {};
         for (const ex of examsData || []) {
           const eid = String(ex.exam_id || "").trim();
           if (!eid) continue;
           const qArr = Array.isArray(ex.questions_json) ? ex.questions_json : [];
+          const cleanCode = String(ex.subject_code || ex.subject_id || "").replace(/\([0-9]+\)$/, "").trim();
           examMetaMap[eid] = {
             examId: eid,
             examName: String(ex.exam_name || eid),
             subjectId: String(ex.subject_id || ""),
+            subjectCode: cleanCode,
             maxScore: qArr.length > 0 ? qArr.length : 20,
           };
         }
@@ -649,10 +651,12 @@ Deno.serve(async (req) => {
           const sid = normalizeStudentId(rep.student_id);
           if (!eid || !sid) continue;
           if (!examMetaMap[eid]) {
+            const repCode = String(rep.subject_code || rep.subject_name || "").split(" - ")[0].replace(/\([0-9]+\)$/, "").trim();
             examMetaMap[eid] = {
               examId: eid,
               examName: String(rep.subject_name || eid),
               subjectId: String(rep.subject_name || ""),
+              subjectCode: repCode,
               maxScore: 20,
             };
           }
@@ -666,6 +670,9 @@ Deno.serve(async (req) => {
           ...examMetaMap[eid],
           count: countsByExam[eid] || 0,
         })).sort((a, b) => {
+          const aExact = subjectCode && a.subjectCode.toLowerCase() === subjectCode ? 0 : 1;
+          const bExact = subjectCode && b.subjectCode.toLowerCase() === subjectCode ? 0 : 1;
+          if (aExact !== bExact) return aExact - bExact;
           const aMatch = subjectCode && (a.subjectId.toLowerCase().includes(subjectCode) || a.examName.toLowerCase().includes(subjectCode)) ? 0 : 1;
           const bMatch = subjectCode && (b.subjectId.toLowerCase().includes(subjectCode) || b.examName.toLowerCase().includes(subjectCode)) ? 0 : 1;
           return aMatch - bMatch;

@@ -1347,11 +1347,12 @@ function renderAdminAssignmentsTable(data) {
     var btn = r.isLocked
       ? `<button class="btn btn-sm btn-secondary px-3 shadow-sm rounded-pill fw-semibold" onclick="toggleExamLock('${safeExamId}', false)"><i class="bi bi-unlock-fill"></i> ปลดล็อค</button>`
       : `<button class="btn btn-sm btn-danger px-3 shadow-sm rounded-pill fw-semibold" onclick="toggleExamLock('${safeExamId}', true)"><i class="bi bi-lock-fill"></i> ล็อค</button>`;
+    var overlapBadge = r.hasRoomOverlap ? ' <span class="badge bg-warning text-dark border border-warning-subtle ms-1" title="มีข้อสอบอื่นในรหัสวิชาเดียวกันเปิดสอบห้องเดียวกัน"><i class="bi bi-exclamation-triangle-fill"></i> ห้องสอบซ้ำ</span>' : '';
     html += `<tr>
-      <td><span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2 py-1 border border-primary-subtle">${escapeHtml(r.subjId)}</span></td>
+      <td><span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2 py-1 border border-primary-subtle">${escapeHtml(r.subjectCode || r.subjId)}</span></td>
       <td class="fw-semibold text-dark">${escapeHtml(r.examName)}</td>
       <td><span class="badge bg-light text-dark border"><i class="bi bi-person-badge"></i> ${escapeHtml(r.teacherName)}</span></td>
-      <td><span class="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1">${escapeHtml(r.rooms)}</span></td>
+      <td><span class="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1">${escapeHtml(r.rooms)}</span>${overlapBadge}</td>
       <td class="text-center"><span class="badge bg-warning text-dark fs-6 px-3 shadow-sm border border-warning-subtle fw-bold">${escapeHtml(r.examPin || '-')}</span></td>
       <td class="text-center">${btn}</td>
     </tr>`;

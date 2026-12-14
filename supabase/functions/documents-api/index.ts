@@ -114,19 +114,56 @@ Deno.serve(async (req) => {
       case "getCurriculumByGrade":
       case "getPP5AcademicSubjects": {
         const roomOrGrade = String(args[0] || "").trim();
-        const { data: rs } = await sb
-          .from("room_subjects")
-          .select("subject_code, subject_name, category")
-          .ilike("room", `${roomOrGrade.split("/")[0]}%`);
+        const gradeOnly = roomOrGrade.split("/")[0].trim();
+        const [{ data: clsRow }, { data: curRows }, { data: rs }] = await Promise.all([
+          roomOrGrade.includes("/") ? sb.from("classrooms").select("curriculum_id").eq("room", roomOrGrade).maybeSingle() : Promise.resolve({ data: null }),
+          sb.from("curriculums").select("id, grade_level, details_json").eq("status", "Active"),
+          sb.from("room_subjects").select("subject_code, subject_name, category, periods_per_week, credits, learning_area").ilike("room", `${gradeOnly}%`),
+        ]);
         const seen = new Set<string>();
         const list: Record<string, unknown>[] = [];
+        const matchedCurs = (curRows || []).filter((c) => {
+          if (clsRow?.curriculum_id) return c.id === clsRow.curriculum_id;
+          const gp = String(c.grade_level || "").replace(/ประถมศึกษาปีที่\s*/g, "ป.").replace(/มัธยมศึกษาปีที่\s*/g, "ม.").replace(/อนุบาลปีที่\s*/g, "อ.").trim();
+          return gp && gradeOnly.startsWith(gp);
+        });
+        for (const cur of matchedCurs) {
+          const details = Array.isArray(cur.details_json) ? cur.details_json : [];
+          for (const d of details as Array<Record<string, unknown>>) {
+            const pairs = [
+              { c: d.subject_code_s1, n: d.subject_name_s1, p: d.periods_s1, cr: d.credits_s1 },
+              { c: d.subject_code_s2, n: d.subject_name_s2, p: d.periods_s2, cr: d.credits_s2 },
+            ];
+            for (const item of pairs) {
+              const code = String(item.c || "").trim();
+              const name = String(item.n || code).trim();
+              if (!code || seen.has(code)) continue;
+              seen.add(code);
+              if (action === "getPP5AcademicSubjects") {
+                list.push({ code, label: code !== name ? `${code} ${name}` : name, category: d.category || "พื้นฐาน", learningArea: d.learning_area || "", credits: item.cr || 0, periods: item.p || 0 });
+              } else {
+                list.push({
+                  itemId: `CUR_${list.length + 1}`,
+                  curriculumId: cur.id,
+                  category: d.category || "พื้นฐาน",
+                  learningArea: d.learning_area || "",
+                  subjectCodeS1: code,
+                  subjectNameS1: name,
+                  creditsS1: item.cr || 0,
+                  periodsS1: item.p || 0,
+                  sortOrder: list.length + 1,
+                });
+              }
+            }
+          }
+        }
         for (const r of rs || []) {
           const code = String(r.subject_code || r.subject_name || "").trim();
           const name = String(r.subject_name || code).trim();
           if (!code || seen.has(code)) continue;
           seen.add(code);
           if (action === "getPP5AcademicSubjects") {
-            list.push({ code, label: code !== name ? `${code} ${name}` : name, category: r.category || "พื้นฐาน" });
+            list.push({ code, label: code !== name ? `${code} ${name}` : name, category: r.category || "พื้นฐาน", learningArea: r.learning_area || "", credits: r.credits || 0, periods: r.periods_per_week || 0 });
           } else {
             list.push({
               itemId: `RS_${list.length + 1}`,
@@ -197,8 +234,12 @@ Deno.serve(async (req) => {
         const room = String(args[1] || "").trim();
         const term = String(args[2] || "1").trim();
         const students = await getStudentsByRoom(room);
-        const { data: comments } = await sb.from("student_comments").select("*").eq("room", room).eq("term", term);
-        return respond({ status: "success", students, comments: comments || [] });
+        const [{ data: comments }, { data: grades }, { data: evals }] = await Promise.all([
+          sb.from("student_comments").select("*").eq("room", room).eq("term", term),
+          sb.from("student_grades").select("*").eq("room", room),
+          sb.from("pp5_evaluations").select("*").eq("room", room).eq("term", term),
+        ]);
+        return respond({ status: "success", students, comments: comments || [], grades: grades || [], evaluations: evals || [] });
       }
 
       case "getTermReportData": {

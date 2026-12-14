@@ -137,8 +137,10 @@
      * ดึงข้อมูลบุคลากรและห้องเรียนสดจาก ฐานข้อมูลกลาง กลาง
      */
     function syncSchoolEntities(showToastNotification) {
-      showStatus('กำลังซิงค์ข้อมูลบุคลากรและห้องเรียน...');
-      if (showToastNotification) showToast('กำลังซิงค์', 'กำลังดึงข้อมูลครูและห้องเรียนล่าสุดจากฐานข้อมูล...', 'info', 2500);
+      if (showToastNotification) {
+        showStatus('กำลังซิงค์ข้อมูลบุคลากรและห้องเรียน...');
+        showToast('กำลังซิงค์', 'กำลังดึงข้อมูลครูและห้องเรียนล่าสุดจากฐานข้อมูล...', 'info', 2500);
+      }
       google.script.run.withSuccessHandler(function(res) {
         initExternalEntities(res);
         if (serverData) {
@@ -146,15 +148,17 @@
         }
         updateFilterOptions();
         renderTableDisplay();
-        showStatus('ซิงค์ฐานข้อมูลสำเร็จ');
         if (showToastNotification) {
+          showStatus('ซิงค์ฐานข้อมูลสำเร็จ');
           const tCount = (res && res.teachers) ? res.teachers.length : 0;
           const rCount = (res && res.rooms) ? res.rooms.length : 0;
           showToast('สำเร็จ', `ซิงค์ข้อมูลเรียบร้อย (ครู ${tCount} ท่าน, ห้องเรียน ${rCount} ห้อง)`, 'success', 3500);
         }
       }).withFailureHandler(function(err) {
-        showStatus('ซิงค์ข้อมูลไม่สำเร็จ');
-        if (showToastNotification) showToast('ข้อผิดพลาด', 'ไม่สามารถซิงค์ข้อมูล: ' + err.message, 'error', 5000);
+        if (showToastNotification) {
+          showStatus('ซิงค์ข้อมูลไม่สำเร็จ');
+          showToast('ข้อผิดพลาด', 'ไม่สามารถซิงค์ข้อมูล: ' + err.message, 'error', 5000);
+        }
       }).refreshExternalSchoolEntities();
     }
 
@@ -1045,8 +1049,8 @@
         console.warn('Failed to init academic controls:', err);
       }
       window.addEventListener('dragend', clearDropZoneHighlights);
-      refreshDataFromServer(false);
-      //  Auto-Sync External Database: ซิงค์ฐานข้อมูลบุคลากรและห้องเรียนในพื้นหลังอัตโนมัติ
+      refreshDataFromServer(false, true);
+      //  Auto-Sync External Database: ซิงค์ฐานข้อมูลบุคลากรและห้องเรียนในพื้นหลังอัตโนมัติ (แบบเงียบ ไม่เด้ง Toast)
       syncSchoolEntities(false);
       //  Real-time Database Auto-Sync Listeners (Tab Focus & Background Heartbeat)
       document.addEventListener('visibilitychange', function() {
@@ -1609,10 +1613,38 @@
       if (!force && (now - lastBackgroundSyncTime < REALTIME_SYNC_COOLDOWN_MS)) return;
       lastBackgroundSyncTime = now;
 
-      refreshDataFromServer(false);
+      refreshDataFromServer(false, true);
     }
 
-    function refreshDataFromServer(shouldClearSchedule) {
+    function toggleSchedulePalette() {
+      const layout = document.getElementById('scheduleMainLayout');
+      const sidebar = document.getElementById('schedulePaletteSidebar');
+      const btn = document.getElementById('btnToggleSchedulePalette');
+      if (!layout || !sidebar) return;
+      const willOpen = layout.classList.contains('palette-collapsed');
+      layout.classList.toggle('palette-collapsed', !willOpen);
+      sidebar.classList.toggle('palette-collapsed', !willOpen);
+      if (btn) btn.classList.toggle('sita-btn-primary', willOpen);
+    }
+
+    function syncCurriculumIntoSchedule() {
+      if (typeof google === 'undefined' || !google.script) return;
+      showStatus('กำลังดึงรายวิชาจากหลักสูตรกลาง...');
+      google.script.run
+        .withSuccessHandler(function(r) {
+          const added = (r && r.addedCount) || 0;
+          const kept = (r && r.keptCount) || 0;
+          const rooms = (r && r.roomsCount) || 0;
+          showToast('ซิงค์หลักสูตรสำเร็จ', `เพิ่มใหม่ ${added} รายวิชา • คงเดิม ${kept} รายวิชา (${rooms} ห้อง)`, 'success', 4500);
+          refreshDataFromServer(false, true);
+        })
+        .withFailureHandler(function(err) {
+          showToast('ข้อผิดพลาด', 'ดึงรายวิชาจากหลักสูตรไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error', 5000);
+        })
+        .syncWorkloadsFromCurriculum();
+    }
+
+    function refreshDataFromServer(shouldClearSchedule, isSilent = false) {
       isRestoringInitialData = true;
       google.script.run
         .withSuccessHandler(data => {
@@ -1685,14 +1717,17 @@
           updateFilterOptions(); 
           renderTableDisplay();
           isRestoringInitialData = false;
-          if (schedule.length > 0) 
-            showStatus('โหลดและกู้คืนตารางเดิมสำเร็จ!');
-          else showStatus('โหลดข้อมูลสำเร็จ!');
+          if (!isSilent) {
+            if (schedule.length > 0) showStatus('โหลดและกู้คืนตารางเดิมสำเร็จ!');
+            else showStatus('โหลดข้อมูลสำเร็จ!');
+          }
         })
         .withFailureHandler(err => {
           isRestoringInitialData = false;
-          showStatus('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
-          showToast('ข้อผิดพลาด', 'ไม่สามารถโหลดข้อมูลจากเซิร์ฟเวอร์: ' + err.message, 'error', 5500);
+          if (!isSilent) {
+            showStatus('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
+            showToast('ข้อผิดพลาด', 'ไม่สามารถโหลดข้อมูลจากเซิร์ฟเวอร์: ' + err.message, 'error', 5500);
+          }
         })
         .loadSpreadsheetData();
     }
@@ -5619,18 +5654,18 @@
       }
     }
 
-    function showStatus(msg) {
+    function showStatus(msg, silent = false) {
       var el = document.getElementById('statusAction');
       if (el) {
-        el.innerHTML = msg;
-        setTimeout(() => { if (el.innerHTML === msg) el.innerHTML = ""; }, 3000); 
+        el.innerHTML = msg || '';
+        if (msg) setTimeout(() => { if (el.innerHTML === msg) el.innerHTML = ""; }, 3000); 
       }
-      if (msg) {
+      if (msg && !silent) {
         let type = 'info';
         let cleanMsg = msg.replace(/^[^\w\u0E00-\u0E7F]+/g, '').trim();
-        if (msg.includes('สำเร็จ') || msg.includes('') || msg.includes('')) type = 'success';
-        else if (msg.includes('ข้อผิดพลาด') || msg.includes('') || msg.includes('ไม่ได้')) type = 'error';
-        else if (msg.includes('เตือน') || msg.includes('')) type = 'warning';
+        if (msg.includes('สำเร็จ') || msg.includes('เรียบร้อย')) type = 'success';
+        else if (msg.includes('ข้อผิดพลาด') || msg.includes('ไม่สำเร็จ') || msg.includes('ไม่ได้')) type = 'error';
+        else if (msg.includes('เตือน')) type = 'warning';
         showToast('แจ้งเตือนระบบ', cleanMsg || msg, type, 3500);
       }
     }

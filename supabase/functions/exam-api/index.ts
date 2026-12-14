@@ -902,12 +902,16 @@ Deno.serve(async (req: Request) => {
         }
 
         const fullSubjName = `${data.subjectId || ex.subject_id} - ${data.examName || ex.exam_name}`;
+        const cleanSubjCode = String(ex.subject_code || data.subjectId || ex.subject_id || "").replace(/\([0-9]+\)$/, "").trim();
         const { error: insErr } = await supabase.from("exam_reports").insert({
           seat_no: session.no || "-",
           student_id: studentId,
           student_name: session.name || "",
           room: session.room || "",
           subject_name: fullSubjName,
+          subject_code: cleanSubjCode || null,
+          academic_year: ex.academic_year || null,
+          term: ex.term || null,
           score: totalScore,
           exam_id: examId,
           answers_json: allAnswers,
@@ -1004,6 +1008,8 @@ Deno.serve(async (req: Request) => {
         const pinValue = /^\d{4}$/.test(pinClean) ? pinClean : "";
         const timeLim = parseInt(String(data.timeLimit ?? "60"), 10) || 60;
 
+        const rawSubjId = String(data.subjectId ?? "");
+        const cleanCode = String(data.subjectCode || rawSubjId).replace(/\([0-9]+\)$/, "").trim();
         if (data.examId) {
           const { data: existing } = await supabase.from("exams").select("*").eq("exam_id", String(data.examId).trim()).maybeSingle();
           if (!existing) return jsonRes({ success: false, message: "ไม่พบชุดข้อสอบที่ต้องการแก้ไข (อาจถูกลบไปแล้ว)" });
@@ -1015,7 +1021,9 @@ Deno.serve(async (req: Request) => {
             .from("exams")
             .update({
               exam_name: String(data.examName).trim(),
-              subject_id: String(data.subjectId ?? existing.subject_id ?? ""),
+              subject_id: rawSubjId || existing.subject_id || "",
+              subject_code: cleanCode || existing.subject_code || null,
+              share_mode: String(data.shareMode || existing.share_mode || "MY_ROOMS"),
               term: String(data.term ?? existing.term ?? ""),
               exam_type: String(data.type ?? existing.exam_type ?? ""),
               time_limit: timeLim,
@@ -1035,8 +1043,11 @@ Deno.serve(async (req: Request) => {
           exam_id: newExamId,
           exam_name: String(data.examName).trim(),
           teacher_id: effectiveTeacherId,
+          created_by_teacher_id: effectiveTeacherId,
           teacher_name: String(data.teacherName || session.name || ""),
-          subject_id: String(data.subjectId ?? ""),
+          subject_id: rawSubjId,
+          subject_code: cleanCode || null,
+          share_mode: String(data.shareMode || "MY_ROOMS"),
           term: String(data.term ?? ""),
           exam_type: String(data.type ?? ""),
           time_limit: timeLim,
@@ -1268,13 +1279,40 @@ Deno.serve(async (req: Request) => {
       case "adminGetSubjectsForList": {
         const session = await getSessionUser(args[0]);
         if (!hasRole(session, "Admin")) return jsonRes([]);
-        const { data: rows } = await supabase.from("subjects").select("*").order("subject_id");
-        return jsonRes((rows || []).map((s) => ({
+        const [{ data: rows }, { data: rsRows }] = await Promise.all([
+          supabase.from("subjects").select("*").order("subject_id"),
+          supabase.from("room_subjects").select("subject_code, subject_name, room, teacher_id, teacher_name"),
+        ]);
+        const list = (rows || []).map((s) => ({
           id: s.subject_id,
+          code: String(s.subject_id || "").replace(/\([0-9]+\)$/, "").trim(),
           name: s.subject_name,
           rooms: s.rooms,
           teacherId: normalizeId(s.teacher_id),
-        })));
+          source: "subjects",
+        }));
+        const seen = new Set(list.map((x) => `${x.code}|${x.teacherId}`));
+        const rsGrouped = new Map<string, { code: string; name: string; teacherId: string; rooms: Set<string> }>();
+        for (const r of rsRows || []) {
+          const code = String(r.subject_code || "").trim();
+          const tid = normalizeId(r.teacher_id || "");
+          if (!code || (!tid && !r.teacher_name)) continue;
+          const k = `${code}|${tid || r.teacher_name}`;
+          if (seen.has(k)) continue;
+          if (!rsGrouped.has(k)) rsGrouped.set(k, { code, name: String(r.subject_name || code), teacherId: tid || String(r.teacher_name || ""), rooms: new Set() });
+          if (r.room) rsGrouped.get(k)!.rooms.add(String(r.room));
+        }
+        for (const g of rsGrouped.values()) {
+          list.push({
+            id: g.code,
+            code: g.code,
+            name: g.name,
+            rooms: Array.from(g.rooms).join(", "),
+            teacherId: g.teacherId,
+            source: "curriculum_schedule",
+          });
+        }
+        return jsonRes(list);
       }
 
       case "adminSaveSubject": {
@@ -1298,10 +1336,28 @@ Deno.serve(async (req: Request) => {
           await writeActivityLog("Admin", "-", "Admin", "แก้ไขวิชา", `วิชา: ${newId} - ${name}`);
           return jsonRes({ success: true, message: "อัปเดตข้อมูลรายวิชาเรียบร้อย" });
         }
-        const { error: insErr } = await supabase.from("subjects").insert({ subject_id: newId, subject_name: name, rooms, teacher_id: teacherId });
-        if (insErr) return jsonRes({ success: false, message: "รหัสวิชานี้มีอยู่ในระบบแล้ว" });
-        await writeActivityLog("Admin", "-", "Admin", "เพิ่มวิชา", `วิชา: ${newId} - ${name} | ครู: ${teacherId}`);
-        return jsonRes({ success: true, message: "เพิ่มรายวิชาสำเร็จ" });
+        // Support multiple teachers for the same subject_code by suffixing subjects.subject_id cleanly if needed
+        let insertKey = newId;
+        const { data: existingKey } = await supabase.from("subjects").select("subject_id").eq("subject_id", newId).maybeSingle();
+        if (existingKey) {
+          insertKey = `${newId}(${teacherId || Date.now() % 1000})`;
+        }
+        const { error: insErr } = await supabase.from("subjects").insert({ subject_id: insertKey, subject_name: name, rooms, teacher_id: teacherId });
+        if (insErr) return jsonRes({ success: false, message: insErr.message || "ไม่สามารถบันทึกสิทธิ์รายวิชาได้" });
+        if (teacherId) {
+          try {
+            await supabase.from("staff_notifications").insert({
+              user_id: teacherId,
+              target_teacher_id: teacherId,
+              title: "ได้รับสิทธิ์ออกข้อสอบรายวิชา",
+              body: `วิชา ${newId} ${name} (${rooms || "ทุกห้องที่กำหนด"})`,
+              category: "exam",
+              payload_json: { subjectCode: newId, rooms },
+            });
+          } catch (_e) {}
+        }
+        await writeActivityLog("Admin", "-", "Admin", "เพิ่มสิทธิ์วิชาสอบ", `วิชา: ${newId} - ${name} | ครู: ${teacherId} | ห้อง: ${rooms}`);
+        return jsonRes({ success: true, message: "กำหนดสิทธิ์รายวิชาและห้องสอบสำเร็จ" });
       }
 
       case "adminDeleteSubject": {
@@ -1318,15 +1374,29 @@ Deno.serve(async (req: Request) => {
         const session = await getSessionUser(args[0]);
         if (!hasRole(session, "Admin")) return jsonRes([]);
         const { data: rows } = await supabase.from("exams").select("*").neq("rooms", "");
-        return jsonRes((rows || []).map((ex) => ({
-          examId: ex.exam_id,
-          examName: ex.exam_name,
-          teacherName: ex.teacher_name,
-          subjId: ex.subject_id,
-          rooms: ex.rooms,
-          isLocked: !!ex.is_locked,
-          examPin: ex.exam_pin || "-",
-        })));
+        const roomSubjCounts = new Map<string, number>();
+        for (const ex of rows || []) {
+          const code = String(ex.subject_code || ex.subject_id || "").replace(/\([0-9]+\)$/, "").trim();
+          for (const rm of splitRooms(ex.rooms)) {
+            const k = `${code}|${rm}`;
+            roomSubjCounts.set(k, (roomSubjCounts.get(k) || 0) + 1);
+          }
+        }
+        return jsonRes((rows || []).map((ex) => {
+          const code = String(ex.subject_code || ex.subject_id || "").replace(/\([0-9]+\)$/, "").trim();
+          const hasRoomOverlap = splitRooms(ex.rooms).some((rm) => (roomSubjCounts.get(`${code}|${rm}`) || 0) > 1);
+          return {
+            examId: ex.exam_id,
+            examName: ex.exam_name,
+            teacherName: ex.teacher_name,
+            subjId: ex.subject_id,
+            subjectCode: code,
+            rooms: ex.rooms,
+            isLocked: !!ex.is_locked,
+            examPin: ex.exam_pin || "-",
+            hasRoomOverlap,
+          };
+        }));
       }
 
       case "adminToggleExamLock": {
@@ -1334,8 +1404,21 @@ Deno.serve(async (req: Request) => {
         if (!hasRole(session, "Admin")) return jsonRes({ success: false, message: "Unauthorized" });
         const examId = String(args[1] ?? "").trim();
         const lockState = !!args[2];
+        const { data: exRow } = await supabase.from("exams").select("teacher_id, exam_name").eq("exam_id", examId).maybeSingle();
         const { error: lockErr } = await supabase.from("exams").update({ is_locked: lockState, updated_at: new Date().toISOString() }).eq("exam_id", examId);
         if (lockErr) throw lockErr;
+        if (exRow && exRow.teacher_id) {
+          try {
+            await supabase.from("staff_notifications").insert({
+              user_id: normalizeId(exRow.teacher_id),
+              target_teacher_id: normalizeId(exRow.teacher_id),
+              title: lockState ? "Admin ล็อคชุดข้อสอบแล้ว" : "Admin ปลดล็อคชุดข้อสอบแล้ว",
+              body: `ชุดข้อสอบ: ${exRow.exam_name || examId}`,
+              category: "exam",
+              payload_json: { examId, isLocked: lockState },
+            });
+          } catch (_e) {}
+        }
         await writeActivityLog("Admin", "-", "Admin", lockState ? "ล็อคข้อสอบ" : "ปลดล็อคข้อสอบ", `ExamID: ${examId}`);
         return jsonRes({ success: true, message: lockState ? "ล็อคข้อสอบเรียบร้อย" : "ปลดล็อคเรียบร้อย" });
       }

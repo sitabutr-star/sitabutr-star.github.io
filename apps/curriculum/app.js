@@ -164,7 +164,13 @@
       document.getElementById('editor-curriculum-id').value = '';
       document.getElementById('editor-grade-level').value = '';
       document.getElementById('editor-program-name').value = '';
-      document.getElementById('editor-school-year').value = new Date().getFullYear() + 543; // Default to current Thai year
+      document.getElementById('editor-school-year').value = new Date().getFullYear() + 543;
+      if (window.SitabutrAPI && typeof window.SitabutrAPI.getCentralAcademicTerm === 'function') {
+        window.SitabutrAPI.getCentralAcademicTerm().then(function(t) {
+          if (t && t.academicYear) document.getElementById('editor-school-year').value = t.academicYear;
+        }).catch(function(){});
+      }
+      onCurriculumGradeChange();
       
       document.getElementById('editor-page-title').innerHTML = `<i class="fa-solid fa-file-signature"></i> สร้างโครงสร้างหลักสูตรรายวิชาใหม่`;
       
@@ -182,12 +188,64 @@
       calculateTotals();
     }
     
+    const MOE_LEARNING_AREAS = [
+      'ภาษาไทย', 'คณิตศาสตร์', 'วิทยาศาสตร์และเทคโนโลยี', 'สังคมศึกษา ศาสนา และวัฒนธรรม',
+      'สุขศึกษาและพลศึกษา', 'ศิลปะ', 'การงานอาชีพ', 'ภาษาต่างประเทศ', 'กิจกรรมพัฒนาผู้เรียน'
+    ];
+
+    function detectLearningAreaByCode(code) {
+      const c = String(code || '').trim();
+      if (!c) return '';
+      const ch = c.charAt(0);
+      if (ch === 'ท') return 'ภาษาไทย';
+      if (ch === 'ค') return 'คณิตศาสตร์';
+      if (ch === 'ว') return 'วิทยาศาสตร์และเทคโนโลยี';
+      if (ch === 'ส') return 'สังคมศึกษา ศาสนา และวัฒนธรรม';
+      if (ch === 'พ') return 'สุขศึกษาและพลศึกษา';
+      if (ch === 'ศ') return 'ศิลปะ';
+      if (ch === 'ง') return 'การงานอาชีพ';
+      if (ch === 'อ' || ch === 'จ') return 'ภาษาต่างประเทศ';
+      if (ch === 'ก') return 'กิจกรรมพัฒนาผู้เรียน';
+      return '';
+    }
+
+    function isPrimaryCurriculumGrade() {
+      const g = (document.getElementById('editor-grade-level') || {}).value || '';
+      return /ประถม|ป\./.test(g);
+    }
+
+    function onCurriculumGradeChange() {
+      const isPri = isPrimaryCurriculumGrade();
+      document.querySelectorAll('.th-credit-or-hour').forEach(th => {
+        th.textContent = isPri ? 'ชั่วโมง/ปี' : 'หน่วยกิต';
+      });
+    }
+
+    function onSubjectCodeOrPeriodInput(inputEl, termIdx) {
+      const tr = inputEl.closest('tr');
+      if (!tr) return;
+      const code = (tr.querySelector(termIdx === 1 ? '.row-c1' : '.row-c2') || {}).value || '';
+      const areaSel = tr.querySelector('.row-learning-area');
+      const detected = detectLearningAreaByCode(code);
+      if (areaSel && detected && !areaSel.dataset.manual) areaSel.value = detected;
+      const pEl = tr.querySelector(termIdx === 1 ? '.row-p1' : '.row-p2');
+      const crEl = tr.querySelector(termIdx === 1 ? '.row-cr1' : '.row-cr2');
+      const cat = (tr.querySelector('.row-category') || {}).value || '';
+      if (pEl && crEl && pEl.value !== '' && document.activeElement === pEl) {
+        const p = parseFloat(pEl.value) || 0;
+        if (cat === 'กิจกรรมพัฒนาผู้เรียน') crEl.value = isPrimaryCurriculumGrade() ? String(Math.round(p * 40)) : '0';
+        else crEl.value = isPrimaryCurriculumGrade() ? String(Math.round(p * 40)) : (p * 0.5).toFixed(1);
+      }
+      calculateTotals();
+    }
+
     function addNewEditorRow(data = null) {
       const tbody = document.getElementById('editor-table-body');
       const tr = document.createElement('tr');
       
       // Default empty values or populated data
       const cat = data ? data.category : 'พื้นฐาน';
+      const area = (data && data.learning_area) ? data.learning_area : (detectLearningAreaByCode(data && (data.subject_code_s1 || data.subject_code_s2)) || 'ภาษาไทย');
       const c1 = data ? data.subject_code_s1 : '';
       const n1 = data ? data.subject_name_s1 : '';
       const p1 = data ? data.periods_s1 : '';
@@ -196,25 +254,29 @@
       const n2 = data ? data.subject_name_s2 : '';
       const p2 = data ? data.periods_s2 : '';
       const cr2 = data ? data.credits_s2 : '';
+      const areaOpts = MOE_LEARNING_AREAS.map(a => `<option value="${a}" ${area === a ? 'selected' : ''}>${a}</option>`).join('');
       
       tr.innerHTML = `
         <td class="col-center">
           <button class="btn btn-danger btn-icon-only" onclick="deleteEditorRow(this)" style="padding: 6px 10px; border-radius: 6px;"><i class="fa-solid fa-trash-can" style="font-size:0.8rem;"></i></button>
         </td>
         <td>
-          <select class="row-category">
+          <select class="row-category" onchange="calculateTotals()">
             <option value="พื้นฐาน" ${cat === 'พื้นฐาน' ? 'selected' : ''}>พื้นฐาน</option>
             <option value="เพิ่มเติม" ${cat === 'เพิ่มเติม' ? 'selected' : ''}>เพิ่มเติม</option>
             <option value="กิจกรรมพัฒนาผู้เรียน" ${cat === 'กิจกรรมพัฒนาผู้เรียน' ? 'selected' : ''}>กิจกรรมพัฒนาผู้เรียน</option>
           </select>
         </td>
-        <td><input type="text" class="row-c1" value="${c1}"></td>
+        <td>
+          <select class="row-learning-area" onchange="this.dataset.manual='1'">${areaOpts}</select>
+        </td>
+        <td><input type="text" class="row-c1" value="${c1}" placeholder="เช่น ท14101" oninput="onSubjectCodeOrPeriodInput(this, 1)"></td>
         <td><input type="text" class="row-n1" value="${n1}"></td>
-        <td><input type="number" class="row-p1 col-center" value="${p1}" step="any" oninput="calculateTotals()"></td>
+        <td><input type="number" class="row-p1 col-center" value="${p1}" step="any" oninput="onSubjectCodeOrPeriodInput(this, 1)"></td>
         <td><input type="number" class="row-cr1 col-center" value="${cr1}" step="any" oninput="calculateTotals()"></td>
-        <td><input type="text" class="row-c2" value="${c2}"></td>
+        <td><input type="text" class="row-c2" value="${c2}" placeholder="เช่น ท14101" oninput="onSubjectCodeOrPeriodInput(this, 2)"></td>
         <td><input type="text" class="row-n2" value="${n2}"></td>
-        <td><input type="number" class="row-p2 col-center" value="${p2}" step="any" oninput="calculateTotals()"></td>
+        <td><input type="number" class="row-p2 col-center" value="${p2}" step="any" oninput="onSubjectCodeOrPeriodInput(this, 2)"></td>
         <td><input type="number" class="row-cr2 col-center" value="${cr2}" step="any" oninput="calculateTotals()"></td>
       `;
       tbody.appendChild(tr);
@@ -240,6 +302,7 @@
       
       document.querySelectorAll('#editor-table-body tr').forEach(row => {
         const category = row.querySelector('.row-category').value;
+        const learning_area = (row.querySelector('.row-learning-area') || {}).value || detectLearningAreaByCode(row.querySelector('.row-c1').value.trim()) || 'พื้นฐาน';
         const p1Val = parseFloat(row.querySelector('.row-p1').value);
         const cr1Val = parseFloat(row.querySelector('.row-cr1').value);
         const p2Val = parseFloat(row.querySelector('.row-p2').value);
@@ -310,6 +373,7 @@
       
       document.querySelectorAll('#editor-table-body tr').forEach(row => {
         const category = row.querySelector('.row-category').value;
+        const learning_area = (row.querySelector('.row-learning-area') || {}).value || detectLearningAreaByCode(row.querySelector('.row-c1').value.trim()) || 'พื้นฐาน';
         const subject_code_s1 = row.querySelector('.row-c1').value.trim();
         const subject_name_s1 = row.querySelector('.row-n1').value.trim();
         const periods_s1 = row.querySelector('.row-p1').value !== '' ? parseFloat(row.querySelector('.row-p1').value) : '';
@@ -326,6 +390,7 @@
         
         detailsList.push({
           category,
+          learning_area,
           subject_code_s1,
           subject_name_s1,
           periods_s1,
@@ -342,7 +407,7 @@
         return;
       }
       
-      showStatusModal('กำลังบันทึกข้อมูลหลักสูตร', 'กำลังเขียนข้อมูลลงในฐานข้อมูลชีต...');
+      showStatusModal('กำลังบันทึกข้อมูลหลักสูตร', 'กำลังบันทึกลงฐานข้อมูลกลางแบบ Realtime...');
       
       const metadata = {
         curriculum_id: curriculumId,
@@ -472,6 +537,7 @@
           // Populate metadata
           document.getElementById('editor-curriculum-id').value = item.curriculum_id;
           document.getElementById('editor-grade-level').value = item.grade_level;
+          onCurriculumGradeChange();
           document.getElementById('editor-program-name').value = item.program_name;
           document.getElementById('editor-school-year').value = item.school_year;
           
