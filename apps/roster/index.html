@@ -75,10 +75,10 @@
           </div>
         </div>
         <div class="filter-item" id="teacher-container" style="display:none;">
-          <label for="teacherSelect">ครูที่ปรึกษา</label>
+          <label for="teacherSelect">ครูที่ปรึกษา (ดึงจากข้อมูลกลางอัตโนมัติ)</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-user-tie input-icon"></i>
-            <input type="text" id="teacherSelect" list="teacherDatalist" placeholder="-- พิมพ์เพื่อค้นหา --" autocomplete="off">
+            <input type="text" id="teacherSelect" list="teacherDatalist" placeholder="ดึงจากข้อมูลกลาง..." readonly autocomplete="off">
             <datalist id="teacherDatalist">
               <option value="ว่าง">
             </datalist>
@@ -91,7 +91,7 @@
             <input type="text" id="rosterSearch" oninput="applyRosterSearch()" placeholder="รหัส, ชื่อ, นามสกุล, เบอร์โทร, ห้อง...">
           </div>
         </div>
-        <div class="filter-actions">
+        <div class="filter-actions" style="display:none;">
           <button class="btn btn-save" onclick="saveSettings()">
             <i class="fa-solid fa-floppy-disk"></i>
             <span>บันทึกตั้งค่า</span>

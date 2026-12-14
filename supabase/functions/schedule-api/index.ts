@@ -343,6 +343,53 @@ Deno.serve(async (req) => {
         return respond({ success: true });
       }
 
+      case "syncWorkloadsFromCurriculum": {
+        const [{ data: curRows }, { data: clsRows }, { data: existingRs }] = await Promise.all([
+          sb.from("curriculums").select("id, grade_level, details_json"),
+          sb.from("classrooms").select("room, grade_level, curriculum_id"),
+          sb.from("room_subjects").select("room, subject_code, teacher_name"),
+        ]);
+        const existingMap = new Set(
+          (existingRs || []).map((r) => `${String(r.room || "").trim()}|||${String(r.subject_code || "").trim()}`),
+        );
+        const upserts: Record<string, unknown>[] = [];
+        const roomsTouched = new Set<string>();
+        for (const cur of curRows || []) {
+          const gPrefix = String(cur.grade_level || "")
+            .replace(/ประถมศึกษาปีที่\s*/g, "ป.")
+            .replace(/มัธยมศึกษาปีที่\s*/g, "ม.")
+            .replace(/อนุบาลปีที่\s*/g, "อ.")
+            .trim();
+          const details = Array.isArray(cur.details_json) ? cur.details_json : [];
+          const matchedRooms = (clsRows || []).filter(
+            (c) => (c.curriculum_id && c.curriculum_id === cur.id) || (gPrefix && String(c.room || "").startsWith(gPrefix + "/")),
+          );
+          for (const rmObj of matchedRooms) {
+            const rm = String(rmObj.room || "").trim();
+            if (!rm) continue;
+            roomsTouched.add(rm);
+            for (const d of details as Record<string, unknown>[]) {
+              const code = String(d.subject_code_s1 || d.subject_code_s2 || "").trim();
+              const name = String(d.subject_name_s1 || d.subject_name_s2 || code).trim();
+              if (!code || existingMap.has(`${rm}|||${code}`)) continue;
+              existingMap.add(`${rm}|||${code}`);
+              upserts.push({
+                room: rm,
+                subject_code: code,
+                subject_name: name,
+                category: String(d.category || "พื้นฐาน"),
+                teacher_name: "",
+              });
+            }
+          }
+        }
+        if (upserts.length > 0) {
+          const { error } = await sb.from("room_subjects").upsert(upserts, { onConflict: "room,subject_code" });
+          if (error) throw error;
+        }
+        return respond({ success: true, syncedCount: upserts.length, roomsCount: roomsTouched.size });
+      }
+
       case "addNewPeriodConfig": {
         const entry = (args[0] || {}) as Record<string, unknown>;
         const pNo = parseInt(String(entry.periodNo || Date.now() % 1000), 10);

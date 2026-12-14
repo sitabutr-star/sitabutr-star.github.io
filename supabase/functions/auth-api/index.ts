@@ -925,6 +925,139 @@ Deno.serve(async (req) => {
         return respond({ success: true });
       }
 
+      case "getCentralMasterData": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const parsed = await verifyPortalToken(token);
+        if (!parsed) return respond({ success: false, message: "Session ไม่ถูกต้อง" }, 401);
+        const [setRes, clsRes, teaRes, curRes] = await Promise.all([
+          sb.from("school_settings").select("*").eq("key", "MAIN").maybeSingle(),
+          sb.from("classrooms").select("*").order("room"),
+          sb.from("teachers").select("teacher_id, prefix, first_name, last_name, staff_type, position").order("seq_no"),
+          sb.from("curriculums").select("id, grade_level, program_name, academic_year").order("created_at", { ascending: false }),
+        ]);
+        const teachers = (teaRes.data || [])
+          .filter((t) => {
+            const tid = String(t.teacher_id || "").trim().toUpperCase();
+            const dept = String(t.staff_type || "").trim();
+            return !/^(OCA|FD|K\d)/i.test(tid) && !/Oriental Culture Academy|ชมรมนักร้อง|มูลนิธิ/i.test(dept);
+          })
+          .map((t) => ({
+            uid: String(t.teacher_id || ""),
+            name: `${t.prefix || ""}${t.first_name || ""} ${t.last_name || ""}`.trim(),
+            position: String(t.position || t.staff_type || ""),
+          }));
+        return respond({
+          success: true,
+          settings: setRes.data || { key: "MAIN", academic_year: "2569", current_term: "1" },
+          classrooms: clsRes.data || [],
+          teachers,
+          curriculums: curRes.data || [],
+        });
+      }
+
+      case "saveCentralSchoolSettings": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const parsed = await verifyPortalToken(token);
+        if (!parsed) return respond({ success: false, message: "Session ไม่ถูกต้อง" }, 401);
+        const p = (args[1] || {}) as Record<string, unknown>;
+        const academicYear = String(p.academic_year || "2569").trim();
+        const currentTerm = String(p.current_term || "1").trim();
+        const term1Start = String(p.term1_start || "2026-05-16").trim();
+        const term1End = String(p.term1_end || "2026-10-10").trim();
+        const term2Start = String(p.term2_start || "2026-11-01").trim();
+        const term2End = String(p.term2_end || "2027-03-31").trim();
+        const holidays = Array.isArray(p.holidays_json) ? p.holidays_json : [];
+
+        const { error } = await sb.from("school_settings").upsert({
+          key: "MAIN",
+          academic_year: academicYear,
+          current_term: currentTerm,
+          term1_start: term1Start,
+          term1_end: term1End,
+          term2_start: term2Start,
+          term2_end: term2End,
+          school_name: String(p.school_name || "โรงเรียนสีตบุตรบำรุง").trim(),
+          director_name: String(p.director_name || "").trim(),
+          director_title: String(p.director_title || "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง").trim(),
+          deputy_academic_name: String(p.deputy_academic_name || "").trim(),
+          head_academic_name: String(p.head_academic_name || "").trim(),
+          holidays_json: holidays,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+
+        // Auto-sync to documents_school_terms_v1 & work_schedule_settings.customHolidays
+        await sb.from("duty_settings").upsert({
+          key: "documents_school_terms_v1",
+          value: JSON.stringify({ academicYear, currentTerm, term1Start, term1End, term2Start, term2End }),
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "key" });
+
+        try {
+          const { data: ws } = await sb
+            .from("work_schedule_settings")
+            .select("value_json")
+            .eq("key", "WORK_SCHEDULE_SETTINGS")
+            .maybeSingle();
+          if (ws?.value_json) {
+            const val = ws.value_json as Record<string, unknown>;
+            val.customHolidays = holidays;
+            await sb.from("work_schedule_settings").upsert({
+              key: "WORK_SCHEDULE_SETTINGS",
+              value_json: val,
+              updated_at: new Date().toISOString(),
+            });
+          }
+        } catch (_) {}
+
+        return respond({ success: true });
+      }
+
+      case "saveCentralClassrooms": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const parsed = await verifyPortalToken(token);
+        if (!parsed) return respond({ success: false, message: "Session ไม่ถูกต้อง" }, 401);
+        const rows = Array.isArray(args[1]) ? args[1] : [];
+        const { data: setRow } = await sb.from("school_settings").select("academic_year").eq("key", "MAIN").maybeSingle();
+        const acadYear = String(setRow?.academic_year || "2569");
+        const nowIso = new Date().toISOString();
+
+        const clsUpserts = rows.map((r: Record<string, unknown>) => ({
+          room: String(r.room || "").trim(),
+          grade_level: String(r.grade_level || "").trim(),
+          academic_year: acadYear,
+          homeroom_teacher_1_id: String(r.homeroom_teacher_1_id || "").trim(),
+          homeroom_teacher_1_name: String(r.homeroom_teacher_1_name || "").trim(),
+          homeroom_teacher_2_id: String(r.homeroom_teacher_2_id || "").trim(),
+          homeroom_teacher_2_name: String(r.homeroom_teacher_2_name || "").trim(),
+          curriculum_id: String(r.curriculum_id || "").trim(),
+          building_room: String(r.building_room || "").trim(),
+          updated_at: nowIso,
+        })).filter((r) => r.room);
+
+        if (clsUpserts.length > 0) {
+          const { error } = await sb.from("classrooms").upsert(clsUpserts, { onConflict: "room" });
+          if (error) throw error;
+
+          const hrUpserts = clsUpserts.map((r) => ({
+            room: r.room,
+            teacher_name: [r.homeroom_teacher_1_name, r.homeroom_teacher_2_name].filter(Boolean).join(", "),
+            updated_at: nowIso,
+          }));
+          const rosterUpserts = clsUpserts.map((r) => ({
+            room: r.room,
+            teacher_name: [r.homeroom_teacher_1_name, r.homeroom_teacher_2_name].filter(Boolean).join(", "),
+            academic_year: acadYear,
+            updated_at: nowIso,
+          }));
+          await Promise.all([
+            sb.from("schedule_homerooms").upsert(hrUpserts, { onConflict: "room" }),
+            sb.from("roster_room_settings").upsert(rosterUpserts, { onConflict: "room" }),
+          ]);
+        }
+        return respond({ success: true, saved: clsUpserts.length });
+      }
+
       default:
         return respond({ success: false, message: `Unknown action: ${action}` }, 400);
     }

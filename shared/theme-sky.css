@@ -820,6 +820,9 @@ body.embedded-in-portal .app-sidebar,
 body.embedded-in-portal .sidebar:not(.pp1-sidebar-panel),
 body.embedded-in-portal aside.sidebar:not(.pp1-sidebar-panel),
 body.embedded-in-portal aside.app-sidebar,
+body.embedded-in-portal .duty-top-navbar,
+body.embedded-in-portal .sidebar-nav,
+body.embedded-in-portal .ui-top-header,
 body.embedded-in-portal .sidebar-overlay,
 body.embedded-in-portal .mobile-menu-btn,
 body.embedded-in-portal .hamburger-btn {
@@ -828,8 +831,12 @@ body.embedded-in-portal .hamburger-btn {
 
 body.embedded-in-portal .app-main,
 body.embedded-in-portal .main-content,
-body.embedded-in-portal .content-wrapper {
+body.embedded-in-portal .content-wrapper,
+body.embedded-in-portal .duty-main,
+body.embedded-in-portal .app-container,
+body.embedded-in-portal .main-wrapper {
   margin-left: 0 !important;
+  padding-top: 12px !important;
   width: 100% !important;
   max-width: 100% !important;
 }

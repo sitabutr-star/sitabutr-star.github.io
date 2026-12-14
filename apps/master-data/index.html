@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ตั้งค่าข้อมูลกลางสถานศึกษา - โรงเรียนสีตบุตรบำรุง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../shared/theme-sky.css">
+  <style>
+    * { box-sizing: border-box; font-family: 'TH Sarabun New', 'Sarabun', sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #0f172a; padding: 20px; }
+    .md-wrap { max-width: 1180px; margin: 0 auto; }
+    .md-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 18px; }
+    .md-title { font-size: 1.35rem; font-weight: 800; color: #1e3a8a; margin: 0 0 6px 0; display: flex; align-items: center; gap: 10px; }
+    .md-sub { font-size: 0.96rem; color: #475569; margin: 0 0 18px 0; }
+    .md-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .md-field label { display: block; font-size: 0.96rem; font-weight: 700; color: #0f172a; margin-bottom: 5px; }
+    .md-field input, .md-field select { width: 100%; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1rem; font-weight: 600; background: #ffffff; color: #0f172a; }
+    .md-btn { border: none; border-radius: 10px; padding: 10px 20px; font-size: 1rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .md-btn-primary { background: #1d4ed8; color: #ffffff; }
+    .md-btn-emerald { background: #15803d; color: #ffffff; }
+    .md-chip { display: inline-flex; align-items: center; gap: 8px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; }
+    .md-chip button { border: none; background: transparent; color: #dc2626; cursor: pointer; font-weight: 800; }
+    .md-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.96rem; }
+    th { background: #1e3a8a; color: #ffffff; padding: 10px 10px; text-align: left; white-space: nowrap; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    td select, td input { width: 100%; min-width: 150px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: #fff; color: #0f172a; }
+    .md-toast { display: none; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-weight: 700; }
+    .md-toast.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .md-toast.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    html[data-theme="dark"] body { background: #0b1120; color: #f8fafc; }
+    html[data-theme="dark"] .md-card { background: #1e293b; border-color: #334155; }
+    html[data-theme="dark"] .md-title { color: #38bdf8; }
+    html[data-theme="dark"] .md-sub, html[data-theme="dark"] .md-field label { color: #e2e8f0; }
+    html[data-theme="dark"] .md-field input, html[data-theme="dark"] .md-field select, html[data-theme="dark"] td select, html[data-theme="dark"] td input { background: #0f172a; border-color: #475569; color: #f8fafc; }
+  </style>
+  <script src="../../shared/sb-client.js"></script>
+  <script src="../../shared/sso-bridge.js"></script>
+  <script src="../../shared/i18n-engine.js"></script>
+</head>
+<body>
+  <div class="md-wrap">
+    <div id="mdToast" class="md-toast"></div>
+
+    <!-- VIEW 1: SCHOOL SETTINGS (ACADEMIC YEAR, TERMS, HOLIDAYS, SIGNERS) -->
+    <section id="viewSchool" class="md-card">
+      <h2 class="md-title"><i class="fas fa-landmark"></i> ตั้งค่าข้อมูลกลางสถานศึกษา (ปีการศึกษา, วันหยุด &amp; ผู้บริหารลงนาม)</h2>
+      <p class="md-sub">ตั้งค่าเพียงจุดเดียว — ซิงค์อัตโนมัติไปยังระบบสแกนหน้า, ตารางสอน, ปพ.1/ปพ.5/ปพ.6, ระบบลา, ห้องพยาบาล, เวรประจำวัน และหลักสูตร</p>
+
+      <div class="md-grid">
+        <div class="md-field"><label>ชื่อสถานศึกษา</label><input id="fSchoolName" type="text" value="โรงเรียนสีตบุตรบำรุง"></div>
+        <div class="md-field"><label>ปีการศึกษาปัจจุบัน (พ.ศ.)</label><input id="fAcadYear" type="text" value="2569"></div>
+        <div class="md-field"><label>ภาคเรียนปัจจุบัน</label>
+          <select id="fCurrTerm"><option value="1">ภาคเรียนที่ 1</option><option value="2">ภาคเรียนที่ 2</option></select>
+        </div>
+        <div class="md-field"><label>วันเปิดภาคเรียนที่ 1</label><input id="fT1Start" type="date"></div>
+        <div class="md-field"><label>วันปิดภาคเรียนที่ 1</label><input id="fT1End" type="date"></div>
+        <div class="md-field"><label>วันเปิดภาคเรียนที่ 2</label><input id="fT2Start" type="date"></div>
+        <div class="md-field"><label>วันปิดภาคเรียนที่ 2</label><input id="fT2End" type="date"></div>
+        <div class="md-field"><label>ชื่อผู้อำนวยการโรงเรียน (ลงนามเอกสาร)</label><input id="fDirectorName" type="text" placeholder="เช่น นาย..."></div>
+        <div class="md-field"><label>ตำแหน่งผู้บริหารลงนาม</label><input id="fDirectorTitle" type="text" value="ผู้อำนวยการโรงเรียนสีตบุตรบำรุง"></div>
+        <div class="md-field"><label>รองผู้อำนวยการฝ่ายวิชาการ</label><input id="fDeputyAcad" type="text" placeholder="ระบุชื่อ-สกุล"></div>
+        <div class="md-field"><label>หัวหน้างานวิชาการ / ทะเบียน</label><input id="fHeadAcad" type="text" placeholder="ระบุชื่อ-สกุล"></div>
+      </div>
+
+      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+        <label style="font-weight: 700; display: block; margin-bottom: 8px;"><i class="fas fa-calendar-xmark"></i> ปฏิทินวันหยุดกลางสถานศึกษา (ซิงค์อัตโนมัติเข้าสแกนหน้า &amp; เช็คชื่อ)</label>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;">
+          <input id="fNewHoliday" type="date" style="padding: 8px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;">
+          <button type="button" class="md-btn md-btn-primary" onclick="addHolidayChip()"><i class="fas fa-plus"></i> เพิ่มวันหยุด</button>
+        </div>
+        <div id="holidayChips" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+      </div>
+
+      <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+        <button type="button" id="btnSaveSchool" class="md-btn md-btn-emerald" onclick="saveSchoolSettings()">
+          <i class="fas fa-save"></i> บันทึกข้อมูลกลางสถานศึกษา (ซิงค์ทุกระบบ)
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CLASSROOMS & HOMEROOM TEACHERS (SINGLE SOURCE OF TRUTH) -->
+    <section id="viewClassrooms" class="md-card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <h2 class="md-title"><i class="fas fa-chalkboard-user"></i> จัดการห้องเรียน &amp; กำหนดครูประจำชั้น (จุดเดียวของทั้งโรงเรียน)</h2>
+          <p class="md-sub" style="margin-bottom: 0;">กำหนดครูประจำชั้นคนที่ 1–2 จากรหัสบุคลากร HR (`SBxxx`) — ซิงค์อัตโนมัติไปยังใบรายชื่อ, เช็คชื่อโฮมรูม, ตารางสอน และ ปพ.5/ปพ.6</p>
+        </div>
+        <button type="button" id="btnSaveClassrooms" class="md-btn md-btn-emerald" onclick="saveClassrooms()">
+          <i class="fas fa-save"></i> บันทึกครูประจำชั้นทั้งหมด
+        </button>
+      </div>
+
+      <div class="md-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ห้องเรียน</th>
+              <th>ระดับชั้น</th>
+              <th>ครูประจำชั้นคนที่ 1 (รหัส SBxxx)</th>
+              <th>ครูประจำชั้นคนที่ 2 (รหัส SBxxx)</th>
+              <th>หลักสูตรประจำห้อง</th>
+              <th>อาคาร / ห้อง</th>
+            </tr>
+          </thead>
+          <tbody id="classroomsBody">
+            <tr><td colspan="6" style="text-align: center; padding: 24px;">กำลังโหลดข้อมูลห้องเรียนและรายชื่อครู...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let _mdData = { settings: {}, classrooms: [], teachers: [], curriculums: [] };
+    let _holidays = [];
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById('mdToast');
+      el.textContent = msg;
+      el.className = 'md-toast ' + (ok ? 'ok' : 'err');
+      setTimeout(() => { el.className = 'md-toast'; }, 4000);
+    }
+
+    function applyView(v) {
+      const view = v === 'classrooms' ? 'classrooms' : 'school';
+      document.getElementById('viewSchool').style.display = view === 'school' ? 'block' : 'none';
+      document.getElementById('viewClassrooms').style.display = view === 'classrooms' ? 'block' : 'none';
+    }
+
+    function renderHolidays() {
+      const wrap = document.getElementById('holidayChips');
+      if (!wrap) return;
+      wrap.innerHTML = _holidays.length === 0
+        ? '<span style="color:#64748b;">ยังไม่ได้กำหนดวันหยุดเพิ่มเติม</span>'
+        : _holidays.map((d, i) => `<span class="md-chip">${d} <button type="button" onclick="removeHoliday(${i})">&times;</button></span>`).join('');
+    }
+
+    window.addHolidayChip = function () {
+      const v = document.getElementById('fNewHoliday').value;
+      if (v && !_holidays.includes(v)) { _holidays.push(v); _holidays.sort(); renderHolidays(); }
+    };
+    window.removeHoliday = function (idx) { _holidays.splice(idx, 1); renderHolidays(); };
+
+    function renderClassroomsTable() {
+      const tbody = document.getElementById('classroomsBody');
+      const teachers = _mdData.teachers || [];
+      const currs = _mdData.curriculums || [];
+      const rows = _mdData.classrooms || [];
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px;">ไม่พบข้อมูลห้องเรียน</td></tr>';
+        return;
+      }
+      const tOptions = (selId) => '<option value="">-- ยังไม่ระบุ --</option>' +
+        teachers.map(t => `<option value="${t.uid}" data-name="${t.name}" ${t.uid === selId ? 'selected' : ''}>[${t.uid}] ${t.name}</option>`).join('');
+      const cOptions = (selCur) => '<option value="">-- ตามระดับชั้น --</option>' +
+        currs.map(c => `<option value="${c.id}" ${c.id === selCur ? 'selected' : ''}>${c.grade_level} — ${c.program_name} (${c.academic_year})</option>`).join('');
+
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr data-room="${r.room}" data-grade="${r.grade_level || ''}">
+          <td><strong>${r.room}</strong></td>
+          <td>${r.grade_level || '-'}</td>
+          <td><select id="hr1_${i}">${tOptions(r.homeroom_teacher_1_id || '')}</select></td>
+          <td><select id="hr2_${i}">${tOptions(r.homeroom_teacher_2_id || '')}</select></td>
+          <td><select id="cur_${i}">${cOptions(r.curriculum_id || '')}</select></td>
+          <td><input id="bld_${i}" type="text" value="${r.building_room || ''}" placeholder="เช่น อาคาร 1 ห้อง 102"></td>
+        </tr>`).join('');
+    }
+
+    async function loadMasterData() {
+      const tok = window.SitabutrSSO ? window.SitabutrSSO.getToken() : '';
+      const res = await window.SitabutrAPI.call('auth-api', 'getCentralMasterData', [tok]);
+      if (!res || !res.success) return;
+      _mdData = res;
+      const s = res.settings || {};
+      document.getElementById('fSchoolName').value = s.school_name || 'โรงเรียนสีตบุตรบำรุง';
+      document.getElementById('fAcadYear').value = s.academic_year || '2569';
+      document.getElementById('fCurrTerm').value = s.current_term || '1';
+      document.getElementById('fT1Start').value = s.term1_start || '2026-05-16';
+      document.getElementById('fT1End').value = s.term1_end || '2026-10-10';
+      document.getElementById('fT2Start').value = s.term2_start || '2026-11-01';
+      document.getElementById('fT2End').value = s.term2_end || '2027-03-31';
+      document.getElementById('fDirectorName').value = s.director_name || '';
+      document.getElementById('fDirectorTitle').value = s.director_title || 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง';
+      document.getElementById('fDeputyAcad').value = s.deputy_academic_name || '';
+      document.getElementById('fHeadAcad').value = s.head_academic_name || '';
+      _holidays = Array.isArray(s.holidays_json) ? s.holidays_json : [];
+      renderHolidays();
+      renderClassroomsTable();
+    }
+
+    window.saveSchoolSettings = async function () {
+      const tok = window.SitabutrSSO ? window.SitabutrSSO.getToken() : '';
+      const payload = {
+        school_name: document.getElementById('fSchoolName').value,
+        academic_year: document.getElementById('fAcadYear').value,
+        current_term: document.getElementById('fCurrTerm').value,
+        term1_start: document.getElementById('fT1Start').value,
+        term1_end: document.getElementById('fT1End').value,
+        term2_start: document.getElementById('fT2Start').value,
+        term2_end: document.getElementById('fT2End').value,
+        director_name: document.getElementById('fDirectorName').value,
+        director_title: document.getElementById('fDirectorTitle').value,
+        deputy_academic_name: document.getElementById('fDeputyAcad').value,
+        head_academic_name: document.getElementById('fHeadAcad').value,
+        holidays_json: _holidays
+      };
+      const res = await window.SitabutrAPI.call('auth-api', 'saveCentralSchoolSettings', [tok, payload]);
+      if (res && res.success) showToast('บันทึกข้อมูลกลางสถานศึกษาและซิงค์ทุกระบบเรียบร้อยแล้ว');
+      else showToast('บันทึกไม่สำเร็จ', false);
+    };
+
+    window.saveClassrooms = async function () {
+      const tok = window.SitabutrSSO ? window.SitabutrSSO.getToken() : '';
+      const trs = Array.from(document.querySelectorAll('#classroomsBody tr[data-room]'));
+      const payload = trs.map((tr, i) => {
+        const s1 = document.getElementById('hr1_' + i);
+        const s2 = document.getElementById('hr2_' + i);
+        const cur = document.getElementById('cur_' + i);
+        const bld = document.getElementById('bld_' + i);
+        const opt1 = s1 && s1.options[s1.selectedIndex];
+        const opt2 = s2 && s2.options[s2.selectedIndex];
+        return {
+          room: tr.dataset.room,
+          grade_level: tr.dataset.grade,
+          homeroom_teacher_1_id: s1 ? s1.value : '',
+          homeroom_teacher_1_name: opt1 && s1.value ? (opt1.dataset.name || '') : '',
+          homeroom_teacher_2_id: s2 ? s2.value : '',
+          homeroom_teacher_2_name: opt2 && s2.value ? (opt2.dataset.name || '') : '',
+          curriculum_id: cur ? cur.value : '',
+          building_room: bld ? bld.value : ''
+        };
+      });
+      const res = await window.SitabutrAPI.call('auth-api', 'saveCentralClassrooms', [tok, payload]);
+      if (res && res.success) showToast('บันทึกครูประจำชั้นทั้งหมด (' + res.saved + ' ห้อง) และซิงค์ทุกระบบเรียบร้อยแล้ว');
+      else showToast('บันทึกไม่สำเร็จ', false);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const v = window.SitabutrSSO ? window.SitabutrSSO.getView() : 'school';
+      applyView(v);
+      loadMasterData();
+    });
+    window.addEventListener('sitabutr:nav', (ev) => {
+      applyView(ev && ev.detail && ev.detail.view ? ev.detail.view : 'school');
+    });
+  </script>
+</body>
+</html>
