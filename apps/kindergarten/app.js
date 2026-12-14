@@ -798,7 +798,7 @@
        * Slide-in Right Toast Notification Engine พร้อม Countdown Progress Bar
        */
       function showToast(title, message, type, durationMs) {
-        durationMs = durationMs || 4000;
+        durationMs = durationMs || 3000;
         type = type || 'info';
 
         var container = document.getElementById('sita-wall-toast-container');

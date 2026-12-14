@@ -32,7 +32,7 @@
       var container = document.getElementById('sita-toast-container');
       if (!container) return;
 
-      var validDuration = durationMs || 4000;
+      var validDuration = durationMs || 3000;
       var toastType = type || 'info';
 
       var toastIcons = {

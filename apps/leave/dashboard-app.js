@@ -73,7 +73,7 @@
   }
 
   /* ระบบ Toast Notification สไลด์จากขวา พร้อม Progress Bar นับเวลาถอยหลัง */
-  function showToast(message, type = 'info', title = '', duration = 3500) {
+  function showToast(message, type = 'info', title = '', duration = 3000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
       container = document.createElement('div');

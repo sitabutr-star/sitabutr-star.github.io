@@ -706,3 +706,7 @@
         border-radius: 22px !important;
       }
     }
+    table .btn,
+    table button {
+      white-space: nowrap !important;
+    }

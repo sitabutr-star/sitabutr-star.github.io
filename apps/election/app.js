@@ -1024,7 +1024,7 @@
               icon: 'success',
               title: res.message,
               showConfirmButton: false,
-              timer: 2500
+              timer: 3000
             });
           } else {
             Swal.fire('แจ้งเตือน', res.message, 'warning');

@@ -70,7 +70,7 @@
       setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 400);
-      }, 3500);
+      }, 3000);
     }
     
     // Show status modal

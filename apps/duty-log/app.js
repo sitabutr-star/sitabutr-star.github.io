@@ -331,7 +331,7 @@
 
     function showToast(title, message, type, durationMs) {
       type = type || 'info';
-      durationMs = durationMs || 4000;
+      durationMs = durationMs || 3000;
 
       var currentLang = (window.APP_STATE && window.APP_STATE.currentLang) || 'th';
       if (typeof translateToast === 'function' && currentLang !== 'th') {

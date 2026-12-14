@@ -3769,7 +3769,7 @@ function showToast(message, type = 'success') {
     setTimeout(() => {
       if (toast.parentNode) toast.parentNode.removeChild(toast);
     }, 250);
-  }, 2300);
+  }, 3000);
 }
 
 function updateDashboardStatsUI() {

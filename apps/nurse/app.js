@@ -610,14 +610,14 @@
         let legendHtml = '';
         validItems.forEach(function(it) {
           const pct = Math.round((it.value / total) * 100);
-          legendHtml += '<div style="display:flex; align-items:center; justify-content:space-between; font-size:0.85rem; padding:6px 10px; border-radius:8px; background:#f8fafc; border:1px solid #f1f5f9;">' +
+          legendHtml += '<div class="sb-donut-legend-row" style="display:flex; align-items:center; justify-content:space-between; font-size:0.9rem; padding:6px 10px; border-radius:8px; background:var(--sb-bg-soft, #f8fafc); border:1px solid var(--sb-border, #f1f5f9);">' +
             '<div style="display:flex; align-items:center; gap:8px;">' +
               '<span style="width:12px; height:12px; border-radius:3px; background:' + it.color + '; display:inline-block; flex-shrink:0;"></span>' +
-              '<span style="font-weight:600; color:#334155;">' + it.label + '</span>' +
+              '<span class="sb-donut-legend-label" style="font-weight:600;">' + it.label + '</span>' +
             '</div>' +
             '<div style="display:flex; align-items:center; gap:8px;">' +
-              '<span style="font-weight:700; color:#1e293b;">' + it.value + ' ' + (it.unit || 'ราย') + '</span>' +
-              '<span style="font-size:0.75rem; font-weight:700; padding:2px 7px; border-radius:999px; background:' + it.color + '18; color:' + it.color + '; min-width:38px; text-align:center;">' + pct + '%</span>' +
+              '<span class="sb-donut-legend-val" style="font-weight:700;">' + it.value + ' ' + (it.unit || 'ราย') + '</span>' +
+              '<span style="font-size:0.84rem; font-weight:700; padding:2px 7px; border-radius:999px; background:' + it.color + '26; color:' + it.color + '; min-width:38px; text-align:center;">' + pct + '%</span>' +
             '</div>' +
           '</div>';
         });
@@ -625,12 +625,12 @@
         const html = '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-around; gap:20px; padding:12px 6px;">' +
           '<div style="position:relative; width:170px; height:170px; flex-shrink:0;">' +
             '<svg viewBox="0 0 42 42" style="width:100%; height:100%; transform: rotate(-90deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.06));">' +
-              '<circle cx="21" cy="21" r="15.91549430918954" fill="#ffffff" stroke="#f1f5f9" stroke-width="5.8"></circle>' +
+              '<circle class="sb-donut-track" cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="5.8"></circle>' +
               circlesHtml +
             '</svg>' +
             '<div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none;">' +
-              '<span style="font-size:1.2rem; font-weight:800; color:#1e293b; line-height:1.1;">' + (centerLabel || total) + '</span>' +
-              '<span style="font-size:0.75rem; color:#64748b; margin-top:2px;">' + (centerSub || 'รายการ') + '</span>' +
+              '<span class="sb-donut-center-val" style="font-size:1.2rem; font-weight:800; line-height:1.1;">' + (centerLabel || total) + '</span>' +
+              '<span class="sb-donut-center-sub" style="font-size:0.84rem; opacity:0.85; margin-top:2px;">' + (centerSub || 'รายการ') + '</span>' +
             '</div>' +
           '</div>' +
           '<div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:6px;">' +

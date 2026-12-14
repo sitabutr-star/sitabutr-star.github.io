@@ -1606,3 +1606,21 @@
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
+
+    html[data-theme="dark"] .sb-donut-legend-row {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .sb-donut-legend-label,
+    html[data-theme="dark"] .sb-donut-legend-val,
+    html[data-theme="dark"] .sb-donut-center-val,
+    html[data-theme="dark"] .sb-donut-center-sub {
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .sb-btn-outline,
+    html[data-theme="dark"] button[onclick*="loadDashboardStats"] {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }

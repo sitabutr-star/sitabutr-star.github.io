@@ -131,11 +131,11 @@
       if (!isLoading) {
         _toastTimer = setTimeout(() => {
           toast.style.opacity = '0';
-          toast.style.transform = 'translateY(15px)';
+          toast.style.transform = 'translateX(120%)';
           setTimeout(() => {
             toast.style.display = 'none';
           }, 300);
-        }, 2800);
+        }, 3000);
       }
     }
 

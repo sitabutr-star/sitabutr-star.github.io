@@ -148,7 +148,7 @@ let _sitaModalOnCancel = null;
 
 function showToast(type, title, message, duration) {
     type = type || 'info';
-    duration = duration || 4000;
+    duration = duration || 3000;
     const container = document.getElementById('sitaToastContainer');
     if (!container) return;
 

@@ -7486,7 +7486,7 @@ function closeConfirmDialog(isConfirmed) {
 
 function showToast(message, type, duration) {
   type = type || 'info';
-  duration = duration || 4000;
+  duration = duration || 3000;
   var container = document.getElementById('toastContainer');
   if (!container) return;
 

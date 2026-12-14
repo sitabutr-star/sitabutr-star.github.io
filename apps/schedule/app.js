@@ -759,7 +759,7 @@
      */
     function showToast(title, message, type, durationMs) {
       type = type || 'info';
-      durationMs = durationMs || 4000;
+      durationMs = durationMs || 3000;
       var container = document.getElementById('toastContainer');
       if (!container) return;
 

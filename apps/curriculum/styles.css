@@ -763,4 +763,19 @@
     .page-section.active {
       display: block;
     }
+
+    @media (max-width: 900px) {
+      .main-content {
+        margin-left: 0 !important;
+        padding: 16px !important;
+        width: 100% !important;
+      }
+    }
+    html[data-theme="dark"] .stat-value,
+    html[data-theme="dark"] .stat-label,
+    html[data-theme="dark"] .chart-label,
+    html[data-theme="dark"] .bar-label,
+    html[data-theme="dark"] .card-header h3 {
+      color: #f8fafc !important;
+    }
     

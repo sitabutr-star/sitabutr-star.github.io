@@ -11,8 +11,12 @@
   <style>
     * { box-sizing: border-box; font-family: 'TH Sarabun New', 'Sarabun', sans-serif; }
     body { margin: 0; background: #f8fafc; color: #0f172a; padding: 20px; }
-    .md-wrap { max-width: 1180px; margin: 0 auto; }
-    .md-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 18px; }
+    .md-wrap { max-width: 1180px; margin: 0 auto; width: 100%; overflow-x: hidden; }
+    .md-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 18px; max-width: 100%; overflow-x: hidden; }
+    @media (max-width: 640px) {
+      body { padding: 10px !important; }
+      .md-card { padding: 14px !important; }
+    }
     .md-title { font-size: 1.35rem; font-weight: 800; color: #1e3a8a; margin: 0 0 6px 0; display: flex; align-items: center; gap: 10px; }
     .md-sub { font-size: 0.96rem; color: #475569; margin: 0 0 18px 0; }
     .md-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
@@ -23,7 +27,7 @@
     .md-btn-emerald { background: #15803d; color: #ffffff; }
     .md-chip { display: inline-flex; align-items: center; gap: 8px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; }
     .md-chip button { border: none; background: transparent; color: #dc2626; cursor: pointer; font-weight: 800; }
-    .md-table-wrap { overflow-x: auto; }
+    .md-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.96rem; }
     th { background: #1e3a8a; color: #ffffff; padding: 10px 10px; text-align: left; white-space: nowrap; }
     td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
@@ -118,11 +122,13 @@
     let _mdData = { settings: {}, classrooms: [], teachers: [], curriculums: [] };
     let _holidays = [];
 
+    let _mdToastTimer = null;
     function showToast(msg, ok = true) {
       const el = document.getElementById('mdToast');
       el.textContent = msg;
       el.className = 'md-toast ' + (ok ? 'ok' : 'err');
-      setTimeout(() => { el.className = 'md-toast'; }, 4000);
+      if (_mdToastTimer) clearTimeout(_mdToastTimer);
+      _mdToastTimer = setTimeout(() => { el.className = 'md-toast'; }, 3000);
     }
 
     function applyView(v) {

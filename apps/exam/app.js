@@ -74,7 +74,7 @@ function formatScore(val) {
 // ==========================================
 // [NEW] SLIDE-IN RIGHT TOAST NOTIFICATION SYSTEM
 // ==========================================
-function showAppToast(title, message, type = 'info', duration = 3500) {
+function showAppToast(title, message, type = 'info', duration = 3000) {
   var container = document.getElementById('toast-container');
   if (!container) return;
 

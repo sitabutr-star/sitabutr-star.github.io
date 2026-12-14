@@ -537,7 +537,7 @@
     t.innerHTML = icon + msg;
     t.className = 'show' + (type ? ' '+type : '');
     clearTimeout(_tt);
-    _tt = setTimeout(() => { t.className = ''; }, 4000);
+    _tt = setTimeout(() => { t.className = ''; }, 3000);
   }
 
   // ── Portal Left-Sidebar Sub-Menu Integration ──

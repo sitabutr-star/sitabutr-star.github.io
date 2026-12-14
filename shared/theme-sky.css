@@ -817,9 +817,11 @@ select,
 
 /* ================= SINGLE MASTER LEFT SIDEBAR (NO DUPLICATE INTERNAL SIDEBARS) ================= */
 body.embedded-in-portal .app-sidebar,
-body.embedded-in-portal .sidebar:not(.pp1-sidebar-panel),
+body.embedded-in-portal .sidebar:not(.pp1-sidebar-panel):not(.schedule-palette):not(.exam-question-palette),
 body.embedded-in-portal aside.sidebar:not(.pp1-sidebar-panel),
 body.embedded-in-portal aside.app-sidebar,
+body.embedded-in-portal .app-scope .sidebar,
+body.embedded-in-portal .app-layout > .sidebar,
 body.embedded-in-portal .duty-top-navbar,
 body.embedded-in-portal .sidebar-nav,
 body.embedded-in-portal .ui-top-header,
@@ -831,12 +833,173 @@ body.embedded-in-portal .hamburger-btn {
 
 body.embedded-in-portal .app-main,
 body.embedded-in-portal .main-content,
+body.embedded-in-portal .main-workspace,
 body.embedded-in-portal .content-wrapper,
 body.embedded-in-portal .duty-main,
 body.embedded-in-portal .app-container,
+body.embedded-in-portal .app-layout,
+body.embedded-in-portal .app-layout > main,
+body.embedded-in-portal .app-scope .layout-wrapper,
+body.embedded-in-portal .app-scope .main-content,
 body.embedded-in-portal .main-wrapper {
   margin-left: 0 !important;
   padding-top: 12px !important;
   width: 100% !important;
   max-width: 100% !important;
+}
+
+/* ================= GLOBAL TOP-RIGHT SLIDE TOAST STANDARD (3s) ================= */
+@keyframes sitaToastSlideInRight {
+  from { opacity: 0; transform: translateX(120%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.toast-container,
+.toast-container-custom,
+#toast-container,
+#toastContainer,
+#sita-toast-container,
+.sita-toast-container,
+.duty-toast-container,
+#sita-wall-toast-container,
+.sb-toast-container,
+.sbt-toast-container,
+.app-scope .toast-container,
+#scheduleSaveToast,
+#mdToast.ok,
+#mdToast.err {
+  position: fixed !important;
+  top: 16px !important;
+  right: 16px !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: 99999 !important;
+  max-width: min(380px, calc(100vw - 32px)) !important;
+  width: auto !important;
+  margin: 0 !important;
+  pointer-events: none;
+}
+
+.toast-container > *,
+.toast-container-custom > *,
+#toast-container > *,
+#toastContainer > *,
+#sita-toast-container > *,
+.sita-toast-container > *,
+.duty-toast-container > *,
+#sita-wall-toast-container > *,
+.sb-toast-container > *,
+.sbt-toast-container > *,
+.app-scope .toast-container > *,
+#scheduleSaveToast,
+#mdToast.ok,
+#mdToast.err {
+  pointer-events: auto;
+  animation: sitaToastSlideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.swal2-container.swal2-top-end {
+  top: 12px !important;
+  right: 12px !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: 99999 !important;
+}
+
+/* ================= COMPREHENSIVE DARK MODE & CONTRAST LOCK ================= */
+html[data-theme="dark"] #school-app-root,
+html[data-theme="dark"] .app-scope,
+html[data-theme="dark"] .app-layout,
+html[data-theme="dark"] .main-workspace,
+html[data-theme="dark"] .app-scope .layout-wrapper,
+html[data-theme="dark"] .app-scope .main-content {
+  background: #0b1120 !important;
+  background-color: #0b1120 !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] #school-app-root .ui-card,
+html[data-theme="dark"] #school-app-root .ui-panel,
+html[data-theme="dark"] #school-app-root .ui-action-card,
+html[data-theme="dark"] #school-app-root .ui-stat-card,
+html[data-theme="dark"] #school-app-root .ui-section,
+html[data-theme="dark"] #school-app-root .ui-box,
+html[data-theme="dark"] #school-app-root .ui-rfid-box,
+html[data-theme="dark"] .app-scope .card,
+html[data-theme="dark"] .app-scope .panel,
+html[data-theme="dark"] .app-scope .stat-card,
+html[data-theme="dark"] .app-scope .action-btn,
+html[data-theme="dark"] .app-scope .quick-actions-card,
+html[data-theme="dark"] .app-scope .dashboard-header,
+html[data-theme="dark"] .pr-card,
+html[data-theme="dark"] .id-card-panel,
+html[data-theme="dark"] .onboarding-modal,
+html[data-theme="dark"] .modal-body,
+html[data-theme="dark"] .notif-drawer {
+  background: #1e293b !important;
+  background-color: #1e293b !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] #school-app-root h1,
+html[data-theme="dark"] #school-app-root h2,
+html[data-theme="dark"] #school-app-root h3,
+html[data-theme="dark"] #school-app-root p,
+html[data-theme="dark"] #school-app-root .ui-page-title,
+html[data-theme="dark"] #school-app-root .ui-section-title,
+html[data-theme="dark"] .app-scope h1,
+html[data-theme="dark"] .app-scope h2,
+html[data-theme="dark"] .app-scope h3,
+html[data-theme="dark"] .app-scope .action-label,
+html[data-theme="dark"] .app-scope .stat-value {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] .btn-outline-secondary,
+html[data-theme="dark"] .btn-outline-dark,
+html[data-theme="dark"] .btn-light {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+html[data-theme="dark"] a:not(.btn):not(.nav-item):not(.nav-link) {
+  color: #7dd3fc;
+}
+
+/* Gold / Yellow / Amber button WCAG Dark Text Lock (Light & Dark) */
+.btn-warning,
+.bg-amber-400,
+.bg-yellow-400,
+.bg-yellow-500,
+button[style*="background:#facc15"],
+button[style*="background: #facc15"],
+button[style*="background:#fbbf24"],
+button[style*="background: #fbbf24"] {
+  color: #0f172a !important;
+}
+
+/* Typography Floor & Mobile Select Arrow Cleanliness */
+.badge,
+.subtitle,
+.sub-text,
+.hint {
+  font-size: max(15px, 0.86rem);
+}
+
+@media (max-width: 768px) {
+  select.form-select,
+  select.form-control {
+    background-position: right 0.65rem center !important;
+    padding-right: 2rem !important;
+  }
 }
