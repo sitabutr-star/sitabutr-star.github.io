@@ -1059,15 +1059,12 @@ Deno.serve(async (req) => {
       }
 
       case "logCentralActivity": {
-        const token = String(args[0] || "").trim();
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
         const payload = (args[1] && typeof args[1] === "object") ? args[1] : {};
-        let sess: any = null;
-        if (token) {
-          sess = await resolveSession(sb, token);
-        }
-        const actorId = String((sess && sess.user_id) || payload.userId || "GUEST").trim();
-        const actorName = String((sess && sess.user_name) || payload.userName || "ผู้ใช้งานทั่วไป").trim();
-        const actorRole = String((sess && (sess.role_group || (sess.is_system_admin ? "System Admin" : "บุคลากร"))) || payload.role || "ผู้ใช้").trim();
+        const parsed = token ? await verifyPortalToken(token) : null;
+        const actorId = String((parsed && parsed.uid) || payload.userId || "GUEST").trim();
+        const actorName = String((parsed && (parsed.name || parsed.userName)) || payload.userName || "ผู้ใช้งานทั่วไป").trim();
+        const actorRole = String((parsed && (parsed.roleGroup || (parsed.isAdmin ? "System Admin" : "บุคลากร"))) || payload.role || "ผู้ใช้").trim();
         const appSlug = String(payload.appSlug || "portal").trim().slice(0, 64);
         const moduleName = String(payload.moduleName || appSlug).trim().slice(0, 120);
         const actName = String(payload.action || "ACTIVITY").trim().slice(0, 120);
@@ -1095,10 +1092,15 @@ Deno.serve(async (req) => {
       }
 
       case "adminGetActivityLogs": {
-        const token = String(args[0] || "").trim();
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
         const filters = (args[1] && typeof args[1] === "object") ? args[1] : {};
-        const admin = await requireSystemAdmin(sb, token);
-        if (!admin) return respond({ success: false, message: "ต้องมีสิทธิ์ผู้ดูแลระบบ" }, 403);
+        const parsed = await verifyPortalToken(token);
+        const { isSystemAdmin: liveSysAdmin } = parsed
+          ? await computeAllowedApps(sb, String(parsed.uid), String(parsed.roleGroup || ""), String(parsed.uid).toLowerCase() === "admin")
+          : { isSystemAdmin: false };
+        if (!parsed || (!parsed.isAdmin && !liveSysAdmin)) {
+          return respond({ success: false, message: "ต้องมีสิทธิ์ผู้ดูแลระบบ" }, 403);
+        }
 
         // Enforce 90-day retention & lookback window
         const minCutoffDate = new Date(Date.now() - 90 * 86400 * 1000);
