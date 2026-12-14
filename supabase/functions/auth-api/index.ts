@@ -1058,6 +1058,134 @@ Deno.serve(async (req) => {
         return respond({ success: true, saved: clsUpserts.length });
       }
 
+      case "logCentralActivity": {
+        const token = String(args[0] || "").trim();
+        const payload = (args[1] && typeof args[1] === "object") ? args[1] : {};
+        let sess: any = null;
+        if (token) {
+          sess = await resolveSession(sb, token);
+        }
+        const actorId = String((sess && sess.user_id) || payload.userId || "GUEST").trim();
+        const actorName = String((sess && sess.user_name) || payload.userName || "ผู้ใช้งานทั่วไป").trim();
+        const actorRole = String((sess && (sess.role_group || (sess.is_system_admin ? "System Admin" : "บุคลากร"))) || payload.role || "ผู้ใช้").trim();
+        const appSlug = String(payload.appSlug || "portal").trim().slice(0, 64);
+        const moduleName = String(payload.moduleName || appSlug).trim().slice(0, 120);
+        const actName = String(payload.action || "ACTIVITY").trim().slice(0, 120);
+        const detail = String(payload.detail || "").trim().slice(0, 1000);
+        const targetId = String(payload.targetId || "").trim().slice(0, 120);
+        const metadata = (payload.metadata && typeof payload.metadata === "object") ? payload.metadata : {};
+
+        await sb.from("activity_logs").insert({
+          role: actorRole,
+          user_id: actorId,
+          user_name: actorName,
+          app_slug: appSlug,
+          module_name: moduleName,
+          action: actName,
+          detail,
+          target_id: targetId,
+          metadata,
+        });
+
+        // Enforce 90-day retention automatically
+        const cutoffIso = new Date(Date.now() - 90 * 86400 * 1000).toISOString();
+        await sb.from("activity_logs").delete().lt("created_at", cutoffIso);
+
+        return respond({ success: true });
+      }
+
+      case "adminGetActivityLogs": {
+        const token = String(args[0] || "").trim();
+        const filters = (args[1] && typeof args[1] === "object") ? args[1] : {};
+        const admin = await requireSystemAdmin(sb, token);
+        if (!admin) return respond({ success: false, message: "ต้องมีสิทธิ์ผู้ดูแลระบบ" }, 403);
+
+        // Enforce 90-day retention & lookback window
+        const minCutoffDate = new Date(Date.now() - 90 * 86400 * 1000);
+        const minCutoffIso = minCutoffDate.toISOString();
+        await sb.from("activity_logs").delete().lt("created_at", minCutoffIso);
+
+        let dateFromIso = minCutoffIso;
+        if (filters.dateFrom) {
+          const parsedFrom = new Date(String(filters.dateFrom) + "T00:00:00+07:00");
+          if (!isNaN(parsedFrom.getTime()) && parsedFrom > minCutoffDate) {
+            dateFromIso = parsedFrom.toISOString();
+          }
+        }
+        let dateToIso = new Date().toISOString();
+        if (filters.dateTo) {
+          const parsedTo = new Date(String(filters.dateTo) + "T23:59:59+07:00");
+          if (!isNaN(parsedTo.getTime())) {
+            dateToIso = parsedTo.toISOString();
+          }
+        }
+
+        const limit = Math.min(Math.max(Number(filters.limit) || 300, 10), 1000);
+        let q = sb
+          .from("activity_logs")
+          .select("*")
+          .gte("created_at", dateFromIso)
+          .lte("created_at", dateToIso)
+          .order("created_at", { ascending: false })
+          .limit(limit);
+
+        const appSlug = String(filters.appSlug || "").trim();
+        if (appSlug && appSlug !== "ALL") {
+          q = q.eq("app_slug", appSlug);
+        }
+
+        const search = String(filters.search || "").trim();
+        if (search) {
+          const safe = search.replace(/[,%()]/g, " ").trim();
+          if (safe) {
+            q = q.or(`user_id.ilike.%${safe}%,user_name.ilike.%${safe}%,action.ilike.%${safe}%,detail.ilike.%${safe}%,app_slug.ilike.%${safe}%,module_name.ilike.%${safe}%`);
+          }
+        }
+
+        const { data: rows, error: logErr } = await q;
+        if (logErr) throw logErr;
+        let logs = rows || [];
+
+        const actionType = String(filters.actionType || "").trim().toUpperCase();
+        if (actionType && actionType !== "ALL") {
+          logs = logs.filter((r: any) => {
+            const a = String(r.action || "").toUpperCase();
+            if (actionType === "AUTH") return /LOGIN|LOGOUT|SESSION|PUSH/.test(a);
+            if (actionType === "CREATE") return /ADD|CREATE|INSERT|SUBMIT|REGISTER|IMPORT|APPLY|VOTE/.test(a);
+            if (actionType === "UPDATE") return /SAVE|UPDATE|EDIT|APPROVE|RESET|SYNC|MARK|TOGGLE/.test(a);
+            if (actionType === "DELETE") return /DELETE|REMOVE|CLEAR|CANCEL/.test(a);
+            return true;
+          });
+        }
+
+        const todayBkk = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+        let todayCount = 0;
+        let criticalCount = 0;
+        const userSet = new Set<string>();
+        const appSet = new Set<string>();
+        for (const r of logs) {
+          if (r.user_id) userSet.add(String(r.user_id));
+          if (r.app_slug) appSet.add(String(r.app_slug));
+          const bkkDay = new Date(new Date(r.created_at).getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+          if (bkkDay === todayBkk) todayCount++;
+          if (/DELETE|REMOVE|RBAC|OVERRIDE|GATE|RESET|SAVE_CENTRAL|ADMIN/i.test(String(r.action || ""))) {
+            criticalCount++;
+          }
+        }
+
+        return respond({
+          success: true,
+          logs,
+          stats: {
+            total90d: logs.length,
+            todayCount,
+            uniqueUsers: userSet.size,
+            criticalCount,
+          },
+          apps: Array.from(appSet).sort(),
+        });
+      }
+
       default:
         return respond({ success: false, message: `Unknown action: ${action}` }, 400);
     }

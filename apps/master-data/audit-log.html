@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>บันทึกกิจกรรมระบบส่วนกลาง (Activity Log 90 วัน) - โรงเรียนสีตบุตรบำรุง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../shared/theme-sky.css">
+  <style>
+    * { box-sizing: border-box; font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif); }
+    body { margin: 0; padding: 18px; background: #f0f9ff; color: #0f172a; }
+    .al-wrap { max-width: 1280px; margin: 0 auto; width: 100%; overflow-x: hidden; }
+    .al-card { background: #ffffff; border: 1px solid #bae6fd; border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 16px; }
+    .al-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .al-title { margin: 0; font-size: 1.3rem; font-weight: 800; color: #1e3a8a; display: flex; align-items: center; gap: 10px; }
+    .al-sub { margin: 4px 0 0; font-size: 0.9rem; color: #475569; }
+    .al-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .al-btn { border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .al-btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .al-btn-emerald { background: #15803d; border-color: #15803d; color: #ffffff; }
+    .al-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .al-kpi { background: #ffffff; border: 1px solid #bae6fd; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+    .al-kpi-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 1.1rem; flex-shrink: 0; }
+    .al-kpi-val { font-size: 1.45rem; font-weight: 800; color: #0f172a; line-height: 1.1; }
+    .al-kpi-lbl { font-size: 0.85rem; color: #475569; font-weight: 600; margin-top: 2px; }
+    .al-filters { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .al-filters input, .al-filters select { width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #0f172a; }
+    .al-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .al-chip { border: 1px solid #bae6fd; background: #e0f2fe; color: #0369a1; border-radius: 999px; padding: 5px 12px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .al-chip.active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .al-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f1f5f9; color: #0f172a; padding: 10px 12px; text-align: left; white-space: nowrap; font-weight: 700; border-bottom: 1px solid #cbd5e1; }
+    td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .al-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+    .al-b-auth { background: #dbeafe; color: #1e40af; }
+    .al-b-create { background: #dcfce7; color: #166534; }
+    .al-b-update { background: #fef3c7; color: #92400e; }
+    .al-b-delete { background: #fee2e2; color: #991b1b; }
+    .al-b-app { background: #e0f2fe; color: #0369a1; }
+    .al-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 9500; justify-content: flex-end; }
+    .al-drawer-backdrop.open { display: flex; }
+    .al-drawer { width: min(520px, 96vw); height: 100vh; background: #ffffff; color: #0f172a; padding: 20px; overflow-y: auto; box-shadow: -10px 0 30px rgba(15,23,42,0.24); }
+    .al-json { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; font-family: monospace !important; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; }
+    @media (max-width: 1024px) { .al-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-filters { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) { body { padding: 10px; } .al-kpi-grid, .al-filters { grid-template-columns: 1fr; } }
+    html[data-theme="dark"] body { background: #0b1120; color: #f8fafc; }
+    html[data-theme="dark"] .al-card, html[data-theme="dark"] .al-kpi, html[data-theme="dark"] .al-drawer { background: #1e293b; border-color: #334155; color: #f8fafc; }
+    html[data-theme="dark"] .al-title, html[data-theme="dark"] .al-kpi-val { color: #f8fafc; }
+    html[data-theme="dark"] .al-sub, html[data-theme="dark"] .al-kpi-lbl { color: #cbd5e1; }
+    html[data-theme="dark"] .al-btn { background: #0f172a; border-color: #475569; color: #f8fafc; }
+    html[data-theme="dark"] .al-btn-primary { background: #1d4ed8; border-color: #1d4ed8; }
+    html[data-theme="dark"] .al-btn-emerald { background: #15803d; border-color: #15803d; }
+    html[data-theme="dark"] .al-filters input, html[data-theme="dark"] .al-filters select { background: #0f172a; border-color: #475569; color: #f8fafc; }
+    html[data-theme="dark"] .al-chip { background: #0f172a; border-color: #334155; color: #38bdf8; }
+    html[data-theme="dark"] .al-chip.active { background: #1d4ed8; color: #ffffff; }
+    html[data-theme="dark"] .al-table-wrap { border-color: #334155; }
+    @media print {
+      .al-actions, .al-filters, .al-chips, .al-btn-detail { display: none !important; }
+      body, .al-card, th, td { background: #ffffff !important; color: #000000 !important; font-family: 'TH Sarabun New', 'Sarabun', sans-serif !important; }
+    }
+  </style>
+  <script src="../../shared/sb-client.js"></script>
+  <script src="../../shared/sso-bridge.js"></script>
+  <script src="../../shared/i18n-engine.js"></script>
+</head>
+<body>
+  <div class="al-wrap">
+    <div class="al-card">
+      <div class="al-head">
+        <div>
+          <h1 class="al-title"><i class="fas fa-clipboard-list"></i> บันทึกกิจกรรมระบบส่วนกลาง (Central Activity Log)</h1>
+          <p class="al-sub">บันทึกประวัติการใช้งาน การเพิ่ม/แก้ไข/ลบข้อมูล และระบุชื่อผู้ทำกิจกรรมทุกระบบ — เก็บข้อมูลย้อนหลังสูงสุด 90 วัน</p>
+        </div>
+        <div class="al-actions">
+          <button type="button" class="al-btn al-btn-primary" onclick="loadCentralLogs()"><i class="fas fa-sync-alt"></i> รีเฟรช</button>
+          <button type="button" class="al-btn al-btn-emerald" onclick="exportLogsExcel()"><i class="fas fa-file-excel"></i> ส่งออก Excel</button>
+          <button type="button" class="al-btn" onclick="window.print()"><i class="fas fa-print"></i> พิมพ์รายงาน A4</button>
+        </div>
+      </div>
+
+      <div class="al-kpi-grid">
+        <div class="al-kpi">
+          <div class="al-kpi-icon" style="background:#2563eb;"><i class="fas fa-list-check"></i></div>
+          <div><div class="al-kpi-val" id="kpiTotal">0</div><div class="al-kpi-lbl">กิจกรรมที่พบ (สูงสุด 90 วัน)</div></div>
+        </div>
+        <div class="al-kpi">
+          <div class="al-kpi-icon" style="background:#059669;"><i class="fas fa-bolt"></i></div>
+          <div><div class="al-kpi-val" id="kpiToday">0</div><div class="al-kpi-lbl">กิจกรรมวันนี้</div></div>
+        </div>
+        <div class="al-kpi">
+          <div class="al-kpi-icon" style="background:#7c3aed;"><i class="fas fa-users"></i></div>
+          <div><div class="al-kpi-val" id="kpiUsers">0</div><div class="al-kpi-lbl">ผู้ทำกิจกรรม (คน)</div></div>
+        </div>
+        <div class="al-kpi">
+          <div class="al-kpi-icon" style="background:#dc2626;"><i class="fas fa-shield-halved"></i></div>
+          <div><div class="al-kpi-val" id="kpiCritical">0</div><div class="al-kpi-lbl">แก้ไขสำคัญ / ลบ / สิทธิ์</div></div>
+        </div>
+      </div>
+
+      <div class="al-chips">
+        <span style="font-weight:700;">ช่วงเวลาย้อนหลัง:</span>
+        <button type="button" class="al-chip" onclick="setQuickDays(0, this)">วันนี้</button>
+        <button type="button" class="al-chip" onclick="setQuickDays(7, this)">7 วัน</button>
+        <button type="button" class="al-chip active" onclick="setQuickDays(30, this)">30 วัน</button>
+        <button type="button" class="al-chip" onclick="setQuickDays(90, this)">สูงสุด 90 วัน</button>
+      </div>
+
+      <div class="al-filters">
+        <input type="text" id="fSearch" placeholder="ค้นหารหัสบุคลากร, ชื่อ-สกุล, กิจกรรม, รายละเอียด..." oninput="debouncedLoad()">
+        <select id="fApp" onchange="loadCentralLogs()">
+          <option value="ALL">ทุกระบบงาน (All Systems)</option>
+          <option value="portal">Portal / ยืนยันตัวตน / RBAC</option>
+          <option value="work-attendance">สแกนหน้าเข้างาน</option>
+          <option value="attendance">เช็คชื่อ / คะแนน / ปพ.5</option>
+          <option value="duty">บันทึกเวรประจำวัน</option>
+          <option value="exam">ระบบสอบ Online</option>
+          <option value="schedule">ระบบจัดตารางสอน</option>
+          <option value="curriculum">ระบบหลักสูตร</option>
+          <option value="documents">ระบบเอกสารสำคัญ</option>
+          <option value="hr">ฝ่ายบุคลากร</option>
+          <option value="leave">ระบบลา</option>
+          <option value="tasks">ระบบมอบหมายงาน</option>
+          <option value="supervision">นิเทศการสอน</option>
+          <option value="kindergarten">พัฒนาการปฐมวัย</option>
+          <option value="admission">รับสมัครนักเรียนใหม่</option>
+          <option value="roster">ใบรายชื่อ</option>
+          <option value="election">เลือกตั้งสภานักเรียน</option>
+          <option value="pr">ประชาสัมพันธ์</option>
+          <option value="id-card">สร้างบัตรประจำตัว</option>
+          <option value="welfare-shop">ร้านค้าสวัสดิการ</option>
+          <option value="nurse">ห้องพยาบาล</option>
+          <option value="topup">ระบบเติมเงิน</option>
+        </select>
+        <select id="fType" onchange="loadCentralLogs()">
+          <option value="ALL">ทุกประเภทกิจกรรม</option>
+          <option value="AUTH">เข้า/ออกระบบ</option>
+          <option value="CREATE">เพิ่ม / บันทึกใหม่</option>
+          <option value="UPDATE">แก้ไข / อนุมัติ / ซิงค์</option>
+          <option value="DELETE">ลบ / ยกเลิก</option>
+        </select>
+        <input type="date" id="fFrom" onchange="loadCentralLogs()" title="ตั้งแต่วันที่ (ย้อนหลังไม่เกิน 90 วัน)">
+        <input type="date" id="fTo" onchange="loadCentralLogs()" title="ถึงวันที่">
+      </div>
+
+      <div class="al-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>วัน-เวลา</th>
+              <th>ผู้ทำกิจกรรม (รหัส / ชื่อ / ตำแหน่ง)</th>
+              <th>ระบบงาน</th>
+              <th>กิจกรรม</th>
+              <th>รายละเอียด</th>
+              <th class="al-btn-detail">ข้อมูล</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody">
+            <tr><td colspan="6" style="text-align:center;padding:28px;">กำลังโหลดบันทึกกิจกรรมระบบ...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="detailBackdrop" class="al-drawer-backdrop" onclick="if (event.target === this) closeDetailDrawer()">
+    <div class="al-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;"><i class="fas fa-magnifying-glass"></i> รายละเอียดกิจกรรม</h3>
+        <button type="button" class="al-btn" onclick="closeDetailDrawer()">ปิด</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <script>
+    let _allLogs = [];
+    let _debTimer = null;
+
+    function fmtBkkDate(d) {
+      return new Date(d.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+
+    function initDateBounds() {
+      const now = new Date();
+      const minD = new Date(now.getTime() - 90 * 86400 * 1000);
+      const fromD = new Date(now.getTime() - 30 * 86400 * 1000);
+      const fFrom = document.getElementById('fFrom');
+      const fTo = document.getElementById('fTo');
+      fFrom.min = fmtBkkDate(minD);
+      fFrom.max = fmtBkkDate(now);
+      fTo.min = fmtBkkDate(minD);
+      fTo.max = fmtBkkDate(now);
+      fFrom.value = fmtBkkDate(fromD);
+      fTo.value = fmtBkkDate(now);
+    }
+
+    function setQuickDays(days, btn) {
+      document.querySelectorAll('.al-chip').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const now = new Date();
+      const d = Math.min(Math.max(Number(days) || 0, 0), 90);
+      const fromD = new Date(now.getTime() - d * 86400 * 1000);
+      document.getElementById('fFrom').value = fmtBkkDate(fromD);
+      document.getElementById('fTo').value = fmtBkkDate(now);
+      loadCentralLogs();
+    }
+
+    function debouncedLoad() {
+      if (_debTimer) clearTimeout(_debTimer);
+      _debTimer = setTimeout(loadCentralLogs, 300);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function badgeClass(action) {
+      const a = String(action || '').toUpperCase();
+      if (/DELETE|REMOVE|CLEAR|CANCEL/.test(a)) return 'al-b-delete';
+      if (/LOGIN|LOGOUT|SESSION|PUSH/.test(a)) return 'al-b-auth';
+      if (/ADD|CREATE|INSERT|SUBMIT|REGISTER|IMPORT|APPLY|VOTE/.test(a)) return 'al-b-create';
+      return 'al-b-update';
+    }
+
+    async function loadCentralLogs() {
+      const tbody = document.getElementById('logsBody');
+      const tok = window.SitabutrSSO ? window.SitabutrSSO.getToken() : '';
+      if (!tok) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#dc2626;">กรุณาเข้าสู่ระบบผู้ดูแลระบบก่อนใช้งาน</td></tr>';
+        return;
+      }
+      try {
+        const res = await window.SitabutrAPI.call('auth-api', 'adminGetActivityLogs', [tok, {
+          search: document.getElementById('fSearch').value.trim(),
+          appSlug: document.getElementById('fApp').value,
+          actionType: document.getElementById('fType').value,
+          dateFrom: document.getElementById('fFrom').value,
+          dateTo: document.getElementById('fTo').value,
+          limit: 400
+        }]);
+        if (!res || !res.success) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#dc2626;">' + esc((res && res.message) || 'โหลดข้อมูลไม่สำเร็จ') + '</td></tr>';
+          return;
+        }
+        _allLogs = res.logs || [];
+        const st = res.stats || {};
+        document.getElementById('kpiTotal').textContent = String(st.total90d || _allLogs.length || 0);
+        document.getElementById('kpiToday').textContent = String(st.todayCount || 0);
+        document.getElementById('kpiUsers').textContent = String(st.uniqueUsers || 0);
+        document.getElementById('kpiCritical').textContent = String(st.criticalCount || 0);
+
+        if (!_allLogs.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:#64748b;">ไม่พบกิจกรรมตามเงื่อนไขที่เลือก (เก็บย้อนหลังสูงสุด 90 วัน)</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = _allLogs.map((r, idx) => {
+          const dt = r.created_at ? new Date(r.created_at).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }) : '-';
+          const appLabel = r.app_slug || 'portal';
+          return `<tr>
+            <td style="white-space:nowrap;">${esc(dt)}</td>
+            <td>
+              <div style="font-weight:700;">${esc(r.user_name || '-')}</div>
+              <div style="font-size:0.84rem;color:#64748b;">${esc(r.user_id || '-')} • ${esc(r.role || '-')}</div>
+            </td>
+            <td><span class="al-badge al-b-app">${esc(appLabel)}</span></td>
+            <td><span class="al-badge ${badgeClass(r.action)}">${esc(r.action || '-')}</span></td>
+            <td style="max-width:340px;word-break:break-word;">${esc(r.detail || '-')}</td>
+            <td class="al-btn-detail"><button type="button" class="al-btn" onclick="openDetailDrawer(${idx})">ดูข้อมูล</button></td>
+          </tr>`;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#dc2626;">เกิดข้อผิดพลาด: ' + esc(err.message) + '</td></tr>';
+      }
+    }
+
+    function openDetailDrawer(idx) {
+      const r = _allLogs[idx];
+      if (!r) return;
+      const dt = r.created_at ? new Date(r.created_at).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }) : '-';
+      document.getElementById('detailContent').innerHTML = `
+        <div style="display:grid;gap:8px;margin-bottom:14px;">
+          <div><strong>วัน-เวลา:</strong> ${esc(dt)}</div>
+          <div><strong>ผู้ทำกิจกรรม:</strong> ${esc(r.user_name || '-')} (${esc(r.user_id || '-')})</div>
+          <div><strong>ตำแหน่ง/สิทธิ์:</strong> ${esc(r.role || '-')}</div>
+          <div><strong>ระบบ / โมดูล:</strong> ${esc(r.app_slug || '-')} / ${esc(r.module_name || '-')}</div>
+          <div><strong>กิจกรรม:</strong> ${esc(r.action || '-')}</div>
+          <div><strong>รายละเอียด:</strong> ${esc(r.detail || '-')}</div>
+        </div>
+        <div style="font-weight:700;margin-bottom:6px;">ข้อมูลเพิ่มเติม (Metadata JSON)</div>
+        <div class="al-json">${esc(JSON.stringify(r.metadata || {}, null, 2))}</div>
+      `;
+      document.getElementById('detailBackdrop').classList.add('open');
+    }
+
+    function closeDetailDrawer() {
+      document.getElementById('detailBackdrop').classList.remove('open');
+    }
+
+    function exportLogsExcel() {
+      if (!_allLogs.length) return;
+      let html = '<meta charset="UTF-8"><table border="1"><tr><th>วัน-เวลา</th><th>รหัสผู้ใช้</th><th>ชื่อผู้ทำกิจกรรม</th><th>ตำแหน่ง</th><th>ระบบ</th><th>กิจกรรม</th><th>รายละเอียด</th></tr>';
+      _allLogs.forEach(r => {
+        const dt = r.created_at ? new Date(r.created_at).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }) : '-';
+        html += `<tr><td>${esc(dt)}</td><td>${esc(r.user_id)}</td><td>${esc(r.user_name)}</td><td>${esc(r.role)}</td><td>${esc(r.app_slug)}</td><td>${esc(r.action)}</td><td>${esc(r.detail)}</td></tr>`;
+      });
+      html += '</table>';
+      const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sitabutr_activity_log_90d.xls';
+      a.click();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDateBounds();
+      loadCentralLogs();
+    });
+  </script>
+</body>
+</html>

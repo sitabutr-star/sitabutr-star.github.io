@@ -26,11 +26,11 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
     }
 
     h1, h2, h3, h4, .sita-school-title, .sita-tab-btn, .sita-btn {
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
     }
 
     html, body {

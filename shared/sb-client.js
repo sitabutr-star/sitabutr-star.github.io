@@ -70,6 +70,73 @@
     }
   }
 
+  function summarizeAuditArgs(args) {
+    try {
+      if (!Array.isArray(args) || !args.length) return "";
+      var parts = [];
+      for (var i = 0; i < Math.min(args.length, 4); i++) {
+        var v = args[i];
+        if (v == null) continue;
+        if (typeof v === "string") {
+          if (v.length > 80 || v.indexOf("data:image") === 0 || /^[0-9a-f-]{36}$/i.test(v)) continue;
+          parts.push(v);
+        } else if (typeof v === "number" || typeof v === "boolean") {
+          parts.push(String(v));
+        } else if (typeof v === "object") {
+          var keys = Object.keys(v).filter(function (k) {
+            return !/password|pass|token|secret|descriptor|image|base64|photoData/i.test(k);
+          }).slice(0, 5);
+          if (keys.length) {
+            var summaryObj = {};
+            keys.forEach(function (k) {
+              var val = v[k];
+              if (typeof val === "string" && val.length > 60) val = val.slice(0, 60) + "...";
+              summaryObj[k] = val;
+            });
+            parts.push(JSON.stringify(summaryObj));
+          }
+        }
+      }
+      return parts.join(" | ").slice(0, 500);
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  function emitCentralAuditLog(fnName, action, args) {
+    try {
+      var fn = String(fnName || "");
+      var act = String(action || "");
+      if (!act || isReadAction(act)) return;
+      if (fn === "auth-api" && /^(logCentralActivity|login|logout|verifySession|registerPushSubscription|unregisterPushSubscription|markNotificationsRead)$/i.test(act)) {
+        return;
+      }
+      var portalToken = "";
+      try {
+        portalToken = (global.SitabutrSecurity && global.SitabutrSecurity.getSessionToken()) ||
+          localStorage.getItem("sitabutr_portal_token_v1") ||
+          sessionStorage.getItem("sitabutr_portal_token_v1") || "";
+      } catch (_e) {}
+      if (!portalToken) return;
+      var payload = {
+        appSlug: fn.replace(/-api$/i, "") || "portal",
+        moduleName: (typeof document !== "undefined" && document.title) ? document.title.slice(0, 80) : fn,
+        action: act,
+        detail: summarizeAuditArgs(args),
+        metadata: { fn: fn, action: act, path: (global.location && global.location.pathname) || "" }
+      };
+      fetch(SUPABASE_URL + "/functions/v1/auth-api", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": PUBLISHABLE_KEY,
+          "x-sitabutr-token": portalToken
+        },
+        body: JSON.stringify({ action: "logCentralActivity", args: [portalToken, payload] })
+      }).catch(function () {});
+    } catch (_e) {}
+  }
+
   async function call(fnName, action, args, opts) {
     opts = opts || {};
     var isUpload = /upload|media|photo/i.test(String(action || ""));
@@ -83,7 +150,9 @@
       var lastErr = null;
       for (var attempt = 0; attempt <= maxRetries; attempt++) {
         try {
-          return await fetchOnce(url, bodyStr, timeoutMs);
+          var res = await fetchOnce(url, bodyStr, timeoutMs);
+          emitCentralAuditLog(fnName, action, args);
+          return res;
         } catch (err) {
           lastErr = err;
           var status = err && err.status;

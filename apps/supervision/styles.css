@@ -5,7 +5,7 @@
  * ==============================================================================
  */
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
 /* ==========================================================================
    CSS WALL (.sbt-scope) ป้องกันสไตล์รั่วไหลหรือกระทบส่วนอื่น
@@ -55,8 +55,8 @@
   --sbt-text-muted: #64748b;
   --sbt-text-light: #94a3b8;
 
-  --sbt-font-heading: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
-  --sbt-font-body: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+  --sbt-font-heading: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
+  --sbt-font-body: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
 
   --sbt-radius-sm: 10px;
   --sbt-radius-md: 16px;

@@ -63,7 +63,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
@@ -90,7 +90,7 @@
     }
 
     h1, h2, h3, h4, .duty-page-title, .duty-card__title, .duty-nav__item, .duty-btn, .duty-sidebar__title {
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
     }
 
     .duty-app {
@@ -540,7 +540,7 @@
     }
 
     .navy-clock-label {
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
       font-size: 0.84rem;
       font-weight: 600;
       color: #BAE6FD;
@@ -570,7 +570,7 @@
     }
 
     .navy-clock-digits {
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
       font-size: 1.05rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -580,7 +580,7 @@
     }
 
     .navy-clock-unit {
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
       font-size: 0.82rem;
       font-weight: 600;
       color: #7DD3FC;

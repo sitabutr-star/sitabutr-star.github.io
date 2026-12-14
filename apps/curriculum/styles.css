@@ -28,7 +28,7 @@
     }
     
     body {
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
       background: var(--bg-gradient);
       color: var(--text-dark);
       min-height: 100vh;
@@ -336,7 +336,7 @@
     }
     
     input, select, textarea {
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
       padding: 12px 16px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.8);
@@ -358,7 +358,7 @@
        BUTTONS & CONTROLS
        ---------------------------------------------------- */
     .btn {
-      font-family: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+      font-family: var(--sita-font-ui, 'Noto Sans Thai', sans-serif);
       display: inline-flex;
       align-items: center;
       justify-content: center;

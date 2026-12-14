@@ -27,7 +27,7 @@
   <link rel="manifest" href="./manifest.json">
 
   <!-- Fonts & Standard Monochrome Icon Library -->
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <script src="./shared/security.js"></script>
@@ -48,7 +48,7 @@
       --c-sky: #0ea5e9;
       --c-sky-dark: #0284c7;
       --c-gold: #facc15;
-      --sita-font-ui: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      --sita-font-ui: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
       --sita-font-official: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
 
@@ -1924,6 +1924,10 @@
               <span class="nav-icon ic-blue"><i class="fas fa-sliders-h"></i></span>
               <span class="nav-label">ควบคุมระบบและสิทธิ์</span>
             </a>
+            <a href="#audit-log" id="nav-audit-log" data-app="audit-log" data-route="./apps/master-data/audit-log.html" data-staff-only="true" data-title="บันทึกกิจกรรมระบบ (Activity Log 90 วัน)" class="nav-item" style="display:none;" title="บันทึกกิจกรรมระบบ (Activity Log 90 วัน)" data-keywords="log audit บันทึกกิจกรรม ประวัติการใช้งาน 90 วัน">
+              <span class="nav-icon ic-slate"><i class="fas fa-clipboard-list"></i></span>
+              <span class="nav-label">บันทึกกิจกรรมระบบ (Log)</span>
+            </a>
           </div>
         </div>
 
@@ -2267,7 +2271,7 @@
           var items = grp.querySelectorAll(".nav-item");
           var grpVisible = 0;
           items.forEach(function (item) {
-            if (item.id === "nav-system-control") {
+            if (item.id === "nav-system-control" || item.id === "nav-audit-log") {
               item.style.display = isSysAdmin ? "flex" : "none";
               if (isSysAdmin) { grpVisible++; totalVisible++; }
               return;
@@ -2338,7 +2342,7 @@
           var type = chart.config.type;
           var isHorizontal = chart.options && chart.options.indexAxis === "y";
           ctx.save();
-          ctx.font = "700 12px 'IBM Plex Sans Thai', sans-serif";
+          ctx.font = "700 12px 'Noto Sans Thai', sans-serif";
           ctx.textBaseline = "middle";
 
           if (type === "doughnut" || type === "pie") {

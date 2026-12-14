@@ -3,10 +3,10 @@
    MOE Official Document Font Standard: TH Sarabun New / TH SarabunPSK / Sarabun
    ============================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
 :root {
-  --sita-font-ui: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  --sita-font-ui: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
   --sita-font-official: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
   --sita-bg: #f0f9ff;
   --sita-surface: #ffffff;
@@ -535,6 +535,8 @@ body.embedded-in-portal #backToDashboardBtn,
 body.embedded-in-portal #pp6BackToDashboardBtn,
 body.embedded-in-portal #btnBackToHomeFromReportBottom,
 body.embedded-in-portal #navItemBackHome,
+body.embedded-in-portal #btn-nav-logs,
+body.embedded-in-portal #view-logs,
 body.embedded-in-portal button[onclick*="switchTab('dashboard')"] {
   display: none !important;
 }
