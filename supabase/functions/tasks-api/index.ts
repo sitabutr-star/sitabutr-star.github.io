@@ -363,15 +363,97 @@ Deno.serve(async (req) => {
       }
 
       case "getSubmissionAnalyticsByTasks": {
-        const { data } = await sb.from("task_submissions").select("task_id, status");
+        const [{ data: taskRows }, { data: subRows }, teachers] = await Promise.all([
+          sb.from("tasks").select("*").order("created_at", { ascending: false }),
+          sb.from("task_submissions").select("*").order("created_at", { ascending: false }),
+          loadTeachers(),
+        ]);
+
+        const teacherMap = new Map<string, ReturnType<typeof mapTeacher>>();
+        for (const t of teachers) {
+          if (t.empId) teacherMap.set(t.empId.toUpperCase(), t);
+        }
+
         const map: Record<string, { total: number; approved: number }> = {};
-        for (const r of data || []) {
-          const tid = String(r.task_id);
+        const subsByTask = new Map<string, Array<Record<string, unknown>>>();
+        for (const r of subRows || []) {
+          const tid = String(r.task_id || "");
           if (!map[tid]) map[tid] = { total: 0, approved: 0 };
           map[tid].total++;
-          if (String(r.status).includes("อนุมัติ")) map[tid].approved++;
+          if (String(r.status || "").includes("อนุมัติ")) map[tid].approved++;
+          if (!subsByTask.has(tid)) subsByTask.set(tid, []);
+          subsByTask.get(tid)!.push(r as Record<string, unknown>);
         }
-        return respond({ success: true, analytics: map });
+
+        const tasks = (taskRows || []).map((row) => {
+          const r = row as Record<string, unknown>;
+          const raw = (r.raw_json || {}) as Record<string, unknown>;
+          const tid = String(r.id || "");
+          const subs = subsByTask.get(tid) || [];
+
+          const rawIds = Array.isArray(r.assigned_to_json) && r.assigned_to_json.length > 0
+            ? r.assigned_to_json
+            : String(raw.assigneeIds || "").split(/[,;\s]+/);
+          const assigneeIds = Array.from(new Set(
+            rawIds.map((x) => String(x || "").trim()).filter((x) => x && x.toUpperCase() !== "ALL"),
+          ));
+
+          const submittedMap = new Map<string, Record<string, unknown>>();
+          const submittedList = subs.map((s) => {
+            const eid = String(s.teacher_id || "").trim();
+            const normId = eid.toUpperCase();
+            if (normId) submittedMap.set(normId, s);
+            const tInfo = teacherMap.get(normId);
+            return {
+              empId: eid,
+              cleanEmpId: eid,
+              name: String(s.teacher_name || tInfo?.fullName || eid || "ไม่ระบุชื่อ"),
+              submissionDate: String(s.created_at || "").slice(0, 16).replace("T", " "),
+              fileUrl: String(s.file_url || ""),
+              statusApproval: String(s.status || "รอตรวจสอบ"),
+              notes: String(s.note || ""),
+            };
+          });
+
+          const targetIds = assigneeIds.length > 0
+            ? assigneeIds
+            : (String(raw.assigneeIds || "").toUpperCase() === "ALL" ? teachers.map((t) => t.empId) : []);
+
+          const notSubmittedList = targetIds
+            .filter((eid) => !submittedMap.has(eid.toUpperCase()))
+            .map((eid) => {
+              const tInfo = teacherMap.get(eid.toUpperCase());
+              return {
+                empId: eid,
+                cleanEmpId: eid,
+                name: tInfo?.fullName || eid,
+                position: tInfo?.position || "-",
+                department: tInfo?.department || "-",
+                phone: tInfo?.phone || "",
+              };
+            });
+
+          const totalAssignees = targetIds.length > 0 ? targetIds.length : submittedList.length;
+          const submittedCount = submittedList.length;
+          const notSubmittedCount = Math.max(0, totalAssignees - submittedCount);
+          const percent = totalAssignees > 0 ? Math.min(100, Math.round((submittedCount / totalAssignees) * 100)) : (submittedCount > 0 ? 100 : 0);
+
+          return {
+            taskId: tid,
+            title: String(r.title || ""),
+            dueDate: String(r.due_date || "-"),
+            status: String(r.status || "รอดำเนินการ"),
+            assignedBy: String(r.created_by || "แอดมิน"),
+            totalAssignees,
+            submittedCount,
+            notSubmittedCount,
+            percent,
+            submittedList,
+            notSubmittedList,
+          };
+        });
+
+        return respond({ success: true, tasks, analytics: map });
       }
 
       case "getTaskSubmissionsDownloadInfo":

@@ -176,7 +176,7 @@
         <div style="margin: 8px 0 0 0; font-size: 11.5px; color: #64748b; text-align: center; display: flex; flex-direction: column; gap: 2px;">
           <span> บันทึกใน Supabase Storage &nbsp;|&nbsp; แนะนำ 638x1012 px (&lt; 1MB)</span>
           <button type="button" style="background: none; border: none; color: var(--color-primary); font-size: 11.5px; cursor: pointer; text-decoration: underline; padding: 2px;" onclick="App.openTemplateGuideModal()">
-             ดูหมายเหตุและรูปแบบการตั้งชื่อไฟล์เทมเพลตใน Drive
+             ดูหมายเหตุและขนาดไฟล์เทมเพลตมาตรฐาน
           </button>
         </div>
       </div>
@@ -515,57 +515,20 @@
           </ul>
         </div>
 
-        <!-- Box 2: การตั้งชื่อไฟล์เมื่อใส่ลงใน Google Drive โดยตรง -->
+        <!-- Box 2: วิธีการอัปโหลดและจัดเก็บเทมเพลตในระบบกลาง -->
         <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--border-radius-sm); padding: 12px 14px;">
           <div style="font-weight: 700; color: var(--color-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-            <svg class="svg-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            <span>2. รูปแบบการตั้งชื่อไฟล์เมื่อบันทึกใน Google Drive โดยตรง</span>
+            <svg class="svg-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>2. การอัปโหลดและจัดเก็บเทมเพลต (Supabase Storage)</span>
           </div>
           <p style="margin: 0 0 8px 0; font-size: 12.5px; color: #475569;">
-            คุณสามารถลากไฟล์ภาพเทมเพลตไปวางในโฟลเดอร์ Google Drive (<code>16bh0VqRFc0VwhgPEJCosPz9CuUoa-zVw</code>) ได้ทันที โดยตั้งชื่อตามตารางนี้:
+            เทมเพลตบัตรนักเรียน บัตรครู/บุคลากร และบัตร OCA จะถูกจัดเก็บบนฐานข้อมูลกลาง <strong>Supabase Storage</strong> โดยตรง เพื่อความรวดเร็วและซิงค์อัตโนมัติทุกเครื่อง:
           </p>
-
-          <table style="width: 100%; border-collapse: collapse; font-size: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden;">
-            <thead>
-              <tr style="background: #e2e8f0; color: #1e293b; text-align: left;">
-                <th style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1;">ประเภทบัตร</th>
-                <th style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1;">ด้าน</th>
-                <th style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1;">ชื่อไฟล์ที่รองรับ (เลือกใช้แบบใดก็ได้)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 6px 10px; font-weight: 600;"> บัตรนักเรียน</td>
-                <td style="padding: 6px 10px; color: #1d4ed8;">ด้านหน้า</td>
-                <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_student_portrait_front.png / student_front.png / บัตรนักเรียน_หน้า.png</td>
-              </tr>
-              <tr style="border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
-                <td style="padding: 6px 10px; font-weight: 600;"> บัตรนักเรียน</td>
-                <td style="padding: 6px 10px; color: #475569;">ด้านหลัง</td>
-                <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_student_portrait_back.png / student_back.png / บัตรนักเรียน_หลัง.png</td>
-              </tr>
-              <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 6px 10px; font-weight: 600;">บัตรครู/บุคลากร</td>
-                <td style="padding: 6px 10px; color: #1d4ed8;">ด้านหน้า</td>
-                <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_teacher_portrait_front.png / teacher_front.png / บัตรครู_หน้า.png</td>
-              </tr>
-              <tr style="border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
-                <td style="padding: 6px 10px; font-weight: 600;">บัตรครู/บุคลากร</td>
-                <td style="padding: 6px 10px; color: #475569;">ด้านหลัง</td>
-                <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_teacher_portrait_back.png / teacher_back.png / บัตรครู_หลัง.png</td>
-              </tr>
-              <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 6px 10px; font-weight: 600;">⭐ บัตร OCA</td>
-                <td style="padding: 6px 10px; color: #1d4ed8;">ด้านหน้า</td>
-                <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_oca_portrait_front.png / oca_front.png / บัตรoca_หน้า.png</td>
-              </tr>
-              <tr style="background: #f8fafc;">
-                <td style="padding: 6px 10px; font-weight: 600;">⭐ บัตร OCA</td>
-                <td style="padding: 6px 10px; color: #475569;">ด้านหลัง</td>
-                <td style="padding: 6px 10px; font-family: monospace; color: #0369a1;">tpl_oca_portrait_back.png / oca_back.png / บัตรoca_หลัง.png</td>
-              </tr>
-            </tbody>
-          </table>
+          <ul style="margin: 0; padding-left: 20px; color: #1e3a8a; font-size: 12.5px;">
+            <li>เลือก <strong>ประเภทบัตร</strong> และ <strong>แนวตั้ง/แนวนอน</strong> ในแผงควบคุมด้านซ้าย</li>
+            <li>กดปุ่ม <strong>อัปโหลดเทมเพลตด้านหน้า</strong> หรือ <strong>อัปโหลดเทมเพลตด้านหลัง</strong> เพื่อบันทึกไฟล์ภาพขึ้นระบบทันที</li>
+            <li>หากต้องการกลับไปใช้เทมเพลตมาตรฐาน ให้กดปุ่มรีเซ็ตหรืออัปโหลดภาพใหม่ทับได้ตลอดเวลา</li>
+          </ul>
         </div>
 
         <!-- Box 3: คำแนะนำการออกแบบหน้าและหลัง -->

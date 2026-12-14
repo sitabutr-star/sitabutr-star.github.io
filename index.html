@@ -1260,9 +1260,13 @@
       .split-left .left-status { display: none; }
       .glass-grid, .role-cards, .public-apply-grid { grid-template-columns: 1fr; }
       .hero-heading { font-size: 1.65rem; margin-bottom: 0; }
-      #app-stage-title { min-width: 0; flex: 1; font-size: 1.02rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #app-stage-title { display: none !important; }
+      #btn-toggle-sidebar { flex-shrink: 0; }
+      .main-topbar { padding: 0 8px !important; gap: 6px !important; }
+      .portal-navy-clock { padding: 3px 8px !important; font-size: 0.78rem !important; gap: 4px !important; flex-shrink: 0; }
+      .portal-navy-clock > i { display: none; }
       #stage-user-name { display: none !important; }
-      .topbar-right { gap: 4px; }
+      .topbar-right { gap: 4px; flex-shrink: 0; }
       .stage-user-pill { max-width: none; padding: 5px 8px; }
       .i18n-controls { gap: 3px !important; padding: 2px !important; }
       .i18n-flag-btn { padding: 2px !important; }
@@ -2546,13 +2550,22 @@
         }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       }
 
+      function updateDashboardTodayDate() {
+        var el = document.getElementById("dash-today-date");
+        if (!el) return;
+        try {
+          var lang = (window.SitabutrI18n && window.SitabutrI18n.getLang && window.SitabutrI18n.getLang()) || "th";
+          var loc = lang === "en" ? "en-US" : (lang === "zh" ? "zh-CN" : "th-TH");
+          el.textContent = new Date().toLocaleDateString(loc, { dateStyle: "full" });
+        } catch (_e) {}
+      }
+      window.addEventListener("sitabutr:lang-changed", updateDashboardTodayDate);
+
       window.loadPortalDashboard = async function () {
         if (!currentUser) return;
         document.getElementById("dash-welcome-name").textContent = currentUser.name || "ผู้ใช้งาน";
         document.getElementById("dash-welcome-role").textContent = currentUser.roleGroup || (currentUser.isGuest ? "นักเรียน / บุคคลทั่วไป" : "บุคลากร");
-        try {
-          document.getElementById("dash-today-date").textContent = new Date().toLocaleDateString("th-TH", { dateStyle: "full" });
-        } catch (_e) {}
+        updateDashboardTodayDate();
 
         try {
           var res = await window.SitabutrAPI.call("auth-api", "getPortalDashboardSummary", []);

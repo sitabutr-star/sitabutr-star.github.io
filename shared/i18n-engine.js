@@ -297,7 +297,54 @@
     "แถบจัดการเครื่องมือ": { en: "Actions", zh: "操作管理" },
     "ในคลังส่วนตัว": { en: "Personal Bank", zh: "个人题库" },
     "ปลายภาค": { en: "Final Exam", zh: "期末考试" },
-    "กลางภาค": { en: "Midterm Exam", zh: "期中考试" }
+    "กลางภาค": { en: "Midterm Exam", zh: "期中考试" },
+    "Unified Digital Workspace • ปีการศึกษา 2569": { en: "Unified Digital Workspace • Academic Year 2026", zh: "统一数字化校园工作平台 • 2026 学年" },
+    "เชื่อมต่อระบบงานวิชาการ กิจการนักเรียน บุคลากร พยาบาล และสวัสดิการ เข้าสู่ฐานข้อมูลกลางแบบเรียลไทม์ ปลอดภัยด้วยระบบยืนยันตัวตนและสิทธิ์ RBAC": { en: "Connecting academics, student affairs, HR, infirmary, and welfare to a single real-time central database secured with authentication and RBAC.", zh: "将教务、学生事务、人事、校医室与福利系统实时接入统一中央数据库，采用身份认证与 RBAC 权限保护。" },
+    "สถานะระบบ: พร้อมใช้งานออนไลน์ (Supabase Cloud + SSL)": { en: "System Status: Online & Ready (Supabase Cloud + SSL)", zh: "系统状态：在线运行正常 (Supabase Cloud + SSL)" },
+    "เข้าใช้งานสำหรับนักเรียน (ห้องสอบออนไลน์ / เลือกตั้งสภานักเรียน)": { en: "Student Access (Online Exam Room / Student Council Election)", zh: "学生登录入口（在线考场 / 学生会选举）" },
+    "สมัครเรียนใหม่ (ผู้ปกครอง)": { en: "New Student Admission (Parents)", zh: "新生入学报名（家长）" },
+    "สมัครงานบุคลากร (ภายนอก)": { en: "Staff Recruitment (External)", zh: "教职工招聘报名（外部）" },
+    "Administrator": { en: "Administrator", zh: "系统管理员" },
+    "Staff ID": { en: "Staff ID", zh: "教职工编号" },
+    "Phone Number": { en: "Phone Number", zh: "手机号码" },
+    "บันทึกประวัติการใช้งาน การเพิ่ม/แก้ไข/ลบข้อมูล และระบุชื่อผู้ทำกิจกรรมทุกระบบ — เก็บข้อมูลย้อนหลังสูงสุด 90 วัน": { en: "Tracks usage history, create/update/delete actions, and actor names across all systems — retained up to 90 days.", zh: "记录所有系统的使用历史、增删改操作及操作人姓名——最长保留 90 天。" },
+    "กิจกรรมที่พบ (สูงสุด 90 วัน)": { en: "Matching Activities (Max 90 Days)", zh: "匹配活动数（最多 90 天）" },
+    "กิจกรรมวันนี้": { en: "Today's Activities", zh: "今日活动数" },
+    "ผู้ทำกิจกรรม (คน)": { en: "Active Users", zh: "操作人数" },
+    "แก้ไขสำคัญ / ลบ / สิทธิ์": { en: "Critical Edits / Deletes / RBAC", zh: "关键修改 / 删除 / 权限变更" },
+    "ช่วงเวลาย้อนหลัง:": { en: "Time Range:", zh: "时间范围：" },
+    "วันนี้": { en: "Today", zh: "今天" },
+    "7 วัน": { en: "7 Days", zh: "7 天" },
+    "30 วัน": { en: "30 Days", zh: "30 天" },
+    "สูงสุด 90 วัน": { en: "Max 90 Days", zh: "最多 90 天" },
+    "ค้นหารหัสบุคลากร, ชื่อ-สกุล, กิจกรรม, รายละเอียด...": { en: "Search Staff ID, name, action, details...", zh: "搜索教职工编号、姓名、操作、详情..." },
+    "ทุกระบบงาน (All Systems)": { en: "All Systems", zh: "所有系统" },
+    "Portal / ยืนยันตัวตน / RBAC": { en: "Portal / Auth / RBAC", zh: "门户 / 身份认证 / 权限管理" },
+    "ทุกประเภทกิจกรรม": { en: "All Activity Types", zh: "所有操作类型" },
+    "เข้า/ออกระบบ": { en: "Sign In / Sign Out", zh: "登录 / 退出" },
+    "เพิ่ม / บันทึกใหม่": { en: "Create / New Record", zh: "新增 / 保存" },
+    "แก้ไข / อนุมัติ / ซิงค์": { en: "Update / Approve / Sync", zh: "修改 / 审批 / 同步" },
+    "ลบ / ยกเลิก": { en: "Delete / Cancel", zh: "删除 / 取消" },
+    "วัน-เวลา": { en: "Date & Time", zh: "日期与时间" },
+    "ผู้ทำกิจกรรม (รหัส / ชื่อ / ตำแหน่ง)": { en: "Actor (ID / Name / Position)", zh: "操作人（编号 / 姓名 / 职位）" },
+    "ระบบงาน": { en: "System", zh: "所属系统" },
+    "กิจกรรม": { en: "Action", zh: "操作类型" },
+    "รายละเอียด": { en: "Details", zh: "详细内容" },
+    "ดูข้อมูล": { en: "View", zh: "查看" },
+    "จุดสแกนบัตรและสแกนใบหน้า (Real-Time Scan Terminal)": { en: "Card & Face Scan Terminal (Real-Time)", zh: "刷卡与人脸识别终端（实时考勤）" },
+    "จุดสแกนใบหน้า & แตะบัตร 13.56 MHz (Kiosk Terminal)": { en: "Face Scan & 13.56 MHz Card Reader (Kiosk Terminal)", zh: "人脸识别与 13.56 MHz 刷卡终端" },
+    "ระบบตัวอ่านบัตรและกล้องสแกนทำงานเบื้องหลังอัตโนมัติ (Real-Time Background Engine)": { en: "Card reader and face camera run automatically in the background (Real-Time Engine)", zh: "读卡器与人脸识别摄像头在后台自动实时运行" },
+    "กำลังค้นหากล้อง...": { en: "Detecting cameras...", zh: "正在检测摄像头..." },
+    "เปิดกล้องสแกนใบหน้า": { en: "Start Face Camera", zh: "开启人脸识别摄像头" },
+    "กระจกเงา: เปิด": { en: "Mirror: ON", zh: "镜像：开启" },
+    "กระจกเงา: ปิด": { en: "Mirror: OFF", zh: "镜像：关闭" },
+    "ขยายเต็มจอ": { en: "Fullscreen", zh: "全屏显示" },
+    "คัดลอกลิงก์เครื่องสแกน": { en: "Copy Kiosk Link", zh: "复制终端链接" },
+    "โหมดพักหน้าจอประหยัดพลังงาน (Smart Eco Kiosk) • เดินเข้าหน้ากล้องหรือแตะเพื่อสแกน": { en: "Smart Eco Kiosk Screensaver • Step in front of camera or tap to scan", zh: "智能节能待机模式 • 走近摄像头或轻触屏幕即可刷脸" },
+    "พร้อมเชื่อมต่อกล้อง PC All-in-One / Webcam แบบ Inline (HTTPS)": { en: "Ready to connect PC All-in-One / Webcam inline (HTTPS)", zh: "已就绪：支持一体机 / 网络摄像头直连 (HTTPS)" },
+    "กดปุ่ม \"เปิดกล้องสแกนใบหน้า\" ด้านบน หรือเลือกอุปกรณ์กล้องที่ต้องการ (ซิงค์รูปทำบัตรอัตโนมัติ)": { en: "Click \"Start Face Camera\" above or select a camera device (auto-synced with ID Card photos)", zh: "点击上方“开启人脸识别摄像头”或选择摄像头设备（自动同步证件照）" },
+    "ประวัติการสแกนลงเวลาล่าสุด (Real-Time Audit Logs)": { en: "Recent Attendance Scan Logs (Real-Time)", zh: "最新刷脸考勤记录（实时日志）" },
+    "ค้นหาชื่อ / รหัส ในรายการวันนี้...": { en: "Search name / ID in today's logs...", zh: "在今日记录中搜索姓名 / 编号..." }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
@@ -305,8 +352,12 @@
   function translatePattern(str, lang) {
     var s = str;
     if (lang === "en") {
+      s = s.replace(/\((\d+)\s*ห้อง\)/g, "($1 Rooms)");
       s = s.replace(/จำนวน\s*(\d+)\s*ห้องเรียน/g, "$1 Classrooms");
       s = s.replace(/(\d+)\s*ห้องเรียน/g, "$1 Classrooms");
+      s = s.replace(/(\d+)\s*ห้อง/g, "$1 Rooms");
+      s = s.replace(/(\d+)\s*รายการ/g, "$1 items");
+      s = s.replace(/(\d+)\s*คน/g, "$1 people");
       s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 Curriculums");
       s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 Teaching Loads");
       s = s.replace(/(\d+)\s*นาที/g, "$1 mins");
@@ -318,8 +369,12 @@
       s = s.replace(/ส่งออก Excel\s*\(([^)]+)\)/g, "Export Excel ($1)");
       s = s.replace(/พยาบาล\s*(\d+)\s*•\s*เวร\s*(\d+)/g, "Infirmary $1 • Duty $2");
     } else if (lang === "zh") {
+      s = s.replace(/\((\d+)\s*ห้อง\)/g, "($1 个班级)");
       s = s.replace(/จำนวน\s*(\d+)\s*ห้องเรียน/g, "共 $1 个班级");
       s = s.replace(/(\d+)\s*ห้องเรียน/g, "$1 个班级");
+      s = s.replace(/(\d+)\s*ห้อง/g, "$1 个班级");
+      s = s.replace(/(\d+)\s*รายการ/g, "$1 条记录");
+      s = s.replace(/(\d+)\s*คน/g, "$1 人");
       s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 套课程");
       s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 项教学任务");
       s = s.replace(/(\d+)\s*นาที/g, "$1 分钟");
@@ -338,8 +393,14 @@
     if (!str || lang === "th") return str;
     var trimmed = str.trim();
     if (!trimmed) return str;
+    var norm = trimmed.replace(/\s+/g, " ");
     if (DICT[trimmed] && DICT[trimmed][lang]) {
       return str.replace(trimmed, DICT[trimmed][lang]);
+    }
+    if (DICT[norm] && DICT[norm][lang]) {
+      var lead = str.match(/^\s*/)[0];
+      var trail = str.match(/\s*$/)[0];
+      return lead + DICT[norm][lang] + trail;
     }
     var out = str;
     for (var i = 0; i < PHRASE_KEYS.length; i++) {
