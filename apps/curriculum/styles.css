@@ -781,11 +781,19 @@
         width: 100% !important;
       }
     }
+    html[data-theme="dark"] {
+      --primary-color: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
     html[data-theme="dark"] body {
       background: #0b1120 !important;
       color: #f8fafc !important;
     }
     html[data-theme="dark"] .brand-title,
+    html[data-theme="dark"] .brand-subtitle,
+    html[data-theme="dark"] .nav-item a,
+    html[data-theme="dark"] .nav-item a span,
     html[data-theme="dark"] .stat-value,
     html[data-theme="dark"] .stat-label,
     html[data-theme="dark"] .chart-label,
