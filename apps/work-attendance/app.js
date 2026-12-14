@@ -1074,7 +1074,7 @@
       const titles = {
         'scope-kiosk': 'จุดสแกนบัตรและสแกนใบหน้า (Real-Time Scan Terminal)',
         'scope-schedule-settings': 'กำหนดวันทำงาน & เวลาเข้าออก',
-        'scope-audit-logs': 'ประวัติการลงเวลา & ออกรายงาน PDF',
+        'scope-audit-logs': 'ประวัติการลงเวลา & ออกรายงาน (PDF / Excel)',
         'scope-face-registration': 'ระบบลงทะเบียนและบันทึกใบหน้านักเรียน',
         'scope-backup-panel': 'ศูนย์สำรองข้อมูลระบบ แยกตามเมนู (Categorized Data Backup System)'
       };
@@ -3131,12 +3131,15 @@
       });
     }
 
-    function openAuditReportView() {
+    function openAuditReportView(group) {
       if (typeof switchTab === 'function') {
         switchTab('scope-audit-logs');
       }
       const el = document.getElementById('scope-audit-logs');
       if (el) el.style.display = 'block';
+      if ((group === 'STAFF' || group === 'STUDENT') && typeof switchHistoryGroupTab === 'function') {
+        switchHistoryGroupTab(group);
+      }
     }
 
     function copyDedicatedKioskUrl() {
@@ -3435,8 +3438,19 @@
             view = 'scope-kiosk';
           }
           if (!view) return;
+          let targetGroup = null;
+          if (view === 'scope-audit-logs-staff') {
+            view = 'scope-audit-logs';
+            targetGroup = 'STAFF';
+          } else if (view === 'scope-audit-logs-student') {
+            view = 'scope-audit-logs';
+            targetGroup = 'STUDENT';
+          }
           const menuEl = document.querySelector('.sidebar-menu .menu-item[onclick*="' + view + '"]');
           switchTab(view, menuEl);
+          if (targetGroup && typeof switchHistoryGroupTab === 'function') {
+            switchHistoryGroupTab(targetGroup);
+          }
         }
         window.addEventListener('DOMContentLoaded', function() {
           populateCameraSelects();
@@ -3489,10 +3503,8 @@
               _histCalInfo = info || null;
               const pill = document.getElementById('academicCalendarPill');
               if (pill && info) {
-                pill.innerHTML = `<i class="fas fa-calendar-check"></i> ปีการศึกษา ${info.academicYear} (เทอม 1: ${info.term1Start} ถึง ${info.term1End} • เทอม 2: ${info.term2Start} ถึง ${info.term2End}) • เก็บย้อนหลัง 1 ปีการศึกษา`;
+                pill.innerHTML = `<i class="fas fa-calendar-check"></i> ปีการศึกษา ${info.academicYear} (เทอม 1: ${info.term1Start} ถึง ${info.term1End} • เทอม 2: ${info.term2Start} ถึง ${info.term2End})`;
               }
-              if (startEl && info && info.retentionStartDate) startEl.min = info.retentionStartDate;
-              if (endEl && info && info.retentionStartDate) endEl.min = info.retentionStartDate;
               const roomSel = document.getElementById('histRoomSelect');
               if (roomSel && info && Array.isArray(info.rooms)) {
                 roomSel.innerHTML = '<option value="ALL">ทุกห้องเรียน</option>' +
@@ -3509,9 +3521,14 @@
         const btnStaff = document.getElementById('tabReportStaff');
         const btnStu = document.getElementById('tabReportStudent');
         const roomWrap = document.getElementById('histRoomWrap');
+        const lblPdf = document.getElementById('lblExportPdf');
+        const lblExcel = document.getElementById('lblExportExcel');
+        const grpTxt = _histActiveGroup === 'STUDENT' ? 'นักเรียน' : 'ครูและบุคลากร';
         if (btnStaff) btnStaff.classList.toggle('active', _histActiveGroup === 'STAFF');
         if (btnStu) btnStu.classList.toggle('active', _histActiveGroup === 'STUDENT');
         if (roomWrap) roomWrap.style.display = _histActiveGroup === 'STUDENT' ? 'block' : 'none';
+        if (lblPdf) lblPdf.textContent = `ส่งออก PDF (${grpTxt})`;
+        if (lblExcel) lblExcel.textContent = `ส่งออก Excel (${grpTxt})`;
         loadModernAttendanceHistory();
       }
 

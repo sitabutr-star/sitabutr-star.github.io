@@ -147,8 +147,11 @@
           </div>
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
             <input type="text" id="kioskQuickLogSearch" oninput="filterTodayKioskLogs(this.value)" placeholder="ค้นหาชื่อ / รหัส ในรายการวันนี้..." style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 10px; min-width: 220px;">
-            <button type="button" id="btnOpenAuditReportFromKiosk" onclick="openAuditReportView()" style="background: #1d4ed8; color: #ffffff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-file-lines"></i> <span>รายงาน &amp; ค้นหาย้อนหลัง 1 ปี (PDF / Excel)</span>
+            <button type="button" id="btnOpenStaffReportFromKiosk" onclick="openAuditReportView('STAFF')" style="background: #1d4ed8; color: #ffffff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-chalkboard-user"></i> <span>รายงานครูและบุคลากร</span>
+            </button>
+            <button type="button" id="btnOpenStudentReportFromKiosk" onclick="openAuditReportView('STUDENT')" style="background: #0f766e; color: #ffffff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-user-graduate"></i> <span>รายงานนักเรียน</span>
             </button>
           </div>
         </div>
@@ -398,7 +401,7 @@
         <div class="section-title" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-chart-column" style="color: #1d4ed8;"></i>
-            <span>ประวัติการสแกนหน้า &amp; ออกรายงาน (แยกครูและนักเรียน • ย้อนหลัง 1 ปีการศึกษา)</span>
+            <span>ประวัติการสแกนหน้า &amp; ออกรายงาน (แยกครูและนักเรียน)</span>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span id="academicCalendarPill" class="wa-cal-pill">
@@ -467,7 +470,7 @@
                 <option value="ALL">เลือกช่วงวันที่จากปฏิทินเอง</option>
                 <option value="1">ภาคเรียนที่ 1 (ตามปฏิทินกลาง)</option>
                 <option value="2">ภาคเรียนที่ 2 (ตามปฏิทินกลาง)</option>
-                <option value="YEAR">ตลอด 1 ปีการศึกษา (เก็บย้อนหลัง)</option>
+                <option value="YEAR">ตลอดปีการศึกษา</option>
               </select>
             </div>
             <div>
@@ -490,11 +493,11 @@
             <button type="button" class="wa-btn wa-btn-primary" onclick="loadModernAttendanceHistory()">
               <i class="fas fa-magnifying-glass"></i> ค้นหาประวัติ
             </button>
-            <button type="button" class="wa-btn wa-btn-pdf" onclick="printModernAttendanceReport()">
-              <i class="fas fa-print"></i> ออกรายงาน A4 (PDF)
+            <button type="button" id="btnExportAttendancePdf" class="wa-btn wa-btn-pdf" onclick="printModernAttendanceReport()">
+              <i class="fas fa-file-pdf"></i> <span id="lblExportPdf">ส่งออก PDF (ครูและบุคลากร)</span>
             </button>
-            <button type="button" class="wa-btn wa-btn-excel" onclick="exportModernAttendanceExcel()">
-              <i class="fas fa-file-excel"></i> ส่งออก Excel (.xls)
+            <button type="button" id="btnExportAttendanceExcel" class="wa-btn wa-btn-excel" onclick="exportModernAttendanceExcel()">
+              <i class="fas fa-file-excel"></i> <span id="lblExportExcel">ส่งออก Excel (ครูและบุคลากร)</span>
             </button>
           </div>
         </div>
