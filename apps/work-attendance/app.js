@@ -3077,23 +3077,28 @@
         syncFullscreenButtonState();
         return;
       }
-      let enteredNative = false;
       try {
         if (stage.requestFullscreen) {
           await stage.requestFullscreen();
-          enteredNative = true;
         } else if (stage.webkitRequestFullscreen) {
           stage.webkitRequestFullscreen();
-          enteredNative = true;
         }
-      } catch (_) {
-        enteredNative = false;
-      }
+      } catch (_) {}
+      const enteredNative = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       if (!enteredNative) {
         stage.classList.add('kiosk-pseudo-fullscreen');
       }
       syncFullscreenButtonState();
     }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const stage = document.getElementById('inlineKioskStage');
+        if (stage && stage.classList.contains('kiosk-pseudo-fullscreen')) {
+          stage.classList.remove('kiosk-pseudo-fullscreen');
+          syncFullscreenButtonState();
+        }
+      }
+    });
 
     function filterTodayKioskLogs(query) {
       const q = String(query || '').trim().toLowerCase();
