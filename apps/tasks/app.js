@@ -258,7 +258,11 @@ function fetchDashboardCore() {
         renderDashboardStats(res.stats);
         renderRecentTasksTable(res.recentTasks);
         renderWorkloadChart(res.stats);
-        renderSubmissionAnalytics(res.submissionAnalytics);
+        if (Array.isArray(res.submissionAnalytics) && res.submissionAnalytics.length > 0) {
+          renderSubmissionAnalytics(res.submissionAnalytics);
+        } else {
+          loadSubmissionAnalytics();
+        }
         showToast('ข้อมูลอัปเดตเรียบร้อยแล้ว', 'success');
       } else {
         renderRecentTasksTable([]);

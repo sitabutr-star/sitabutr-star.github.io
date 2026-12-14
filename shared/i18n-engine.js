@@ -344,7 +344,15 @@
     "พร้อมเชื่อมต่อกล้อง PC All-in-One / Webcam แบบ Inline (HTTPS)": { en: "Ready to connect PC All-in-One / Webcam inline (HTTPS)", zh: "已就绪：支持一体机 / 网络摄像头直连 (HTTPS)" },
     "กดปุ่ม \"เปิดกล้องสแกนใบหน้า\" ด้านบน หรือเลือกอุปกรณ์กล้องที่ต้องการ (ซิงค์รูปทำบัตรอัตโนมัติ)": { en: "Click \"Start Face Camera\" above or select a camera device (auto-synced with ID Card photos)", zh: "点击上方“开启人脸识别摄像头”或选择摄像头设备（自动同步证件照）" },
     "ประวัติการสแกนลงเวลาล่าสุด (Real-Time Audit Logs)": { en: "Recent Attendance Scan Logs (Real-Time)", zh: "最新刷脸考勤记录（实时日志）" },
-    "ค้นหาชื่อ / รหัส ในรายการวันนี้...": { en: "Search name / ID in today's logs...", zh: "在今日记录中搜索姓名 / 编号..." }
+    "ค้นหาชื่อ / รหัส ในรายการวันนี้...": { en: "Search name / ID in today's logs...", zh: "在今日记录中搜索姓名 / 编号..." },
+    "จุดสแกนใบหน้า": { en: "Face Scan Terminal", zh: "人脸识别终端" },
+    "วัน/เดือน/ปี เวลาสแกน": { en: "Scan Date & Time", zh: "刷脸日期与时间" },
+    "รหัสนักเรียน/บุคลากร": { en: "Student / Staff ID", zh: "学生 / 教职工编号" },
+    "ชื่อ - นามสกุล": { en: "Full Name", zh: "姓名" },
+    "ชั้นเรียน/ตำแหน่ง": { en: "Class / Position", zh: "班级 / 职位" },
+    "ช่องทางสแกน": { en: "Scan Channel", zh: "识别方式" },
+    "สถานะการเข้างาน": { en: "Attendance Status", zh: "考勤状态" },
+    "ยังไม่มีข้อมูลการสแกนในรอบปัจจุบัน (แตะบัตรหรือสแกนหน้าเพื่อเริ่มต้น)": { en: "No scan records in this session yet (tap card or scan face to begin).", zh: "当前时段暂无刷脸记录（请刷卡或刷脸开始）" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
