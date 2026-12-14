@@ -1635,10 +1635,17 @@
             <i class="fas fa-chevron-down group-chevron"></i>
           </button>
           <div class="nav-group-items">
-            <a href="#election" data-app="election" data-title="ระบบเลือกตั้งสภานักเรียน" class="nav-item" title="ระบบเลือกตั้งสภานักเรียน" data-keywords="เลือกตั้ง สภานักเรียน election vote">
-              <span class="nav-icon ic-indigo"><i class="fas fa-vote-yea"></i></span>
-              <span class="nav-label">เลือกตั้งสภานักเรียน</span>
-            </a>
+            <div class="nav-parent" data-parent-app="election">
+              <a href="#election" data-app="election" data-title="ระบบเลือกตั้งสภานักเรียน" class="nav-item nav-parent-link" title="ระบบเลือกตั้งสภานักเรียน" data-keywords="เลือกตั้ง สภานักเรียน election vote">
+                <span class="nav-icon ic-indigo"><i class="fas fa-vote-yea"></i></span>
+                <span class="nav-label">เลือกตั้งสภานักเรียน</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#election" data-app="election" data-route="./apps/election/index.html" data-title="คูหาลงคะแนนเลือกตั้ง" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-box-open"></i></span><span class="nav-label">คูหาลงคะแนน</span></a>
+                <a href="#election" data-app="election" data-route="./apps/election/dashboard.html" data-staff-only="true" data-title="จัดการผู้สมัคร &amp; ผลคะแนน" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-chart-bar"></i></span><span class="nav-label">แดชบอร์ด &amp; ผลคะแนน</span></a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1648,10 +1655,18 @@
             <i class="fas fa-chevron-down group-chevron"></i>
           </button>
           <div class="nav-group-items">
-            <a href="#hr" data-app="hr" data-role="staff" data-route="./apps/hr/index.html?role=staff" data-title="ข้อมูลบุคลากร" class="nav-item" title="ระบบข้อมูลบุคลากร" data-keywords="บุคลากร ครู hr personnel จัดการฐานข้อมูลบุคลากร">
-              <span class="nav-icon ic-slate"><i class="fas fa-id-badge"></i></span>
-              <span class="nav-label">ข้อมูลบุคลากร</span>
-            </a>
+            <div class="nav-parent" data-parent-app="hr">
+              <a href="#hr" data-app="hr" data-role="staff" data-route="./apps/hr/index.html?role=staff" data-title="ข้อมูลบุคลากร" class="nav-item nav-parent-link" title="ระบบข้อมูลบุคลากร" data-keywords="บุคลากร ครู hr personnel จัดการฐานข้อมูลบุคลากร">
+                <span class="nav-icon ic-slate"><i class="fas fa-id-badge"></i></span>
+                <span class="nav-label">ข้อมูลบุคลากร</span>
+                <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+              </a>
+              <div class="nav-sub-list">
+                <a href="#hr" data-app="hr" data-role="staff" data-view="dashboard" data-route="./apps/hr/index.html?role=staff&amp;view=dashboard" data-title="แดชบอร์ดบุคลากร" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-chart-pie"></i></span><span class="nav-label">แดชบอร์ดบุคลากร</span></a>
+                <a href="#hr" data-app="hr" data-role="staff" data-view="staff" data-route="./apps/hr/index.html?role=staff&amp;view=staff" data-title="จัดการรายชื่อบุคลากร" class="nav-item nav-sub-item"><span class="nav-icon ic-slate"><i class="fas fa-users-cog"></i></span><span class="nav-label">จัดการรายชื่อบุคลากร</span></a>
+                <a href="#hr" data-app="hr" data-role="staff" data-view="apply" data-route="./apps/hr/index.html?role=staff&amp;view=apply" data-title="ใบสมัครงานใหม่" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-file-signature"></i></span><span class="nav-label">ใบสมัครงานใหม่</span></a>
+              </div>
+            </div>
             <div class="nav-parent" data-parent-app="leave">
               <a href="#leave" data-app="leave" data-role="staff" data-route="./apps/leave/dashboard.html?role=PERSONNEL&amp;role_view=staff" data-title="ระบบลางาน (อนุมัติ/จัดการ)" class="nav-item nav-parent-link" title="ระบบลางานออนไลน์" data-keywords="ลางาน ใบลา อนุมัติ leave">
                 <span class="nav-icon ic-violet"><i class="fas fa-calendar-minus"></i></span>
@@ -1672,8 +1687,9 @@
                 <span class="sub-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
               </a>
               <div class="nav-sub-list">
+                <a href="#work-attendance" data-app="work-attendance" data-view="scope-kiosk" data-role="staff" data-title="จุดสแกนใบหน้า (PC AIO)" class="nav-item nav-sub-item"><span class="nav-icon ic-teal"><i class="fas fa-camera"></i></span><span class="nav-label">จุดสแกนใบหน้า (PC AIO)</span></a>
                 <a href="#work-attendance" data-app="work-attendance" data-view="scope-schedule-settings" data-role="staff" data-title="กำหนดวันทำงาน &amp; เวลา" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-calendar-week"></i></span><span class="nav-label">กำหนดวันทำงาน &amp; เวลา</span></a>
-                <a href="#work-attendance" data-app="work-attendance" data-view="scope-audit-logs" data-role="staff" data-title="ประวัติการลงเวลา" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการลงเวลา</span></a>
+                <a href="#work-attendance" data-app="work-attendance" data-view="scope-audit-logs" data-role="staff" data-title="ประวัติการสแกน &amp; รายงาน" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-history"></i></span><span class="nav-label">ประวัติการสแกน &amp; รายงาน</span></a>
                 <a href="#work-attendance" data-app="work-attendance" data-view="scope-face-registration" data-role="staff" data-title="ลงทะเบียนใบหน้า" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-smile"></i></span><span class="nav-label">ลงทะเบียนใบหน้า</span></a>
               </div>
             </div>
@@ -1757,7 +1773,6 @@
                 <a href="#topup" data-app="topup" data-view="check" data-title="ตรวจเช็คยอด / บัตร" class="nav-item nav-sub-item"><span class="nav-icon ic-blue"><i class="fas fa-search-dollar"></i></span><span class="nav-label">ตรวจเช็คยอด / บัตร</span></a>
                 <a href="#topup" data-app="topup" data-view="topup" data-title="เติมเงินเข้าบัตร" class="nav-item nav-sub-item"><span class="nav-icon ic-emerald"><i class="fas fa-plus-circle"></i></span><span class="nav-label">เติมเงินเข้าบัตร</span></a>
                 <a href="#topup" data-app="topup" data-view="transfer" data-title="โอนเงิน / หักยอด" class="nav-item nav-sub-item"><span class="nav-icon ic-indigo"><i class="fas fa-exchange-alt"></i></span><span class="nav-label">โอนเงิน / หักยอด</span></a>
-                <a href="#topup" data-app="topup" data-view="topup-qr" data-title="สร้าง QR รับชำระเงิน" class="nav-item nav-sub-item"><span class="nav-icon ic-rose"><i class="fas fa-qrcode"></i></span><span class="nav-label">สร้าง QR รับชำระเงิน</span></a>
               </div>
             </div>
           </div>

@@ -814,3 +814,22 @@ select,
 .sidebar-footer {
   font-size: 15px !important;
 }
+
+/* ================= SINGLE MASTER LEFT SIDEBAR (NO DUPLICATE INTERNAL SIDEBARS) ================= */
+body.embedded-in-portal .app-sidebar,
+body.embedded-in-portal .sidebar:not(.pp1-sidebar-panel),
+body.embedded-in-portal aside.sidebar:not(.pp1-sidebar-panel),
+body.embedded-in-portal aside.app-sidebar,
+body.embedded-in-portal .sidebar-overlay,
+body.embedded-in-portal .mobile-menu-btn,
+body.embedded-in-portal .hamburger-btn {
+  display: none !important;
+}
+
+body.embedded-in-portal .app-main,
+body.embedded-in-portal .main-content,
+body.embedded-in-portal .content-wrapper {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}

@@ -605,8 +605,15 @@ const STB_APP = {
         if (isTeacherSelfService) {
           this.loadMyProfileView();
         } else {
-          this.switchView('staff');
+          const ssoView = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
+          this.switchView(['dashboard', 'staff', 'apply'].includes(ssoView) ? ssoView : 'staff');
         }
+        window.addEventListener('sitabutr:nav', (ev) => {
+          const v = ev && ev.detail && ev.detail.view ? String(ev.detail.view).trim() : '';
+          if (['dashboard', 'staff', 'apply'].includes(v)) {
+            this.switchView(v);
+          }
+        });
       }
       
       //  Smart Visibility Polling (Pause when inactive tab to save quota, resume immediately when active)
