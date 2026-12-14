@@ -313,6 +313,15 @@
           searchEl.value = u.name;
           if (typeof filterStatus === 'function') setTimeout(filterStatus, 350);
         }
+        var tok = window.SitabutrSSO.getToken ? window.SitabutrSSO.getToken() : '';
+        if (tok && window.SitabutrAPI && typeof window.SitabutrAPI.call === 'function') {
+          window.SitabutrAPI.call('hr-api', 'getMyProfile', [tok]).then(function(res) {
+            if (res && res.success && res.profile && res.profile.phone) {
+              var ph = document.querySelector('input[name="phone"]');
+              if (ph && !ph.value) ph.value = res.profile.phone;
+            }
+          }).catch(function() {});
+        }
       }
     }
   });

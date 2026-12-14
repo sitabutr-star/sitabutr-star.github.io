@@ -254,13 +254,18 @@ Deno.serve(async (req: Request) => {
       case "getRoomSettings": {
         const room = String(args[0] || "").trim();
         const defaultYear = String(new Date().getFullYear() + 543);
-        const { data: allRows } = await supabase.from("roster_room_settings").select("*");
+        const [{ data: allRows }, { data: schedHr }] = await Promise.all([
+          supabase.from("roster_room_settings").select("*"),
+          room
+            ? supabase.from("schedule_homerooms").select("teacher_name").eq("room", room).maybeSingle()
+            : Promise.resolve({ data: null }),
+        ]);
         let year = defaultYear;
-        let teacher = "";
+        let teacher = schedHr?.teacher_name ? String(schedHr.teacher_name) : "";
         for (const row of allRows || []) {
           if (row.academic_year) year = row.academic_year;
           if (room && String(row.room).trim() === room) {
-            teacher = row.teacher_name || "";
+            if (!teacher) teacher = row.teacher_name || "";
             if (row.academic_year) year = row.academic_year;
             break;
           }
@@ -275,12 +280,19 @@ Deno.serve(async (req: Request) => {
         if (!room && !year) return jsonRes({ success: false, message: "ไม่มีข้อมูลให้บันทึก" });
 
         if (room) {
-          await supabase.from("roster_room_settings").upsert({
-            room,
-            teacher_name: teacherName,
-            academic_year: year,
-            updated_at: new Date().toISOString(),
-          }, { onConflict: "room" });
+          await Promise.all([
+            supabase.from("roster_room_settings").upsert({
+              room,
+              teacher_name: teacherName,
+              academic_year: year,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: "room" }),
+            supabase.from("schedule_homerooms").upsert({
+              room,
+              teacher_name: teacherName,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: "room" }),
+          ]);
           await writeRosterLog("saveRoomSettings", `ห้อง ${room} -> ครู: ${teacherName}, ปี: ${year}`);
           return jsonRes({ success: true, message: "บันทึกข้อมูลเรียบร้อยแล้ว" });
         }

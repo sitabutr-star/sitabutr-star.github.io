@@ -169,6 +169,9 @@ td.num{color:var(--muted);font-weight:600;}
         </select>
       </div>
       <div class="form-group">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; margin-bottom:8px;">
+          <input type="checkbox" id="chk-show-all-subjects" onchange="applyTeacherSubjectScope()"> แสดงทุกห้อง/วิชาในโรงเรียน
+        </label>
         <button class="btn bl" id="btn-load" onclick="loadGrades()" disabled>
           <i class="fas fa-table"></i> โหลดตาราง
         </button>
@@ -181,6 +184,21 @@ td.num{color:var(--muted);font-weight:600;}
     <div class="card-title"><i class="fas fa-clipboard-list"></i> <span id="gc-head">กรอกคะแนน</span></div>
 
     <div class="crit-box" id="crit-box"></div>
+
+    <!-- Online Exam Auto-Pull Bar -->
+    <div id="online-exam-pull-bar" style="background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:10px; padding:12px 14px; margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <strong style="color:#0369a1; font-size:14px;"><i class="fas fa-laptop-code"></i> ดึงคะแนนสอบจากระบบสอบ Online:</strong>
+      <select id="sel-online-exam" style="padding:7px 10px; border-radius:8px; border:1px solid #93c5fd; min-width:220px; font-family:inherit; font-size:14px;">
+        <option value="">-- กำลังค้นหาชุดข้อสอบ... --</option>
+      </select>
+      <select id="sel-exam-scale" style="padding:7px 10px; border-radius:8px; border:1px solid #93c5fd; font-family:inherit; font-size:14px;">
+        <option value="scale">ปรับสัดส่วนให้ตรงคะแนนเต็ม ปพ.5</option>
+        <option value="raw">ดึงคะแนนดิบตามจริง</option>
+      </select>
+      <button type="button" class="btn bp" style="padding:8px 14px; font-size:14px;" onclick="pullOnlineExamScores()">
+        <i class="fas fa-cloud-arrow-down"></i> ดึงคะแนนลงช่องสอบ
+      </button>
+    </div>
 
     <div class="al als hidden" id="al-ok"><i class="fas fa-check-circle"></i> <span id="al-ok-msg"></span></div>
     <div class="al ale hidden" id="al-err"><i class="fas fa-triangle-exclamation"></i> <span id="al-err-msg"></span></div>
@@ -195,9 +213,14 @@ td.num{color:var(--muted);font-weight:600;}
     </div>
     <div class="ab">
       <div class="stats-t" id="stats"></div>
-      <button class="btn bp" id="btn-save" onclick="saveGrades()">
-        <i class="fas fa-floppy-disk"></i> บันทึกคะแนน
-      </button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn bl" type="button" id="btn-print-pp5" onclick="printPP5FromGrades()">
+          <i class="fas fa-print"></i> พิมพ์เอกสาร ปพ.5 (A4)
+        </button>
+        <button class="btn bp" id="btn-save" onclick="saveGrades()">
+          <i class="fas fa-floppy-disk"></i> บันทึกคะแนน
+        </button>
+      </div>
     </div>
   </div>
 
@@ -251,14 +274,30 @@ window.addEventListener('DOMContentLoaded', function() {
     .getGradeInitData();
 });
 
+var _examCache = null;
+
+function applyTeacherSubjectScope() {
+  if (!_d) return;
+  var showAll = document.getElementById('chk-show-all-subjects') && document.getElementById('chk-show-all-subjects').checked;
+  var hasMy = Array.isArray(_d.myRooms) && _d.myRooms.length > 0;
+  var roomsUse = (!showAll && hasMy) ? _d.myRooms : (_d.rooms || []);
+  var re = document.getElementById('sel-room');
+  var prev = re.value;
+  re.innerHTML = '<option value="">-- เลือกห้องเรียน --</option>';
+  roomsUse.forEach(function(r){
+    var o = document.createElement('option'); o.value = r; o.textContent = r; re.appendChild(o);
+  });
+  if (prev && roomsUse.indexOf(prev) !== -1) re.value = prev;
+  roomChange();
+}
+
 function initOk(data) {
   _d = data;
   document.getElementById('sel-year').value = data.currentYear;
+  var chk = document.getElementById('chk-show-all-subjects');
+  if (chk && (!data.myRooms || data.myRooms.length === 0)) chk.checked = true;
+  applyTeacherSubjectScope();
   var re = document.getElementById('sel-room');
-  re.innerHTML = '<option value="">-- เลือกห้องเรียน --</option>';
-  data.rooms.forEach(function(r){
-    var o=document.createElement('option'); o.value=r; o.textContent=r; re.appendChild(o);
-  });
   re.addEventListener('change', roomChange);
   document.getElementById('sel-subject').addEventListener('change', subjectChange);
   document.getElementById('sel-cat').addEventListener('change', canLoad);
@@ -372,6 +411,85 @@ function gradesOk(data) {
   document.getElementById('tab-t1').classList.add('active');
   document.getElementById('tab-t2').classList.remove('active');
   renderTable();
+  loadOnlineExamsForRoom();
+}
+
+function loadOnlineExamsForRoom() {
+  var sel = document.getElementById('sel-online-exam');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- กำลังค้นหาชุดข้อสอบ... --</option>';
+  google.script.run
+    .withSuccessHandler(function(res) {
+      _examCache = res || { exams: [], scoresByExam: {} };
+      var list = _examCache.exams || [];
+      if (list.length === 0) {
+        sel.innerHTML = '<option value="">-- ยังไม่มีผลสอบออนไลน์ในห้องนี้ --</option>';
+        return;
+      }
+      sel.innerHTML = '<option value="">-- เลือกชุดข้อสอบออนไลน์ --</option>' + list.map(function(ex) {
+        return '<option value="' + eh(ex.examId) + '">' + eh(ex.subjectId ? ex.subjectId + ' — ' : '') + eh(ex.examName) + ' (' + ex.count + ' คน, เต็ม ' + ex.maxScore + ')</option>';
+      }).join('');
+    })
+    .withFailureHandler(function() {
+      sel.innerHTML = '<option value="">-- โหลดชุดข้อสอบไม่สำเร็จ --</option>';
+    })
+    .getOnlineExamScoresForGrade(_room, _sc, _yr);
+}
+
+function pullOnlineExamScores() {
+  var sel = document.getElementById('sel-online-exam');
+  var eid = sel ? sel.value : '';
+  if (!eid || !_examCache || !_examCache.scoresByExam || !_examCache.scoresByExam[eid]) {
+    showErr('กรุณาเลือกชุดข้อสอบออนไลน์ที่มีผลคะแนนก่อน');
+    return;
+  }
+  var mode = (document.getElementById('sel-exam-scale') || {}).value || 'scale';
+  var scoreMap = _examCache.scoresByExam[eid];
+  var c = getCrit();
+  var pf = _tab === 1 ? 't1' : 't2';
+  var updated = 0;
+  _stu.forEach(function(s) {
+    var rec = scoreMap[s.id];
+    if (!rec) return;
+    var val = rec.score;
+    if (mode === 'scale' && rec.maxScore > 0) {
+      val = Math.round((rec.score / rec.maxScore) * c.exam * 10) / 10;
+    }
+    if (val > c.exam) val = c.exam;
+    if (!_gm[s.id]) _gm[s.id] = { category: _cat };
+    _gm[s.id][pf + '_exam'] = val;
+    updated++;
+  });
+  renderTable();
+  showOk('ดึงคะแนนสอบออนไลน์เข้าช่องสอบภาคเรียนที่ ' + _tab + ' สำเร็จ ' + updated + ' คน (กรุณากด "บันทึกคะแนน" เพื่อยืนยัน)');
+}
+
+function printPP5FromGrades() {
+  if (!_stu || _stu.length === 0) { showErr('กรุณาโหลดตารางคะแนนก่อนพิมพ์ ปพ.5'); return; }
+  var pf = _tab === 1 ? 't1' : 't2';
+  var tName = (_d && _d.myTeacherName) ? _d.myTeacherName : '...........................................';
+  var rowsHtml = _stu.map(function(s, i) {
+    var g = _gm[s.id] || {};
+    var vc = g[pf + '_collect'] !== undefined && g[pf + '_collect'] !== '' ? Number(g[pf + '_collect']) : '-';
+    var ve = g[pf + '_exam'] !== undefined && g[pf + '_exam'] !== '' ? Number(g[pf + '_exam']) : '-';
+    var sum = (vc !== '-' && ve !== '-') ? (vc + ve) : '-';
+    var pct = calcPct(s.id);
+    var gr = (pct === null || pct === -1) ? '-' : calcGrade(pct);
+    return '<tr><td style="text-align:center;">' + (s.number || (i + 1)) + '</td><td>' + eh(s.id) + '</td><td>' + eh(s.name) + '</td><td style="text-align:center;">' + vc + '</td><td style="text-align:center;">' + ve + '</td><td style="text-align:center;font-weight:700;">' + sum + '</td><td style="text-align:center;font-weight:700;">' + gr + '</td></tr>';
+  }).join('');
+  var w = window.open('', '_blank', 'width=900,height=700');
+  if (!w) { showErr('กรุณาอนุญาต Pop-up เพื่อพิมพ์เอกสาร ปพ.5'); return; }
+  w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>ปพ.5 ' + eh(_room) + '</title>' +
+    '<style>@page{size:A4 portrait;margin:10mm;}body{font-family:"TH Sarabun New","Sarabun",sans-serif;font-size:14pt;color:#0f172a;margin:0;}' +
+    '.h{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;}' +
+    'table{width:100%;border-collapse:collapse;font-size:12.5pt;}th,td{border:1px solid #334155;padding:4px 6px;}th{background:#e2e8f0;text-align:center;}' +
+    '.sig{margin-top:24px;display:flex;justify-content:space-between;padding:0 24px;}</style></head><body>' +
+    '<div class="h"><h2 style="margin:0;">แบบบันทึกผลการเรียน (ปพ.5) — โรงเรียนสีตบุตรบำรุง</h2>' +
+    '<div>ห้องเรียน: <b>' + eh(_room) + '</b> | รายวิชา: <b>' + eh(_sn) + '</b> | ภาคเรียนที่ ' + _tab + '/' + eh(_yr) + '</div></div>' +
+    '<table><thead><tr><th>เลขที่</th><th>รหัสนักเรียน</th><th>ชื่อ - นามสกุล</th><th>คะแนนเก็บ</th><th>คะแนนสอบ</th><th>รวม</th><th>ระดับผลการเรียน</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    '<div class="sig"><div style="text-align:center;">ลงชื่อ ........................................... ครูผู้สอน<br>(' + eh(tName) + ')</div><div style="text-align:center;">ลงชื่อ ........................................... ผู้อำนวยการโรงเรียน<br>(...........................................)</div></div>' +
+    '<script>window.onload=function(){window.print();};<\/script></body></html>');
+  w.document.close();
 }
 
 // ─── Criteria Box ───────────────────────────────────────────

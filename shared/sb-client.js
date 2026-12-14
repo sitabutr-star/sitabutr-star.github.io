@@ -138,10 +138,25 @@
     });
   }
 
+  var _centralTermsPromise = null;
+  function getCentralAcademicTerm() {
+    if (_centralTermsPromise) return _centralTermsPromise;
+    _centralTermsPromise = call("documents-api", "getSchoolTerms", [])
+      .then(function (res) {
+        if (res && res.terms && res.terms.academicYear) return res.terms;
+        return { academicYear: String(new Date().getFullYear() + 543), currentTerm: "1" };
+      })
+      .catch(function () {
+        return { academicYear: String(new Date().getFullYear() + 543), currentTerm: "1" };
+      });
+    return _centralTermsPromise;
+  }
+
   global.SitabutrAPI = {
     SUPABASE_URL: SUPABASE_URL,
     PUBLISHABLE_KEY: PUBLISHABLE_KEY,
     call: call,
-    installGasShim: installGasShim
+    installGasShim: installGasShim,
+    getCentralAcademicTerm: getCentralAcademicTerm
   };
 })(window);

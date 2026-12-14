@@ -2448,6 +2448,13 @@ window.runAutomatedTests = runAutomatedTests;
     }
   }
   function bootSupView() {
+    if (window.SitabutrSSO && typeof window.SitabutrSSO.getUser === 'function') {
+      var u = window.SitabutrSSO.getUser();
+      if (u && !u.isGuest && u.name) {
+        var tn = document.getElementById('t_name');
+        if (tn && !tn.value) tn.value = u.name;
+      }
+    }
     if (window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function') {
       var v = window.SitabutrSSO.getView();
       if (!v && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) v = 'teach';

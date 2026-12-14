@@ -152,16 +152,8 @@
     }
     
     function runDatabaseSync() {
-      showStatusModal('กำลังตรวจสอบฐานข้อมูล', 'กำลังซิงค์ ฐานข้อมูลกลาง...');
-      google.script.run
-        .withSuccessHandler(function(res) {
-          updateStatusModalDone('เชื่อมต่อสำเร็จ', 'ระบบเชื่อมต่อฐานข้อมูลกลาง เป็นปกติ', true);
-          refreshDashboardStats();
-        })
-        .withFailureHandler(function(err) {
-          updateStatusModalDone('การเชื่อมต่อล้มเหลว', err.message, false);
-        })
-        .getDashboardStats();
+      refreshDashboardStats();
+      showToast('ข้อมูลซิงค์จากฐานข้อมูลกลางอัตโนมัติแล้ว', 'success');
     }
 
     // ----------------------------------------------------

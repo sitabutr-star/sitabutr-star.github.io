@@ -78,7 +78,9 @@
      * ตรวจสอบรหัส PIN 6 ตัวอักษรเพื่อเข้าใช้งานหน้าจัดการผู้สมัคร (Admin Portal)
      */
     function requestAdminAccess() {
-      if (sessionStorage.getItem('ELECTION_ADMIN_UNLOCKED') === 'true') {
+      const ssoUser = (window.SitabutrSSO && typeof window.SitabutrSSO.getUser === 'function') ? window.SitabutrSSO.getUser() : null;
+      if (sessionStorage.getItem('ELECTION_ADMIN_UNLOCKED') === 'true' || (ssoUser && !ssoUser.isGuest)) {
+        sessionStorage.setItem('ELECTION_ADMIN_UNLOCKED', 'true');
         showAdminSection();
         return;
       }

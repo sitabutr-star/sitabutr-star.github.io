@@ -1357,3 +1357,28 @@ function openModal(idx) {
                 });
             }, 200);
         });
+
+        // Auto-SSO bypass for logged-in Portal Staff/Admin
+        window.addEventListener('DOMContentLoaded', function() {
+            const ssoUser = (window.SitabutrSSO && typeof window.SitabutrSSO.getUser === 'function') ? window.SitabutrSSO.getUser() : null;
+            if (ssoUser && !ssoUser.isGuest) {
+                const isAdm = Boolean(ssoUser.isAdmin || ssoUser.isSystemAdmin);
+                user = { name: ssoUser.name || ssoUser.uid, role: isAdm ? 'admin' : 'academic', uid: ssoUser.uid };
+                const ls = document.getElementById('loginSection');
+                const land = document.getElementById('landingSection');
+                const ds = document.getElementById('dashboardSection');
+                if (ls) ls.style.display = 'none';
+                if (land) land.style.display = 'none';
+                if (ds) ds.style.display = 'flex';
+                const rl = document.getElementById('roleLabel');
+                if (rl) rl.innerText = `(${user.name})`;
+                if (isAdm) {
+                    if (document.getElementById('adminPanel')) document.getElementById('adminPanel').style.display = 'block';
+                    if (document.getElementById('menuAdminLink')) document.getElementById('menuAdminLink').style.display = 'flex';
+                }
+                if (document.getElementById('backupPanel')) document.getElementById('backupPanel').style.display = 'block';
+                if (document.getElementById('menuBackupLink')) document.getElementById('menuBackupLink').style.display = 'flex';
+                if (typeof clearAppCache === 'function') clearAppCache(true);
+                if (typeof startAutoRefresh === 'function') startAutoRefresh();
+            }
+        });

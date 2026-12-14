@@ -29,9 +29,15 @@
     currentRole = r;
     
     if (currentRole === 'ADMIN') {
-      document.getElementById('dashboardSection').style.display = 'none';
-      document.getElementById('adminLoginOverlay').style.display = 'block';
-      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+      const ssoUser = (window.SitabutrSSO && typeof window.SitabutrSSO.getUser === 'function') ? window.SitabutrSSO.getUser() : null;
+      if (ssoUser && !ssoUser.isGuest && (ssoUser.isAdmin || ssoUser.isSystemAdmin)) {
+        document.getElementById('adminLoginOverlay').style.display = 'none';
+        document.getElementById('dashboardSection').style.display = 'block';
+      } else {
+        document.getElementById('dashboardSection').style.display = 'none';
+        document.getElementById('adminLoginOverlay').style.display = 'block';
+        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+      }
     }
     
     let roleName = r === 'PERSONNEL' ? 'หัวหน้างานบุคคล' : r === 'DEPUTY' ? 'รองผู้อำนวยการ' : r === 'DIRECTOR' ? 'ผู้อำนวยการ' : 'แอดมิน';

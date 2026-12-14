@@ -30,6 +30,39 @@ function normalizeStudentId(v: unknown): string {
   return s;
 }
 
+async function resolveActorFromToken(sb: ReturnType<typeof createClient>, req: Request) {
+  try {
+    const token = String(req.headers.get("x-sitabutr-token") || "").trim();
+    if (!token) return null;
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+    const tokenHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const { data: sess } = await sb
+      .from("portal_sessions")
+      .select("user_id, display_name, is_admin, expires_at")
+      .eq("token_hash", tokenHash)
+      .is("revoked_at", null)
+      .maybeSingle();
+    if (!sess || new Date(sess.expires_at).getTime() < Date.now()) return null;
+    const uid = String(sess.user_id || "").trim();
+    const { data: tRow } = await sb
+      .from("teachers")
+      .select("teacher_id, prefix, first_name, last_name")
+      .ilike("teacher_id", uid)
+      .maybeSingle();
+    const fullName = tRow
+      ? `${tRow.prefix || ""}${tRow.first_name || ""} ${tRow.last_name || ""}`.trim()
+      : String(sess.display_name || uid);
+    return {
+      uid,
+      fullName,
+      firstName: String(tRow?.first_name || "").trim(),
+      isAdmin: Boolean(sess.is_admin || uid.toLowerCase() === "admin"),
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 function normalizeRoomName(str: unknown): string {
   let s = String(str ?? "").trim();
   s = s
@@ -253,17 +286,30 @@ Deno.serve(async (req) => {
 
     switch (action) {
       case "getInitialData": {
-        const [rooms, subjects, teachers] = await Promise.all([
+        const [rooms, subjects, teachers, actor, hrRes] = await Promise.all([
           getRoomsList(),
           getSubjectsList(),
           getTeachersList(),
+          resolveActorFromToken(sb, req),
+          sb.from("schedule_homerooms").select("room, teacher_name"),
         ]);
+        const myHomeroomRooms: string[] = [];
+        if (actor && (actor.firstName || actor.fullName)) {
+          for (const h of hrRes.data || []) {
+            const tn = String(h.teacher_name || "");
+            if ((actor.firstName && tn.includes(actor.firstName)) || (actor.fullName && tn.includes(actor.fullName))) {
+              if (h.room) myHomeroomRooms.push(String(h.room));
+            }
+          }
+        }
         return json({
           ok: true,
           result: {
             rooms,
             subjects,
             teachers,
+            myTeacherName: actor?.fullName || "",
+            myHomeroomRooms,
             webAppUrl: "./teacher-grades.html",
           },
         });
@@ -509,36 +555,123 @@ Deno.serve(async (req) => {
       }
 
       case "getGradeInitData": {
-        const rooms = await getRoomsList();
-        const currentYear = new Date().getFullYear() + 543;
-        const { data, error } = await sb
-          .from("room_subjects")
-          .select("room, subject_code, subject_name, category");
-        if (error) throw error;
+        const [rooms, actor, rsRes, termRes] = await Promise.all([
+          getRoomsList(),
+          resolveActorFromToken(sb, req),
+          sb.from("room_subjects").select("room, subject_code, subject_name, category, teacher_name"),
+          sb.from("duty_settings").select("value").eq("key", "documents_school_terms_v1").maybeSingle(),
+        ]);
+        if (rsRes.error) throw rsRes.error;
+        let currentYear = new Date().getFullYear() + 543;
+        if (termRes.data?.value) {
+          try {
+            const parsed = JSON.parse(String(termRes.data.value));
+            if (parsed?.academicYear) currentYear = parseInt(String(parsed.academicYear), 10) || currentYear;
+          } catch (_) {}
+        }
+
         const seen = new Set<string>();
-        const subjects: {
-          code: string;
-          name: string;
-          category: string;
-          curriculumId: string;
-          gradeLevel: string;
-          programName: string;
-        }[] = [];
-        for (const r of data || []) {
+        const mySeen = new Set<string>();
+        const myRoomsSet = new Set<string>();
+        const subjects: Record<string, unknown>[] = [];
+        const mySubjects: Record<string, unknown>[] = [];
+        const fn = actor?.firstName || "";
+
+        for (const r of rsRes.data || []) {
           const code = String(r.subject_code || r.subject_name || "").trim();
           const name = String(r.subject_name || code).trim();
-          if (!code || seen.has(code)) continue;
-          seen.add(code);
-          subjects.push({
+          const rm = String(r.room || "").trim();
+          const tName = String(r.teacher_name || "");
+          if (!code) continue;
+          const item = {
             code,
             name,
             category: String(r.category || "พื้นฐาน"),
             curriculumId: "",
-            gradeLevel: String(r.room || ""),
+            gradeLevel: rm,
             programName: "",
-          });
+          };
+          if (!seen.has(`${rm}|||${code}`)) {
+            seen.add(`${rm}|||${code}`);
+            subjects.push(item);
+          }
+          if (fn && tName.includes(fn)) {
+            if (rm) myRoomsSet.add(rm);
+            if (!mySeen.has(`${rm}|||${code}`)) {
+              mySeen.add(`${rm}|||${code}`);
+              mySubjects.push(item);
+            }
+          }
         }
-        return json({ ok: true, result: { rooms, subjects, currentYear } });
+        return json({
+          ok: true,
+          result: {
+            rooms,
+            subjects,
+            myRooms: Array.from(myRoomsSet),
+            mySubjects,
+            myTeacherName: actor?.fullName || "",
+            isAdmin: Boolean(actor?.isAdmin),
+            currentYear,
+          },
+        });
+      }
+
+      case "getOnlineExamScoresForGrade": {
+        const roomName = String(args[0] || "").trim();
+        const subjectCode = String(args[1] || "").trim().toLowerCase();
+        const students = await getStudentsByRoom(roomName);
+        const stuIds = students.map((s) => s.id).filter(Boolean);
+        if (stuIds.length === 0) return json({ ok: true, result: { exams: [], scoresByExam: {} } });
+
+        const [{ data: examsData }, { data: reportsData }] = await Promise.all([
+          sb.from("exams").select("exam_id, exam_name, subject_id, rooms, questions_json, teacher_id"),
+          sb.from("exam_reports").select("exam_id, student_id, score, subject_name, room").in("student_id", stuIds),
+        ]);
+
+        const examMetaMap: Record<string, { examId: string; examName: string; subjectId: string; maxScore: number }> = {};
+        for (const ex of examsData || []) {
+          const eid = String(ex.exam_id || "").trim();
+          if (!eid) continue;
+          const qArr = Array.isArray(ex.questions_json) ? ex.questions_json : [];
+          examMetaMap[eid] = {
+            examId: eid,
+            examName: String(ex.exam_name || eid),
+            subjectId: String(ex.subject_id || ""),
+            maxScore: qArr.length > 0 ? qArr.length : 20,
+          };
+        }
+
+        const scoresByExam: Record<string, Record<string, { score: number; maxScore: number }>> = {};
+        const countsByExam: Record<string, number> = {};
+        for (const rep of reportsData || []) {
+          const eid = String(rep.exam_id || "").trim();
+          const sid = normalizeStudentId(rep.student_id);
+          if (!eid || !sid) continue;
+          if (!examMetaMap[eid]) {
+            examMetaMap[eid] = {
+              examId: eid,
+              examName: String(rep.subject_name || eid),
+              subjectId: String(rep.subject_name || ""),
+              maxScore: 20,
+            };
+          }
+          if (!scoresByExam[eid]) scoresByExam[eid] = {};
+          const sc = Number(rep.score) || 0;
+          scoresByExam[eid][sid] = { score: sc, maxScore: examMetaMap[eid].maxScore };
+          countsByExam[eid] = (countsByExam[eid] || 0) + 1;
+        }
+
+        const exams = Object.keys(scoresByExam).map((eid) => ({
+          ...examMetaMap[eid],
+          count: countsByExam[eid] || 0,
+        })).sort((a, b) => {
+          const aMatch = subjectCode && (a.subjectId.toLowerCase().includes(subjectCode) || a.examName.toLowerCase().includes(subjectCode)) ? 0 : 1;
+          const bMatch = subjectCode && (b.subjectId.toLowerCase().includes(subjectCode) || b.examName.toLowerCase().includes(subjectCode)) ? 0 : 1;
+          return aMatch - bMatch;
+        });
+
+        return json({ ok: true, result: { exams, scoresByExam } });
       }
 
       case "getStudentGrades": {

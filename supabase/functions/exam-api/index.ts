@@ -928,7 +928,11 @@ Deno.serve(async (req: Request) => {
         const session = await getSessionUser(args[0]);
         if (!hasRole(session, "Teacher") || !session) return jsonRes([]);
         const effectiveUid = session.role.toLowerCase() === "admin" ? String(args[1] || session.uid) : session.uid;
-        const { data: subjects } = await supabase.from("subjects").select("*").order("subject_id");
+        const [{ data: subjects }, { data: rsRows }, { data: tRow }] = await Promise.all([
+          supabase.from("subjects").select("*").order("subject_id"),
+          supabase.from("room_subjects").select("room, subject_code, subject_name, teacher_name"),
+          supabase.from("teachers").select("first_name, last_name").ilike("teacher_id", effectiveUid).maybeSingle(),
+        ]);
         const allowed = (subjects || [])
           .filter((s) => isTeacherOwner(s.teacher_id, effectiveUid))
           .map((s) => ({
@@ -936,6 +940,20 @@ Deno.serve(async (req: Request) => {
             name: s.subject_name,
             rooms: splitRooms(s.rooms),
           }));
+        const seenCodes = new Set(allowed.map((a) => String(a.id).toUpperCase()));
+        const tFirst = String(tRow?.first_name || "").trim();
+        const rsByCode: Record<string, { name: string; rooms: Set<string> }> = {};
+        for (const r of rsRows || []) {
+          const code = String(r.subject_code || "").trim();
+          const tName = String(r.teacher_name || "");
+          const isMine = session.role.toLowerCase() === "admin" || (tFirst && tName.includes(tFirst));
+          if (!code || !isMine || seenCodes.has(code.toUpperCase())) continue;
+          if (!rsByCode[code]) rsByCode[code] = { name: String(r.subject_name || code), rooms: new Set<string>() };
+          if (r.room) rsByCode[code].rooms.add(String(r.room));
+        }
+        for (const code of Object.keys(rsByCode)) {
+          allowed.push({ id: code, name: rsByCode[code].name, rooms: Array.from(rsByCode[code].rooms) });
+        }
         return jsonRes(allowed);
       }
 

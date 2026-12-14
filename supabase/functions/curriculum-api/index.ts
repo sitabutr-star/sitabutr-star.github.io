@@ -112,6 +112,49 @@ Deno.serve(async (req) => {
           updated_at: new Date().toISOString(),
         });
         if (error) throw error;
+
+        // Auto-sync curriculum subjects into central room_subjects for matching rooms (non-destructive to teacher_name)
+        try {
+          const gLevel = String(meta.grade_level || "").trim();
+          const gradePrefix = gLevel
+            .replace(/ประถมศึกษาปีที่\s*/g, "ป.")
+            .replace(/มัธยมศึกษาปีที่\s*/g, "ม.")
+            .replace(/อนุบาลปีที่\s*/g, "อ.")
+            .trim();
+          if (gradePrefix && mappedDetails.length > 0) {
+            const { data: stuRooms } = await sb.from("students").select("room").ilike("room", `${gradePrefix}/%`);
+            const rooms = Array.from(new Set((stuRooms || []).map((r) => String(r.room || "").trim()).filter(Boolean)));
+            if (rooms.length > 0) {
+              const { data: existingRs } = await sb.from("room_subjects").select("room, subject_code, teacher_name").in("room", rooms);
+              const existingMap = new Map<string, string>();
+              for (const er of existingRs || []) {
+                existingMap.set(`${er.room}|||${er.subject_code}`, String(er.teacher_name || ""));
+              }
+              const upserts: Record<string, unknown>[] = [];
+              for (const rm of rooms) {
+                for (const d of mappedDetails) {
+                  const code = String(d.subject_code_s1 || d.subject_code_s2 || "").trim();
+                  const name = String(d.subject_name_s1 || d.subject_name_s2 || code).trim();
+                  if (!code) continue;
+                  const key = `${rm}|||${code}`;
+                  if (!existingMap.has(key)) {
+                    upserts.push({
+                      room: rm,
+                      subject_code: code,
+                      subject_name: name,
+                      category: String(d.category || "พื้นฐาน"),
+                      teacher_name: "",
+                    });
+                  }
+                }
+              }
+              if (upserts.length > 0) {
+                await sb.from("room_subjects").upsert(upserts, { onConflict: "room,subject_code" });
+              }
+            }
+          }
+        } catch (_) {}
+
         return respond({ success: true, status: "success", curriculum_id: curId });
       }
 

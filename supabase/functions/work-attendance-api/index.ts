@@ -706,6 +706,46 @@ Deno.serve(async (req) => {
           });
         }
 
+        // Merge approved leave requests for STAFF inside the queried date window
+        if (groupFilter === "STAFF" || groupFilter === "ALL") {
+          try {
+            const { data: leaveRows } = await sb
+              .from("leave_requests")
+              .select("id, emp_id, emp_name, position, leave_type, start_date, end_date, status")
+              .lte("start_date", toDate)
+              .gte("end_date", fromDate);
+            for (const lv of leaveRows || []) {
+              const lvStatus = String(lv.status || "");
+              if (!/อนุมัติ/i.test(lvStatus) && lvStatus.toLowerCase() !== "approved") continue;
+              const pid = String(lv.emp_id || "").trim();
+              const pname = String(lv.emp_name || "").trim();
+              if (searchQ && !pid.toLowerCase().includes(searchQ) && !pname.toLowerCase().includes(searchQ)) continue;
+              const isoDate = String(lv.start_date || fromDate).slice(0, 10);
+              const [y, m, d] = isoDate.split("-");
+              const thaiDate = y && m && d ? `${d}/${m}/${parseInt(y, 10) + 543}` : isoDate;
+              const termInfo = resolveAcademicTermForDate(isoDate, terms);
+              summary.total++;
+              summary.ot++;
+              rows.push({
+                id: `LV-${lv.id}`,
+                isoDate,
+                date: thaiDate,
+                time: "ทั้งวัน",
+                userId: pid || "-",
+                fullName: pname || "-",
+                group: "STAFF",
+                role: String(lv.position || "บุคลากร"),
+                roomOrDept: String(lv.position || "บุคลากร"),
+                direction: "LEAVE",
+                method: "ระบบลางานออนไลน์",
+                status: `ลา (${lv.leave_type || "ลางาน"})`,
+                academicYear: termInfo.academicYear,
+                termLabel: termInfo.termLabel,
+              });
+            }
+          } catch (_) {}
+        }
+
         return respond({ terms, fromDate, toDate, summary, rows });
       }
 

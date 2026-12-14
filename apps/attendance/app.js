@@ -190,6 +190,18 @@
                             loadOptions(roomSelect, data.rooms || []);
                             loadOptions(subjectSelect, data.subjects || []);
                             loadOptions(teacherSelect, data.teachers || []);
+                            window._myTeacherName = data.myTeacherName || '';
+                            window._myHomeroomRooms = Array.isArray(data.myHomeroomRooms) ? data.myHomeroomRooms : [];
+                            if (window._myTeacherName) {
+                              const tOpts = Array.from(teacherSelect.options || []);
+                              const mOpt = tOpts.find(o => o.value && (o.value === window._myTeacherName || o.value.includes(window._myTeacherName) || window._myTeacherName.includes(o.value)));
+                              if (mOpt) teacherSelect.value = mOpt.value;
+                              const tcName = document.getElementById('tc_teacher_name');
+                              if (tcName && !tcName.value) tcName.value = window._myTeacherName;
+                            }
+                            if (window._myHomeroomRooms.length > 0 && roomSelect) {
+                              roomSelect.value = window._myHomeroomRooms[0];
+                            }
                             
                             // เก็บ URL สำหรับเปิดพอร์ทัลกรอกคะแนน
                             if (data.webAppUrl) window._webAppUrl = data.webAppUrl;
@@ -275,6 +287,9 @@
         function selectHomeroomMode() {
             currentMode = 'homeroom';
             currentStep = 'setup';
+            if (window._myHomeroomRooms && window._myHomeroomRooms.length > 0 && roomSelect && !roomSelect.value) {
+                roomSelect.value = window._myHomeroomRooms[0];
+            }
             modeSection.style.display = 'none';
             attendanceSection.style.display = 'none';
             setupSection.style.display = 'block';
