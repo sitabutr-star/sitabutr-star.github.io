@@ -99,7 +99,9 @@
 
   function markEmbedded() {
     try {
-      if (global.parent && global.parent !== global && document.body) {
+      var sp = new URLSearchParams(global.location.search || "");
+      var isStandalone = sp.get("standalone") === "1";
+      if (!isStandalone && global.parent && global.parent !== global && document.body) {
         document.body.classList.add("embedded-in-portal");
       }
       applyPortalRole(currentPortalRole || getRole());

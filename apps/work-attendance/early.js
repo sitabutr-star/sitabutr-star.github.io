@@ -101,7 +101,14 @@
     let _autoSaveDebounceTimer = null;
 
     function showScheduleToast(title, msg, isSuccess = true, isLoading = false) {
-      const toast = document.getElementById('scheduleSaveToast');
+      let toast = document.getElementById('scheduleSaveToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'scheduleSaveToast';
+        toast.style.cssText = 'position:fixed;top:16px;right:16px;z-index:99999;display:none;align-items:center;gap:10px;background:#0f172a;color:#ffffff;padding:12px 16px;border-radius:12px;border-left:4px solid #22c55e;box-shadow:0 10px 24px rgba(15,23,42,0.28);max-width:min(380px,calc(100vw - 32px));transition:opacity 0.22s ease,transform 0.22s ease;';
+        toast.innerHTML = '<div id="scheduleSaveToastIcon" style="font-size:1.15rem;flex-shrink:0;"></div><div style="min-width:0;"><div id="scheduleSaveToastTitle" style="font-weight:700;font-size:0.95rem;"></div><div id="scheduleSaveToastMsg" style="font-size:0.85rem;color:#cbd5e1;word-break:break-word;"></div></div>';
+        document.body.appendChild(toast);
+      }
       const icon = document.getElementById('scheduleSaveToastIcon');
       const titleEl = document.getElementById('scheduleSaveToastTitle');
       const msgEl = document.getElementById('scheduleSaveToastMsg');
