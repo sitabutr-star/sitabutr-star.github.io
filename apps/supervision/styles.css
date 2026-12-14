@@ -55,8 +55,8 @@
   --sbt-text-muted: #64748b;
   --sbt-text-light: #94a3b8;
 
-  --sbt-font-heading: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
-  --sbt-font-body: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sbt-font-heading: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
+  --sbt-font-body: var(--sita-font-ui, 'IBM Plex Sans Thai', sans-serif);
 
   --sbt-radius-sm: 10px;
   --sbt-radius-md: 16px;
