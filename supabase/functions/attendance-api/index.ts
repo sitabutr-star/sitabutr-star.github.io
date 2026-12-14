@@ -313,21 +313,12 @@ Deno.serve(async (req) => {
             rooms,
             subjects,
             teachers,
-            myHomeroomRooms,
-            academicYear: String(mainCfg.data?.academic_year || new Date().getFullYear() + 543),
-            currentTerm: String(mainCfg.data?.current_term || "1"),
-            holidays: Array.isArray(mainCfg.data?.holidays_json) ? mainCfg.data?.holidays_json : [],
-          },
-        });
-      }
-          ok: true,
-          result: {
-            rooms,
-            subjects,
-            teachers,
             myTeacherName: actor?.fullName || "",
             myHomeroomRooms,
             webAppUrl: "./teacher-grades.html",
+            academicYear: String(mainCfg.data?.academic_year || new Date().getFullYear() + 543),
+            currentTerm: String(mainCfg.data?.current_term || "1"),
+            holidays: Array.isArray(mainCfg.data?.holidays_json) ? mainCfg.data?.holidays_json : [],
           },
         });
       }
