@@ -83,12 +83,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px;
+      padding: 14px 16px;
     }
 
     .split-card {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: #ffffff;
@@ -105,18 +105,18 @@
       background-size: cover;
       background-position: center;
       color: #ffffff;
-      padding: 36px 34px;
+      padding: 24px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 24px;
+      gap: 16px;
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
     .brand-logo-wrap {
       width: 56px;
@@ -131,47 +131,47 @@
       flex-shrink: 0;
     }
     .brand-logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
-    .brand-title { font-size: 1.25rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
-    .brand-sub { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; color: #e0f2fe; margin-top: 2px; }
+    .brand-title { font-size: 1.45rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
+    .brand-sub { font-size: 0.95rem; font-weight: 600; letter-spacing: 0.06em; color: #e0f2fe; margin-top: 2px; }
 
     .hero-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
       background: var(--c-gold);
-      font-size: 0.8rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
     }
     .hero-heading {
-      margin: 0 0 10px 0;
-      font-size: 2rem;
+      margin: 0 0 8px 0;
+      font-size: 2.15rem;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.2;
       color: #ffffff;
     }
     .hero-desc {
-      margin: 0 0 24px 0;
-      font-size: 0.9rem;
-      line-height: 1.6;
+      margin: 0 0 16px 0;
+      font-size: 1.05rem;
+      line-height: 1.45;
       color: #e0f2fe;
     }
 
     .glass-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
     .glass-card {
       background: rgba(15, 23, 42, 0.34);
       border: 1px solid rgba(255, 255, 255, 0.24);
       backdrop-filter: blur(8px);
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -186,18 +186,18 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 0.95rem;
+      font-size: 1rem;
     }
-    .glass-title { font-size: 0.85rem; font-weight: 700; color: #ffffff; line-height: 1.3; }
-    .glass-desc { font-size: 0.75rem; color: #e0f2fe; margin-top: 2px; line-height: 1.35; }
+    .glass-title { font-size: 1.05rem; font-weight: 700; color: #ffffff; line-height: 1.25; }
+    .glass-desc { font-size: 0.95rem; color: #e0f2fe; margin-top: 2px; line-height: 1.3; }
 
     .left-status {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
+      font-size: 0.96rem;
       color: #ffffff;
-      padding-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.22);
     }
     .status-dot {
@@ -210,38 +210,41 @@
 
     .split-right {
       background: #ffffff;
-      padding: 36px 38px;
+      padding: 22px 30px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
     .form-wrap {
       width: 100%;
-      max-width: 420px;
+      max-width: 480px;
       margin: auto;
     }
     .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.75rem;
+      font-size: 0.95rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: #1d4ed8;
       margin-bottom: 6px;
     }
-    .form-title { margin: 0; font-size: 1.65rem; font-weight: 700; color: #0f172a; }
-    .form-subtitle { margin: 6px 0 22px 0; font-size: 0.88rem; color: #475569; line-height: 1.5; }
+    #login-i18n-controls button[data-sita-theme-toggle="1"] {
+      font-size: 0.95rem !important;
+    }
+    .form-title { margin: 0; font-size: 1.85rem; line-height: 1.2; font-weight: 700; color: #0f172a; }
+    .form-subtitle { margin: 4px 0 14px 0; font-size: 1.02rem; color: #475569; line-height: 1.4; }
 
-    .field-group { margin-bottom: 16px; }
+    .field-group { margin-bottom: 12px; }
     .field-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
-    .field-head label { font-size: 0.88rem; font-weight: 600; color: #0f172a; }
-    .field-hint { font-size: 0.75rem; font-weight: 500; color: #475569; }
+    .field-head label { font-size: 1.05rem; font-weight: 600; color: #0f172a; }
+    .field-hint { font-size: 0.95rem; font-weight: 500; color: #475569; }
     .input-shell {
       display: flex;
       align-items: stretch;
@@ -269,8 +272,8 @@
       flex: 1;
       border: none;
       outline: none;
-      padding: 11px 14px;
-      font-size: 0.92rem;
+      padding: 9px 12px;
+      font-size: 1.08rem;
       font-family: inherit;
       color: #0f172a;
       background: transparent;
@@ -293,8 +296,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 4px 0 18px;
-      font-size: 0.84rem;
+      margin: 2px 0 12px;
+      font-size: 1.0rem;
       color: #334155;
     }
     .remember-row label {
@@ -306,12 +309,12 @@
 
     .btn-primary-login {
       width: 100%;
-      padding: 12px 18px;
+      padding: 10px 16px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
       color: #ffffff;
-      font-size: 0.95rem;
+      font-size: 1.12rem;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
@@ -327,20 +330,20 @@
 
     .login-error {
       display: none;
-      margin-top: 12px;
+      margin-top: 10px;
       padding: 10px 14px;
       border-radius: 10px;
       background: #fef2f2;
       border: 1px solid #fecaca;
       color: #991b1b;
-      font-size: 0.84rem;
+      font-size: 1.0rem;
       font-weight: 500;
     }
 
     .divider-row {
       position: relative;
       text-align: center;
-      margin: 22px 0 16px;
+      margin: 14px 0 10px;
     }
     .divider-row::before {
       content: "";
@@ -352,7 +355,7 @@
       position: relative;
       background: #ffffff;
       padding: 0 12px;
-      font-size: 0.78rem;
+      font-size: 0.96rem;
       font-weight: 600;
       color: #475569;
     }
@@ -360,14 +363,14 @@
     .role-cards {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
     .role-mini {
       border: 1px solid #bae6fd;
       background: #f0f9ff;
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -382,19 +385,19 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 0.82rem;
+      font-size: 0.95rem;
     }
-    .role-mini-title { font-size: 0.8rem; font-weight: 700; color: #0f172a; }
-    .role-mini-desc { font-size: 0.72rem; color: #334155; margin-top: 2px; line-height: 1.35; }
+    .role-mini-title { font-size: 1.02rem; font-weight: 700; color: #0f172a; line-height: 1.25; }
+    .role-mini-desc { font-size: 0.95rem; color: #334155; margin-top: 2px; line-height: 1.3; }
 
     .btn-secondary-full {
       width: 100%;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 12px;
       border: 1.5px solid #bae6fd;
       background: #f8fafc !important;
       color: #0f172a !important;
-      font-size: 0.84rem;
+      font-size: 1.0rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
@@ -403,19 +406,26 @@
       justify-content: center;
       gap: 8px;
       text-decoration: none;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       transition: background 0.15s, border-color 0.15s;
     }
     .btn-secondary-full:hover { background: #e0f2fe; border-color: #0284c7; }
+    .public-apply-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .public-apply-grid .btn-secondary-full { margin-bottom: 0; }
 
     .login-footer {
-      margin-top: 16px;
-      padding-top: 14px;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px solid #f1f5f9;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.95rem;
       color: #475569;
-      line-height: 1.6;
+      line-height: 1.4;
     }
     .dev-highlight { font-weight: 700; color: #1d4ed8; }
 
@@ -1072,9 +1082,15 @@
 
     @media (max-width: 640px) {
       .login-gate { padding: 12px 10px; }
-      .split-left, .split-right { padding: 22px 18px; }
-      .glass-grid, .role-cards { grid-template-columns: 1fr; }
-      .hero-heading { font-size: 1.55rem; }
+      .split-left { padding: 16px 18px; gap: 10px; }
+      .split-right { padding: 20px 18px; }
+      .split-left .brand-row { margin-bottom: 6px; }
+      .split-left .hero-pill { margin-bottom: 6px; }
+      .split-left .hero-desc,
+      .split-left .glass-grid,
+      .split-left .left-status { display: none; }
+      .glass-grid, .role-cards, .public-apply-grid { grid-template-columns: 1fr; }
+      .hero-heading { font-size: 1.65rem; margin-bottom: 0; }
       #app-stage-title { min-width: 0; flex: 1; font-size: 1rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #stage-user-name { display: none !important; }
       .stage-user-pill { max-width: none; padding: 5px 8px; }
@@ -1307,12 +1323,12 @@
             <span>เข้าใช้งานสำหรับนักเรียน (ห้องสอบออนไลน์ / เลือกตั้งสภานักเรียน)</span>
           </button>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-            <a href="./apps/admission/index.html" class="btn-secondary-full" style="margin-top:0; text-decoration:none; font-size:0.88rem; padding:9px 10px;">
+          <div class="public-apply-grid">
+            <a href="./apps/admission/index.html" class="btn-secondary-full">
               <i class="fas fa-user-plus" style="color:#ea580c;"></i>
               <span>สมัครเรียนใหม่ (ผู้ปกครอง)</span>
             </a>
-            <a href="./apps/hr/index.html?mode=apply" class="btn-secondary-full" style="margin-top:0; text-decoration:none; font-size:0.88rem; padding:9px 10px;">
+            <a href="./apps/hr/index.html?mode=apply" class="btn-secondary-full">
               <i class="fas fa-file-signature" style="color:#059669;"></i>
               <span>สมัครงานบุคลากร (ภายนอก)</span>
             </a>
