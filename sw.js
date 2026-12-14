@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sitabutr-star-v5';
+const CACHE_NAME = 'sitabutr-star-v6';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -49,5 +49,42 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request).then((m) => m || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (_e) {
+    data = { title: 'แจ้งเตือนระบบงานเจ้าหน้าที่', body: event.data ? event.data.text() : '' };
+  }
+  const title = data.title || 'โรงเรียนสีตบุตรบำรุง';
+  const options = {
+    body: data.body || 'มีการบันทึกเวลาเข้า-ออกงาน',
+    icon: './assets/school-logo.png',
+    badge: './assets/school-logo.png',
+    vibrate: [150, 80, 150],
+    tag: data.tag || 'sitabutr-staff-scan',
+    renotify: true,
+    data: { url: data.url || './#work-attendance' },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './#work-attendance';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          if ('navigate' in client) client.navigate(targetUrl).catch(() => {});
+          return;
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    }),
   );
 });

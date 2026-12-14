@@ -312,7 +312,7 @@ Deno.serve(async (req) => {
           const uid = String(adm.username);
           const rawName = String(adm.display_name || "").replace(/\s*\(Admin\)\s*/gi, "").trim();
           const name = (rawName && rawName.toLowerCase() !== "admin") ? rawName : "ผู้ดูแลระบบสารสนเทศ";
-          const exp = Date.now() + 24 * 3600 * 1000;
+          const exp = Date.now() + 365 * 24 * 3600 * 1000;
           const token = await createPortalToken({ uid, name, roleGroup: "ฝ่ายบริหารระบบสารสนเทศ", isAdmin: true, exp });
           const tokenHash = await sha256Hex(token);
           await sb.from("portal_sessions").upsert({
@@ -370,7 +370,7 @@ Deno.serve(async (req) => {
         const { roleGroup, isSystemAdmin, allowedApps, menuRegistry } = await computeAllowedApps(sb, uid, baseGroup, false);
         const displayGroup = roleGroup === "Admin" ? baseGroup : roleGroup;
 
-        const exp = Date.now() + 24 * 3600 * 1000;
+        const exp = Date.now() + 365 * 24 * 3600 * 1000;
         const token = await createPortalToken({ uid, name, roleGroup: displayGroup, isAdmin: isSystemAdmin, isSystemAdmin, exp });
         const tokenHash = await sha256Hex(token);
         await sb.from("portal_sessions").upsert({
@@ -413,6 +413,14 @@ Deno.serve(async (req) => {
           .maybeSingle();
         if (!sess || new Date(sess.expires_at).getTime() < Date.now()) {
           return respond({ valid: false });
+        }
+        // Sliding auto-extend: keep session valid for 365 days until explicit logout
+        const remainingMs = new Date(sess.expires_at).getTime() - Date.now();
+        if (remainingMs < 330 * 24 * 3600 * 1000) {
+          await sb
+            .from("portal_sessions")
+            .update({ expires_at: new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString() })
+            .eq("token_hash", tokenHash);
         }
         const isBuiltInAdmin = String(sess.user_id).toLowerCase() === "admin";
         let baseGroup = String(sess.role_group || "ครูและบุคลากรทางการศึกษา");
@@ -577,6 +585,7 @@ Deno.serve(async (req) => {
 
       case "logout": {
         const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const endpoint = String(args[1] || "").trim();
         if (token) {
           const tokenHash = await sha256Hex(token);
           await sb
@@ -584,6 +593,94 @@ Deno.serve(async (req) => {
             .update({ revoked_at: new Date().toISOString() })
             .eq("token_hash", tokenHash);
         }
+        if (endpoint) {
+          await sb
+            .from("staff_push_subscriptions")
+            .update({ is_active: false, updated_at: new Date().toISOString() })
+            .eq("endpoint", endpoint);
+        }
+        return respond({ success: true });
+      }
+
+      case "getVapidPublicKey": {
+        return respond({ publicKey: Deno.env.get("VAPID_PUBLIC_KEY") || "" });
+      }
+
+      case "registerPushSubscription": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const sub = (args[1] || {}) as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+        const deviceLabel = String(args[2] || "").slice(0, 120);
+        const parsed = await verifyPortalToken(token);
+        if (!parsed) return respond({ success: false, message: "Session ไม่ถูกต้อง" }, 401);
+        const endpoint = String(sub.endpoint || "").trim();
+        const p256dh = String(sub.keys?.p256dh || "").trim();
+        const authKey = String(sub.keys?.auth || "").trim();
+        if (!endpoint || !p256dh || !authKey) {
+          return respond({ success: false, message: "ข้อมูล Push Subscription ไม่ครบถ้วน" }, 400);
+        }
+        const { error } = await sb.from("staff_push_subscriptions").upsert(
+          {
+            user_id: String(parsed.uid),
+            endpoint,
+            p256dh,
+            auth: authKey,
+            device_label: deviceLabel,
+            is_active: true,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "endpoint" },
+        );
+        if (error) throw error;
+        return respond({ success: true });
+      }
+
+      case "unregisterPushSubscription": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const endpoint = String(args[1] || "").trim();
+        const parsed = await verifyPortalToken(token);
+        if (!parsed) return respond({ success: false }, 401);
+        if (endpoint) {
+          await sb
+            .from("staff_push_subscriptions")
+            .update({ is_active: false, updated_at: new Date().toISOString() })
+            .eq("endpoint", endpoint)
+            .eq("user_id", String(parsed.uid));
+        }
+        return respond({ success: true });
+      }
+
+      case "getMyNotifications": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const limit = Math.min(Math.max(Number(args[1] || 30), 1), 50);
+        const parsed = await verifyPortalToken(token);
+        if (!parsed) return respond({ success: false, notifications: [], unreadCount: 0 }, 401);
+        const uid = String(parsed.uid);
+        const [{ data: rows, error }, { count }] = await Promise.all([
+          sb
+            .from("staff_notifications")
+            .select("id, title, body, category, payload_json, is_read, created_at")
+            .ilike("user_id", uid)
+            .order("created_at", { ascending: false })
+            .limit(limit),
+          sb
+            .from("staff_notifications")
+            .select("id", { count: "exact", head: true })
+            .ilike("user_id", uid)
+            .eq("is_read", false),
+        ]);
+        if (error) throw error;
+        return respond({ success: true, notifications: rows || [], unreadCount: count || 0 });
+      }
+
+      case "markNotificationsRead": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const parsed = await verifyPortalToken(token);
+        if (!parsed) return respond({ success: false }, 401);
+        await sb
+          .from("staff_notifications")
+          .update({ is_read: true })
+          .ilike("user_id", String(parsed.uid))
+          .eq("is_read", false);
         return respond({ success: true });
       }
 

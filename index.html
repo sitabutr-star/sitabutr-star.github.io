@@ -802,6 +802,71 @@
       font-size: 0.85rem;
     }
     .btn-reload-app:hover { background: #e2e8f0; }
+    .btn-staff-notif {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #1d4ed8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+    }
+    .btn-staff-notif:hover { background: #e0f2fe; }
+    .staff-notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+    }
+    .staff-notif-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 1500;
+    }
+    .staff-notif-backdrop.open { display: block; }
+    .staff-notif-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(400px, 94vw);
+      background: #ffffff;
+      color: #0f172a;
+      z-index: 1510;
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.22);
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .staff-notif-drawer.open { transform: translateX(0); }
+    html[data-theme="dark"] .btn-staff-notif {
+      background: #0f172a;
+      border-color: #334155;
+      color: #38bdf8;
+    }
+    html[data-theme="dark"] .staff-notif-drawer {
+      background: #1e293b;
+      color: #f8fafc;
+    }
 
     #app-viewport {
       flex: 1;
@@ -1750,6 +1815,10 @@
         </div>
         <div class="topbar-right">
           <div id="topbar-i18n-controls"></div>
+          <button type="button" id="btn-staff-notif" class="btn-staff-notif" title="แจ้งเตือนการสแกนเข้า-ออกงาน (PWA Push)" aria-label="แจ้งเตือนระบบเจ้าหน้าที่">
+            <i class="fas fa-bell"></i>
+            <span id="staff-notif-badge" class="staff-notif-badge">0</span>
+          </button>
           <div id="stage-user-pill" class="stage-user-pill">
             <i class="fas fa-user-circle"></i>
             <span id="stage-user-name">ผู้ใช้งาน</span>
@@ -2572,9 +2641,10 @@
                 localStorage.removeItem(REMEMBER_LOGIN_KEY);
               }
             } catch (_e) {}
-            window.SitabutrSecurity.setSession(res.user, res.token, remember);
+            window.SitabutrSecurity.setSession(res.user, res.token, true);
             var hashSlug = String(window.location.hash || "").replace(/^#/, "").trim();
             applyRoleView(res.user, hashSlug, res.menuRegistry);
+            if (typeof window.initStaffPushAndNotifs === "function") window.initStaffPushAndNotifs();
             showToast("เข้าสู่ระบบสำเร็จ: " + res.user.name);
           } else {
             errBox.textContent = (res && res.message) || "รหัสประจำตัวหรือเบอร์โทรศัพท์ไม่ถูกต้อง";
@@ -2599,8 +2669,23 @@
 
       document.getElementById("btn-logout").addEventListener("click", async function () {
         var tok = window.SitabutrSecurity.getSessionToken();
+        var pushEndpoint = "";
+        try {
+          if ("serviceWorker" in navigator) {
+            var reg = await navigator.serviceWorker.ready;
+            var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+            if (sub) {
+              pushEndpoint = sub.endpoint || "";
+              await sub.unsubscribe().catch(function () {});
+            }
+          }
+        } catch (_e) {}
+        if (window._staffNotifPollTimer) {
+          clearInterval(window._staffNotifPollTimer);
+          window._staffNotifPollTimer = null;
+        }
         if (tok) {
-          try { await window.SitabutrAPI.call("auth-api", "logout", [tok]); } catch (_e) {}
+          try { await window.SitabutrAPI.call("auth-api", "logout", [tok, pushEndpoint]); } catch (_e) {}
         }
         window.SitabutrSecurity.clearSession();
         currentUser = null;
@@ -3111,9 +3196,170 @@
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js").catch(function () {});
+          navigator.serviceWorker.register("./sw.js").then(function () {
+            if (window.SitabutrSecurity && window.SitabutrSecurity.getSessionToken() && typeof window.initStaffPushAndNotifs === "function") {
+              window.initStaffPushAndNotifs();
+            }
+          }).catch(function () {});
         });
       }
+
+      // ================= STAFF PWA PUSH & NOTIFICATION DRAWER =================
+      (function setupStaffNotifications() {
+        var drawerHtml =
+          '<div id="staff-notif-backdrop" class="staff-notif-backdrop"></div>' +
+          '<aside id="staff-notif-drawer" class="staff-notif-drawer" aria-label="การแจ้งเตือนของเจ้าหน้าที่">' +
+            '<div style="padding:16px 18px; border-bottom:1px solid #cbd5e1; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+              '<div style="font-weight:700; font-size:1.08rem;"><i class="fas fa-bell" style="color:#1d4ed8; margin-right:6px;"></i>แจ้งเตือนสแกนเข้า-ออกงาน</div>' +
+              '<button type="button" id="btn-close-staff-notif" style="border:none; background:transparent; font-size:1.2rem; cursor:pointer; color:inherit;" aria-label="ปิด"><i class="fas fa-times"></i></button>' +
+            '</div>' +
+            '<div style="padding:14px 16px; border-bottom:1px solid #e2e8f0;">' +
+              '<button type="button" id="btn-enable-staff-push" class="btn-primary-login" style="padding:9px 14px; font-size:0.98rem;">' +
+                '<i class="fas fa-mobile-screen-button"></i> <span>เปิดรับแจ้งเตือนบนมือถือเครื่องนี้ (PWA Push)</span>' +
+              '</button>' +
+              '<div id="staff-push-status" style="margin-top:8px; font-size:0.86rem; opacity:0.85;">สถานะ: กำลังตรวจสอบ...</div>' +
+            '</div>' +
+            '<div id="staff-notif-list" style="flex:1; overflow-y:auto; padding:12px 16px; display:flex; flex-direction:column; gap:10px;">' +
+              '<div style="text-align:center; opacity:0.7; padding:24px 0;">ยังไม่มีการแจ้งเตือน</div>' +
+            '</div>' +
+          '</aside>';
+        document.body.insertAdjacentHTML("beforeend", drawerHtml);
+
+        var lastSeenNotifId = "";
+
+        function urlBase64ToUint8Array(base64String) {
+          var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+          var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+          var rawData = window.atob(base64);
+          var outputArray = new Uint8Array(rawData.length);
+          for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+          return outputArray;
+        }
+
+        function updatePushStatusText() {
+          var el = document.getElementById("staff-push-status");
+          var btn = document.getElementById("btn-enable-staff-push");
+          if (!el) return;
+          var isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+          var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+          if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+            el.textContent = isIos && !isStandalone
+              ? "สำหรับ iPhone/iPad: กรุณากด แชร์ → เพิ่มไปยังหน้าจอโฮม (Add to Home Screen) ก่อนจึงจะรับ Push ได้"
+              : "เบราว์เซอร์นี้ไม่รองรับ Web Push (แต่ดูแจ้งเตือนในกระดิ่งนี้ได้แบบเรียลไทม์)";
+            if (btn) btn.style.display = "none";
+            return;
+          }
+          if (Notification.permission === "granted") {
+            el.innerHTML = '<span style="color:#16a34a; font-weight:700;"><i class="fas fa-circle-check"></i> เปิดรับแจ้งเตือน PWA Push บนเครื่องนี้แล้ว (ค้างล็อกอินจนกว่าจะออกจากระบบ)</span>';
+            if (btn) btn.style.display = "none";
+          } else if (Notification.permission === "denied") {
+            el.innerHTML = '<span style="color:#dc2626; font-weight:600;">การแจ้งเตือนถูกปิดกั้นไว้ในตั้งค่าเบราว์เซอร์ กรุณาอนุญาตการแจ้งเตือน</span>';
+          } else {
+            el.textContent = "กดปุ่มด้านบนเพื่อรับแจ้งเตือนทันทีเมื่อสแกนหน้าเข้า-ออกงานที่เครื่อง PC All-in-One";
+          }
+        }
+
+        async function syncPushSubscription(requestPermission) {
+          try {
+            var tok = window.SitabutrSecurity.getSessionToken();
+            var usr = window.SitabutrSecurity.getSessionUser();
+            if (!tok || !usr || usr.isGuest) return;
+            if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+              updatePushStatusText();
+              return;
+            }
+            var perm = Notification.permission;
+            if (perm === "default" && requestPermission) {
+              perm = await Notification.requestPermission();
+            }
+            updatePushStatusText();
+            if (perm !== "granted") return;
+            var reg = await navigator.serviceWorker.ready;
+            var sub = await reg.pushManager.getSubscription();
+            if (!sub) {
+              var vapidRes = await window.SitabutrAPI.call("auth-api", "getVapidPublicKey", []);
+              var pubKey = vapidRes && vapidRes.publicKey;
+              if (!pubKey) return;
+              sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(pubKey),
+              });
+            }
+            var label = (navigator.platform || "Device") + " • " + (window.innerWidth < 768 ? "Mobile" : "Desktop");
+            await window.SitabutrAPI.call("auth-api", "registerPushSubscription", [tok, sub.toJSON(), label]);
+          } catch (_e) {}
+        }
+
+        async function refreshStaffNotifications(showNewToast) {
+          try {
+            var tok = window.SitabutrSecurity.getSessionToken();
+            var usr = window.SitabutrSecurity.getSessionUser();
+            if (!tok || !usr || usr.isGuest) return;
+            var res = await window.SitabutrAPI.call("auth-api", "getMyNotifications", [tok, 30]);
+            if (!res || !res.success) return;
+            var badge = document.getElementById("staff-notif-badge");
+            var unread = Number(res.unreadCount || 0);
+            if (badge) {
+              badge.textContent = unread > 99 ? "99+" : String(unread);
+              badge.style.display = unread > 0 ? "inline-flex" : "none";
+            }
+            var items = Array.isArray(res.notifications) ? res.notifications : [];
+            if (items.length > 0 && showNewToast && lastSeenNotifId && items[0].id !== lastSeenNotifId) {
+              showToast(items[0].title + " — " + items[0].body);
+            }
+            if (items.length > 0) lastSeenNotifId = items[0].id;
+            var listEl = document.getElementById("staff-notif-list");
+            if (listEl) {
+              if (items.length === 0) {
+                listEl.innerHTML = '<div style="text-align:center; opacity:0.7; padding:24px 0;">ยังไม่มีประวัติแจ้งเตือนการสแกนหน้า</div>';
+              } else {
+                listEl.innerHTML = items.map(function (n) {
+                  var dt = n.created_at ? new Date(n.created_at).toLocaleString("th-TH") : "";
+                  var bg = n.is_read ? "rgba(148,163,184,0.10)" : "rgba(59,130,246,0.14)";
+                  return '<div style="padding:10px 12px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); background:' + bg + ';">' +
+                    '<div style="font-weight:700; font-size:0.98rem;">' + window.SitabutrSecurity.escapeHtml(n.title) + '</div>' +
+                    '<div style="font-size:0.92rem; margin-top:2px;">' + window.SitabutrSecurity.escapeHtml(n.body) + '</div>' +
+                    '<div style="font-size:0.78rem; opacity:0.7; margin-top:4px;">' + window.SitabutrSecurity.escapeHtml(dt) + '</div>' +
+                  '</div>';
+                }).join("");
+              }
+            }
+          } catch (_e) {}
+        }
+
+        function openNotifDrawer() {
+          updatePushStatusText();
+          document.getElementById("staff-notif-backdrop").classList.add("open");
+          document.getElementById("staff-notif-drawer").classList.add("open");
+          refreshStaffNotifications(false);
+          var tok = window.SitabutrSecurity.getSessionToken();
+          if (tok) {
+            window.SitabutrAPI.call("auth-api", "markNotificationsRead", [tok]).then(function () {
+              var b = document.getElementById("staff-notif-badge");
+              if (b) b.style.display = "none";
+            }).catch(function () {});
+          }
+        }
+        function closeNotifDrawer() {
+          document.getElementById("staff-notif-backdrop").classList.remove("open");
+          document.getElementById("staff-notif-drawer").classList.remove("open");
+        }
+
+        document.getElementById("btn-staff-notif").addEventListener("click", openNotifDrawer);
+        document.getElementById("btn-close-staff-notif").addEventListener("click", closeNotifDrawer);
+        document.getElementById("staff-notif-backdrop").addEventListener("click", closeNotifDrawer);
+        document.getElementById("btn-enable-staff-push").addEventListener("click", function () {
+          syncPushSubscription(true).then(function () { showToast("ตั้งค่าแจ้งเตือน PWA Push เรียบร้อยแล้ว"); });
+        });
+
+        window.initStaffPushAndNotifs = function () {
+          updatePushStatusText();
+          syncPushSubscription(false);
+          refreshStaffNotifications(false);
+          if (window._staffNotifPollTimer) clearInterval(window._staffNotifPollTimer);
+          window._staffNotifPollTimer = setInterval(function () { refreshStaffNotifications(true); }, 30000);
+        };
+      })();
 
       restoreRememberedLogin();
       bootstrapAuth();

@@ -1,4 +1,93 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
+
+async function notifyStaffScan(
+  sb: ReturnType<typeof createClient>,
+  row: {
+    person_id: string;
+    person_name: string;
+    log_date: string;
+    log_time: string;
+    direction: string;
+    status: string;
+    method: string;
+  },
+) {
+  try {
+    const pid = String(row.person_id || "").trim();
+    if (!pid) return;
+
+    const status = String(row.status || "");
+    const dir = String(row.direction || "IN").toUpperCase();
+    let title = "✅ บันทึกเวลาเข้างานสำเร็จ";
+    if (status.includes("มาสาย")) title = "⚠️ บันทึกเวลาเข้างาน (มาสาย)";
+    else if (status.includes("ออกก่อน")) title = "⚠️ บันทึกเวลาออกงาน (ออกก่อนเวลา)";
+    else if (status.includes("นอกวันปกติ") || status.includes("OT")) title = "🕒 ปฏิบัติงานนอกวันปกติ (OT)";
+    else if (dir === "OUT" || status.includes("ออกงาน")) title = "✅ บันทึกเวลาออกงานสำเร็จ";
+
+    const timeShort = String(row.log_time || "").slice(0, 5);
+    const body = `${row.person_name || pid} • ${timeShort} น. (${status || dir})`;
+
+    await sb.from("staff_notifications").insert({
+      user_id: pid,
+      title,
+      body,
+      category: "attendance",
+      payload_json: {
+        log_date: row.log_date,
+        log_time: row.log_time,
+        direction: dir,
+        status,
+        method: row.method,
+        url: "./#work-attendance",
+      },
+    });
+
+    const pubKey = Deno.env.get("VAPID_PUBLIC_KEY") || "";
+    const privKey = Deno.env.get("VAPID_PRIVATE_KEY") || "";
+    const subject = Deno.env.get("VAPID_SUBJECT") || "mailto:twotopcake@gmail.com";
+    if (!pubKey || !privKey) return;
+
+    const { data: subs } = await sb
+      .from("staff_push_subscriptions")
+      .select("id, endpoint, p256dh, auth")
+      .ilike("user_id", pid)
+      .eq("is_active", true);
+    if (!subs || subs.length === 0) return;
+
+    webpush.setVapidDetails(subject, pubKey, privKey);
+    const payload = JSON.stringify({
+      title,
+      body,
+      url: "./#work-attendance",
+      tag: `scan-${pid}-${row.log_date}-${dir}`,
+    });
+
+    await Promise.all(
+      subs.map(async (s) => {
+        try {
+          await webpush.sendNotification(
+            {
+              endpoint: String(s.endpoint),
+              keys: { p256dh: String(s.p256dh), auth: String(s.auth) },
+            },
+            payload,
+          );
+        } catch (err) {
+          const code = Number((err as { statusCode?: number })?.statusCode || 0);
+          if (code === 404 || code === 410) {
+            await sb
+              .from("staff_push_subscriptions")
+              .update({ is_active: false, updated_at: new Date().toISOString() })
+              .eq("id", s.id);
+          }
+        }
+      }),
+    );
+  } catch (err) {
+    console.error("notifyStaffScan error:", err);
+  }
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -399,6 +488,19 @@ Deno.serve(async (req) => {
         if (toInsert.length > 0) {
           const { error } = await sb.from("work_attendance_logs").insert(toInsert);
           if (error) throw error;
+          await Promise.all(
+            toInsert.map((r) =>
+              notifyStaffScan(sb, {
+                person_id: String(r.person_id || ""),
+                person_name: String(r.person_name || ""),
+                log_date: String(r.log_date || ""),
+                log_time: String(r.log_time || ""),
+                direction: String(r.direction || "IN"),
+                status: String(r.status || ""),
+                method: String(r.method || ""),
+              })
+            ),
+          );
         }
         return respond({
           success: true,
