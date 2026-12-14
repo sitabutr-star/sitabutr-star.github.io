@@ -3059,27 +3059,37 @@
     document.addEventListener('fullscreenchange', syncFullscreenButtonState);
     document.addEventListener('webkitfullscreenchange', syncFullscreenButtonState);
 
+    function notifyParentFullscreen(active) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'sitabutr:iframe-fullscreen', active: Boolean(active) }, '*');
+        }
+      } catch (_) {}
+    }
+
     async function toggleInlineKioskFullscreen() {
       const stage = document.getElementById('inlineKioskStage');
       if (!stage) return;
       const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
       if (nativeFs) {
         try {
-          if (document.exitFullscreen) await document.exitFullscreen();
+          if (document.exitFullscreen) await Promise.race([document.exitFullscreen(), new Promise(r => setTimeout(r, 250))]);
           else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
         } catch (_) {}
         stage.classList.remove('kiosk-pseudo-fullscreen');
+        notifyParentFullscreen(false);
         syncFullscreenButtonState();
         return;
       }
       if (stage.classList.contains('kiosk-pseudo-fullscreen')) {
         stage.classList.remove('kiosk-pseudo-fullscreen');
+        notifyParentFullscreen(false);
         syncFullscreenButtonState();
         return;
       }
       try {
         if (stage.requestFullscreen) {
-          await stage.requestFullscreen();
+          await Promise.race([stage.requestFullscreen(), new Promise(r => setTimeout(r, 250))]);
         } else if (stage.webkitRequestFullscreen) {
           stage.webkitRequestFullscreen();
         }
@@ -3087,6 +3097,7 @@
       const enteredNative = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       if (!enteredNative) {
         stage.classList.add('kiosk-pseudo-fullscreen');
+        notifyParentFullscreen(true);
       }
       syncFullscreenButtonState();
     }
@@ -3095,6 +3106,7 @@
         const stage = document.getElementById('inlineKioskStage');
         if (stage && stage.classList.contains('kiosk-pseudo-fullscreen')) {
           stage.classList.remove('kiosk-pseudo-fullscreen');
+          notifyParentFullscreen(false);
           syncFullscreenButtonState();
         }
       }

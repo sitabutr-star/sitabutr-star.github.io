@@ -877,6 +877,13 @@
       border: 0;
       background: #ffffff;
     }
+    #app-viewport.portal-iframe-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 99999 !important;
+    }
 
     /* ================= PORTAL HOME DASHBOARD ================= */
     .portal-dashboard {
@@ -2797,7 +2804,14 @@
         shell.classList.remove("drawer-open");
         shell.style.display = "none";
         document.getElementById("login-gate").style.display = "flex";
-        restoreRememberedLogin();
+        window.addEventListener("message", function (ev) {
+        if (ev && ev.data && ev.data.type === "sitabutr:iframe-fullscreen") {
+          var vp = document.getElementById("app-viewport");
+          if (vp) vp.classList.toggle("portal-iframe-fullscreen", Boolean(ev.data.active));
+        }
+      });
+
+      restoreRememberedLogin();
         document.getElementById("login-password").value = "";
         history.replaceState(null, "", "./");
       });
@@ -3485,6 +3499,13 @@
           window._staffNotifPollTimer = setInterval(function () { refreshStaffNotifications(true); }, 30000);
         };
       })();
+
+      window.addEventListener("message", function (ev) {
+        if (ev && ev.data && ev.data.type === "sitabutr:iframe-fullscreen") {
+          var vp = document.getElementById("app-viewport");
+          if (vp) vp.classList.toggle("portal-iframe-fullscreen", Boolean(ev.data.active));
+        }
+      });
 
       restoreRememberedLogin();
       bootstrapAuth();
