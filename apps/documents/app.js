@@ -5104,6 +5104,10 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
         (function initDocumentsPortalNav() {
             function applyDocView(view) {
                 if (!view) return;
+                var pp5Rep = document.getElementById('pp5-academic-report-section');
+                if (pp5Rep && view !== 'pp5') pp5Rep.style.display = 'none';
+                var pp5Setup = document.getElementById('pp5-academic-setup-section');
+                if (pp5Setup && view !== 'pp5') pp5Setup.style.display = 'none';
                 if (view === 'dashboard') {
                     if (typeof showSection === 'function') {
                         showSection('dashboard');

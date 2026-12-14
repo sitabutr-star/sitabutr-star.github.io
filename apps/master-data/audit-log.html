@@ -152,10 +152,10 @@
             <tr>
               <th>วัน-เวลา</th>
               <th>ผู้ทำกิจกรรม (รหัส / ชื่อ / ตำแหน่ง)</th>
-              <th>ระบบงาน</th>
+              <th class="col-app">ระบบงาน</th>
               <th>กิจกรรม</th>
               <th>รายละเอียด</th>
-              <th class="al-btn-detail">ข้อมูล</th>
+              <th class="al-btn-detail">ดูข้อมูล</th>
             </tr>
           </thead>
           <tbody id="logsBody">
@@ -163,16 +163,6 @@
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
-
-  <div id="detailBackdrop" class="al-drawer-backdrop" onclick="if (event.target === this) closeDetailDrawer()">
-    <div class="al-drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 style="margin:0;"><i class="fas fa-magnifying-glass"></i> รายละเอียดกิจกรรม</h3>
-        <button type="button" class="al-btn" onclick="closeDetailDrawer()">ปิด</button>
-      </div>
-      <div id="detailContent"></div>
     </div>
   </div>
 
@@ -253,20 +243,31 @@
         document.getElementById('kpiUsers').textContent = String(st.uniqueUsers || 0);
         document.getElementById('kpiCritical').textContent = String(st.criticalCount || 0);
 
+        const distinctApps = new Set(_allLogs.map(r => r.app_slug || 'portal').filter(Boolean));
+        const showAppCol = distinctApps.size > 1;
+        document.querySelectorAll('th.col-app').forEach(th => { th.style.display = showAppCol ? '' : 'none'; });
+        const fAppSel = document.getElementById('fApp');
+        if (fAppSel && Array.isArray(res.apps)) {
+          fAppSel.style.display = (res.apps.length <= 1 && fAppSel.value === 'ALL') ? 'none' : '';
+        }
+
         if (!_allLogs.length) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:#64748b;">ไม่พบกิจกรรมตามเงื่อนไขที่เลือก (เก็บย้อนหลังสูงสุด 90 วัน)</td></tr>';
+          tbody.innerHTML = `<tr><td colspan="${showAppCol ? 6 : 5}" style="text-align:center;padding:28px;color:#64748b;">ไม่พบกิจกรรมตามเงื่อนไขที่เลือก (เก็บย้อนหลังสูงสุด 90 วัน)</td></tr>`;
           return;
         }
 
-        tbody.innerHTML = _allLogs.map((r, idx) => {
+        tbody.innerHTML = _allLogs.map((r) => {
           const dt = r.created_at ? new Date(r.created_at).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }) : '-';
           const appLabel = r.app_slug || 'portal';
+          const metaStr = r.metadata && Object.keys(r.metadata).length ? JSON.stringify(r.metadata) : '-';
           const hoverItems = esc(JSON.stringify([
-            'เวลา: ' + dt,
+            'วัน-เวลา: ' + dt,
             'ผู้ทำกิจกรรม: ' + (r.user_name || '-') + ' (' + (r.user_id || '-') + ')',
             'ตำแหน่ง: ' + (r.role || '-'),
             'ระบบ / โมดูล: ' + appLabel + ' / ' + (r.module_name || '-'),
-            'รายละเอียด: ' + (r.detail || '-')
+            'กิจกรรม: ' + (r.action || '-'),
+            'รายละเอียด: ' + (r.detail || '-'),
+            'Metadata: ' + metaStr
           ]));
           return `<tr>
             <td style="white-space:nowrap;">${esc(dt)}</td>
@@ -274,38 +275,19 @@
               <div style="font-weight:700;">${esc(r.user_name || '-')}</div>
               <div style="font-size:0.84rem;color:#64748b;">${esc(r.user_id || '-')} • ${esc(r.role || '-')}</div>
             </td>
-            <td><span class="al-badge al-b-app">${esc(appLabel)}</span></td>
+            <td class="col-app" style="display:${showAppCol ? '' : 'none'};"><span class="al-badge al-b-app">${esc(appLabel)}</span></td>
             <td><span class="al-badge ${badgeClass(r.action)}">${esc(r.action || '-')}</span></td>
             <td style="max-width:340px;word-break:break-word;cursor:help;" data-hover-title="กิจกรรม: ${esc(r.action || '-')}" data-hover-items="${hoverItems}">${esc(r.detail || '-')}</td>
-            <td class="al-btn-detail"><button type="button" class="al-btn" onclick="openDetailDrawer(${idx})">ดูข้อมูล</button></td>
+            <td class="al-btn-detail">
+              <span class="al-badge al-b-app" style="cursor:help;" data-hover-title="รายละเอียดกิจกรรม: ${esc(r.action || '-')}" data-hover-items="${hoverItems}">
+                <i class="fas fa-circle-info"></i> ดูข้อมูล
+              </span>
+            </td>
           </tr>`;
         }).join('');
       } catch (err) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#dc2626;">เกิดข้อผิดพลาด: ' + esc(err.message) + '</td></tr>';
       }
-    }
-
-    function openDetailDrawer(idx) {
-      const r = _allLogs[idx];
-      if (!r) return;
-      const dt = r.created_at ? new Date(r.created_at).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }) : '-';
-      document.getElementById('detailContent').innerHTML = `
-        <div style="display:grid;gap:8px;margin-bottom:14px;">
-          <div><strong>วัน-เวลา:</strong> ${esc(dt)}</div>
-          <div><strong>ผู้ทำกิจกรรม:</strong> ${esc(r.user_name || '-')} (${esc(r.user_id || '-')})</div>
-          <div><strong>ตำแหน่ง/สิทธิ์:</strong> ${esc(r.role || '-')}</div>
-          <div><strong>ระบบ / โมดูล:</strong> ${esc(r.app_slug || '-')} / ${esc(r.module_name || '-')}</div>
-          <div><strong>กิจกรรม:</strong> ${esc(r.action || '-')}</div>
-          <div><strong>รายละเอียด:</strong> ${esc(r.detail || '-')}</div>
-        </div>
-        <div style="font-weight:700;margin-bottom:6px;">ข้อมูลเพิ่มเติม (Metadata JSON)</div>
-        <div class="al-json">${esc(JSON.stringify(r.metadata || {}, null, 2))}</div>
-      `;
-      document.getElementById('detailBackdrop').classList.add('open');
-    }
-
-    function closeDetailDrawer() {
-      document.getElementById('detailBackdrop').classList.remove('open');
     }
 
     function exportLogsExcel() {

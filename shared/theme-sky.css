@@ -21,9 +21,9 @@
   --sita-muted: #475569;
 }
 
-/* 60% Clean Sky Base + Modern UI Typography (IBM Plex Sans Thai) */
+/* 60% Clean Sky Base + Modern UI Typography (Noto Sans Thai) */
 html {
-  font-size: 15.5px;
+  font-size: 15px;
 }
 html,
 body {
@@ -34,12 +34,12 @@ body {
   overflow-x: hidden;
 }
 
-body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not(.material-icons):not(.material-icons-round):not(.material-symbols-rounded):not(.material-symbols-outlined):not([class^="bi-"]):not([class*=" bi-"]):not(code):not(pre):not(.official-doc):not(.official-doc *):not(.print-container):not(.print-container *):not(.print-area):not(.print-area *):not(.a4-page):not(.a4-page *):not(.a4-sheet):not(.a4-sheet *):not(.pp1-page):not(.pp1-page *):not(.pp1-preview-sheet):not(.pp1-preview-sheet *):not(#pp5-academic-print-area):not(#pp5-academic-print-area *):not(#pp1-tab-preview-front):not(#pp1-tab-preview-front *):not(#pp1-tab-preview-back):not(#pp1-tab-preview-back *):not(#pp6-print-area):not(#pp6-print-area *):not(.pp5-print-sheet):not(.pp5-print-sheet *):not(.report-a4-sheet):not(.report-a4-sheet *):not(.duty-report-paper):not(.duty-report-paper *) {
+body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not(.material-icons):not(.material-icons-round):not(.material-symbols-rounded):not(.material-symbols-outlined):not([class^="bi-"]):not([class*=" bi-"]):not(code):not(pre):not(.official-doc):not(.official-doc *):not(.print-container):not(.print-container *):not(.print-page-container):not(.print-page-container *):not(.print-area):not(.print-area *):not(.a4-page):not(.a4-page *):not(.a4-sheet):not(.a4-sheet *):not(.pp1-page):not(.pp1-page *):not(.pp1-page-a4):not(.pp1-page-a4 *):not(.pp5-page-a4):not(.pp5-page-a4 *):not(.pp6-page):not(.pp6-page *):not(.pp6-comments-page):not(.pp6-comments-page *):not(.pp1-preview-sheet):not(.pp1-preview-sheet *):not(#pp5-academic-print-area):not(#pp5-academic-print-area *):not(#pp1-tab-preview-front):not(#pp1-tab-preview-front *):not(#pp1-tab-preview-back):not(#pp1-tab-preview-back *):not(#pp1-junior-tab-preview-front):not(#pp1-junior-tab-preview-front *):not(#pp1-junior-tab-preview-back):not(#pp1-junior-tab-preview-back *):not(#pp1-senior-tab-preview-front):not(#pp1-senior-tab-preview-front *):not(#pp1-senior-tab-preview-back):not(#pp1-senior-tab-preview-back *):not(#pp6-print-area):not(#pp6-print-area *):not(.pp5-print-sheet):not(.pp5-print-sheet *):not(.report-a4-sheet):not(.report-a4-sheet *):not(.duty-report-paper):not(.duty-report-paper *) {
   font-family: inherit;
 }
 
-button, input, select, textarea, table, th, td {
-  font-family: var(--sita-font-ui) !important;
+button:not(.official-doc *), input:not(.official-doc *), select:not(.official-doc *), textarea:not(.official-doc *), table:not(.official-doc *), th:not(.official-doc *), td:not(.official-doc *) {
+  font-family: var(--sita-font-ui);
 }
 
 @media print {
@@ -62,6 +62,8 @@ button, input, select, textarea, table, th, td {
 .official-doc *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 .print-container,
 .print-container *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.print-page-container,
+.print-page-container *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 .print-area,
 .print-area *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 .a4-page,
@@ -70,6 +72,14 @@ button, input, select, textarea, table, th, td {
 .a4-sheet *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 .pp1-page,
 .pp1-page *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.pp1-page-a4,
+.pp1-page-a4 *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.pp5-page-a4,
+.pp5-page-a4 *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.pp6-page,
+.pp6-page *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.pp6-comments-page,
+.pp6-comments-page *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 .pp1-preview-sheet,
 .pp1-preview-sheet *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 #pp5-academic-print-area,
@@ -78,6 +88,14 @@ button, input, select, textarea, table, th, td {
 #pp1-tab-preview-front *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 #pp1-tab-preview-back,
 #pp1-tab-preview-back *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+#pp1-junior-tab-preview-front,
+#pp1-junior-tab-preview-front *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+#pp1-junior-tab-preview-back,
+#pp1-junior-tab-preview-back *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+#pp1-senior-tab-preview-front,
+#pp1-senior-tab-preview-front *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+#pp1-senior-tab-preview-back,
+#pp1-senior-tab-preview-back *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 #pp6-print-area,
 #pp6-print-area *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
 .pp5-print-sheet,
@@ -87,6 +105,31 @@ button, input, select, textarea, table, th, td {
 .duty-report-paper,
 .duty-report-paper *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi) {
   font-family: var(--sita-font-official) !important;
+}
+
+/* Lock MOE Black & White Official Document Tables (prevent UI light-blue thead leakage) */
+.pp1-page-a4 table thead,
+.pp1-page-a4 table thead tr,
+.pp1-page-a4 table thead th,
+.pp5-page-a4 table thead,
+.pp5-page-a4 table thead tr,
+.pp5-page-a4 table thead th,
+.pp6-page table thead,
+.pp6-page table thead tr,
+.pp6-page table thead th,
+#pp5-academic-print-area table thead,
+#pp5-academic-print-area table thead tr,
+#pp5-academic-print-area table thead th,
+.print-container table thead,
+.print-container table thead tr,
+.print-container table thead th,
+.print-page-container table thead,
+.print-page-container table thead tr,
+.print-page-container table thead th {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
 }
 
 /* Harmonized Light-Sky Sub-Sidebars (Contrasts cleanly with Portal Royal Blue Sidebar) */
@@ -643,9 +686,9 @@ html[data-theme="dark"] .page-title-bar {
   border-color: #334155 !important;
 }
 
-/* Typography Scale (IBM Plex Sans Thai UI readability) */
+/* Typography Scale (Noto Sans Thai UI readability) */
 body {
-  font-size: 15.5px !important;
+  font-size: 15px !important;
   line-height: 1.55 !important;
   background-color: #f8fafc;
 }
@@ -657,22 +700,31 @@ html[data-theme="dark"] body {
 .text-\[10px\],
 .small,
 small {
-  font-size: 13.5px !important;
+  font-size: 13px !important;
   line-height: 1.45 !important;
 }
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-  font-size: 15px !important;
+input:not([type="checkbox"]):not([type="radio"]):not(.pp5-page-a4 *):not(.pp1-page-a4 *):not(.pp6-page *):not(#pp5-academic-print-area *),
+select:not(.pp5-page-a4 *):not(.pp1-page-a4 *):not(.pp6-page *):not(#pp5-academic-print-area *),
+textarea:not(.pp5-page-a4 *):not(.pp1-page-a4 *):not(.pp6-page *):not(#pp5-academic-print-area *) {
+  font-size: 14.5px !important;
   min-height: 40px;
   border-radius: 10px !important;
 }
-label,
-th,
-td,
+label:not(.pp5-page-a4 *):not(.pp1-page-a4 *):not(.pp6-page *):not(#pp5-academic-print-area *),
+th:not(.pp5-page-a4 *):not(.pp1-page-a4 *):not(.pp6-page *):not(#pp5-academic-print-area *):not(.print-container *):not(.print-page-container *),
+td:not(.pp5-page-a4 *):not(.pp1-page-a4 *):not(.pp6-page *):not(#pp5-academic-print-area *):not(.print-container *):not(.print-page-container *),
 .btn,
-button {
-  font-size: 14.5px !important;
+button:not(.pp5-page-a4 *):not(.pp1-page-a4 *):not(.pp6-page *) {
+  font-size: 14px !important;
+}
+
+/* Hide legacy redundant KPI/Connection-Status strips inside Portal (Executive Dashboard is SSOT) */
+body.embedded-in-portal .stats-row,
+body.embedded-in-portal .stats-grid:not(.wa-kpi-grid):not(.al-kpi-grid),
+body.embedded-in-portal .sb-kpi-grid,
+body.embedded-in-portal .sbt-kpi-grid,
+body.embedded-in-portal .duty-stats-grid {
+  display: none !important;
 }
 
 /* Unified Card & Table Surfaces */
@@ -1045,4 +1097,65 @@ button[style*="background: #fbbf24"] {
     background-position: right 0.65rem center !important;
     padding-right: 2rem !important;
   }
+}
+
+/* === Final MOE Official Document Lock (Black & White Tables, Dotted Inputs, No UI Leakage) === */
+html .pp1-page-a4,
+html .pp5-page-a4,
+html .pp6-page,
+html .pp6-comments-page,
+html #pp5-academic-print-area,
+html #pp1-tab-preview-front,
+html #pp1-tab-preview-back,
+html #pp1-junior-tab-preview-front,
+html #pp1-junior-tab-preview-back,
+html #pp1-senior-tab-preview-front,
+html #pp1-senior-tab-preview-back,
+html #pp6-print-area,
+html .print-container,
+html .print-page-container {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+html .pp1-page-a4 table thead,
+html .pp1-page-a4 table thead tr,
+html .pp1-page-a4 table thead th,
+html .pp5-page-a4 table thead,
+html .pp5-page-a4 table thead tr,
+html .pp5-page-a4 table thead th,
+html .pp6-page table thead,
+html .pp6-page table thead tr,
+html .pp6-page table thead th,
+html #pp5-academic-print-area table thead,
+html #pp5-academic-print-area table thead tr,
+html #pp5-academic-print-area table thead th,
+html .print-container table thead,
+html .print-container table thead tr,
+html .print-container table thead th,
+html .print-page-container table thead,
+html .print-page-container table thead tr,
+html .print-page-container table thead th {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+html .pp5-page-a4 input:not([type="checkbox"]):not([type="radio"]),
+html .pp5-page-a4 select,
+html #pp5-academic-print-area input:not([type="checkbox"]):not([type="radio"]),
+html #pp5-academic-print-area select,
+html .pp1-page-a4 input:not([type="checkbox"]):not([type="radio"]),
+html .pp1-page-a4 select {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #000000 !important;
+  border: 0 !important;
+  border-bottom: 1px dotted #000000 !important;
+  border-radius: 0 !important;
+  min-height: 0 !important;
+  padding: 0 4px !important;
+  box-shadow: none !important;
+  font-family: var(--sita-font-official) !important;
 }

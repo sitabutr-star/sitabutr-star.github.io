@@ -54,7 +54,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { font-size: 15.5px; }
+    html { font-size: 15px; }
     html, body {
       margin: 0;
       padding: 0;
@@ -2080,16 +2080,6 @@
               <div style="position:relative;height:270px;"><canvas id="chart-nurse-rooms"></canvas></div>
             </div>
           </div>
-          <div class="dash-two-col">
-            <div class="dash-card">
-              <h3 class="dash-card-title"><i class="fas fa-chart-line" style="color:#8b5cf6;"></i> <span>แนวโน้มเข้าเวร &amp; ห้องพยาบาล (6 เดือนล่าสุด)</span></h3>
-              <div style="position:relative;height:270px;"><canvas id="chart-monthly-trend"></canvas></div>
-            </div>
-            <div class="dash-card">
-              <h3 class="dash-card-title"><i class="fas fa-chart-bar" style="color:#4f46e5;"></i> <span>สถิติการใช้งานระบบบริหารโรงเรียนทุกด้าน</span></h3>
-              <div style="position:relative;height:270px;"><canvas id="chart-system-activity"></canvas></div>
-            </div>
-          </div>
         </div>
       </div>
       <iframe id="app-viewport" title="Sitabutr App" allowfullscreen allow="fullscreen *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *"></iframe>
@@ -2530,75 +2520,6 @@
           });
         }
 
-        var trend = res.monthlyTrend || [];
-        var cTrend = document.getElementById("chart-monthly-trend");
-        if (cTrend) {
-          dashCharts.trend = new Chart(cTrend.getContext("2d"), {
-            type: "line",
-            plugins: [sitaDataLabelsPlugin],
-            data: {
-              labels: trend.map(function (t) { return t.month; }),
-              datasets: [
-                {
-                  label: "ห้องพยาบาล (ครั้ง)",
-                  data: trend.map(function (t) { return t.nurse; }),
-                  borderColor: "#10b981",
-                  backgroundColor: "rgba(16,185,129,0.18)",
-                  tension: 0.3,
-                  fill: true
-                },
-                {
-                  label: "บันทึกเวร (ครั้ง)",
-                  data: trend.map(function (t) { return t.duty; }),
-                  borderColor: "#3b82f6",
-                  backgroundColor: "rgba(59,130,246,0.16)",
-                  tension: 0.3,
-                  fill: true
-                }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              layout: { padding: { top: 20 } },
-              plugins: { legend: { position: "bottom", labels: { color: textColor, boxWidth: 12, font: { size: 12 } } } },
-              scales: {
-                x: { ticks: { color: textColor }, grid: { display: false } },
-                y: { beginAtZero: true, grace: "15%", ticks: { color: textColor }, grid: { color: gridColor } }
-              }
-            }
-          });
-        }
-
-        var ops = res.operations || {};
-        var ex = res.exams || {};
-        var c3 = document.getElementById("chart-system-activity");
-        if (c3) {
-          dashCharts.activity = new Chart(c3.getContext("2d"), {
-            type: "bar",
-            plugins: [sitaDataLabelsPlugin],
-            data: {
-              labels: ["ห้องพยาบาล", "ส่งข้อสอบออนไลน์", "บันทึกเวรประจำวัน", "เลือกตั้งสภา", "ตารางสอน (วิชา)", "ส่งมอบหมายงาน", "หลักสูตร", "ใบลา", "นิเทศการสอน"],
-              datasets: [{
-                label: "จำนวนรายการในฐานข้อมูล",
-                data: [ops.nurseVisits || 0, ex.totalReports || 0, ops.dutyLogs || 0, ops.electionVotes || 0, ops.scheduleWorkloads || 0, ops.taskSubmissions || 0, ops.curriculums || 0, ops.leaveRequests || 0, ops.supervisionPlans || 0],
-                backgroundColor: ["#10b981", "#3b82f6", "#6366f1", "#f59e0b", "#0ea5e9", "#8b5cf6", "#14b8a6", "#ec4899", "#64748b"],
-                borderRadius: 6
-              }]
-            },
-            options: {
-              indexAxis: "y",
-              responsive: true,
-              maintainAspectRatio: false,
-              layout: { padding: { right: 42 } },
-              plugins: { legend: { display: false } },
-              scales: {
-                x: { beginAtZero: true, grace: "15%", ticks: { color: textColor }, grid: { color: gridColor } },
-                y: { ticks: { color: textColor, font: { size: 12 } }, grid: { display: false } }
-              }
-            }
-          });
-        }
       }
 
       if (typeof MutationObserver !== "undefined") {
