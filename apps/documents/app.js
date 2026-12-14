@@ -86,6 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Section Navigator Helper
         function showSection(sectionId) {
             hideAllSections();
+            if (sectionId !== 'pp5-academic' && typeof stopPP5Realtime === 'function') {
+                stopPP5Realtime();
+            }
             if (loadingSection) loadingSection.style.display = 'none';
 
             // จัดการคลาสและสไตล์พิมพ์ของ ปพ.5 ล่วงหน้า
@@ -3170,18 +3173,23 @@ ${inlineStyles}
         let pp5RealtimeTimer = null;
         let activePP5Params = null;
 
-        function resetPP5AcademicToSetup() {
+        function stopPP5Realtime() {
             if (pp5RealtimeTimer) {
                 clearInterval(pp5RealtimeTimer);
                 pp5RealtimeTimer = null;
             }
             activePP5Params = null;
+        }
+
+        function resetPP5AcademicToSetup() {
+            stopPP5Realtime();
             document.getElementById('pp5-academic-setup-section').style.display = 'block';
             document.getElementById('pp5-academic-report-section').style.display = 'none';
         }
 
         function refreshPP5Realtime(isSilent = false) {
-            if (!activePP5Params) return;
+            const repSection = document.getElementById('pp5-academic-report-section');
+            if (!activePP5Params || !repSection || repSection.style.display === 'none') return;
             const { room, term, subject, pType } = activePP5Params;
             const liveBadge = document.getElementById('pp5LiveBadge');
             if (liveBadge && !isSilent) {
@@ -3189,6 +3197,8 @@ ${inlineStyles}
             }
 
             google.script.run.withSuccessHandler(data => {
+                const currentRep = document.getElementById('pp5-academic-report-section');
+                if (!activePP5Params || !currentRep || currentRep.style.display === 'none') return;
                 if (liveBadge) {
                     const now = new Date();
                     const timeStr = now.toLocaleTimeString('th-TH');
@@ -3217,8 +3227,10 @@ ${inlineStyles}
         }
 
         function renderPP5Academic(res, room, term, subject, pType, isRealtimeUpdate = false) {
+            const pp5RepEl = document.getElementById('pp5-academic-report-section');
+            if (isRealtimeUpdate && (!pp5RepEl || pp5RepEl.style.display === 'none')) return;
             document.getElementById('pp5-academic-setup-section').style.display = 'none';
-            document.getElementById('pp5-academic-report-section').style.display = 'block';
+            pp5RepEl.style.display = 'block';
 
             activePP5Params = { room, term, subject, pType };
 
@@ -5104,6 +5116,7 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
         (function initDocumentsPortalNav() {
             function applyDocView(view) {
                 if (!view) return;
+                if (view !== 'pp5' && typeof stopPP5Realtime === 'function') stopPP5Realtime();
                 var pp5Rep = document.getElementById('pp5-academic-report-section');
                 if (pp5Rep && view !== 'pp5') pp5Rep.style.display = 'none';
                 var pp5Setup = document.getElementById('pp5-academic-setup-section');
