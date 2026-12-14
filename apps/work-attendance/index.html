@@ -98,7 +98,6 @@
             <button type="button" class="btn-action" onclick="openStandaloneCameraWindow()" style="width: auto; background: var(--accent-blue); color: white; padding: 12px 22px; font-weight: 700; border-radius: 12px; font-size: 0.95rem; box-shadow: 0 4px 16px rgba(37,99,235,0.35); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
               <i class="fa-solid fa-expand"></i> เปิดจุดสแกนเต็มจอ (Full Screen Kiosk)
             </button>
-            <input type="file" id="kioskNativeCameraInput" accept="image/*" capture="user" style="display: none;" onchange="processKioskNativeCapture(this)">
           </div>
         </div>
 
@@ -117,9 +116,6 @@
               </button>
             </div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-              <button type="button" onclick="document.getElementById('kioskNativeCameraInput').click()" style="background: #475569; color: #ffffff; border: none; border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-mobile-screen"></i> <span>ถ่ายภาพจากมือถือ</span>
-              </button>
               <button type="button" onclick="openRealHttpsKioskWindow()" style="background: #1e3a8a; color: #ffffff; border: 1px solid #3b82f6; border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                 <i class="fa-solid fa-up-right-from-square"></i> <span>เปิดหน้าต่างแยก</span>
               </button>
@@ -321,6 +317,7 @@
             <input type="time" id="workOutStart" value="16:30" onchange="autoSaveSchedule('เวลาเริ่มสแกนออก')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
           </div>
         </div>
+        <div id="studentTimeRangeHint" style="display: none; background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-weight: 700;"></div>
 
         <!-- 2.2 SUBSECTION: CUSTOM PER-DAY WORKING HOURS (SUNDAY & SATURDAY SPECIAL SHIFTS) -->
         <div style="margin-top: 24px; border-top: 1px dashed #cbd5e1; padding-top: 18px;">
@@ -406,139 +403,126 @@
     </div>
 
     <!-- ====================================================================
-         MODULE 3: FULL AUDIT LOGS & PDF REPORT ENGINE
+         MODULE 3: MODERN HISTORY & REPORT CENTER (แยกครู / นักเรียน + เก็บ 1 ปีการศึกษา)
          ==================================================================== -->
     <div id="scope-audit-logs" style="display: none;">
-      
-      <!-- REPORT GENERATOR CARD INSIDE HISTORY TAB -->
-      <div class="section-card" style="margin-bottom: 20px;">
-        <div class="section-title">
-          <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i>
-          <span>ออกรายงานประวัติการลงเวลา & ระบบ PDF Viewer (Daily & Monthly Reports)</span>
-        </div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
-          เลือกระบุเงื่อนไขรายงานเพื่อคำนวณยอดสรุป (ตรงเวลา, สาย, ออกก่อน, ลา, ขาด) และพิมพ์เอกสาร PDF พร้อมช่องเซ็นชื่อผู้บริหาร
-        </p>
-
-        <!-- REPORT CONFIGURATION TOOLBAR -->
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px;">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: flex-end;">
-            
-            <!-- TYPE SELECTOR -->
-            <div>
-              <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
-                <i class="fa-solid fa-layer-group" style="color: #2563eb;"></i> ประเภทรายงาน:
-              </label>
-              <select id="reportTypeSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;" onchange="toggleReportDateInput()">
-                <option value="monthly" selected>รายงานสรุปรายบุคคลประจำเดือน (1 คน / 1 แถว)</option>
-                <option value="daily">รายงานประจำวัน (Daily Report - ละเอียดรายครั้ง)</option>
-                <option value="monthly_detailed">รายงานประจำเดือน (ละเอียดรายครั้ง)</option>
-              </select>
-            </div>
-
-            <!-- DATE / MONTH SELECTOR -->
-            <div id="reportDateBox">
-              <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
-                <i class="fa-regular fa-calendar-days" style="color: #2563eb;"></i> เลือกประจำเดือน:
-              </label>
-              <input type="month" id="reportDateInput" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;">
-            </div>
-
-            <!-- CLASS FILTER -->
-            <div>
-              <label style="display: block; font-weight: 700; font-size: 0.88rem; color: var(--text-header); margin-bottom: 6px;">
-                <i class="fa-solid fa-users-rectangle" style="color: #2563eb;"></i> ชั้นเรียน / กลุ่มบุคลากร:
-              </label>
-              <select id="reportClassSelect" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem; font-weight: 600; background: white;">
-                <option value="ALL">ทั้งหมด (นักเรียน + ครูและบุคลากร)</option>
-                <optgroup label="คณะครูและบุคลากรโรงเรียน">
-                  <option value="STAFF_ALL">บุคลากรทั้งหมด (ครู/เจ้าหน้าที่/ผู้บริหาร)</option>
-                  <option value="ครู">คณะครู / ครูผู้สอน</option>
-                  <option value="บุคลากร">บุคลากรโรงเรียน / เจ้าหน้าที่</option>
-                  <option value="ผู้บริหาร">ผู้บริหารโรงเรียน / ผู้อำนวยการ</option>
-                </optgroup>
-                <optgroup label="นักเรียนตามระดับชั้น">
-                  <option value="เตรียมอนุบาล">เตรียมอนุบาล</option>
-                  <option value="อ.1">อนุบาล 1</option>
-                  <option value="อ.2">อนุบาล 2</option>
-                  <option value="อ.3">อนุบาล 3</option>
-                  <option value="ป.1">ประถมศึกษาปีที่ 1</option>
-                  <option value="ป.2">ประถมศึกษาปีที่ 2</option>
-                  <option value="ป.3">ประถมศึกษาปีที่ 3</option>
-                  <option value="ป.4">ประถมศึกษาปีที่ 4</option>
-                  <option value="ป.5">ประถมศึกษาปีที่ 5</option>
-                  <option value="ป.6">ประถมศึกษาปีที่ 6</option>
-                  <option value="ม.1">มัธยมศึกษาปีที่ 1</option>
-                  <option value="ม.2">มัธยมศึกษาปีที่ 2</option>
-                  <option value="ม.3">มัธยมศึกษาปีที่ 3</option>
-                  <option value="ม.4">มัธยมศึกษาปีที่ 4</option>
-                  <option value="ม.5">มัธยมศึกษาปีที่ 5</option>
-                  <option value="ม.6">มัธยมศึกษาปีที่ 6</option>
-                </optgroup>
-              </select>
-            </div>
-
-            <!-- ACTION BUTTONS: PDF & EXCEL -->
-            <div style="display: flex; gap: 8px;">
-              <button type="button" class="btn-action" onclick="fetchAndOpenPdfViewer()" style="flex: 1; padding: 10px 10px; background: #dc2626; color: white; border-radius: 10px; font-weight: 700; font-size: 0.88rem; box-shadow: 0 4px 12px rgba(220,38,38,0.3);">
-                <i class="fa-solid fa-file-pdf"></i> ออกรายงาน PDF
-              </button>
-              <button type="button" class="btn-action" onclick="exportReportToExcel()" style="flex: 1; padding: 10px 10px; background: #16a34a; color: white; border-radius: 10px; font-weight: 700; font-size: 0.88rem; box-shadow: 0 4px 12px rgba(22,163,74,0.3);">
-                <i class="fa-solid fa-file-excel"></i> ส่งออก Excel
-              </button>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      <!-- AUDIT LOG TABLE CARD -->
       <div class="section-card">
         <div class="section-title" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-clock-rotate-left" style="color: #1e40af;"></i>
-            <span>ประวัติการสแกนลงเวลาทั้งหมด (Student Attendance Audit Logs)</span>
+            <i class="fa-solid fa-chart-column" style="color: #1d4ed8;"></i>
+            <span>ประวัติการสแกนหน้า &amp; ออกรายงาน (แยกครูและนักเรียน • ย้อนหลัง 1 ปีการศึกษา)</span>
           </div>
-          <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">
-            <span class="live-pulse-dot" style="margin-right:6px;"></span>ซิงค์ข้อมูลเรียลไทม์
+          <span id="academicCalendarPill" class="wa-cal-pill">
+            <i class="fa-solid fa-calendar-check"></i> กำลังเทียบปีการศึกษา/ภาคเรียนจากฐานข้อมูลกลาง...
           </span>
         </div>
 
-        <!-- CALENDAR DATE PICKER FILTER TOOLBAR -->
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px 18px; border-radius: 14px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <label for="historyDatePicker" style="font-weight: 600; font-size: 0.9rem; color: var(--text-header); display: flex; align-items: center; gap: 6px;">
-              <i class="fa-regular fa-calendar-days" style="color: #2563eb; font-size: 1.1rem;"></i> เลือกวัน/เดือน/ปี เพื่อดูประวัติย้อนหลัง:
-            </label>
-            <input type="date" id="historyDatePicker" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif; font-size: 0.9rem; font-weight: 600; color: #1e293b; background: white; cursor: pointer;" onchange="searchHistoryByDate()">
-            <button type="button" class="btn-action" onclick="searchHistoryByDate()" style="width: auto; padding: 8px 16px; font-size: 0.88rem; background: #2563eb; color: white; border-radius: 10px;">
-              <i class="fa-solid fa-magnifying-glass"></i> ค้นหาตามวัน
-            </button>
-            <button type="button" class="btn-action" onclick="resetHistoryDate()" style="width: auto; padding: 8px 16px; font-size: 0.88rem; background: #64748b; color: white; border-radius: 10px;">
-              <i class="fa-solid fa-rotate-left"></i> แสดงทั้งหมด / วันนี้
-            </button>
+        <!-- GROUP SWITCHER TABS: STAFF VS STUDENT -->
+        <div class="wa-group-tabs" role="tablist">
+          <button type="button" id="tabReportStaff" class="wa-group-tab active" onclick="switchHistoryGroupTab('STAFF')">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>ครูและบุคลากร (Personnel)</span>
+          </button>
+          <button type="button" id="tabReportStudent" class="wa-group-tab" onclick="switchHistoryGroupTab('STUDENT')">
+            <i class="fas fa-user-graduate"></i>
+            <span>นักเรียน (Students)</span>
+          </button>
+        </div>
+
+        <!-- 4 MODERN KPI SUMMARY CARDS -->
+        <div class="wa-kpi-grid">
+          <div class="wa-kpi-card">
+            <div class="wa-kpi-icon kpi-blue"><i class="fas fa-fingerprint"></i></div>
+            <div>
+              <div class="wa-kpi-label">รายการสแกนทั้งหมด</div>
+              <div class="wa-kpi-value" id="kpiHistTotal">0</div>
+            </div>
           </div>
-          <div id="historyCountBadge" style="font-size: 0.82rem; font-weight: 600; color: #0369a1; background: #e0f2fe; padding: 6px 14px; border-radius: 20px;">
-            ประวัติของวันนี้
+          <div class="wa-kpi-card">
+            <div class="wa-kpi-icon kpi-green"><i class="fas fa-circle-check"></i></div>
+            <div>
+              <div class="wa-kpi-label">ตรงเวลา / ปกติ</div>
+              <div class="wa-kpi-value" id="kpiHistOnTime">0</div>
+            </div>
+          </div>
+          <div class="wa-kpi-card">
+            <div class="wa-kpi-icon kpi-red"><i class="fas fa-clock"></i></div>
+            <div>
+              <div class="wa-kpi-label">มาสาย</div>
+              <div class="wa-kpi-value" id="kpiHistLate">0</div>
+            </div>
+          </div>
+          <div class="wa-kpi-card">
+            <div class="wa-kpi-icon kpi-amber"><i class="fas fa-person-walking-arrow-right"></i></div>
+            <div>
+              <div class="wa-kpi-label">ออกก่อน / OT</div>
+              <div class="wa-kpi-value" id="kpiHistEarly">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODERN SEARCH & CALENDAR FILTER TOOLBAR -->
+        <div class="wa-filter-box">
+          <div class="wa-filter-grid">
+            <div>
+              <label for="histSearchInput"><i class="fas fa-search"></i> ค้นหา (ชื่อ–สกุล / รหัสประจำตัว):</label>
+              <input type="text" id="histSearchInput" placeholder="เช่น SB020, นฤเบศร์, 01234" onkeydown="if(event.key==='Enter') loadModernAttendanceHistory()">
+            </div>
+            <div>
+              <label for="histTermSelect"><i class="fas fa-graduation-cap"></i> เทียบภาคเรียน / ปีการศึกษา (กลาง):</label>
+              <select id="histTermSelect" onchange="onHistoryTermChange()">
+                <option value="ALL">เลือกช่วงวันที่จากปฏิทินเอง</option>
+                <option value="1">ภาคเรียนที่ 1 (ตามปฏิทินกลาง)</option>
+                <option value="2">ภาคเรียนที่ 2 (ตามปฏิทินกลาง)</option>
+                <option value="YEAR">ตลอด 1 ปีการศึกษา (เก็บย้อนหลัง)</option>
+              </select>
+            </div>
+            <div>
+              <label for="histStartDate"><i class="far fa-calendar-alt"></i> ตั้งแต่วันที่ (ปฏิทิน):</label>
+              <input type="date" id="histStartDate" onchange="document.getElementById('histTermSelect').value='ALL'; loadModernAttendanceHistory()">
+            </div>
+            <div>
+              <label for="histEndDate"><i class="far fa-calendar-alt"></i> ถึงวันที่ (ปฏิทิน):</label>
+              <input type="date" id="histEndDate" onchange="document.getElementById('histTermSelect').value='ALL'; loadModernAttendanceHistory()">
+            </div>
+            <div id="histRoomWrap" style="display: none;">
+              <label for="histRoomSelect"><i class="fas fa-door-open"></i> ห้องเรียน (นักเรียน):</label>
+              <select id="histRoomSelect" onchange="loadModernAttendanceHistory()">
+                <option value="ALL">ทุกห้องเรียน</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="wa-filter-actions">
+            <button type="button" class="wa-btn wa-btn-primary" onclick="loadModernAttendanceHistory()">
+              <i class="fas fa-magnifying-glass"></i> ค้นหาประวัติ
+            </button>
+            <button type="button" class="wa-btn wa-btn-pdf" onclick="printModernAttendanceReport()">
+              <i class="fas fa-print"></i> ออกรายงาน A4 (PDF)
+            </button>
+            <button type="button" class="wa-btn wa-btn-excel" onclick="exportModernAttendanceExcel()">
+              <i class="fas fa-file-excel"></i> ส่งออก Excel (.xls)
+            </button>
           </div>
         </div>
 
         <div class="table-container">
           <table>
-            <thead>
+            <thead id="modernHistoryTableHead">
               <tr>
-                <th>วัน/เดือน/ปี เวลาสแกน</th>
-                <th>รหัสนักเรียน/บุคลากร</th>
+                <th>วันที่ / เวลา</th>
+                <th>รหัสประจำตัว</th>
                 <th>ชื่อ - นามสกุล</th>
-                <th>ชั้นเรียน/ตำแหน่ง</th>
-                <th>ช่องทางสแกน</th>
-                <th>สถานะการเข้างาน</th>
+                <th>ตำแหน่ง / ฝ่าย</th>
+                <th>ภาคเรียน / ปีการศึกษา</th>
+                <th>ช่องทาง</th>
+                <th>สถานะ</th>
               </tr>
             </thead>
-            <tbody id="logsTableBodyFull">
+            <tbody id="modernHistoryTableBody">
               <tr>
-                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
-                  กำลังดึงข้อมูลประวัติการลงเวลาจากฐานข้อมูลกลาง...
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                  กำลังดึงข้อมูลประวัติการสแกนหน้าจากฐานข้อมูลกลาง...
                 </td>
               </tr>
             </tbody>

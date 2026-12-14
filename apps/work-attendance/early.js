@@ -336,6 +336,19 @@
       document.getElementById('lateTime').value = settings.lateTime || '08:15';
       document.getElementById('workOutStart').value = settings.workOutStart || (isStudentMode ? '15:30' : '16:30');
 
+      const stuHintEl = document.getElementById('studentTimeRangeHint');
+      if (stuHintEl) {
+        if (isStudentMode) {
+          const inS = document.getElementById('workInStart').value || '06:30';
+          const lateT = document.getElementById('lateTime').value || '08:15';
+          const outS = document.getElementById('workOutStart').value || '15:30';
+          stuHintEl.style.display = 'block';
+          stuHintEl.innerHTML = `<i class="fa-solid fa-user-check"></i> ช่วงสแกนนักเรียนปกติ: <strong>${inS} – ${lateT} น.</strong> (นำร่องเช็กชื่อเป็น "มา") | หลัง <strong>${lateT} น.</strong> = <strong>"มาสาย"</strong> | เลิกเรียน <strong>${outS} น.</strong>`;
+        } else {
+          stuHintEl.style.display = 'none';
+        }
+      }
+
       // Load custom per-day times (MON-SUN)
       const dayTimes = settings.dayTimes || {};
       SCHEDULE_DAY_LIST.forEach(dObj => {
@@ -429,6 +442,12 @@
 
       const person = (personnelList || []).find(p => p && p.studentId && String(p.studentId).trim().toUpperCase() === targetId.toUpperCase());
       const pName = person ? person.fullName : (targetId === 'ALL' ? 'ค่าเริ่มต้นครูและบุคลากร' : (targetId === 'STUDENT_DEFAULT' ? 'เวลานักเรียนปกติ' : targetId));
+
+      const stuHintEl = document.getElementById('studentTimeRangeHint');
+      if (stuHintEl && targetId === 'STUDENT_DEFAULT') {
+        stuHintEl.style.display = 'block';
+        stuHintEl.innerHTML = `<i class="fa-solid fa-user-check"></i> ช่วงสแกนนักเรียนปกติ: <strong>${settingsObj.workInStart} – ${settingsObj.lateTime} น.</strong> (นำร่องเช็กชื่อเป็น "มา") | หลัง <strong>${settingsObj.lateTime} น.</strong> = <strong>"มาสาย"</strong> | เลิกเรียน <strong>${settingsObj.workOutStart} น.</strong>`;
+      }
 
       showScheduleToast('กำลังบันทึก...', 'อัปเดต ' + pName + (sourceDesc ? ' (' + sourceDesc + ')' : ''), true, true);
 

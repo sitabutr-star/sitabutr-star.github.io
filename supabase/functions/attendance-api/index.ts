@@ -199,7 +199,7 @@ Deno.serve(async (req) => {
       }
       const { data, error } = await q;
       if (error) throw error;
-      const attendanceRecords: Record<string, { status: string; remark: string }> = {};
+      const attendanceRecords: Record<string, { status: string; remark: string; isPreFilled?: boolean }> = {};
       let content = "";
       for (const row of data || []) {
         attendanceRecords[normalizeStudentId(row.student_id)] = {
@@ -207,6 +207,41 @@ Deno.serve(async (req) => {
           remark: String(row.note || ""),
         };
         if (row.lesson_topic) content = String(row.lesson_topic);
+      }
+
+      // Homeroom Pre-Fill from Student Face Scan (only for students NOT yet saved by Homeroom Teacher)
+      if (m === "homeroom" && students.length > 0) {
+        const stuIds = students.map((s) => s.id).filter(Boolean);
+        if (stuIds.length > 0) {
+          const { data: scanRows } = await sb
+            .from("work_attendance_logs")
+            .select("person_id, log_time, status, direction")
+            .eq("log_date", isoDate)
+            .in("person_id", stuIds)
+            .order("log_time", { ascending: true });
+          const firstScanMap: Record<string, { log_time: string; status: string }> = {};
+          for (const sc of scanRows || []) {
+            const sid = normalizeStudentId(sc.person_id);
+            if (!sid) continue;
+            if (!firstScanMap[sid] || String(sc.direction || "").toUpperCase() === "IN") {
+              if (!firstScanMap[sid]) {
+                firstScanMap[sid] = { log_time: String(sc.log_time || ""), status: String(sc.status || "") };
+              }
+            }
+          }
+          for (const sid of Object.keys(firstScanMap)) {
+            if (!attendanceRecords[sid]) {
+              const sc = firstScanMap[sid];
+              const isLate = sc.status.includes("สาย");
+              const tShort = sc.log_time.slice(0, 5);
+              attendanceRecords[sid] = {
+                status: isLate ? "สาย" : "มา",
+                remark: isLate ? `สแกนหน้า ${tShort} น. (มาสาย-นำร่อง)` : `สแกนหน้า ${tShort} น. (นำร่อง)`,
+                isPreFilled: true,
+              };
+            }
+          }
+        }
       }
       return {
         students,

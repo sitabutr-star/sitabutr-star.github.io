@@ -172,6 +172,62 @@ function isSchoolStaff(row: Record<string, unknown>): boolean {
   return true;
 }
 
+async function getCentralAcademicTerms(sb: ReturnType<typeof createClient>) {
+  const bkk = new Date(Date.now() + 7 * 3600 * 1000);
+  const gYear = bkk.getUTCMonth() >= 4 ? bkk.getUTCFullYear() : bkk.getUTCFullYear() - 1;
+  const thaiYear = gYear + 543;
+  const fallback = {
+    academicYear: String(thaiYear),
+    term1Start: `${gYear}-05-16`,
+    term1End: `${gYear}-10-10`,
+    term2Start: `${gYear}-11-01`,
+    term2End: `${gYear + 1}-03-31`,
+  };
+  try {
+    const { data } = await sb
+      .from("duty_settings")
+      .select("value")
+      .eq("key", "documents_school_terms_v1")
+      .maybeSingle();
+    if (data?.value) {
+      const parsed = JSON.parse(String(data.value)) as Record<string, unknown>;
+      const t1s = String(parsed.term1Start || parsed.t1Start || fallback.term1Start).slice(0, 10);
+      const t1e = String(parsed.term1End || parsed.t1End || fallback.term1End).slice(0, 10);
+      const t2s = String(parsed.term2Start || parsed.t2Start || fallback.term2Start).slice(0, 10);
+      const t2e = String(parsed.term2End || parsed.t2End || fallback.term2End).slice(0, 10);
+      const yr = String(parsed.academicYear || parsed.year || fallback.academicYear);
+      const retDate = new Date(Math.min(Date.now() - 365 * 86400 * 1000, new Date(t1s).getTime() || Date.now())).toISOString().slice(0, 10);
+      return { academicYear: yr, term1Start: t1s, term1End: t1e, term2Start: t2s, term2End: t2e, retentionStartDate: retDate };
+    }
+  } catch (_) {}
+  const retDate = new Date(Date.now() - 365 * 86400 * 1000).toISOString().slice(0, 10);
+  return { ...fallback, retentionStartDate: retDate < fallback.term1Start ? retDate : fallback.term1Start };
+}
+
+function classifyPersonGroup(personType: unknown, roomOrDept: unknown, personId: unknown): "STUDENT" | "STAFF" {
+  const pt = String(personType || "").trim();
+  const rm = String(roomOrDept || "").trim();
+  const pid = String(personId || "").trim().toUpperCase();
+  if (/^(STUDENT|นักเรียน)$/i.test(pt)) return "STUDENT";
+  if (/^(เตรียม|อ\.|ป\.|ม\.)/.test(pt) || /^(เตรียม|อ\.|ป\.|ม\.)/.test(rm)) return "STUDENT";
+  if (/^(SB|SBS)/i.test(pid)) return "STAFF";
+  if (/ครู|บุคลากร|ผู้บริหาร|เจ้าหน้าที่|PERSONNEL/i.test(pt)) return "STAFF";
+  return /^\d{4,6}$/.test(pid) ? "STUDENT" : "STAFF";
+}
+
+function resolveAcademicTermForDate(
+  isoDate: string,
+  terms: { academicYear: string; term1Start: string; term1End: string; term2Start: string; term2End: string },
+) {
+  if (isoDate >= terms.term1Start && isoDate <= terms.term1End) {
+    return { academicYear: terms.academicYear, termLabel: `ภาคเรียนที่ 1/${terms.academicYear}` };
+  }
+  if (isoDate >= terms.term2Start && isoDate <= terms.term2End) {
+    return { academicYear: terms.academicYear, termLabel: `ภาคเรียนที่ 2/${terms.academicYear}` };
+  }
+  return { academicYear: terms.academicYear, termLabel: `นอกภาคเรียน/${terms.academicYear}` };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -562,6 +618,95 @@ Deno.serve(async (req) => {
             };
           }),
         );
+      }
+
+      case "getAcademicCalendarInfo": {
+        const terms = await getCentralAcademicTerms(sb);
+        const { data: stuRooms } = await sb.from("students").select("room");
+        const rooms = Array.from(
+          new Set((stuRooms || []).map((r) => String(r.room || "").trim()).filter(Boolean)),
+        ).sort((a, b) => a.localeCompare(b, "th"));
+        return respond({ ...terms, rooms });
+      }
+
+      case "queryAttendanceHistory": {
+        const p = (args[0] || {}) as Record<string, unknown>;
+        const terms = await getCentralAcademicTerms(sb);
+        const groupFilter = String(p.group || "ALL").toUpperCase();
+        const termFilter = String(p.term || "ALL").toUpperCase();
+        const roomFilter = String(p.room || "").trim();
+        const searchQ = String(p.search || "").trim().toLowerCase();
+        const todayIso = getThaiTime().isoDate;
+
+        let fromDate = String(p.startDate || "").trim() || todayIso;
+        let toDate = String(p.endDate || "").trim() || todayIso;
+        if (termFilter === "1") {
+          fromDate = terms.term1Start;
+          toDate = terms.term1End;
+        } else if (termFilter === "2") {
+          fromDate = terms.term2Start;
+          toDate = terms.term2End;
+        } else if (termFilter === "YEAR") {
+          fromDate = terms.term1Start;
+          toDate = terms.term2End;
+        }
+        if (fromDate < terms.retentionStartDate) fromDate = terms.retentionStartDate;
+        if (toDate < fromDate) toDate = fromDate;
+
+        const { data, error } = await sb
+          .from("work_attendance_logs")
+          .select("id, log_date, log_time, person_id, person_name, person_type, room_or_dept, direction, method, status, raw_json")
+          .gte("log_date", fromDate)
+          .lte("log_date", toDate)
+          .order("log_date", { ascending: false })
+          .order("log_time", { ascending: false })
+          .limit(5000);
+        if (error) throw error;
+
+        const summary = { total: 0, onTime: 0, late: 0, earlyOut: 0, ot: 0 };
+        const rows: Record<string, unknown>[] = [];
+
+        for (const r of data || []) {
+          const grp = classifyPersonGroup(r.person_type, r.room_or_dept, r.person_id);
+          if (groupFilter !== "ALL" && grp !== groupFilter) continue;
+          const roomOrDept = String(r.room_or_dept || r.person_type || "").trim();
+          if (groupFilter === "STUDENT" && roomFilter && roomFilter !== "ALL" && roomOrDept !== roomFilter) continue;
+
+          const pid = String(r.person_id || "").trim();
+          const pname = String(r.person_name || "").trim();
+          if (searchQ && !pid.toLowerCase().includes(searchQ) && !pname.toLowerCase().includes(searchQ)) continue;
+
+          const isoDate = String(r.log_date || "");
+          const [y, m, d] = isoDate.split("-");
+          const thaiDate = y && m && d ? `${d}/${m}/${parseInt(y, 10) + 543}` : isoDate;
+          const st = String(r.status || "ตรงเวลา");
+          const termInfo = resolveAcademicTermForDate(isoDate, terms);
+
+          summary.total++;
+          if (st.includes("สาย")) summary.late++;
+          else if (st.includes("ก่อน")) summary.earlyOut++;
+          else if (st.includes("OT") || st.includes("นอกวัน")) summary.ot++;
+          else summary.onTime++;
+
+          rows.push({
+            id: r.id,
+            isoDate,
+            date: thaiDate,
+            time: String(r.log_time || "").slice(0, 8),
+            userId: pid,
+            fullName: pname,
+            group: grp,
+            role: String(r.person_type || ""),
+            roomOrDept,
+            direction: String(r.direction || "IN"),
+            method: String(r.method || ""),
+            status: st,
+            academicYear: termInfo.academicYear,
+            termLabel: termInfo.termLabel,
+          });
+        }
+
+        return respond({ terms, fromDate, toDate, summary, rows });
       }
 
       case "generateAttendanceReport": {

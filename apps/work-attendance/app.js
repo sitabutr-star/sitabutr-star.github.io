@@ -1076,7 +1076,7 @@
         renderHolCalendar();
         renderPublicHolidaysList();
       } else if (tabId === 'scope-audit-logs') {
-        toggleReportDateInput();
+        if (typeof initModernHistoryCenter === 'function') initModernHistoryCenter();
       } else if (tabId === 'scope-face-registration') {
         loadStudentsForFaceReg();
       }
@@ -4001,4 +4001,180 @@
           }
         });
       })();
+
+      // =========================================================================
+      // MODERN HISTORY & SEPARATE STAFF / STUDENT 1-ACADEMIC-YEAR REPORT CENTER
+      // =========================================================================
+      let _histActiveGroup = 'STAFF';
+      let _histCalInfo = null;
+      let _histLastRows = [];
+
+      function initModernHistoryCenter() {
+        const startEl = document.getElementById('histStartDate');
+        const endEl = document.getElementById('histEndDate');
+        const todayIso = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+        if (startEl && !startEl.value) startEl.value = todayIso;
+        if (endEl && !endEl.value) endEl.value = todayIso;
+
+        if (!_histCalInfo && typeof google !== 'undefined' && google.script) {
+          google.script.run
+            .withSuccessHandler(info => {
+              _histCalInfo = info || null;
+              const pill = document.getElementById('academicCalendarPill');
+              if (pill && info) {
+                pill.innerHTML = `<i class="fas fa-calendar-check"></i> ปีการศึกษา ${info.academicYear} (เทอม 1: ${info.term1Start} ถึง ${info.term1End} • เทอม 2: ${info.term2Start} ถึง ${info.term2End}) • เก็บย้อนหลัง 1 ปีการศึกษา`;
+              }
+              if (startEl && info && info.retentionStartDate) startEl.min = info.retentionStartDate;
+              if (endEl && info && info.retentionStartDate) endEl.min = info.retentionStartDate;
+              const roomSel = document.getElementById('histRoomSelect');
+              if (roomSel && info && Array.isArray(info.rooms)) {
+                roomSel.innerHTML = '<option value="ALL">ทุกห้องเรียน</option>' +
+                  info.rooms.map(r => `<option value="${r}">${r}</option>`).join('');
+              }
+            })
+            .getAcademicCalendarInfo();
+        }
+        loadModernAttendanceHistory();
+      }
+
+      function switchHistoryGroupTab(group) {
+        _histActiveGroup = group === 'STUDENT' ? 'STUDENT' : 'STAFF';
+        const btnStaff = document.getElementById('tabReportStaff');
+        const btnStu = document.getElementById('tabReportStudent');
+        const roomWrap = document.getElementById('histRoomWrap');
+        if (btnStaff) btnStaff.classList.toggle('active', _histActiveGroup === 'STAFF');
+        if (btnStu) btnStu.classList.toggle('active', _histActiveGroup === 'STUDENT');
+        if (roomWrap) roomWrap.style.display = _histActiveGroup === 'STUDENT' ? 'block' : 'none';
+        loadModernAttendanceHistory();
+      }
+
+      function onHistoryTermChange() {
+        const term = (document.getElementById('histTermSelect') || {}).value || 'ALL';
+        const startEl = document.getElementById('histStartDate');
+        const endEl = document.getElementById('histEndDate');
+        if (_histCalInfo && startEl && endEl) {
+          if (term === '1') { startEl.value = _histCalInfo.term1Start; endEl.value = _histCalInfo.term1End; }
+          else if (term === '2') { startEl.value = _histCalInfo.term2Start; endEl.value = _histCalInfo.term2End; }
+          else if (term === 'YEAR') { startEl.value = _histCalInfo.term1Start; endEl.value = _histCalInfo.term2End; }
+        }
+        loadModernAttendanceHistory();
+      }
+
+      function loadModernAttendanceHistory() {
+        const tbody = document.getElementById('modernHistoryTableBody');
+        const thead = document.getElementById('modernHistoryTableHead');
+        if (!tbody || typeof google === 'undefined' || !google.script) return;
+
+        if (thead) {
+          thead.innerHTML = _histActiveGroup === 'STUDENT'
+            ? '<tr><th>วันที่ / เวลา</th><th>รหัสนักเรียน</th><th>ชื่อ - นามสกุล</th><th>ห้องเรียน</th><th>ภาคเรียน / ปีการศึกษา</th><th>ช่องทาง</th><th>สถานะ</th></tr>'
+            : '<tr><th>วันที่ / เวลา</th><th>รหัสบุคลากร</th><th>ชื่อ - นามสกุล</th><th>ตำแหน่ง / ฝ่าย</th><th>ภาคเรียน / ปีการศึกษา</th><th>ช่องทาง</th><th>สถานะ</th></tr>';
+        }
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px;"><i class="fas fa-spinner fa-spin"></i> กำลังค้นหาประวัติจากฐานข้อมูลกลาง...</td></tr>';
+
+        const payload = {
+          group: _histActiveGroup,
+          search: (document.getElementById('histSearchInput') || {}).value || '',
+          term: (document.getElementById('histTermSelect') || {}).value || 'ALL',
+          startDate: (document.getElementById('histStartDate') || {}).value || '',
+          endDate: (document.getElementById('histEndDate') || {}).value || '',
+          room: _histActiveGroup === 'STUDENT' ? ((document.getElementById('histRoomSelect') || {}).value || 'ALL') : 'ALL'
+        };
+
+        google.script.run
+          .withSuccessHandler(res => {
+            const sum = (res && res.summary) || { total: 0, onTime: 0, late: 0, earlyOut: 0, ot: 0 };
+            const rows = (res && res.rows) || [];
+            _histLastRows = rows;
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            setTxt('kpiHistTotal', sum.total || 0);
+            setTxt('kpiHistOnTime', sum.onTime || 0);
+            setTxt('kpiHistLate', sum.late || 0);
+            setTxt('kpiHistEarly', (sum.earlyOut || 0) + (sum.ot || 0));
+
+            if (rows.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:26px;">ไม่พบประวัติการสแกนหน้าตามเงื่อนไขที่เลือก</td></tr>';
+              return;
+            }
+            tbody.innerHTML = rows.map(r => {
+              const st = String(r.status || 'ตรงเวลา');
+              let pillCls = 'wa-pill-ok';
+              if (st.includes('สาย')) pillCls = 'wa-pill-late';
+              else if (st.includes('ก่อน')) pillCls = 'wa-pill-warn';
+              else if (st.includes('OT') || st.includes('นอกวัน')) pillCls = 'wa-pill-ot';
+              return `<tr>
+                <td style="font-weight:700;">${r.date} ${r.time}</td>
+                <td><code>${r.userId}</code></td>
+                <td style="font-weight:600;">${r.fullName}</td>
+                <td>${r.roomOrDept || r.role || '-'}</td>
+                <td>${r.termLabel || '-'}</td>
+                <td>${r.method || 'Face'}</td>
+                <td><span class="wa-pill ${pillCls}">${st}</span></td>
+              </tr>`;
+            }).join('');
+          })
+          .withFailureHandler(err => {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#dc2626; padding:24px;">โหลดข้อมูลไม่สำเร็จ: ${err.message || err}</td></tr>`;
+          })
+          .queryAttendanceHistory(payload);
+      }
+
+      function printModernAttendanceReport() {
+        const rows = _histLastRows || [];
+        const title = _histActiveGroup === 'STUDENT'
+          ? 'รายงานประวัติการสแกนหน้ามาเรียนของนักเรียน'
+          : 'รายงานประวัติการสแกนหน้าปฏิบัติงานของครูและบุคลากร';
+        const sDate = (document.getElementById('histStartDate') || {}).value || '-';
+        const eDate = (document.getElementById('histEndDate') || {}).value || '-';
+        const yr = (_histCalInfo && _histCalInfo.academicYear) || (new Date().getFullYear() + 543);
+        const w = window.open('', '_blank', 'width=900,height=700');
+        if (!w) { alert('กรุณาอนุญาต Pop-up เพื่อพิมพ์รายงาน A4'); return; }
+        const bodyRows = rows.map((r, i) => `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td>${r.date} ${r.time}</td>
+            <td>${r.userId}</td>
+            <td>${r.fullName}</td>
+            <td>${r.roomOrDept || r.role || '-'}</td>
+            <td>${r.termLabel || '-'}</td>
+            <td>${r.status}</td>
+          </tr>`).join('');
+        w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>${title}</title>
+          <style>
+            @page { size: A4 portrait; margin: 10mm; }
+            body { font-family: 'TH Sarabun New', 'Sarabun', sans-serif; color: #0f172a; margin: 0; font-size: 14pt; }
+            .hdr { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+            .hdr h2 { margin: 0; font-size: 18pt; }
+            table { width: 100%; border-collapse: collapse; font-size: 12pt; }
+            th, td { border: 1px solid #334155; padding: 5px 7px; text-align: left; }
+            th { background: #e2e8f0; text-align: center; }
+            .sign { margin-top: 28px; display: flex; justify-content: flex-end; }
+            .sign-box { text-align: center; width: 240px; }
+          </style></head><body>
+          <div class="hdr">
+            <h2>โรงเรียนสีตบุตรบำรุง</h2>
+            <div><strong>${title}</strong> • ปีการศึกษา ${yr}</div>
+            <div>ช่วงวันที่: ${sDate} ถึง ${eDate} (จำนวนทั้งหมด ${rows.length} รายการ)</div>
+          </div>
+          <table><thead><tr><th>ที่</th><th>วันที่ / เวลา</th><th>รหัสประจำตัว</th><th>ชื่อ - นามสกุล</th><th>${_histActiveGroup === 'STUDENT' ? 'ห้องเรียน' : 'ตำแหน่ง/ฝ่าย'}</th><th>ภาคเรียน</th><th>สถานะ</th></tr></thead>
+          <tbody>${bodyRows || '<tr><td colspan="7" style="text-align:center;">ไม่พบข้อมูล</td></tr>'}</tbody></table>
+          <div class="sign"><div class="sign-box">ลงชื่อ ........................................... ผู้รายงาน<br>(...........................................)<br>วันที่ ........../........../..........</div></div>
+          <script>window.onload = function(){ window.print(); };<\/script></body></html>`);
+        w.document.close();
+      }
+
+      function exportModernAttendanceExcel() {
+        const rows = _histLastRows || [];
+        if (!rows.length) { alert('ไม่มีข้อมูลสำหรับส่งออก'); return; }
+        const grpLabel = _histActiveGroup === 'STUDENT' ? 'นักเรียน' : 'ครูและบุคลากร';
+        const trs = rows.map((r, i) =>
+          `<tr><td>${i + 1}</td><td>${r.date}</td><td>${r.time}</td><td style="mso-number-format:'\\@'">${r.userId}</td><td>${r.fullName}</td><td>${r.roomOrDept || r.role || '-'}</td><td>${r.termLabel || '-'}</td><td>${r.status}</td></tr>`
+        ).join('');
+        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr><th>ที่</th><th>วันที่</th><th>เวลา</th><th>รหัสประจำตัว</th><th>ชื่อ-นามสกุล</th><th>${_histActiveGroup === 'STUDENT' ? 'ห้องเรียน' : 'ตำแหน่ง'}</th><th>ภาคเรียน</th><th>สถานะ</th></tr>${trs}</table></body></html>`;
+        const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `รายงานสแกนหน้า_${grpLabel}_${new Date().toISOString().slice(0, 10)}.xls`;
+        a.click();
+      }
   
