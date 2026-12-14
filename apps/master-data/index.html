@@ -165,15 +165,28 @@
       const cOptions = (selCur) => '<option value="">-- ตามระดับชั้น --</option>' +
         currs.map(c => `<option value="${c.id}" ${c.id === selCur ? 'selected' : ''}>${c.grade_level} — ${c.program_name} (${c.academic_year})</option>`).join('');
 
-      tbody.innerHTML = rows.map((r, i) => `
+      const tMap = Object.fromEntries(teachers.map(t => [t.uid, `${t.uid} — ${t.full_name}`]));
+      const cMap = Object.fromEntries(currs.map(c => [c.id, `${c.grade_level} — ${c.program_name}`]));
+      const escQ = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const hoverItems = escQ(JSON.stringify([
+          'ระดับชั้น: ' + (r.grade_level || '-'),
+          'ครูประจำชั้น 1: ' + (tMap[r.homeroom_teacher_1_id] || 'ยังไม่ระบุ'),
+          'ครูประจำชั้น 2: ' + (tMap[r.homeroom_teacher_2_id] || 'ยังไม่ระบุ'),
+          'หลักสูตร: ' + (cMap[r.curriculum_id] || 'ตามระดับชั้น'),
+          'อาคาร/ห้อง: ' + (r.building_room || '-')
+        ]));
+        return `
         <tr data-room="${r.room}" data-grade="${r.grade_level || ''}">
-          <td><strong>${r.room}</strong></td>
+          <td style="cursor:help;" data-hover-title="ข้อมูลห้องเรียน ${escQ(r.room)}" data-hover-items="${hoverItems}"><strong>${r.room}</strong></td>
           <td>${r.grade_level || '-'}</td>
           <td><select id="hr1_${i}">${tOptions(r.homeroom_teacher_1_id || '')}</select></td>
           <td><select id="hr2_${i}">${tOptions(r.homeroom_teacher_2_id || '')}</select></td>
           <td><select id="cur_${i}">${cOptions(r.curriculum_id || '')}</select></td>
           <td><input id="bld_${i}" type="text" value="${r.building_room || ''}" placeholder="เช่น อาคาร 1 ห้อง 102"></td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
     }
 
     async function loadMasterData() {

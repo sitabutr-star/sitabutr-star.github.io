@@ -241,7 +241,15 @@
           html += `<tr style="background:${bg}; border-bottom:1px solid #e2e8f0;">`;
           html += `<td style="padding:6px 8px; color:#64748b;">${idx + 1}</td>`;
           html += `<td style="padding:6px 8px; font-weight:600; color:#0369a1;">${escapeHtml(r.subjectCode || '-')}</td>`;
-          html += `<td style="padding:6px 8px; font-weight:600;">${escapeHtml(r.subject || '-')}</td>`;
+          const escSc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+          const wlItems = escSc(JSON.stringify([
+            'รหัสวิชา: ' + (r.subjectCode || '-'),
+            'ชื่อวิชา: ' + (r.subject || '-'),
+            'ห้องเรียน: ' + (r.room || '-'),
+            'จำนวนคาบ/สัปดาห์: ' + (r.periods || 0),
+            'กลุ่ม/คาบติด: ' + (r.groupId || '-') + (r.consecutive > 1 ? ' (' + r.consecutive + ' คาบติด)' : '')
+          ]));
+          html += `<td style="padding:6px 8px; font-weight:600; cursor:help;" data-hover-title="${escSc((r.subjectCode || '') + ' ' + (r.subject || ''))}" data-hover-items="${wlItems}">${escapeHtml(r.subject || '-')}</td>`;
           html += `<td style="padding:6px 8px;"><span style="background:#e2e8f0; padding:1px 6px; border-radius:4px; font-weight:600;">${escapeHtml(r.room || '-')}</span></td>`;
           html += `<td style="padding:6px 8px; text-align:center; font-weight:bold; color:#15803d;">${r.periods || 0}</td>`;
           let grpText = r.groupId ? `<span style="color:#7e22ce; font-size:11px;">${escapeHtml(r.groupId)}</span>` : '<span style="color:#94a3b8;">-</span>';

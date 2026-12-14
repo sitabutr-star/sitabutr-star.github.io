@@ -175,4 +175,19 @@
     getTheme: getTheme,
     applyTheme: applyTheme
   };
+
+  // Auto-load global scrollable hover popover engine for all sub-apps
+  (function loadHoverPopover() {
+    try {
+      if (global.SitabutrHoverPopover || !document.head) return;
+      var cur = document.currentScript && document.currentScript.src;
+      var url = cur
+        ? cur.replace(/sso-bridge\.js(?:\?.*)?$/i, "hover-popover.js")
+        : "../../shared/hover-popover.js";
+      var sc = document.createElement("script");
+      sc.src = url;
+      sc.defer = true;
+      document.head.appendChild(sc);
+    } catch (_e) {}
+  })();
 })(window);

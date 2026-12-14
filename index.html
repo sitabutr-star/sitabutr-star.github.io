@@ -33,6 +33,7 @@
   <script src="./shared/security.js"></script>
   <script src="./shared/sb-client.js"></script>
   <script src="./shared/i18n-engine.js"></script>
+  <script src="./shared/hover-popover.js"></script>
   <script src="./shared/chart.umd.min.js"></script>
 
   <style>
@@ -1367,6 +1368,39 @@
     html[data-theme="dark"] .rbac-table td { background: #1e293b; color: #f8fafc; border-color: #334155; }
     html[data-theme="dark"] .bar-btn { background: #0f172a; border-color: #334155; color: #f8fafc; }
     html[data-theme="dark"] .bar-btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .dash-kpi-card[data-hover-items] { cursor: help; transition: transform 0.14s ease, box-shadow 0.14s ease; }
+    .dash-kpi-card[data-hover-items]:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(2, 132, 199, 0.14); }
+    .sita-hover-popover {
+      position: fixed;
+      z-index: 99999;
+      width: min(360px, 92vw);
+      max-height: 280px;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      font-family: var(--sita-font-ui);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .sita-hover-popover.open { display: block; }
+    .sita-hover-popover__title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #1e3a8a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .sita-hover-popover__item { padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+    .sita-hover-popover__item:last-child { border-bottom: 0; }
+    html[data-theme="dark"] .sita-hover-popover { background: #1e293b; color: #f8fafc; border-color: #475569; }
+    html[data-theme="dark"] .sita-hover-popover__title { color: #38bdf8; border-bottom-color: #334155; }
+    html[data-theme="dark"] .sita-hover-popover__item { border-bottom-color: #334155; }
     #rbac-user-extra-apps { padding-bottom: 76px; }
   </style>
 </head>
@@ -2598,6 +2632,40 @@
           if (opsEl) opsEl.textContent = String(totalOps);
           var opsSub = document.getElementById("dash-kpi-ops-sub");
           if (opsSub) opsSub.textContent = "พยาบาล " + (ops.nurseVisits || 0) + " • เวร " + (ops.dutyLogs || 0);
+          var kpiCards = document.querySelectorAll("#portal-dashboard .dash-kpi-card");
+          if (kpiCards.length >= 4) {
+            var roomItems = ((res.students && res.students.byRoom) || []).map(function (r) {
+              return r.room + ": " + r.count + " คน";
+            });
+            if (!roomItems.length) roomItems = ["จำนวนห้องเรียน: " + ((res.students && res.students.rooms) || 0) + " ห้อง", "นักเรียนทั้งหมด: " + ((res.students && res.students.active) || 0) + " คน"];
+            kpiCards[0].setAttribute("data-hover-title", "สรุปนักเรียนแยกตามห้องเรียน (" + ((res.students && res.students.rooms) || 0) + " ห้อง)");
+            kpiCards[0].setAttribute("data-hover-items", JSON.stringify(roomItems));
+
+            var gcMap = (res.staff && res.staff.groupCounts) || {};
+            var staffItems = Object.keys(gcMap).sort(function (a, b) { return gcMap[b] - gcMap[a]; }).map(function (k) {
+              return k + ": " + gcMap[k] + " คน";
+            });
+            if (!staffItems.length) staffItems = ["บุคลากรทั้งหมด: " + ((res.staff && (res.staff.schoolTotal ?? res.staff.total)) || 0) + " คน"];
+            kpiCards[1].setAttribute("data-hover-title", "บุคลากรแยกตามกลุ่มงาน / ฝ่าย");
+            kpiCards[1].setAttribute("data-hover-items", JSON.stringify(staffItems));
+
+            kpiCards[2].setAttribute("data-hover-title", "สรุปงานวิชาการ & การสอบ");
+            kpiCards[2].setAttribute("data-hover-items", JSON.stringify([
+              "ชุดข้อสอบทั้งหมด: " + ((res.exams && res.exams.totalExams) || 0) + " ชุด",
+              "ส่งข้อสอบออนไลน์: " + ((res.exams && res.exams.totalReports) || 0) + " ครั้ง",
+              "โครงสร้างหลักสูตร: " + (ops.curriculums || 0) + " หลักสูตร",
+              "ภาระการสอน: " + (ops.scheduleWorkloads || 0) + " รายวิชา/คาบ"
+            ]));
+
+            kpiCards[3].setAttribute("data-hover-title", "สรุปงานดูแลนักเรียน & ธุรการ");
+            kpiCards[3].setAttribute("data-hover-items", JSON.stringify([
+              "ห้องพยาบาล: " + (ops.nurseVisits || 0) + " ครั้ง",
+              "บันทึกเวรประจำวัน: " + (ops.dutyLogs || 0) + " รายการ",
+              "ส่งงานมอบหมาย: " + (ops.taskSubmissions || 0) + " รายการ",
+              "คำขอลาออนไลน์: " + (ops.leaveRequests || 0) + " รายการ",
+              "แผนนิเทศการสอน: " + (ops.supervisionPlans || 0) + " แผน"
+            ]));
+          }
           renderDashboardCharts(res);
         } catch (_e) {}
       };

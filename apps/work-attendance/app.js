@@ -956,10 +956,19 @@
           </span>`;
         }
 
+        const escWa = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        const hoverItems = escWa(JSON.stringify([
+          'รหัส: ' + (log.userId || '-'),
+          'ชื่อ-สกุล: ' + (log.fullName || '-'),
+          'ตำแหน่ง/ชั้นเรียน: ' + (log.role || '-'),
+          'วัน-เวลา: ' + ((log.date ? log.date + ' ' : '') + (log.time || '-')),
+          'ช่องทาง: ' + (log.method || 'Face / RFID'),
+          'สถานะ: ' + statusText
+        ]));
         html += `<tr style="${rowBg}">
           <td style="font-weight: 600;">${(log.date ? log.date + ' ' : '') + (log.time || '-')}</td>
           <td><code>${log.userId || '-'}</code></td>
-          <td><strong>${log.fullName || '-'}</strong></td>
+          <td style="cursor:help;" data-hover-title="${escWa(log.fullName || log.userId || '-')}" data-hover-items="${hoverItems}"><strong>${log.fullName || '-'}</strong></td>
           <td>${log.role || '-'}</td>
           <td><span class="method-tag ${methodClass}"><i class="fa-solid ${methodIcon}"></i> ${log.method || 'RFID 13.56 MHz'}</span></td>
           <td>${statusBadgeHtml}</td>
