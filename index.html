@@ -27,7 +27,7 @@
   <link rel="manifest" href="./manifest.json">
 
   <!-- Fonts & Standard Monochrome Icon Library -->
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <script src="./shared/security.js"></script>
@@ -48,15 +48,17 @@
       --c-sky: #0ea5e9;
       --c-sky-dark: #0284c7;
       --c-gold: #facc15;
+      --sita-font-ui: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      --sita-font-official: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { font-size: 18px; }
+    html { font-size: 15.5px; }
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
+      font-family: var(--sita-font-ui);
       background-color: var(--bg-canvas);
       color: var(--text-main);
       overflow-x: hidden;
@@ -2286,7 +2288,7 @@
           var type = chart.config.type;
           var isHorizontal = chart.options && chart.options.indexAxis === "y";
           ctx.save();
-          ctx.font = "700 12px 'TH Sarabun New', 'Sarabun', sans-serif";
+          ctx.font = "700 12px 'IBM Plex Sans Thai', sans-serif";
           ctx.textBaseline = "middle";
 
           if (type === "doughnut" || type === "pie") {

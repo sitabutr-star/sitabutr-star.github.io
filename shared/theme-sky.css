@@ -3,9 +3,10 @@
    MOE Official Document Font Standard: TH Sarabun New / TH SarabunPSK / Sarabun
    ============================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
 :root {
+  --sita-font-ui: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
   --sita-font-official: 'TH Sarabun New', 'TH SarabunPSK', 'TH Sarabun PSK', 'Sarabun', sans-serif;
   --sita-bg: #f0f9ff;
   --sita-surface: #ffffff;
@@ -20,13 +21,13 @@
   --sita-muted: #475569;
 }
 
-/* 60% Clean Sky Base + MOE Official Typography (Readable 18px base for TH Sarabun New) */
+/* 60% Clean Sky Base + Modern UI Typography (IBM Plex Sans Thai) */
 html {
-  font-size: 18px;
+  font-size: 15.5px;
 }
 html,
 body {
-  font-family: var(--sita-font-official) !important;
+  font-family: var(--sita-font-ui) !important;
   line-height: 1.55;
   background-color: var(--sita-bg) !important;
   color: var(--sita-text);
@@ -38,7 +39,7 @@ body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):no
 }
 
 button, input, select, textarea, table, th, td {
-  font-family: var(--sita-font-official);
+  font-family: var(--sita-font-ui);
 }
 
 @media print {
@@ -46,11 +47,44 @@ button, input, select, textarea, table, th, td {
     size: A4;
     margin: 10mm;
   }
-  html, body {
+  html, body,
+  body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not([class^="bi-"]):not([class*=" bi-"]) {
     font-family: var(--sita-font-official) !important;
+  }
+  html, body {
     background: #ffffff !important;
     color: #000000 !important;
   }
+}
+
+/* Official MOE Font (TH Sarabun New) strictly for Reports & PP.1 / PP.5 / PP.6 Document Sheets */
+.official-doc,
+.official-doc *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.print-container,
+.print-container *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.print-area,
+.print-area *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.a4-page,
+.a4-page *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.a4-sheet,
+.a4-sheet *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.pp1-page,
+.pp1-page *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.pp1-preview-sheet,
+.pp1-preview-sheet *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+#pp5-academic-print-area,
+#pp5-academic-print-area *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+#pp1-tab-preview-front,
+#pp1-tab-preview-front *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+#pp1-tab-preview-back,
+#pp1-tab-preview-back *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+#pp6-print-area,
+#pp6-print-area *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.pp5-print-sheet,
+.pp5-print-sheet *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi),
+.report-a4-sheet,
+.report-a4-sheet *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi) {
+  font-family: var(--sita-font-official) !important;
 }
 
 /* Harmonized Light-Sky Sub-Sidebars (Contrasts cleanly with Portal Royal Blue Sidebar) */
@@ -604,10 +638,10 @@ html[data-theme="dark"] .page-title-bar {
   border-color: #334155 !important;
 }
 
-/* Typography Floor (TH Sarabun New / Sarabun readability) */
+/* Typography Scale (IBM Plex Sans Thai UI readability) */
 body {
-  font-size: 18px !important;
-  line-height: 1.5 !important;
+  font-size: 15.5px !important;
+  line-height: 1.55 !important;
   background-color: #f8fafc;
 }
 html[data-theme="dark"] body {
@@ -618,14 +652,14 @@ html[data-theme="dark"] body {
 .text-\[10px\],
 .small,
 small {
-  font-size: 15.5px !important;
+  font-size: 13.5px !important;
   line-height: 1.45 !important;
 }
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
-  font-size: 17px !important;
-  min-height: 42px;
+  font-size: 15px !important;
+  min-height: 40px;
   border-radius: 10px !important;
 }
 label,
@@ -633,7 +667,7 @@ th,
 td,
 .btn,
 button {
-  font-size: 16.5px !important;
+  font-size: 14.5px !important;
 }
 
 /* Unified Card & Table Surfaces */
@@ -682,8 +716,8 @@ table tbody tr:hover {
   border-radius: 14px;
   padding: 12px 14px;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
-  font-family: 'TH Sarabun New', 'TH SarabunPSK', 'Sarabun', sans-serif;
-  font-size: 16px;
+  font-family: var(--sita-font-ui);
+  font-size: 14.5px;
   line-height: 1.45;
   display: none;
 }
@@ -812,7 +846,7 @@ select,
 .text-sm,
 .sb-user-role,
 .sidebar-footer {
-  font-size: 15px !important;
+  font-size: 14px !important;
 }
 
 /* ================= SINGLE MASTER LEFT SIDEBAR (NO DUPLICATE INTERNAL SIDEBARS) ================= */
@@ -997,7 +1031,7 @@ button[style*="background: #fbbf24"] {
 .subtitle,
 .sub-text,
 .hint {
-  font-size: max(15px, 0.86rem);
+  font-size: max(13.5px, 0.85rem);
 }
 
 @media (max-width: 768px) {
