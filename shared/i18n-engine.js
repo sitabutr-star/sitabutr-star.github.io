@@ -797,6 +797,11 @@
     "เซ็นแล้ว": { en: "Signed", zh: "已签名" },
     "ล้าง": { en: "Clear", zh: "清除" },
     "เลือกจากรายชื่อหรือพิมพ์ชื่อ-สกุล...": { en: "Select from list or type full name...", zh: "从名单选择或输入姓名..." },
+    "เลือกจากรายชื่อหรือพิมพ์ชื่อ-สกุล": { en: "Select from list or type full name", zh: "从名单选择或输入姓名" },
+    "ยังไม่ได้กำหนดวันหยุดเพิ่มเติม": { en: "No additional holidays configured", zh: "尚未设置其他节假日" },
+    "รายงานการส่งงานและไม่ส่งงาน (Submission Tracking)": { en: "Submission & Pending Tracking Report", zh: "任务提交与未提交跟踪报告" },
+    "สรุปข้อมูลคนส่งงานและคนยังไม่ส่งงาน ตามรหัสงานและชื่องาน โรงเรียนสีตบุตรบำรุง": { en: "Summary of submitted & pending staff by task ID and title — Sitabutr Bamrung School", zh: "按任务编号与名称汇总已提交及未提交人员 — 诗达布班隆学校" },
+    "กำลังโหลดรายงานการส่งงานตามรหัสงานและชื่องาน...": { en: "Loading submission tracking report...", zh: "正在加载任务提交跟踪报告..." },
     // Dynamic Tasks, PR, Election, Topup, ID-card, Supervision, Schedule Guide
     "ดูรายชื่อคนส่ง / ยังไม่ส่ง": { en: "View Submitted / Pending List", zh: "查看已交 / 未交名单" },
     "คัดลอกรายชื่อคนยังไม่ส่ง": { en: "Copy Pending List", zh: "复制未交名单" },
@@ -916,7 +921,7 @@
   };
   var TOKEN_KEYS = Object.keys(TOKEN_DICT).sort(function (a, b) { return b.length - a.length; });
 
-  var CACHE_PREFIX = "sitabutr_i18n_cache_v4_";
+  var CACHE_PREFIX = "sitabutr_i18n_cache_v5_";
   var TRAD_TO_SIMP_ZH = {
     "體":"体","學":"学","國":"国","資":"资","訊":"讯","設":"设","計":"计","點":"点","擊":"击","請":"请",
     "選":"选","擇":"择","檔":"档","記":"记","錄":"录","報":"报","時":"时","醫":"医","課":"课","師":"师",
@@ -1002,9 +1007,9 @@
     try {
       var map = memCache[lang];
       var keys = Object.keys(map);
-      if (keys.length > 1500) {
+      if (keys.length > 4000) {
         var trimmedObj = {};
-        for (var i = keys.length - 1500; i < keys.length; i++) {
+        for (var i = keys.length - 4000; i < keys.length; i++) {
           trimmedObj[keys[i]] = map[keys[i]];
         }
         memCache[lang] = trimmedObj;
@@ -1147,6 +1152,9 @@
       s = s.replace(/ยังไม่ส่ง:\s*(\d+)\s*ท่าน/g, "Pending: $1");
       s = s.replace(/--\s*แสดงทุกห้องเรียน\s*\((\d+)\s*คน\)\s*--/g, "-- Show All Classrooms ($1 Students) --");
       s = s.replace(/(\d+)\s*ท่าน/g, "$1 staff");
+      s = s.replace(/ทั้งหมด\s*\(\s*(\d+)\s*\)/g, "All ($1)");
+      s = s.replace(/ยังส่งไม่ครบ\s*\(\s*(\d+)\s*\)/g, "Incomplete ($1)");
+      s = s.replace(/ส่งครบแล้ว\s*\(\s*(\d+)\s*\)/g, "Completed ($1)");
       s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 Curriculums");
       s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 Teaching Loads");
       s = s.replace(/(\d+)\s*นาที/g, "$1 mins");
@@ -1188,6 +1196,9 @@
       s = s.replace(/ยังไม่ส่ง:\s*(\d+)\s*ท่าน/g, "未提交：$1 人");
       s = s.replace(/--\s*แสดงทุกห้องเรียน\s*\((\d+)\s*คน\)\s*--/g, "-- 显示全部班级（$1 人） --");
       s = s.replace(/(\d+)\s*ท่าน/g, "$1 人");
+      s = s.replace(/ทั้งหมด\s*\(\s*(\d+)\s*\)/g, "全部 ($1)");
+      s = s.replace(/ยังส่งไม่ครบ\s*\(\s*(\d+)\s*\)/g, "未交齐 ($1)");
+      s = s.replace(/ส่งครบแล้ว\s*\(\s*(\d+)\s*\)/g, "已全部提交 ($1)");
       s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 套课程");
       s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 项教学任务");
       s = s.replace(/(\d+)\s*นาที/g, "$1 分钟");
@@ -1486,6 +1497,7 @@
     applyTheme: applyTheme,
     lockStandardFontScale: lockStandardFontScale,
     renderControls: renderControls,
+    translateTree: function (el) { if (el && currentLang !== "th") translateNodeTree(el, currentLang); },
     translateText: function (txt) { return translateString(txt, currentLang); }
   };
 })(window);

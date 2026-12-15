@@ -127,7 +127,7 @@ async function translateMyMemory(text: string, targetLang: "en" | "zh"): Promise
     const res = await fetchWithTimeout(
       mmUrl,
       { method: "GET", headers: { "Accept": "application/json" } },
-      5000,
+      1500,
     );
     if (!res.ok) return null;
     const data = await res.json() as { responseData?: { translatedText?: string } };
@@ -149,7 +149,7 @@ async function translateViaGtx(texts: string[], targetLang: "en" | "zh"): Promis
     try {
       const q = sub.join("\n");
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=${tl}&dt=t&q=${encodeURIComponent(q)}`;
-      const res = await fetchWithTimeout(url, { method: "GET" }, 5000);
+      const res = await fetchWithTimeout(url, { method: "GET" }, 1500);
       if (!res.ok) continue;
       const data = await res.json() as Array<Array<[string]>>;
       const joined = (Array.isArray(data?.[0]) ? data[0] : []).map((seg) => seg?.[0] || "").join("");
@@ -262,7 +262,7 @@ Deno.serve(async (req: Request) => {
 
     let translatedCount = 0;
     if (missing.length > 0) {
-      const mtTargets = missing.slice(0, 30);
+      const mtTargets = missing.slice(0, 10);
       const newlyTranslated = new Map<string, string>();
       const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
       if (geminiKey) {
@@ -271,19 +271,18 @@ Deno.serve(async (req: Request) => {
       }
 
       const stillMissing = mtTargets.filter((m) => !newlyTranslated.has(m));
-      for (let i = 0; i < stillMissing.length; i += 5) {
-        const sub = stillMissing.slice(i, i + 5);
-        const mmOuts = await Promise.all(sub.map((s) => translateMyMemory(s, lang)));
-        for (let j = 0; j < sub.length; j++) {
-          const out = mmOuts[j];
-          if (out && out !== sub[j]) newlyTranslated.set(sub[j], out);
-        }
+      if (stillMissing.length > 0) {
+        const gtxMap = await translateViaGtx(stillMissing, lang);
+        for (const [k, v] of gtxMap.entries()) newlyTranslated.set(k, v);
       }
 
-      const gtxMissing = mtTargets.filter((m) => !newlyTranslated.has(m));
-      if (gtxMissing.length > 0) {
-        const gtxMap = await translateViaGtx(gtxMissing, lang);
-        for (const [k, v] of gtxMap.entries()) newlyTranslated.set(k, v);
+      const mmMissing = mtTargets.filter((m) => !newlyTranslated.has(m)).slice(0, 5);
+      if (mmMissing.length > 0) {
+        const mmOuts = await Promise.all(mmMissing.map((s) => translateMyMemory(s, lang)));
+        for (let j = 0; j < mmMissing.length; j++) {
+          const out = mmOuts[j];
+          if (out && out !== mmMissing[j]) newlyTranslated.set(mmMissing[j], out);
+        }
       }
 
       const toUpsert: Array<{ source_text: string; target_lang: string; translated_text: string; updated_at: string }> = [];
