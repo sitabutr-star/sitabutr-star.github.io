@@ -142,7 +142,7 @@
 
     document.addEventListener('DOMContentLoaded', function() {
       try {
-        const savedLang = localStorage.getItem('sitabutr_duty_lang') || 'th';
+        const savedLang = (window.SitabutrI18n && typeof window.SitabutrI18n.getLang === 'function' ? window.SitabutrI18n.getLang() : '') || localStorage.getItem('sitabutr_lang') || localStorage.getItem('sitabutr_duty_lang') || 'th';
         if (typeof setSystemLanguage === 'function') setSystemLanguage(savedLang, true);
       } catch (e) {}
       initRealtimeStaffHeartbeat();

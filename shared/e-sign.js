@@ -126,6 +126,9 @@
       "</div>";
 
     document.body.appendChild(backdrop);
+    if (global.SitabutrI18n && typeof global.SitabutrI18n.translateTree === "function") {
+      try { global.SitabutrI18n.translateTree(backdrop); } catch (_) {}
+    }
 
     var canvas = backdrop.querySelector("canvas");
     var dpr = Math.max(1, Math.min(2, global.devicePixelRatio || 1));

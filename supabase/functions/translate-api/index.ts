@@ -141,6 +141,32 @@ async function translateMyMemory(text: string, targetLang: "en" | "zh"): Promise
   return null;
 }
 
+async function translateViaGtx(texts: string[], targetLang: "en" | "zh"): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const tl = targetLang === "zh" ? "zh-CN" : "en";
+  for (let i = 0; i < texts.length; i += 10) {
+    const sub = texts.slice(i, i + 10);
+    try {
+      const q = sub.join("\n");
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=${tl}&dt=t&q=${encodeURIComponent(q)}`;
+      const res = await fetchWithTimeout(url, { method: "GET" }, 5000);
+      if (!res.ok) continue;
+      const data = await res.json() as Array<Array<[string]>>;
+      const joined = (Array.isArray(data?.[0]) ? data[0] : []).map((seg) => seg?.[0] || "").join("");
+      const parts = joined.split("\n").map((s) => s.trim());
+      if (parts.length === sub.length) {
+        for (let j = 0; j < sub.length; j++) {
+          const out = targetLang === "zh" ? toSimplifiedChinese(parts[j]) : parts[j];
+          if (out && out !== sub[j]) result.set(sub[j], out);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return result;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -251,6 +277,12 @@ Deno.serve(async (req: Request) => {
           const out = mmOuts[j];
           if (out && out !== sub[j]) newlyTranslated.set(sub[j], out);
         }
+      }
+
+      const gtxMissing = missing.filter((m) => !newlyTranslated.has(m));
+      if (gtxMissing.length > 0) {
+        const gtxMap = await translateViaGtx(gtxMissing, lang);
+        for (const [k, v] of gtxMap.entries()) newlyTranslated.set(k, v);
       }
 
       const toUpsert: Array<{ source_text: string; target_lang: string; translated_text: string; updated_at: string }> = [];

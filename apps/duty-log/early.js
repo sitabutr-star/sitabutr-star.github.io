@@ -813,6 +813,8 @@
       return { title: title, message: message };
     }
 
+    var _syncingDutyLang = false;
+
     function setSystemLanguage(lang, silent) {
       if (!lang || !I18N_DICTIONARY[lang]) lang = 'th';
       if (!window.APP_STATE) window.APP_STATE = {};
@@ -821,6 +823,16 @@
       try {
         localStorage.setItem('sitabutr_duty_lang', lang);
       } catch (e) {}
+      if (!_syncingDutyLang && window.SitabutrI18n && typeof window.SitabutrI18n.setLang === 'function') {
+        try {
+          if (window.SitabutrI18n.getLang() !== lang) {
+            _syncingDutyLang = true;
+            window.SitabutrI18n.setLang(lang);
+          }
+        } catch (e) {} finally {
+          _syncingDutyLang = false;
+        }
+      }
 
       // Update Flag Buttons Across Navbar, Rules Modal, and Report Toolbar
       ['Th', 'Zh', 'En'].forEach(function(code) {
@@ -898,6 +910,31 @@
     function setReportLanguage(lang) {
       setSystemLanguage(lang);
     }
+
+    window.addEventListener('sitabutr:lang-changed', function(e) {
+      if (_syncingDutyLang) return;
+      var newLang = e && e.detail && e.detail.lang;
+      if (newLang && I18N_DICTIONARY[newLang]) {
+        _syncingDutyLang = true;
+        try {
+          setSystemLanguage(newLang, true);
+        } finally {
+          _syncingDutyLang = false;
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      var activeLang = (window.SitabutrI18n && typeof window.SitabutrI18n.getLang === 'function' ? window.SitabutrI18n.getLang() : '') || localStorage.getItem('sitabutr_lang') || localStorage.getItem('sitabutr_duty_lang') || 'th';
+      if (activeLang && I18N_DICTIONARY[activeLang]) {
+        _syncingDutyLang = true;
+        try {
+          setSystemLanguage(activeLang, true);
+        } finally {
+          _syncingDutyLang = false;
+        }
+      }
+    });
 
     function applyLocalizedStrings(lang) {
       var dict = I18N_DICTIONARY[lang] || I18N_DICTIONARY.th;

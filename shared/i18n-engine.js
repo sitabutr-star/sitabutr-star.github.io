@@ -726,7 +726,62 @@
     "พักกลางวัน": { en: "Lunch Break", zh: "午休用餐" },
     "พักเบรก 10 นาที": { en: "10-Min Break", zh: "课间休息 10 分钟" },
     "ปัดหน้าจอซ้าย-ขวา เพื่อดูตารางสอนให้ครบทุกคาบ": { en: "Swipe left/right to view all periods", zh: "左右滑动查看全部课程节次" },
-    "วัน / เวลา": { en: "Day / Time", zh: "星期 / 时间" }
+    "วัน / เวลา": { en: "Day / Time", zh: "星期 / 时间" },
+    // E-Signature Modal & Slots
+    "ลงลายมือชื่ออิเล็กทรอนิกส์ (E-Signature)": { en: "Electronic Signature (E-Signature)", zh: "电子签名 (E-Signature)" },
+    "เซ็นลายมือชื่ออิเล็กทรอนิกส์": { en: "Sign Electronic Signature", zh: "签署电子签名" },
+    "สีหมึก:": { en: "Ink Color:", zh: "墨水颜色：" },
+    "น้ำเงินปากกา": { en: "Pen Blue", zh: "签字笔蓝" },
+    "ดำ": { en: "Black", zh: "黑色" },
+    "ย้อนกลับ": { en: "Undo", zh: "撤销" },
+    "ล้าง/เซ็นใหม่": { en: "Clear / Re-sign", zh: "清除 / 重签" },
+    "วาดลายเซ็นด้วยเมาส์, นิ้วมือ หรือปากกา Stylus บนหน้าจอ (บันทึกเป็น PNG พื้นหลังโปร่งใส)": { en: "Draw signature using mouse, finger, or stylus (saved as transparent PNG)", zh: "使用鼠标、手指或触控笔在屏幕上签名（保存为透明背景 PNG）" },
+    "ยกเลิก": { en: "Cancel", zh: "取消" },
+    "ยืนยันลายเซ็น": { en: "Confirm Signature", zh: "确认签名" },
+    "ลายเซ็นอิเล็กทรอนิกส์": { en: "Electronic Signature", zh: "电子签名" },
+    "ลายเซ็นจากฐานข้อมูลกลาง": { en: "Signature from Central Registry", zh: "来自中央数据库的签名" },
+    "คลิกเพื่อเซ็นชื่อใหม่": { en: "Click to re-sign", zh: "点击重新签名" },
+    "คลิกเพื่อเซ็นชื่อ": { en: "Click to sign", zh: "点击签名" },
+    "คลิกเพื่อเซ็นผ่านหน้าจอ": { en: "Click to sign on screen", zh: "点击屏幕签名" },
+    "ปิด": { en: "Close", zh: "关闭" },
+    // Master Data & Signatories Registry
+    "ตั้งค่าข้อมูลกลางสถานศึกษา - โรงเรียนสีตบุตรบำรุง": { en: "Central School Settings — Sitabutr Bamrung School", zh: "学校中央数据设置 — 诗达布班隆学校" },
+    "ตั้งค่าข้อมูลกลางสถานศึกษา (ปีการศึกษา, วันหยุด & ผู้บริหารลงนาม)": { en: "Central School Settings (Academic Year, Holidays & Signatories)", zh: "学校中央数据设置（学年、节假日与签字领导）" },
+    "ตั้งค่าเพียงจุดเดียว — ซิงค์อัตโนมัติไปยังระบบสแกนหน้า, ตารางสอน, ปพ.1/ปพ.5/ปพ.6, ระบบลา, ห้องพยาบาล, เวรประจำวัน และหลักสูตร": { en: "Single source of truth — auto-synced to Face Scan, Timetable, PP.1/5/6, Leave, Nurse, Duty Log & Curriculum", zh: "单点配置 — 自动同步至人脸考勤、课程表、成绩单、请假、医务室、值班记录与课程系统" },
+    "ปีการศึกษาปัจจุบัน (พ.ศ.)": { en: "Current Academic Year (B.E.)", zh: "当前学年（佛历）" },
+    "ภาคเรียนที่ 1": { en: "Semester 1", zh: "第 1 学期" },
+    "ภาคเรียนที่ 2": { en: "Semester 2", zh: "第 2 学期" },
+    "วันเปิดภาคเรียนที่ 2": { en: "Semester 2 Start Date", zh: "第 2 学期开学日期" },
+    "ทะเบียนผู้บริหาร หัวหน้าฝ่าย และเจ้าหน้าที่ผู้ลงนามเอกสาร (ส่วนกลาง)": { en: "Central Registry of Executives, Department Heads & Signatories", zh: "校领导、部门主管及文档签字人员中央名录" },
+    "เลือกชื่อจากรายชื่อบุคลากรในระบบหรือพิมพ์กำหนดเองได้ — ทุกรายงานและแบบฟอร์มราชการจะดึงชื่อและตำแหน่งจากจุดนี้โดยอัตโนมัติ (ไม่ฟิกชื่อตายตัว)": { en: "Select from staff directory or type custom name — all reports and official forms auto-pull names & titles from here", zh: "可从教职工名录选择或自定义输入 — 所有报表和公文将自动调用此处姓名与职务" },
+    "บทบาทในระบบรายงาน": { en: "Role in Reports", zh: "报表角色" },
+    "ชื่อ-สกุลผู้ลงนาม (พร้อมคำนำหน้า)": { en: "Signatory Full Name (with Title)", zh: "签字人姓名（含称谓）" },
+    "ตำแหน่งที่แสดงใต้ลายเซ็น": { en: "Title Under Signature", zh: "签名下方职务" },
+    "เซ็นผ่านหน้าจอ": { en: "Sign on Screen", zh: "屏幕签名" },
+    "ปฏิทินวันหยุดกลางสถานศึกษา (ซิงค์อัตโนมัติเข้าสแกนหน้า & เช็คชื่อ)": { en: "Central School Holiday Calendar (Auto-synced to Face Scan & Attendance)", zh: "学校中央节假日日历（自动同步至人脸考勤与点名）" },
+    "จัดการห้องเรียน & กำหนดครูประจำชั้น (จุดเดียวของทั้งโรงเรียน)": { en: "Manage Classrooms & Homeroom Teachers (Single School-Wide Source)", zh: "班级与班主任管理（全校统一数据源）" },
+    "กำหนดครูประจำชั้นคนที่ 1–2 จากรหัสบุคลากร HR (`SBxxx`) — ซิงค์อัตโนมัติไปยังใบรายชื่อ, เช็คชื่อโฮมรูม, ตารางสอน และ ปพ.5/ปพ.6": { en: "Assign Homeroom Teachers 1–2 by HR ID (SBxxx) — auto-synced to Rosters, Homeroom Attendance, Timetable & PP.5/6", zh: "通过人事工号 (SBxxx) 指定第1–2位班主任 — 自动同步至花名册、班会点名、课表与成绩单" },
+    "ครูประจำชั้นคนที่ 1 (รหัส SBxxx)": { en: "Homeroom Teacher 1 (HR ID SBxxx)", zh: "第一班主任（工号 SBxxx）" },
+    "ครูประจำชั้นคนที่ 2 (รหัส SBxxx)": { en: "Homeroom Teacher 2 (HR ID SBxxx)", zh: "第二班主任（工号 SBxxx）" },
+    "กำลังโหลดข้อมูลห้องเรียนและรายชื่อครู...": { en: "Loading classrooms and teacher directory...", zh: "正在加载班级与教师名单..." },
+    // Portal index.html remaining items
+    "เชื่อมต่อปลอดภัยด้วย Encrypted Session & RBAC": { en: "Secured with Encrypted Session & RBAC", zh: "采用加密会话与 RBAC 权限安全连接" },
+    "สร้างข้อสอบ & คลังข้อสอบครู": { en: "Create Exams & Teacher Bank", zh: "创建试卷与教师题库" },
+    "ตารางสอน & จัดตารางอัตโนมัติ": { en: "Timetable & Auto-Scheduler", zh: "课程表与智能排课" },
+    "จัดการใบสมัคร & สถิติ": { en: "Manage Applications & Stats", zh: "报名管理与统计" },
+    "แดชบอร์ด & ผลคะแนน": { en: "Dashboard & Scores", zh: "仪表板与成绩" },
+    "กำหนดวันทำงาน & เวลา": { en: "Workdays & Schedule", zh: "设置工作日与时间" },
+    "จัดการร้านค้า & สต็อก": { en: "Store & Inventory", zh: "商店与库存管理" },
+    "แผงควบคุม & ประวัติ": { en: "Control Panel & History", zh: "控制面板与历史" },
+    "รายงานสุขภาพ & การรักษา": { en: "Health & Treatment Reports", zh: "健康与就诊报表" },
+    "ปีการศึกษา & ผู้บริหารลงนาม": { en: "Academic Year & Signatories", zh: "学年与签字领导" },
+    "ห้องเรียน & ครูประจำชั้น": { en: "Classrooms & Homeroom", zh: "班级与班主任" },
+    "ชุดข้อสอบ & วิชาการ": { en: "Exam Sets & Academics", zh: "试卷与教务" },
+    "งานดูแลนักเรียน & เวร": { en: "Student Care & Duty", zh: "学生管理与值班" },
+    "จำนวนนักเรียนแยกตามห้องเรียน (21 ห้อง)": { en: "Students by Classroom (21 Rooms)", zh: "各班级学生人数（21个班）" },
+    "ห้องเรียนที่เข้าห้องพยาบาลสูงสุด (Top 8)": { en: "Top 8 Classrooms Visiting Nurse Room", zh: "医务室就诊人数前 8 班级" },
+    "กำหนดสิทธิ์เฉพาะบุคคล & ควบคุมระบบ": { en: "Individual Permissions & System Control", zh: "个人权限设置与系统控制" },
+    "จัดการผู้สมัคร & ผลคะแนน": { en: "Manage Applicants & Scores", zh: "管理考生与成绩" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
@@ -825,7 +880,7 @@
   };
   var TOKEN_KEYS = Object.keys(TOKEN_DICT).sort(function (a, b) { return b.length - a.length; });
 
-  var CACHE_PREFIX = "sitabutr_i18n_cache_v2_";
+  var CACHE_PREFIX = "sitabutr_i18n_cache_v3_";
   var TRAD_TO_SIMP_ZH = {
     "體":"体","學":"学","國":"国","資":"资","訊":"讯","設":"设","計":"计","點":"点","擊":"击","請":"请",
     "選":"选","擇":"择","檔":"档","記":"记","錄":"录","報":"报","時":"时","醫":"医","課":"课","師":"师",
