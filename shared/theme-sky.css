@@ -585,6 +585,7 @@ body.embedded-in-portal header.sita-header .sita-header-meta {
   display: none !important;
 }
 body.embedded-in-portal header.sita-header {
+  display: block !important;
   background: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
@@ -832,10 +833,31 @@ body.embedded-in-portal header.bg-white.sticky.top-0,
 body.embedded-in-portal header.app-topbar,
 body.embedded-in-portal header.sita-wall-header,
 body.embedded-in-portal header.sb-navbar,
-body.embedded-in-portal header.sita-header,
 body.embedded-in-portal header.main-header,
 body.embedded-in-portal header.ui-top-header {
   display: none !important;
+}
+
+html[data-theme="dark"] .sita-wall-publish,
+html[data-theme="dark"] .sita-wall-history {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .sita-btn-outline {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .sita-wall-publish label,
+html[data-theme="dark"] .sita-wall-publish h2,
+html[data-theme="dark"] .sita-wall-publish h3,
+html[data-theme="dark"] .sita-wall-publish p,
+html[data-theme="dark"] .sita-wall-history label,
+html[data-theme="dark"] .sita-wall-history h2,
+html[data-theme="dark"] .sita-wall-history h3,
+html[data-theme="dark"] .sita-wall-history p {
+  color: #e2e8f0 !important;
 }
 
 nav.sita-wall-tabs,
