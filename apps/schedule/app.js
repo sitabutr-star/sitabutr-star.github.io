@@ -1678,15 +1678,17 @@
           if (data && data.currentAcademicYear) {
             const yrEl = document.getElementById('academicYear');
             const centralY = parseInt(data.currentAcademicYear, 10);
+            let years = [];
             if (yrEl && !isNaN(centralY)) {
-              const years = [centralY + 1, centralY, centralY - 1, centralY - 2].map(String);
+              years = [centralY + 1, centralY, centralY - 1, centralY - 2].map(String);
               yrEl.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
             }
             const curY = localStorage.getItem('school_academic_year');
-            if (!curY || !yrEl || !Array.from(yrEl.options).some(o => o.value === curY) || curY === '2571') {
-              localStorage.setItem('school_academic_year', data.currentAcademicYear);
-              if (yrEl) yrEl.value = data.currentAcademicYear;
-            }
+            const chosenY = (curY && curY !== '2571' && (!years.length || years.includes(curY)))
+              ? curY
+              : String(data.currentAcademicYear);
+            localStorage.setItem('school_academic_year', chosenY);
+            if (yrEl) yrEl.value = chosenY;
           }
           if (data && data.currentAcademicTerm) {
             const curT = localStorage.getItem('school_academic_term');
