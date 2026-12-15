@@ -992,12 +992,18 @@ Deno.serve(async (req) => {
         const rawSig = (p.signatories_json && typeof p.signatories_json === "object" && !Array.isArray(p.signatories_json))
           ? (p.signatories_json as Record<string, Record<string, unknown>>)
           : {};
-        const cleanSig: Record<string, { name: string; title: string }> = {};
+        const cleanSig: Record<string, { name: string; title: string; signature_data?: string; signed_at?: string }> = {};
         for (const [k, v] of Object.entries(rawSig)) {
           if (v && typeof v === "object") {
+            const sigData = typeof v.signature_data === "string" && v.signature_data.startsWith("data:image/") && v.signature_data.length <= 160000
+              ? v.signature_data
+              : "";
+            const signedAt = typeof v.signed_at === "string" ? v.signed_at.trim() : "";
             cleanSig[String(k)] = {
               name: String(v.name || "").trim(),
               title: String(v.title || "").trim(),
+              signature_data: sigData,
+              signed_at: signedAt,
             };
           }
         }

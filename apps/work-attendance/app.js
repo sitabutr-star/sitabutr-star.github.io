@@ -3685,6 +3685,8 @@
         const headSig = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === 'function')
           ? window.SitabutrAPI.getSignatory(headRoleKey, headFallback)
           : { formattedName: '(...........................................)', title: headFallback };
+        const dirImg = (window.SitabutrAPI && typeof window.SitabutrAPI.renderSignatureImg === 'function') ? window.SitabutrAPI.renderSignatureImg('director') : '';
+        const headImg = (window.SitabutrAPI && typeof window.SitabutrAPI.renderSignatureImg === 'function') ? window.SitabutrAPI.renderSignatureImg(headRoleKey) : '';
         w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>${title}</title>
           <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
           <style>
@@ -3695,7 +3697,7 @@
             table { width: 100%; border-collapse: collapse; font-size: 12pt; }
             th, td { border: 1px solid #334155; padding: 5px 7px; text-align: left; }
             th { background: #e2e8f0; text-align: center; }
-            .sign { margin-top: 28px; display: flex; justify-content: space-between; padding: 0 24px; }
+            .sign { margin-top: 28px; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 24px; }
             .sign-box { text-align: center; width: 250px; }
           </style></head><body>
           <div class="hdr">
@@ -3706,8 +3708,8 @@
           <table><thead><tr><th>ที่</th><th>วันที่ / เวลา</th><th>รหัสประจำตัว</th><th>ชื่อ - นามสกุล</th><th>${_histActiveGroup === 'STUDENT' ? 'ห้องเรียน' : 'ตำแหน่ง/ฝ่าย'}</th><th>ภาคเรียน</th><th>สถานะ</th></tr></thead>
           <tbody>${bodyRows || '<tr><td colspan="7" style="text-align:center;">ไม่พบข้อมูล</td></tr>'}</tbody></table>
           <div class="sign">
-            <div class="sign-box">ลงชื่อ ........................................... ผู้รับผิดชอบ<br>${headSig.formattedName}<br>${headSig.title || headFallback}<br>วันที่ ........../........../..........</div>
-            <div class="sign-box">ลงชื่อ ........................................... ผู้รับรอง<br>${dirSig.formattedName}<br>${dirSig.title || 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง'}<br>วันที่ ........../........../..........</div>
+            <div class="sign-box">${headImg}ลงชื่อ ........................................... ผู้รับผิดชอบ<br>${headSig.formattedName}<br>${headSig.title || headFallback}<br>วันที่ ........../........../..........</div>
+            <div class="sign-box">${dirImg}ลงชื่อ ........................................... ผู้รับรอง<br>${dirSig.formattedName}<br>${dirSig.title || 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง'}<br>วันที่ ........../........../..........</div>
           </div>
           <script>window.onload = function(){ window.print(); };<\/script></body></html>`);
         w.document.close();

@@ -74,9 +74,10 @@
           <table>
             <thead>
               <tr>
-                <th style="width: 28%;">บทบาทในระบบรายงาน</th>
-                <th style="width: 36%;">ชื่อ-สกุลผู้ลงนาม (พร้อมคำนำหน้า)</th>
-                <th style="width: 36%;">ตำแหน่งที่แสดงใต้ลายเซ็น</th>
+                <th style="width: 24%;">บทบาทในระบบรายงาน</th>
+                <th style="width: 26%;">ชื่อ-สกุลผู้ลงนาม (พร้อมคำนำหน้า)</th>
+                <th style="width: 26%;">ตำแหน่งที่แสดงใต้ลายเซ็น</th>
+                <th style="width: 24%;">ลายเซ็นอิเล็กทรอนิกส์</th>
               </tr>
             </thead>
             <tbody id="signatoriesBody"></tbody>
@@ -164,6 +165,43 @@
       { key: 'head_welfare', label: '10. หัวหน้างานสวัสดิการ / การเงิน', defaultTitle: 'หัวหน้างานสวัสดิการ / การเงิน' }
     ];
 
+    const _signatoryImages = {};
+    const _signatorySignedAt = {};
+
+    function updateSignatoryPreview(key) {
+      const wrap = document.getElementById('sig_preview_wrap_' + key);
+      if (!wrap) return;
+      const imgData = _signatoryImages[key] || '';
+      if (imgData && imgData.indexOf('data:image/') === 0) {
+        wrap.innerHTML = `<img id="sig_preview_${key}" src="${imgData.replace(/"/g, '&quot;')}" alt="ลายเซ็น" style="height:36px;max-width:130px;object-fit:contain;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:2px;">`;
+      } else {
+        wrap.innerHTML = `<span style="font-size:12px;color:#64748b;">ยังไม่เซ็น</span>`;
+      }
+    }
+
+    window.openCentralSignPad = function (key, label) {
+      if (!window.SitabutrESign || typeof window.SitabutrESign.openPad !== 'function') {
+        showToast('ระบบกระดานเซ็นกำลังโหลด กรุณาลองอีกครั้ง', false);
+        return;
+      }
+      window.SitabutrESign.openPad({
+        title: 'เซ็นลายเซ็น: ' + (label || key),
+        onSave: function (png) {
+          if (png) {
+            _signatoryImages[key] = png;
+            _signatorySignedAt[key] = new Date().toISOString();
+            updateSignatoryPreview(key);
+          }
+        }
+      });
+    };
+
+    window.clearCentralSign = function (key) {
+      _signatoryImages[key] = '';
+      _signatorySignedAt[key] = '';
+      updateSignatoryPreview(key);
+    };
+
     function renderSignatoriesTable(settings) {
       const s = settings || {};
       const sigJson = (s.signatories_json && typeof s.signatories_json === 'object') ? s.signatories_json : {};
@@ -177,6 +215,8 @@
         const entry = (sigJson[r.key] && typeof sigJson[r.key] === 'object') ? sigJson[r.key] : {};
         let name = String(entry.name || '').trim();
         let title = String(entry.title || '').trim();
+        _signatoryImages[r.key] = String(entry.signature_data || '').trim();
+        _signatorySignedAt[r.key] = String(entry.signed_at || '').trim();
         if (!name) {
           if (r.key === 'director') name = String(s.director_name || '').trim();
           else if (r.key === 'deputy_academic') name = String(s.deputy_academic_name || '').trim();
@@ -184,10 +224,21 @@
         }
         if (!title && r.key === 'director') title = String(s.director_title || '').trim();
         if (!title) title = r.defaultTitle;
+        const hasSig = _signatoryImages[r.key] && _signatoryImages[r.key].indexOf('data:image/') === 0;
+        const previewHtml = hasSig
+          ? `<img id="sig_preview_${r.key}" src="${_signatoryImages[r.key].replace(/"/g, '&quot;')}" alt="ลายเซ็น" style="height:36px;max-width:130px;object-fit:contain;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:2px;">`
+          : `<span style="font-size:12px;color:#64748b;">ยังไม่เซ็น</span>`;
         return `<tr data-sig-key="${r.key}">
           <td style="font-weight:700; color:#1e3a8a;">${r.label}</td>
           <td><input type="text" id="sig_name_${r.key}" list="staffSignatoryList" value="${name.replace(/"/g, '&quot;')}" placeholder="เลือกจากรายชื่อหรือพิมพ์ชื่อ-สกุล" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px;"></td>
           <td><input type="text" id="sig_title_${r.key}" value="${title.replace(/"/g, '&quot;')}" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px;"></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div id="sig_preview_wrap_${r.key}">${previewHtml}</div>
+              <button type="button" class="md-btn md-btn-primary" style="padding:5px 10px;font-size:12px;" onclick="openCentralSignPad('${r.key}', '${r.label.replace(/'/g, '')}')"><i class="fas fa-pen-nib"></i> เซ็นผ่านหน้าจอ</button>
+              <button type="button" class="md-btn" style="padding:5px 8px;font-size:12px;background:#f1f5f9;color:#334155;" onclick="clearCentralSign('${r.key}')">ล้าง</button>
+            </div>
+          </td>
         </tr>`;
       }).join('');
     }
@@ -271,7 +322,9 @@
         const tEl = document.getElementById('sig_title_' + r.key);
         signatories_json[r.key] = {
           name: nEl ? nEl.value.trim() : '',
-          title: tEl ? tEl.value.trim() : r.defaultTitle
+          title: tEl ? tEl.value.trim() : r.defaultTitle,
+          signature_data: _signatoryImages[r.key] || '',
+          signed_at: _signatorySignedAt[r.key] || ''
         };
       });
       const payload = {

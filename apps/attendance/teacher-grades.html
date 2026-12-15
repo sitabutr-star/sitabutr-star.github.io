@@ -475,16 +475,17 @@ function printPP5FromGrades() {
   var dirSig = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === 'function')
     ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน')
     : { formattedName: '(...........................................)', title: 'ผู้อำนวยการโรงเรียน' };
+  var dirImg = (window.SitabutrAPI && typeof window.SitabutrAPI.renderSignatureImg === 'function') ? window.SitabutrAPI.renderSignatureImg('director') : '';
   w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>ปพ.5 ' + eh(_room) + '</title>' +
     '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">' +
     '<style>@page{size:A4 portrait;margin:10mm;}body{font-family:"TH Sarabun New","Sarabun",sans-serif;font-size:14pt;color:#0f172a;margin:0;}' +
     '.h{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;}' +
     'table{width:100%;border-collapse:collapse;font-size:12.5pt;}th,td{border:1px solid #334155;padding:4px 6px;}th{background:#e2e8f0;text-align:center;}' +
-    '.sig{margin-top:24px;display:flex;justify-content:space-between;padding:0 24px;}</style></head><body>' +
+    '.sig{margin-top:24px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 24px;}</style></head><body>' +
     '<div class="h"><h2 style="margin:0;">แบบบันทึกผลการเรียน (ปพ.5) — โรงเรียนสีตบุตรบำรุง</h2>' +
     '<div>ห้องเรียน: <b>' + eh(_room) + '</b> | รายวิชา: <b>' + eh(_sn) + '</b> | ภาคเรียนที่ ' + _tab + '/' + eh(_yr) + '</div></div>' +
     '<table><thead><tr><th>เลขที่</th><th>รหัสนักเรียน</th><th>ชื่อ - นามสกุล</th><th>คะแนนเก็บ</th><th>คะแนนสอบ</th><th>รวม</th><th>ระดับผลการเรียน</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-    '<div class="sig"><div style="text-align:center;">ลงชื่อ ........................................... ครูผู้สอน<br>(' + eh(tName) + ')</div><div style="text-align:center;">ลงชื่อ ........................................... ' + eh(dirSig.title || 'ผู้อำนวยการโรงเรียน') + '<br>' + eh(dirSig.formattedName) + '</div></div>' +
+    '<div class="sig"><div style="text-align:center;">ลงชื่อ ........................................... ครูผู้สอน<br>(' + eh(tName) + ')</div><div style="text-align:center;">' + dirImg + 'ลงชื่อ ........................................... ' + eh(dirSig.title || 'ผู้อำนวยการโรงเรียน') + '<br>' + eh(dirSig.formattedName) + '</div></div>' +
     '<script>window.onload=function(){window.print();};<\/script></body></html>');
   w.document.close();
 }

@@ -1050,10 +1050,22 @@ const App = {
       startY += 30;
     });
 
-    // Signature (from Central Signatories Registry)
+    // Signature (from Central Signatories Registry + optional Electronic Signature PNG)
     const dirSig = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === 'function')
       ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง')
-      : { formattedName: '( ............................................................ )', title: 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง' };
+      : { formattedName: '( ............................................................ )', title: 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง', signatureData: '' };
+    if (dirSig.signatureData) {
+      try {
+        const sigImg = await this.loadImage(dirSig.signatureData);
+        if (sigImg) {
+          const maxW = 160, maxH = 44;
+          const ratio = Math.min(maxW / (sigImg.width || maxW), maxH / (sigImg.height || maxH));
+          const dw = Math.round((sigImg.width || maxW) * ratio);
+          const dh = Math.round((sigImg.height || maxH) * ratio);
+          ctx.drawImage(sigImg, (width - dw) / 2, startY + 2, dw, dh);
+        }
+      } catch (_e) {}
+    }
     ctx.fillStyle = '#1e293b';
     ctx.font = '600 20px "TH Sarabun PSK", "TH Sarabun New", "Sarabun", sans-serif';
     ctx.textAlign = 'center';

@@ -230,6 +230,9 @@
       .then(function (res) {
         if (res && res.settings) {
           _schoolSettingsCache = res.settings;
+          try {
+            global.dispatchEvent(new CustomEvent("sitabutr:school-settings-ready", { detail: res.settings }));
+          } catch (_e) {}
           return res.settings;
         }
         return _schoolSettingsCache || { school_name: "โรงเรียนสีตบุตรบำรุง", signatories_json: {} };
@@ -246,6 +249,10 @@
     var entry = (sigs[roleKey] && typeof sigs[roleKey] === "object") ? sigs[roleKey] : {};
     var name = String(entry.name || "").trim();
     var title = String(entry.title || "").trim();
+    var signatureData = (typeof entry.signature_data === "string" && entry.signature_data.indexOf("data:image/") === 0)
+      ? entry.signature_data
+      : "";
+    var signedAt = String(entry.signed_at || "").trim();
     if (!name) {
       if (roleKey === "director") name = String(s.director_name || "").trim();
       else if (roleKey === "deputy_academic") name = String(s.deputy_academic_name || "").trim();
@@ -258,13 +265,37 @@
     return {
       name: name,
       title: title,
-      formattedName: name ? "(" + name + ")" : "(...........................................)"
+      formattedName: name ? "(" + name + ")" : "(...........................................)",
+      signatureData: signatureData,
+      signedAt: signedAt
     };
   }
 
-  // Non-blocking auto-hydration so synchronous getSignatory() is ready for printouts
+  function renderSignatureImg(roleKey) {
+    var sig = getSignatory(roleKey, "");
+    if (!sig.signatureData) return "";
+    return '<img src="' + sig.signatureData.replace(/"/g, "&quot;") + '" alt="ลายเซ็นอิเล็กทรอนิกส์" style="height:44px;max-width:180px;object-fit:contain;display:block;margin:0 auto 2px;">';
+  }
+
+  // Auto-load shared/e-sign.js so every page gets Auto-Detect Electronic Signature automatically
+  var _sbClientScriptSrc = "";
   try {
-    setTimeout(function () { getSchoolSettings(false); }, 0);
+    if (document.currentScript && document.currentScript.src) {
+      _sbClientScriptSrc = document.currentScript.src;
+    }
+  } catch (_e) {}
+
+  try {
+    setTimeout(function () {
+      getSchoolSettings(false);
+      if (typeof document !== "undefined" && !global.SitabutrESign && !document.querySelector('script[src*="e-sign.js"]')) {
+        var base = _sbClientScriptSrc ? _sbClientScriptSrc.replace(/sb-client\.js(\?.*)?$/, "") : "./shared/";
+        var es = document.createElement("script");
+        es.src = base + "e-sign.js";
+        es.async = true;
+        (document.head || document.documentElement).appendChild(es);
+      }
+    }, 0);
   } catch (_e) {}
 
   global.SitabutrAPI = {
@@ -274,6 +305,7 @@
     installGasShim: installGasShim,
     getCentralAcademicTerm: getCentralAcademicTerm,
     getSchoolSettings: getSchoolSettings,
-    getSignatory: getSignatory
+    getSignatory: getSignatory,
+    renderSignatureImg: renderSignatureImg
   };
 })(window);
