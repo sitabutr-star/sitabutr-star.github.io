@@ -5603,6 +5603,46 @@
       return html;
     }
 
+    function autoFitTimetableSlots(rootEl) {
+      const scope = rootEl || document;
+      const slots = scope.querySelectorAll('.timetable-grid td:not(.fixed-activity):not(.kg-activity-cell) .slot');
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[i];
+        const td = slot.closest('td');
+        if (!td || !td.clientHeight || !td.clientWidth) continue;
+        const parts = slot.querySelectorAll('b.sub-code, b.sub-title, .sub-name');
+        slot.style.fontSize = '';
+        slot.style.lineHeight = '';
+        for (let p = 0; p < parts.length; p++) {
+          parts[p].style.fontSize = '';
+          parts[p].style.lineHeight = '';
+        }
+        const maxH = Math.max(40, td.clientHeight - 4);
+        const maxW = Math.max(44, td.clientWidth - 4);
+        if (slot.scrollHeight <= maxH && slot.scrollWidth <= maxW) continue;
+        const baseSizes = [];
+        for (let b = 0; b < parts.length; b++) {
+          baseSizes.push(parseFloat(window.getComputedStyle(parts[b]).fontSize) || 10.5);
+        }
+        let scale = 0.94;
+        while (scale >= 0.60 && (slot.scrollHeight > maxH || slot.scrollWidth > maxW)) {
+          slot.style.lineHeight = '1.08';
+          for (let k = 0; k < parts.length; k++) {
+            const nextPx = Math.max(6.5, +(baseSizes[k] * scale).toFixed(2));
+            parts[k].style.fontSize = nextPx + 'px';
+            parts[k].style.lineHeight = '1.08';
+          }
+          scale = +(scale - 0.06).toFixed(2);
+        }
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeprint', function() {
+        autoFitTimetableSlots(document.getElementById('timetableDisplay'));
+      });
+    }
+
     function renderTableDisplay() {
       if(!serverData) return;
       const type = document.getElementById('reportType').value;
@@ -5622,7 +5662,9 @@
       }
       if (!filterVal) return;
 
-      document.getElementById('timetableDisplay').innerHTML = buildTableHTML(type, filterVal, false);
+      const dispEl = document.getElementById('timetableDisplay');
+      dispEl.innerHTML = buildTableHTML(type, filterVal, false);
+      autoFitTimetableSlots(dispEl);
       if (type === 'room') {
         const roomInput = document.getElementById('homeroomTeacherInput');
         if (roomInput && document.activeElement !== roomInput) {

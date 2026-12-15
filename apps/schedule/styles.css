@@ -189,10 +189,12 @@
     .empty-dropzone { color: #cbd5e1; font-size: 11px; height: 100%; display: flex; align-items: center; justify-content: center; border: 1px dashed transparent; border-radius: 4px; }
     .drag-over-zone { border-color: #3b82f6 !important; background: #eff6ff !important; color: #3b82f6 !important; font-weight: bold; }
     
-    .slot { background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 6px; padding: 2px 2px; color: #0369a1; min-height: calc(100% - 4px); height: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: move; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.02); box-sizing: border-box; overflow: visible; }
+    .slot { background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 6px; padding: 2px 2px; color: #0369a1; min-height: calc(100% - 4px); height: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: move; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.02); box-sizing: border-box; overflow: hidden; max-width: 100%; }
+    table.timetable-grid td:not(.fixed-activity):not(.kg-activity-cell),
+    table.kindergarten-grid td:not(.fixed-activity):not(.kg-activity-cell) { overflow: hidden; }
     .slot b { line-height: 1.28; display: block; margin-bottom: 1px; width: 100%; text-align: center; }
-    .slot b.sub-code { font-weight: 700; color: #0284c7; margin-bottom: 1px; white-space: nowrap; }
-    .slot b.sub-title { font-weight: 700; color: #0f172a; margin-bottom: 2px; white-space: normal; word-break: break-word; }
+    .slot b.sub-code { font-weight: 700; color: #0284c7; margin-bottom: 1px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .slot b.sub-title { font-weight: 700; color: #0f172a; margin-bottom: 2px; white-space: normal; word-break: break-word; overflow-wrap: anywhere; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
     
     /* Table-wide Uniform Sizing Engine (ปรับขนาดตาราง คาบ อัตโนมัติ ทั้งตาราง ไม่ปรับเฉพาะ ช่อง) */
     .timetable-grid.table-scale-normal .slot b.sub-code { font-size: 11px; }
@@ -215,7 +217,7 @@
     .timetable-grid.table-scale-ultra .slot b.sub-title { font-size: 9.4px; letter-spacing: normal; }
     .timetable-grid.table-scale-ultra .slot .sub-name { font-size: 8.6px; font-weight: 600; }
 
-    .slot .sub-name { font-size: 10.5px; color: #0369a1; opacity: 0.9; font-weight: 600; white-space: normal; word-break: break-word; overflow-wrap: break-word; overflow: visible; width: 100%; text-align: center; line-height: 1.2; }
+    .slot .sub-name { font-size: 10.5px; color: #0369a1; opacity: 0.9; font-weight: 600; white-space: normal; word-break: break-word; overflow-wrap: anywhere; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 100%; text-align: center; line-height: 1.2; }
     
     /* ==========================================================================
        Kindergarten Dedicated Architecture & Styling Wall (.kindergarten-grid)
@@ -448,11 +450,11 @@
       table.timetable-grid tbody tr:first-child td.fixed-activity { border-top: none !important; }
       table.timetable-grid tbody tr:last-child td.fixed-activity,
       table.timetable-grid td.fixed-activity[rowspan] { border-bottom: 1pt solid #000000 !important; }
-      .slot { background: transparent !important; border: none !important; color: #000 !important; padding: 0 !important; box-shadow: none !important; height: auto !important; }
-      .slot b { color: #000 !important; font-weight: bold !important; line-height: 1.25 !important; }
-      .slot b.sub-code { white-space: nowrap !important; }
-      .slot b.sub-title { white-space: normal !important; word-break: break-word !important; }
-      .slot .sub-name { color: #222 !important; font-weight: 600 !important; white-space: normal !important; word-break: break-word !important; overflow-wrap: break-word !important; overflow: visible !important; line-height: 1.2 !important; }
+      .slot { background: transparent !important; border: none !important; color: #000 !important; padding: 0 !important; box-shadow: none !important; height: auto !important; overflow: hidden !important; max-width: 100% !important; max-height: 100% !important; }
+      .slot b { color: #000 !important; font-weight: bold !important; line-height: 1.2 !important; }
+      .slot b.sub-code { white-space: nowrap !important; max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+      .slot b.sub-title { white-space: normal !important; word-break: break-word !important; overflow-wrap: anywhere !important; display: block !important; -webkit-line-clamp: unset !important; overflow: hidden !important; max-width: 100% !important; }
+      .slot .sub-name { color: #222 !important; font-weight: 600 !important; white-space: normal !important; word-break: break-word !important; overflow-wrap: anywhere !important; display: block !important; -webkit-line-clamp: unset !important; overflow: hidden !important; max-width: 100% !important; line-height: 1.15 !important; }
       .empty-dropzone { border: none !important; background: transparent !important; box-shadow: none !important; color: transparent !important; }
       .page-break { page-break-after: always !important; clear: both !important; }
 
