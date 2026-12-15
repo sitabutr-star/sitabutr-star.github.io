@@ -4891,28 +4891,31 @@
       }
 
       const pill = document.getElementById('sbHeaderStatusPill');
-      if (pill) {
+      const btnQuickClearCache = document.getElementById('btnQuickClearCache');
+      if (pill && btnQuickClearCache) {
         pill.style.cursor = 'pointer';
         pill.title = 'คลิกเพื่ออัปเดตข้อมูลล่าสุดจากฐานข้อมูลกลาง';
         pill.addEventListener('click', function() {
-          document.getElementById('btnQuickClearCache').click();
+          btnQuickClearCache.click();
         });
       }
 
-      document.getElementById('btnQuickClearCache').addEventListener('click', function() {
-        SBModal.showLoading('กำลังล้างแคช', 'กำลังเคลียร์ข้อมูลชั่วคราวทั้งหมดใน CacheService...');
-        callServer('clearCache', {})
-          .then(function(res) {
-            SBModal.hideLoading();
-            SBModal.toast(res.message || 'ล้างแคชสำเร็จ', 'success');
-            try { localStorage.removeItem('sb_app_init_cache_v1'); } catch(e) {}
-            initApp(true);
-          })
-          .catch(function(err) {
-            SBModal.hideLoading();
-            SBModal.alert({ title: 'ล้างแคชไม่สำเร็จ', message: err.message || err.toString(), type: 'error' });
-          });
-      });
+      if (btnQuickClearCache) {
+        btnQuickClearCache.addEventListener('click', function() {
+          SBModal.showLoading('กำลังล้างแคช', 'กำลังเคลียร์ข้อมูลชั่วคราวทั้งหมดใน CacheService...');
+          callServer('clearCache', {})
+            .then(function(res) {
+              SBModal.hideLoading();
+              SBModal.toast(res.message || 'ล้างแคชสำเร็จ', 'success');
+              try { localStorage.removeItem('sb_app_init_cache_v1'); } catch(e) {}
+              initApp(true);
+            })
+            .catch(function(err) {
+              SBModal.hideLoading();
+              SBModal.alert({ title: 'ล้างแคชไม่สำเร็จ', message: err.message || err.toString(), type: 'error' });
+            });
+        });
+      }
 
       function initApp(isManualRefresh) {
         // 1. Optimistic Fast-Render from LocalStorage (Instant 0ms render)

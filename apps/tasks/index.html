@@ -31,29 +31,6 @@
          MAIN FULL-WIDTH CONTENT AREA
          ========================================== -->
     <main class="app-main">
-      
-      <!-- Top Header Row (Top Navbar with School Branding) -->
-      <header class="app-header">
-        <div class="header-brand-group left-panel" onclick="switchTab('dashboard')" style="cursor: pointer;">
-          <div class="brand-text-container">
-            <h1 class="app-title-main" id="sidebarAppTitle">ระบบมอบหมายงาน</h1>
-            <h1 class="dev-name app-subtitle-school" id="sidebarSchoolName" style="margin: 0; font-size: 13.5px; font-weight: 600;">Sitabutr&nbsp;Bamrung&nbsp;School</h1>
-          </div>
-        </div>
-
-        <div class="header-actions">
-          <button id="btnHeaderHome" class="btn btn-outline-primary btn-sm" onclick="switchTab('dashboard')">
-            <i class="fa-solid fa-house"></i> หน้าหลัก
-          </button>
-          <div id="dbConnectionStatus" class="header-badge-live" onclick="syncSheetData(false)" title="คลิกเพื่อซิงค์ข้อมูล Real-time ทันที">
-            <span class="live-dot"></span>
-            <span id="dbConnectionStatusText">เชื่อมต่อ Real-time</span>
-          </div>
-          <button id="btnQuickRefresh" class="btn btn-secondary btn-icon" title="ซิงค์ข้อมูล Real-time ทันที" onclick="syncSheetData(false)">
-            <i class="fa-solid fa-arrows-rotate" id="iconQuickRefresh"></i>
-          </button>
-        </div>
-      </header>
 
       <!-- ==========================================
            TOP KPI STATS CARDS (Executive Performance Metrics) - Hidden per user request

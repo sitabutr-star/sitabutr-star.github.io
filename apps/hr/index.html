@@ -71,43 +71,6 @@
 <div id="stb-app" class="flex flex-col min-h-screen">
 
   <!-- ===================================================================
-       1. Top Header Navbar
-       =================================================================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-20 sm:h-24">
-        
-        <!-- School Brand & Logo -->
-        <div id="stb-nav-brand" data-action="dashboard" class="flex items-center space-x-3 sm:space-x-4 cursor-pointer" onclick="STB_APP.switchView('dashboard')">
-          <div>
-            <h1 id="stb-hdr-title" class="text-base sm:text-xl font-extrabold text-blue-950 tracking-tight">
-              ระบบบริหารจัดการฐานข้อมูลครูและรับสมัครงาน
-            </h1>
-            <p class="text-xs text-sky-700 font-semibold hidden sm:block">โรงเรียนสีตบุตรบำรุง (Sitabutr Bamrung School)</p>
-          </div>
-        </div>
-
-        <!-- Right Controls (Real-time + Home Button) -->
-        <div class="flex items-center space-x-2 sm:space-x-3">
-          
-          <!-- Real-time Sync Indicator Badge (ซ่อนให้ทำงานเบื้องหลัง) -->
-          <div id="stb-sync-badge" onclick="STB_APP.backgroundSync()" style="display: none !important;" class="hidden">
-            <span id="stb-hdr-sync-text">Live</span>
-          </div>
-
-          <!-- Home Button -->
-          <button id="stb-nav-home" data-action="dashboard" onclick="STB_APP.switchView('dashboard')" title="หน้าหลัก" class="px-3.5 py-2 text-slate-700 bg-[#f8fafc] hover:bg-blue-50 hover:text-blue-700 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold flex items-center space-x-1.5 transition-all">
-            <i class="fa-solid fa-house text-blue-600"></i>
-            <span id="stb-txt-nav-home" class="hidden sm:inline">หน้าหลัก</span>
-          </button>
-
-        </div>
-
-      </div>
-    </div>
-  </header>
-
-  <!-- ===================================================================
        2. Slide-in Popup Notification
        =================================================================== -->
   <div id="stb-toast" class="toast-hide">

@@ -556,22 +556,10 @@ body.embedded-in-portal .btn-logout {
   display: none !important;
 }
 
-body.embedded-in-portal .sb-navbar,
-body.embedded-in-portal .duty-top-navbar,
 body.embedded-in-portal .clock-badge,
 body.embedded-in-portal .duty-time-pill,
 body.embedded-in-portal .roster-header,
-body.embedded-in-portal .top-header-bar,
-body.embedded-in-portal .app-topbar,
-body.embedded-in-portal header.sita-wall-header,
-body.embedded-in-portal .main-header,
-body.embedded-in-portal > .header,
-body.embedded-in-portal header.app-header,
-body.embedded-in-portal header.sbt-main-header,
-body.embedded-in-portal #stb-app > header,
-body.embedded-in-portal .page-title-bar,
-body.embedded-in-portal .mobile-app-bar,
-body.embedded-in-portal .mobile-top-bar {
+body.embedded-in-portal .top-header-bar {
   display: none !important;
 }
 
@@ -579,11 +567,7 @@ body.embedded-in-portal > .container {
   padding-top: 12px !important;
 }
 
-/* PR sub-app: keep navigation tabs, hide redundant school title & meta chips when embedded */
-body.embedded-in-portal header.sita-header .sita-brand,
-body.embedded-in-portal header.sita-header .sita-header-meta {
-  display: none !important;
-}
+/* PR sub-app: clean transparent tab bar when embedded */
 body.embedded-in-portal header.sita-header {
   display: block !important;
   background: transparent !important;
@@ -828,14 +812,7 @@ body.portal-role-teacher .app-container > .main-content {
 }
 
 /* === Unified Top Bar, Sub-Toolbar, Typography Floor & Unified Content UI === */
-body.embedded-in-portal header.duty-top-navbar,
-body.embedded-in-portal #view-dashboard > .profile-bar,
-body.embedded-in-portal header.bg-white.sticky.top-0,
-body.embedded-in-portal header.app-topbar,
-body.embedded-in-portal header.sita-wall-header,
-body.embedded-in-portal header.sb-navbar,
-body.embedded-in-portal header.main-header,
-body.embedded-in-portal header.ui-top-header {
+body.embedded-in-portal #view-dashboard > .profile-bar {
   display: none !important;
 }
 
