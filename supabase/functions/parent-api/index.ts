@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendDirectTestPush } from "../_shared/notify.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://sitabutr-star.github.io",
@@ -238,11 +239,114 @@ Deno.serve(async (req) => {
 
       case "apiLogout": {
         const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const endpoint = String(args[1] || "").trim();
         if (token) {
           const tokenHash = await sha256Hex(token);
           await sb.from("parent_sessions").update({ revoked_at: new Date().toISOString() }).eq("token_hash", tokenHash);
         }
+        if (endpoint) {
+          await sb
+            .from("parent_push_subscriptions")
+            .update({ is_active: false, updated_at: new Date().toISOString() })
+            .eq("endpoint", endpoint);
+        }
         return respond({ success: true });
+      }
+
+      case "getVapidPublicKey": {
+        return respond({ publicKey: Deno.env.get("VAPID_PUBLIC_KEY") || "" });
+      }
+
+      case "registerPushSubscription": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const sub = (args[1] || {}) as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+        const deviceLabel = String(args[2] || "").slice(0, 120);
+        const platform = String(args[3] || "PWA").slice(0, 40);
+        const sid = await verifyParentToken(token);
+        if (!sid) return respond({ success: false, message: "Session ไม่ถูกต้อง" }, 401);
+        const endpoint = String(sub.endpoint || "").trim();
+        const p256dh = String(sub.keys?.p256dh || "").trim();
+        const authKey = String(sub.keys?.auth || "").trim();
+        if (!endpoint || !p256dh || !authKey) {
+          return respond({ success: false, message: "ข้อมูล Push Subscription ไม่ครบถ้วน" }, 400);
+        }
+        const { error } = await sb.from("parent_push_subscriptions").upsert(
+          {
+            student_id: sid,
+            endpoint,
+            p256dh,
+            auth: authKey,
+            device_label: deviceLabel,
+            platform,
+            is_active: true,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "endpoint" },
+        );
+        if (error) throw error;
+        return respond({ success: true });
+      }
+
+      case "unregisterPushSubscription": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const endpoint = String(args[1] || "").trim();
+        const sid = await verifyParentToken(token);
+        if (!sid) return respond({ success: false }, 401);
+        if (endpoint) {
+          await sb
+            .from("parent_push_subscriptions")
+            .update({ is_active: false, updated_at: new Date().toISOString() })
+            .eq("endpoint", endpoint)
+            .eq("student_id", sid);
+        }
+        return respond({ success: true });
+      }
+
+      case "getMyNotifications": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const limit = Math.min(Math.max(Number(args[1] || 30), 1), 50);
+        const sid = await verifyParentToken(token);
+        if (!sid) return respond({ success: false, notifications: [], unreadCount: 0 }, 401);
+        const [{ data: rows, error }, { count }] = await Promise.all([
+          sb
+            .from("parent_notifications")
+            .select("id, title, body, category, payload_json, is_read, created_at")
+            .eq("student_id", sid)
+            .order("created_at", { ascending: false })
+            .limit(limit),
+          sb
+            .from("parent_notifications")
+            .select("id", { count: "exact", head: true })
+            .eq("student_id", sid)
+            .eq("is_read", false),
+        ]);
+        if (error) throw error;
+        return respond({ success: true, notifications: rows || [], unreadCount: count || 0 });
+      }
+
+      case "markNotificationsRead": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const sid = await verifyParentToken(token);
+        if (!sid) return respond({ success: false }, 401);
+        await sb
+          .from("parent_notifications")
+          .update({ is_read: true })
+          .eq("student_id", sid)
+          .eq("is_read", false);
+        return respond({ success: true });
+      }
+
+      case "sendTestPush": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const endpoint = String(args[1] || "").trim();
+        const sid = await verifyParentToken(token);
+        if (!sid) return respond({ success: false, message: "Session ไม่ถูกต้อง" }, 401);
+        const res = await sendDirectTestPush(sb, {
+          audience: "parent",
+          recipientId: sid,
+          endpoint: endpoint || undefined,
+        });
+        return respond(res);
       }
 
       case "apiGetWallet": {

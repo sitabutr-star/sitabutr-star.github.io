@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyParentsWithPush } from "../_shared/notify.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -402,6 +403,27 @@ Deno.serve(async (req) => {
 
         const { error } = await sb.from("attendance_records").insert(rows);
         if (error) throw error;
+
+        // Notify parents immediately when a student is marked ขาด / สาย / ลา
+        const alertRows = rows.filter(
+          (r: Record<string, unknown>) =>
+            r.student_id && /^(ขาด|สาย|ลา|ป่วย|กิจ)/.test(String(r.status || "").trim()),
+        );
+        if (alertRows.length > 0) {
+          await Promise.all(
+            alertRows.map((r: Record<string, unknown>) =>
+              notifyParentsWithPush(sb, {
+                studentIds: [String(r.student_id)],
+                title: `📋 แจ้งเตือนการเข้าเรียน (${String(r.status)})`,
+                body: `${String(r.student_name || r.student_id)} (${String(r.room || "-")}) · ${String(r.subject || "โฮมรูม")} วันที่ ${thaiDate}`,
+                category: "attendance",
+                url: "./?tab=attendance",
+                tag: `parent-att-${String(r.student_id)}-${isoDate}-${Date.now()}`,
+                payload: { studentId: r.student_id, date: isoDate, status: r.status, room: r.room },
+              }),
+            ),
+          );
+        }
 
         await sb.from("activity_logs").insert({
           role: "Attendance",

@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
+import { notifyParentsWithPush } from "../_shared/notify.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -243,6 +244,18 @@ Deno.serve(async (req) => {
               });
             }
           } catch (_e) {}
+        }
+        // Notify parent whenever a student visits the infirmary
+        if (row.student_id && !/บุคลากร|ครู|เจ้าหน้าที่/i.test(row.patient_type)) {
+          await notifyParentsWithPush(sb, {
+            studentIds: [row.student_id],
+            title: "🏥 แจ้งเตือนห้องพยาบาลโรงเรียน",
+            body: `${row.patient_name || row.student_id} (${row.room || "-"}) อาการ: ${row.symptoms || "-"} → ${row.disposition}`,
+            category: "nurse",
+            url: "./",
+            tag: `parent-nurse-${visitId}`,
+            payload: { visitId, studentId: row.student_id, room: row.room, disposition: row.disposition },
+          });
         }
         return respond({ success: true, visitId, data: { visitId, ...row.raw_json } });
       }

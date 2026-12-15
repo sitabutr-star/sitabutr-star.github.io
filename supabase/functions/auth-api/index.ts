@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendDirectTestPush } from "../_shared/notify.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://sitabutr-star.github.io",
@@ -682,6 +683,19 @@ Deno.serve(async (req) => {
           .or(`user_id.ilike.${String(parsed.uid)},target_teacher_id.ilike.${String(parsed.uid)}`)
           .eq("is_read", false);
         return respond({ success: true });
+      }
+
+      case "sendTestPush": {
+        const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
+        const endpoint = String(args[1] || "").trim();
+        const parsed = await verifyPortalToken(token);
+        if (!parsed) return respond({ success: false, message: "Session ไม่ถูกต้อง" }, 401);
+        const res = await sendDirectTestPush(sb, {
+          audience: "staff",
+          recipientId: String(parsed.uid),
+          endpoint: endpoint || undefined,
+        });
+        return respond(res);
       }
 
       case "adminGetMatrix": {

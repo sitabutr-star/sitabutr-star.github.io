@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
+import { notifyParentsWithPush } from "../_shared/notify.ts";
 
 async function notifyStaffScan(
   sb: ReturnType<typeof createClient>,
@@ -509,17 +510,33 @@ Deno.serve(async (req) => {
           const { error } = await sb.from("work_attendance_logs").insert(toInsert);
           if (error) throw error;
           await Promise.all(
-            toInsert.map((r) =>
-              notifyStaffScan(sb, {
-                person_id: String(r.person_id || ""),
-                person_name: String(r.person_name || ""),
-                log_date: String(r.log_date || ""),
-                log_time: String(r.log_time || ""),
-                direction: String(r.direction || "IN"),
-                status: String(r.status || ""),
-                method: String(r.method || ""),
-              })
-            ),
+            toInsert.map(async (r) => {
+              const pid = String(r.person_id || "").trim();
+              const pType = String(r.person_type || "");
+              const isStudent = /นักเรียน|student/i.test(pType) || (/^\d{4,6}$/.test(pid) && !/^(SB|SBS|OCA|FD|K)/i.test(pid));
+              if (isStudent && pid) {
+                const dirLabel = String(r.direction || "IN").toUpperCase() === "OUT" ? "ออกจากโรงเรียน" : "เข้าโรงเรียน";
+                await notifyParentsWithPush(sb, {
+                  studentIds: [pid],
+                  title: `📸 แจ้งเตือนสแกนใบหน้า${dirLabel}`,
+                  body: `${String(r.person_name || pid)} (${String(r.room_or_dept || "-")}) เวลา ${String(r.log_time || "")} น. · สถานะ: ${String(r.status || "ตรงเวลา")}`,
+                  category: "face_scan",
+                  url: "./?tab=attendance",
+                  tag: `parent-face-${pid}-${String(r.direction || "IN")}-${Date.now()}`,
+                  payload: { studentId: pid, logDate: r.log_date, logTime: r.log_time, direction: r.direction },
+                });
+              } else {
+                await notifyStaffScan(sb, {
+                  person_id: pid,
+                  person_name: String(r.person_name || ""),
+                  log_date: String(r.log_date || ""),
+                  log_time: String(r.log_time || ""),
+                  direction: String(r.direction || "IN"),
+                  status: String(r.status || ""),
+                  method: String(r.method || ""),
+                });
+              }
+            }),
           );
         }
         return respond({

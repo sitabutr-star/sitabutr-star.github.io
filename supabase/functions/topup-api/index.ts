@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyParentsWithPush } from "../_shared/notify.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -155,6 +156,17 @@ Deno.serve(async (req) => {
           balance_after: after,
           operator: String(p.operatorId || p.operator || "Staff"),
         });
+        if (acc.table === "students") {
+          await notifyParentsWithPush(sb, {
+            studentIds: [acc.studentId],
+            title: "💳 เติมเงินกระเป๋านักเรียนสำเร็จ",
+            body: `เติมเงิน +${amt.toLocaleString("th-TH")} บาท (${acc.fullName}) · ยอดคงเหลือ ${after.toLocaleString("th-TH")} บาท`,
+            category: "wallet",
+            url: "./?tab=wallet",
+            tag: `parent-topup-${txId}`,
+            payload: { txId, studentId: acc.studentId, amount: amt, balanceAfter: after },
+          });
+        }
         return respond({ success: true, data: { txId, balanceAfter: after, account: { ...acc, holderName: acc.fullName, balance: after } } });
       }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sitabutr-star-v46';
+const CACHE_NAME = 'sitabutr-star-v47';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -66,31 +66,63 @@ self.addEventListener('push', (event) => {
   }
   const title = data.title || 'โรงเรียนสีตบุตรบำรุง';
   const targetUrl = data.url || (data.data && data.data.url) || './';
+  const unreadCount = Number(data.unreadCount || (data.data && data.data.unreadCount) || 1);
   const options = {
     body: data.body || 'มีแจ้งเตือนใหม่จากระบบโรงเรียนสีตบุตรบำรุง',
     icon: './assets/school-logo.png',
     badge: './assets/school-logo.png',
-    vibrate: [150, 80, 150],
-    tag: data.tag || 'sitabutr-staff-notif',
+    vibrate: [200, 100, 200],
+    tag: data.tag || ('sitabutr-staff-' + Date.now()),
     renotify: true,
-    data: { url: targetUrl },
+    silent: false,
+    timestamp: data.timestamp || Date.now(),
+    data: { url: targetUrl, unreadCount },
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(title, options),
+      (self.navigator && typeof self.navigator.setAppBadge === 'function')
+        ? self.navigator.setAppBadge(unreadCount).catch(() => {})
+        : Promise.resolve(),
+    ]),
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || './';
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ('focus' in client) {
-          client.focus();
-          if ('navigate' in client) client.navigate(targetUrl).catch(() => {});
-          return;
+    Promise.all([
+      (self.navigator && typeof self.navigator.clearAppBadge === 'function')
+        ? self.navigator.clearAppBadge().catch(() => {})
+        : Promise.resolve(),
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        for (const client of clientList) {
+          if ('focus' in client) {
+            client.focus();
+            if ('navigate' in client) client.navigate(targetUrl).catch(() => {});
+            return;
+          }
         }
-      }
-      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
-    }),
+        if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+      }),
+    ]),
   );
+});
+
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const appServerKey = event.oldSubscription && event.oldSubscription.options && event.oldSubscription.options.applicationServerKey;
+      if (!appServerKey) return;
+      const newSub = await self.registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: appServerKey,
+      });
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of clients) {
+        client.postMessage({ type: 'PUSH_SUB_CHANGED', subscription: newSub.toJSON() });
+      }
+    } catch (_e) {}
+  })());
 });

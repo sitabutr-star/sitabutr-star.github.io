@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
+import { notifyParentsWithPush } from "../_shared/notify.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -166,6 +167,19 @@ Deno.serve(async (req) => {
             category: "pr",
             url: "./#pr",
             tag: `pr-${newsCode}`,
+            payload: { newsCode },
+          });
+        }
+        if (status === "active" || status === "published" || rec.target_type === "all" || rec.target_type === "parent" || rec.target_type === "student") {
+          const isSingleStudent = rec.target_type === "student" && rec.target_value;
+          await notifyParentsWithPush(sb, {
+            studentIds: isSingleStudent ? [rec.target_value] : ["ALL"],
+            expandAll: !isSingleStudent,
+            title: "📢 ประกาศจากโรงเรียนสีตบุตรบำรุง",
+            body: rec.title,
+            category: "pr",
+            url: "./?tab=news",
+            tag: `parent-pr-${newsCode}`,
             payload: { newsCode },
           });
         }

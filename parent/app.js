@@ -30,6 +30,7 @@
     document.getElementById("parent-shell").style.display = "block";
     document.getElementById("nav-stu-name").textContent = stu.fullName || stu.studentId;
     document.getElementById("nav-stu-room").textContent = (stu.room || "-") + " • รหัส " + stu.studentId;
+    if (typeof window.initParentPushAndNotifs === "function") window.initParentPushAndNotifs();
     loadTab("overview");
   }
 
@@ -144,9 +145,23 @@
 
   document.getElementById("p-btn-logout").addEventListener("click", async function () {
     var tok = localStorage.getItem(PARENT_TOKEN_KEY) || "";
-    if (tok) { try { await window.SitabutrAPI.call("parent-api", "apiLogout", [tok]); } catch (_e) {} }
+    var pushEndpoint = "";
+    try {
+      if ("serviceWorker" in navigator) {
+        var reg = await navigator.serviceWorker.getRegistration("./");
+        var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+        if (sub) {
+          pushEndpoint = sub.endpoint || "";
+          await sub.unsubscribe().catch(function () {});
+        }
+      }
+    } catch (_e) {}
+    if (window._parentNotifPollTimer) clearInterval(window._parentNotifPollTimer);
+    if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+    if (tok) { try { await window.SitabutrAPI.call("parent-api", "apiLogout", [tok, pushEndpoint]); } catch (_e) {} }
     clearParentSession();
     currentStudent = null;
+    if (typeof window._resetParentNotifState === "function") window._resetParentNotifState();
     document.getElementById("parent-shell").style.display = "none";
     document.getElementById("login-gate").style.display = "flex";
     document.getElementById("p-password").value = "";
@@ -187,6 +202,247 @@
       navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
     });
   }
+
+  // ================= PARENT PWA PUSH & NOTIFICATION DRAWER =================
+  (function setupParentNotifications() {
+    var drawerHtml =
+      '<div id="parent-notif-backdrop" class="parent-notif-backdrop"></div>' +
+      '<aside id="parent-notif-drawer" class="parent-notif-drawer" aria-label="การแจ้งเตือนของผู้ปกครอง">' +
+        '<div class="parent-notif-head">' +
+          '<div style="font-weight:700;font-size:1rem;"><i class="fas fa-bell" style="color:#facc15;margin-right:6px;"></i>แจ้งเตือนสำหรับผู้ปกครอง</div>' +
+          '<button type="button" id="btn-close-parent-notif" class="modal-close" aria-label="ปิด"><i class="fas fa-times"></i></button>' +
+        '</div>' +
+        '<div class="parent-notif-controls">' +
+          '<button type="button" id="btn-enable-parent-push" class="parent-push-btn">' +
+            '<i class="fas fa-mobile-screen-button"></i> <span>เปิดรับแจ้งเตือนบนมือถือเครื่องนี้ (PWA Push)</span>' +
+          '</button>' +
+          '<button type="button" id="btn-test-parent-push" class="parent-push-btn parent-push-btn-secondary">' +
+            '<i class="fas fa-paper-plane" style="color:#0284c7;"></i> <span>ทดสอบส่งแจ้งเตือนเข้าเครื่องนี้</span>' +
+          '</button>' +
+          '<div id="parent-push-status" style="font-size:0.84rem;">สถานะ: กำลังตรวจสอบ...</div>' +
+          '<details id="parent-push-os-guide" style="font-size:0.8rem;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;">' +
+            '<summary style="cursor:pointer;font-weight:700;color:#0369a1;"><i class="fas fa-circle-info"></i> วิธีตั้งค่าให้แจ้งเตือนเข้าทุกโหมด (iOS / Android)</summary>' +
+            '<div style="margin-top:6px;line-height:1.5;">' +
+              '<div><strong>iPhone / iPad (iOS):</strong> กดปุ่ม <strong>แชร์ (Share)</strong> → <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong> แล้วเปิดแอปจากไอคอนหน้าจอ</div>' +
+              '<div style="margin-top:4px;"><strong>Android:</strong> หากมือถือประหยัดแบตเข้มงวด (Xiaomi/OPPO/Vivo) ให้ตั้งค่าแบตเตอรี่ของ Chrome เป็น <strong>ไม่จำกัด (Unrestricted)</strong></div>' +
+            '</div>' +
+          '</details>' +
+        '</div>' +
+        '<div id="parent-notif-list" style="flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;">' +
+          '<div style="text-align:center;opacity:0.7;padding:24px 0;">ยังไม่มีการแจ้งเตือน</div>' +
+        '</div>' +
+      '</aside>' +
+      '<div id="parent-notif-toast" class="parent-notif-toast" role="status" aria-live="polite"></div>';
+    document.body.insertAdjacentHTML("beforeend", drawerHtml);
+
+    var lastSeenNotifId = "";
+    var toastTimer = null;
+
+    function showParentToast(msg) {
+      var t = document.getElementById("parent-notif-toast");
+      if (!t) return;
+      t.textContent = String(msg || "");
+      t.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove("show"); }, 4200);
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      var rawData = window.atob(base64);
+      var outputArray = new Uint8Array(rawData.length);
+      for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    function updateParentPushStatusText() {
+      var el = document.getElementById("parent-push-status");
+      var btn = document.getElementById("btn-enable-parent-push");
+      if (!el) return;
+      var isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+      var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        el.textContent = isIos && !isStandalone
+          ? "สำหรับ iPhone/iPad: กรุณากด แชร์ → เพิ่มไปยังหน้าจอโฮม (Add to Home Screen) ก่อนจึงจะรับ Push ได้"
+          : "เบราว์เซอร์นี้ไม่รองรับ Web Push (ดูประวัติแจ้งเตือนในกระดิ่งนี้ได้)";
+        if (btn) btn.style.display = "none";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        el.innerHTML = '<span style="color:#15803d;font-weight:700;"><i class="fas fa-circle-check"></i> เปิดรับแจ้งเตือน PWA Push บนเครื่องนี้แล้ว</span>';
+        if (btn) btn.style.display = "none";
+      } else if (Notification.permission === "denied") {
+        el.innerHTML = '<span style="color:#b91c1c;font-weight:600;">การแจ้งเตือนถูกปิดกั้นในเบราว์เซอร์ กรุณาอนุญาตในการตั้งค่า</span>';
+      } else {
+        el.textContent = "กดปุ่มด้านบนเพื่อรับแจ้งเตือนการเข้า-ออกโรงเรียน ห้องพยาบาล และกระเป๋าเงินทันที";
+      }
+    }
+
+    async function syncParentPushSubscription(requestPermission) {
+      try {
+        var tok = localStorage.getItem(PARENT_TOKEN_KEY) || "";
+        if (!tok || !currentStudent) return false;
+        if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+          updateParentPushStatusText();
+          return false;
+        }
+        var perm = Notification.permission;
+        if (perm === "default" && requestPermission) {
+          perm = await Notification.requestPermission();
+        }
+        updateParentPushStatusText();
+        if (perm !== "granted") return false;
+        var reg = await navigator.serviceWorker.ready;
+        var sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          var vapidRes = await window.SitabutrAPI.call("parent-api", "getVapidPublicKey", []);
+          var pubKey = vapidRes && vapidRes.publicKey;
+          if (!pubKey) return false;
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(pubKey),
+          });
+        }
+        var label = (navigator.platform || "Device") + " • " + (window.innerWidth < 768 ? "Mobile" : "Desktop");
+        var regRes = await window.SitabutrAPI.call("parent-api", "registerPushSubscription", [tok, sub.toJSON(), label, navigator.platform || "PWA"]);
+        return Boolean(regRes && regRes.success !== false);
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    async function refreshParentNotifications(showNewToast) {
+      try {
+        var tok = localStorage.getItem(PARENT_TOKEN_KEY) || "";
+        if (!tok || !currentStudent) return;
+        var res = await window.SitabutrAPI.call("parent-api", "getMyNotifications", [tok, 30]);
+        if (!res || !res.success) return;
+        var badge = document.getElementById("parent-notif-badge");
+        var unread = Number(res.unreadCount || 0);
+        if (badge) {
+          badge.textContent = unread > 99 ? "99+" : String(unread);
+          badge.style.display = unread > 0 ? "inline-flex" : "none";
+        }
+        if (navigator.setAppBadge && navigator.clearAppBadge) {
+          if (unread > 0) navigator.setAppBadge(unread).catch(function () {});
+          else navigator.clearAppBadge().catch(function () {});
+        }
+        var items = Array.isArray(res.notifications) ? res.notifications : [];
+        if (items.length > 0 && showNewToast && lastSeenNotifId && items[0].id !== lastSeenNotifId) {
+          showParentToast(items[0].title + " — " + items[0].body);
+        }
+        if (items.length > 0) lastSeenNotifId = items[0].id;
+        var listEl = document.getElementById("parent-notif-list");
+        if (listEl) {
+          if (items.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center;opacity:0.7;padding:24px 0;">ยังไม่มีการแจ้งเตือน</div>';
+          } else {
+            var catLabels = {
+              face_scan: "สแกนหน้า", attendance: "เวลาเรียน", nurse: "ห้องพยาบาล",
+              wallet: "กระเป๋าเงิน", pr: "ประกาศ", test: "ทดสอบ"
+            };
+            listEl.innerHTML = items.map(function (n) {
+              var dt = n.created_at ? new Date(n.created_at).toLocaleString("th-TH") : "";
+              var bg = n.is_read ? "rgba(148,163,184,0.10)" : "rgba(2,132,199,0.10)";
+              var catTxt = catLabels[n.category] || n.category || "แจ้งเตือน";
+              return '<div style="padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;background:' + bg + ';">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;">' +
+                  '<span style="font-weight:700;font-size:0.94rem;">' + esc(n.title) + '</span>' +
+                  '<span style="font-size:0.74rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1;white-space:nowrap;">' + esc(catTxt) + '</span>' +
+                '</div>' +
+                '<div style="font-size:0.88rem;margin-top:2px;">' + esc(n.body) + '</div>' +
+                '<div style="font-size:0.76rem;opacity:0.75;margin-top:4px;">' + esc(dt) + '</div>' +
+              '</div>';
+            }).join("");
+          }
+        }
+      } catch (_e) {}
+    }
+
+    function openParentNotifDrawer() {
+      updateParentPushStatusText();
+      document.getElementById("parent-notif-backdrop").classList.add("open");
+      document.getElementById("parent-notif-drawer").classList.add("open");
+      refreshParentNotifications(false);
+      var tok = localStorage.getItem(PARENT_TOKEN_KEY) || "";
+      if (tok) {
+        window.SitabutrAPI.call("parent-api", "markNotificationsRead", [tok]).then(function () {
+          var b = document.getElementById("parent-notif-badge");
+          if (b) b.style.display = "none";
+          if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+        }).catch(function () {});
+      }
+    }
+    function closeParentNotifDrawer() {
+      document.getElementById("parent-notif-backdrop").classList.remove("open");
+      document.getElementById("parent-notif-drawer").classList.remove("open");
+    }
+
+    var bellBtn = document.getElementById("btn-parent-notif");
+    if (bellBtn) bellBtn.addEventListener("click", openParentNotifDrawer);
+    document.getElementById("btn-close-parent-notif").addEventListener("click", closeParentNotifDrawer);
+    document.getElementById("parent-notif-backdrop").addEventListener("click", closeParentNotifDrawer);
+
+    document.getElementById("btn-enable-parent-push").addEventListener("click", function () {
+      syncParentPushSubscription(true).then(function (ok) {
+        if (ok) showParentToast("เปิดรับแจ้งเตือนบนมือถือเครื่องนี้ (PWA Push) เรียบร้อยแล้ว");
+        else showParentToast("กรุณาอนุญาตการแจ้งเตือน (Notifications) ในเบราว์เซอร์ก่อน");
+      });
+    });
+
+    document.getElementById("btn-test-parent-push").addEventListener("click", async function () {
+      var btn = document.getElementById("btn-test-parent-push");
+      var tok = localStorage.getItem(PARENT_TOKEN_KEY) || "";
+      if (!tok) return;
+      var origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>กำลังส่งทดสอบ...</span>';
+      try {
+        var ok = await syncParentPushSubscription(true);
+        if (!ok) {
+          showParentToast("กรุณาอนุญาตการแจ้งเตือน (Notifications) บนเครื่องนี้ก่อนทดสอบ");
+          return;
+        }
+        var reg = await navigator.serviceWorker.ready;
+        var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+        var res = await window.SitabutrAPI.call("parent-api", "sendTestPush", [tok, sub ? sub.endpoint : ""]);
+        showParentToast((res && res.message) || (res && res.success ? "ส่งแจ้งเตือนทดสอบเรียบร้อยแล้ว" : "ไม่สามารถส่งแจ้งเตือนทดสอบได้"));
+      } catch (_e) {
+        showParentToast("เกิดข้อผิดพลาดในการทดสอบแจ้งเตือน");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", function (ev) {
+        if (ev && ev.data && ev.data.type === "PUSH_SUB_CHANGED" && ev.data.subscription) {
+          var tok = localStorage.getItem(PARENT_TOKEN_KEY) || "";
+          if (!tok) return;
+          var label = (navigator.platform || "Device") + " • " + (window.innerWidth < 768 ? "Mobile" : "Desktop");
+          window.SitabutrAPI.call("parent-api", "registerPushSubscription", [tok, ev.data.subscription, label, navigator.platform || "PWA"]).catch(function () {});
+        }
+      });
+    }
+
+    window._resetParentNotifState = function () {
+      lastSeenNotifId = "";
+      var b = document.getElementById("parent-notif-badge");
+      if (b) { b.textContent = "0"; b.style.display = "none"; }
+      var l = document.getElementById("parent-notif-list");
+      if (l) l.innerHTML = '<div style="text-align:center;opacity:0.7;padding:24px 0;">ยังไม่มีการแจ้งเตือน</div>';
+    };
+
+    window.initParentPushAndNotifs = function () {
+      updateParentPushStatusText();
+      syncParentPushSubscription(false);
+      refreshParentNotifications(false);
+      if (window._parentNotifPollTimer) clearInterval(window._parentNotifPollTimer);
+      window._parentNotifPollTimer = setInterval(function () { refreshParentNotifications(true); }, 30000);
+    };
+  })();
 
   // Restore Session
   (async function () {

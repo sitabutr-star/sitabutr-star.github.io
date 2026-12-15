@@ -3476,11 +3476,21 @@
               '<div style="font-weight:700; font-size:1.08rem;"><i class="fas fa-bell" style="color:#1d4ed8; margin-right:6px;"></i>แจ้งเตือนงานของฉัน (เฉพาะรหัสครู)</div>' +
               '<button type="button" id="btn-close-staff-notif" style="border:none; background:transparent; font-size:1.2rem; cursor:pointer; color:inherit;" aria-label="ปิด"><i class="fas fa-times"></i></button>' +
             '</div>' +
-            '<div style="padding:14px 16px; border-bottom:1px solid #e2e8f0;">' +
-              '<button type="button" id="btn-enable-staff-push" class="btn-primary-login" style="padding:9px 14px; font-size:0.98rem;">' +
+            '<div style="padding:14px 16px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px;">' +
+              '<button type="button" id="btn-enable-staff-push" class="btn-primary-login" style="padding:9px 14px; font-size:0.98rem; min-height:44px;">' +
                 '<i class="fas fa-mobile-screen-button"></i> <span>เปิดรับแจ้งเตือนบนมือถือเครื่องนี้ (PWA Push)</span>' +
               '</button>' +
-              '<div id="staff-push-status" style="margin-top:8px; font-size:0.86rem; opacity:0.85;">สถานะ: กำลังตรวจสอบ...</div>' +
+              '<button type="button" id="btn-test-staff-push" style="padding:8px 14px; font-size:0.92rem; min-height:44px; border-radius:10px; border:1px solid #0284c7; background:#f0f9ff; color:#0f172a; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;">' +
+                '<i class="fas fa-paper-plane" style="color:#0284c7;"></i> <span>ทดสอบส่งแจ้งเตือนเข้าเครื่องนี้</span>' +
+              '</button>' +
+              '<div id="staff-push-status" style="font-size:0.86rem; opacity:0.9;">สถานะ: กำลังตรวจสอบ...</div>' +
+              '<details id="staff-push-os-guide" style="font-size:0.82rem; background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px;">' +
+                '<summary style="cursor:pointer; font-weight:700; color:#0369a1;"><i class="fas fa-circle-info"></i> วิธีตั้งค่าให้แจ้งเตือนเข้าทุกโหมด (iOS / Android)</summary>' +
+                '<div id="staff-push-os-guide-body" style="margin-top:6px; line-height:1.5;">' +
+                  '<div><strong>iPhone / iPad (iOS):</strong> กดปุ่ม <strong>แชร์ (Share)</strong> → <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong> แล้วเปิดแอปจากไอคอนหน้าจอ</div>' +
+                  '<div style="margin-top:4px;"><strong>Android:</strong> หากเครื่องประหยัดแบตเข้มงวด (Xiaomi/OPPO/Vivo) ให้ตั้งค่าแบตเตอรี่ของ Chrome เป็น <strong>ไม่จำกัด (Unrestricted)</strong></div>' +
+                '</div>' +
+              '</details>' +
             '</div>' +
             '<div id="staff-notif-list" style="flex:1; overflow-y:auto; padding:12px 16px; display:flex; flex-direction:column; gap:10px;">' +
               '<div style="text-align:center; opacity:0.7; padding:24px 0;">ยังไม่มีการแจ้งเตือน</div>' +
@@ -3569,6 +3579,10 @@
               badge.textContent = unread > 99 ? "99+" : String(unread);
               badge.style.display = unread > 0 ? "inline-flex" : "none";
             }
+            if (navigator.setAppBadge && navigator.clearAppBadge) {
+              if (unread > 0) navigator.setAppBadge(unread).catch(function () {});
+              else navigator.clearAppBadge().catch(function () {});
+            }
             var items = Array.isArray(res.notifications) ? res.notifications : [];
             if (items.length > 0 && showNewToast && lastSeenNotifId && items[0].id !== lastSeenNotifId) {
               showToast(items[0].title + " — " + items[0].body);
@@ -3624,6 +3638,7 @@
             window.SitabutrAPI.call("auth-api", "markNotificationsRead", [tok]).then(function () {
               var b = document.getElementById("staff-notif-badge");
               if (b) b.style.display = "none";
+              if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
             }).catch(function () {});
           }
         }
@@ -3641,6 +3656,44 @@
             else showToast("กรุณาอนุญาตการแจ้งเตือน (Notifications) ในเบราว์เซอร์ก่อน");
           });
         });
+
+        var testPushBtn = document.getElementById("btn-test-staff-push");
+        if (testPushBtn) {
+          testPushBtn.addEventListener("click", async function () {
+            var tok = window.SitabutrSecurity.getSessionToken();
+            if (!tok) return;
+            var origHtml = testPushBtn.innerHTML;
+            testPushBtn.disabled = true;
+            testPushBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>กำลังส่งทดสอบ...</span>';
+            try {
+              var ok = await syncPushSubscription(true);
+              if (!ok) {
+                showToast("กรุณาอนุญาตการแจ้งเตือน (Notifications) บนเครื่องนี้ก่อนทดสอบ");
+                return;
+              }
+              var reg = await navigator.serviceWorker.ready;
+              var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+              var res = await window.SitabutrAPI.call("auth-api", "sendTestPush", [tok, sub ? sub.endpoint : ""]);
+              showToast((res && res.message) || (res && res.success ? "ส่งแจ้งเตือนทดสอบเรียบร้อยแล้ว" : "ไม่สามารถส่งแจ้งเตือนทดสอบได้"));
+            } catch (_e) {
+              showToast("เกิดข้อผิดพลาดในการทดสอบแจ้งเตือน");
+            } finally {
+              testPushBtn.disabled = false;
+              testPushBtn.innerHTML = origHtml;
+            }
+          });
+        }
+
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.addEventListener("message", function (ev) {
+            if (ev && ev.data && ev.data.type === "PUSH_SUB_CHANGED" && ev.data.subscription) {
+              var tok = window.SitabutrSecurity.getSessionToken();
+              if (!tok) return;
+              var label = (navigator.platform || "Device") + " • " + (window.innerWidth < 768 ? "Mobile" : "Desktop");
+              window.SitabutrAPI.call("auth-api", "registerPushSubscription", [tok, ev.data.subscription, label]).catch(function () {});
+            }
+          });
+        }
 
         window._resetStaffNotifState = function () {
           lastSeenNotifId = null;
