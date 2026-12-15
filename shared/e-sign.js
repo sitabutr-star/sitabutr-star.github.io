@@ -18,6 +18,8 @@
       ".sita-esign-slot{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:168px;min-height:46px;padding:4px 10px;margin:2px auto 3px;border:1.5px dashed #38bdf8;border-radius:10px;background:rgba(240,249,255,0.75);color:#0369a1;cursor:pointer;transition:all .15s;user-select:none;box-sizing:border-box;vertical-align:middle;}",
       ".sita-esign-slot:hover{background:#e0f2fe;border-color:#0284c7;transform:translateY(-1px);}",
       ".sita-esign-slot.has-sig{border-style:dashed;border-color:rgba(148,163,184,0.65);background:transparent;padding:2px 6px;}",
+      ".sita-esign-slot.is-readonly{border:none !important;background:transparent !important;cursor:default !important;padding:0 !important;min-height:0 !important;pointer-events:none !important;transform:none !important;}",
+      ".sita-esign-slot.is-readonly:not(.has-sig){display:none !important;}",
       ".sita-esign-hint{font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;line-height:1.2;}",
       ".sita-esign-img{display:block;max-height:48px;max-width:190px;object-fit:contain;margin:0 auto;}",
       "html[data-theme='dark'] .sita-esign-slot{background:rgba(15,23,42,0.55);border-color:#38bdf8;color:#7dd3fc;}",
@@ -241,11 +243,16 @@
     if (dataUrl && dataUrl.indexOf("data:image/") === 0) {
       slot.classList.add("has-sig");
       slot.innerHTML = '<img class="sita-esign-img" src="' + dataUrl.replace(/"/g, "&quot;") + '" alt="ลายเซ็นอิเล็กทรอนิกส์">';
-      slot.title = "คลิกเพื่อเซ็นชื่อใหม่";
+      slot.title = slot.classList.contains("is-readonly") ? "ลายเซ็นจากฐานข้อมูลกลาง" : "คลิกเพื่อเซ็นชื่อใหม่";
     } else {
       slot.classList.remove("has-sig");
-      slot.innerHTML = '<span class="sita-esign-hint"><i class="fas fa-pen-nib"></i> คลิกเพื่อเซ็นชื่อ</span>';
-      slot.title = "คลิกเพื่อเซ็นผ่านหน้าจอ";
+      if (slot.classList.contains("is-readonly")) {
+        slot.innerHTML = "";
+        slot.title = "";
+      } else {
+        slot.innerHTML = '<span class="sita-esign-hint"><i class="fas fa-pen-nib"></i> คลิกเพื่อเซ็นชื่อ</span>';
+        slot.title = "คลิกเพื่อเซ็นผ่านหน้าจอ";
+      }
     }
   }
 
@@ -267,29 +274,32 @@
     if (parentBlock && parentBlock.querySelector("canvas, .sita-esign-slot")) return;
     targetEl.setAttribute("data-esign-bound", "1");
 
+    var isCentralReadonly = (roleKey !== "custom");
     var slot = document.createElement("div");
-    slot.className = "sita-esign-slot";
+    slot.className = "sita-esign-slot" + (isCentralReadonly ? " is-readonly" : "");
     slot.setAttribute("data-esign-slot-role", roleKey);
     slot.setAttribute("data-esign-ignore", "1");
     applySlotImage(slot, "");
     hydrateSlotFromCentral(slot);
 
-    slot.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      openPad({
-        title: "เซ็นลายมือชื่ออิเล็กทรอนิกส์",
-        onSave: function (png) {
-          if (png) {
-            slot.setAttribute("data-user-signed", "1");
-            applySlotImage(slot, png);
-            if (targetEl.tagName === "INPUT") {
-              targetEl.style.display = "none";
+    if (!isCentralReadonly) {
+      slot.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openPad({
+          title: "เซ็นลายมือชื่ออิเล็กทรอนิกส์",
+          onSave: function (png) {
+            if (png) {
+              slot.setAttribute("data-user-signed", "1");
+              applySlotImage(slot, png);
+              if (targetEl.tagName === "INPUT") {
+                targetEl.style.display = "none";
+              }
             }
           }
-        }
+        });
       });
-    });
+    }
 
     if (targetEl.tagName === "INPUT") {
       targetEl.parentNode.insertBefore(slot, targetEl);

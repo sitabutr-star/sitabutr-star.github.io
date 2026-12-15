@@ -2533,6 +2533,27 @@
         if (pInput) pInput.value = srv.preparedSignerName || '';
         if (dInput) dInput.value = srv.directorSignerName || dirSig.name || '';
         if (dTitleEl && dirSig.title) dTitleEl.textContent = dirSig.title;
+        if (dirSig.signatureData) {
+          const dirBlock = document.getElementById('dutySignBlockDirector');
+          const canvasWrap = dirBlock ? dirBlock.querySelector('.duty-canvas-wrap') : null;
+          const dirCanvas = document.getElementById('canvasSignDirector');
+          const dirHint = document.getElementById('hintSignDirector');
+          const dirClear = document.getElementById('btnSignClearDirector');
+          if (canvasWrap) {
+            if (dirCanvas) dirCanvas.style.display = 'none';
+            if (dirHint) dirHint.style.display = 'none';
+            if (dirClear) dirClear.style.display = 'none';
+            let centralImg = document.getElementById('centralDirectorSigImg');
+            if (!centralImg) {
+              centralImg = document.createElement('img');
+              centralImg.id = 'centralDirectorSigImg';
+              centralImg.alt = 'ลายเซ็นผู้อำนวยการโรงเรียน';
+              centralImg.style.cssText = 'max-height:76px;max-width:220px;object-fit:contain;display:block;margin:8px auto;';
+              canvasWrap.appendChild(centralImg);
+            }
+            centralImg.src = dirSig.signatureData;
+          }
+        }
       } catch (e) {}
     }
 
