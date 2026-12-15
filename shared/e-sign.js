@@ -223,10 +223,10 @@
   function detectRoleKey(el) {
     var explicit = el.getAttribute("data-esign-role");
     if (explicit) return explicit;
-    var box = el.closest(".print-sig-col, .sig-box, td, div") || el.parentElement;
+    var box = el.closest(".print-sig-col, .sig-box, .duty-sign-block, .sita-wall-pdf-sign-col, td") || el.parentElement;
     var ctxText = (box ? box.innerText || box.textContent || "" : "") + " " + (el.innerText || el.textContent || "");
-    if (/รองผู้อำนวยการ/.test(ctxText)) return "deputy_academic";
-    if (/ผู้อำนวยการ|School Director/i.test(ctxText)) return "director";
+    if (/รองผู้อำนวยการ|Deputy Director/i.test(ctxText)) return "deputy_academic";
+    if (/ผู้อำนวยการ|School Director|Director of/i.test(ctxText)) return "director";
     if (/หัวหน้างานวิชาการ|นายทะเบียน|หัวหน้าฝ่ายบริหารงานวิชาการ/.test(ctxText)) return "head_academic";
     if (/วัดผล|เจ้าหน้าที่วิชาการ/.test(ctxText)) return "academic_staff";
     if (/บริหารงานบุคคล|งบประมาณ/.test(ctxText)) return "head_personnel";
