@@ -503,25 +503,37 @@
   }
 
   var SCALE_KEY = "sitabutr_text_scale_v1";
-  function applyTextScale(scale, broadcast) {
-    var sc = scale === "lg" ? "lg" : "md";
-    try { localStorage.setItem(SCALE_KEY, sc); } catch (_e) {}
-    if (document.documentElement) {
-      if (sc === "lg") document.documentElement.setAttribute("data-text-scale", "lg");
-      else document.documentElement.removeAttribute("data-text-scale");
+  try { localStorage.removeItem(SCALE_KEY); } catch (_e) {}
+  if (typeof document !== "undefined" && document.documentElement) {
+    document.documentElement.removeAttribute("data-text-scale");
+  }
+
+  function lockStandardFontScale() {
+    if (typeof document === "undefined" || !document.documentElement) return 1;
+    var root = document.documentElement;
+    root.removeAttribute("data-text-scale");
+    var ratio = 1;
+    if (document.body && typeof window.getComputedStyle === "function") {
+      try {
+        var probe = document.createElement("span");
+        probe.setAttribute("aria-hidden", "true");
+        probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;font-size:16px !important;line-height:1;top:-9999px;left:-9999px;margin:0;padding:0;border:0;";
+        probe.textContent = "Aaกข";
+        document.body.appendChild(probe);
+        var measured = parseFloat(window.getComputedStyle(probe).fontSize) || 16;
+        document.body.removeChild(probe);
+        ratio = measured / 16;
+      } catch (_e) { ratio = 1; }
     }
-    var btns = document.querySelectorAll("[data-sita-scale-toggle]");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].textContent = sc === "lg" ? "A-" : "A+";
-      btns[i].setAttribute("aria-pressed", sc === "lg" ? "true" : "false");
+    if (ratio > 1.02) {
+      var compensated = Math.max(10, Math.min(15, +(15 / ratio).toFixed(2)));
+      root.style.fontSize = compensated + "px";
+      root.style.setProperty("--sita-os-font-ratio", String(ratio.toFixed(3)));
+    } else {
+      root.style.fontSize = "15px";
+      root.style.setProperty("--sita-os-font-ratio", "1");
     }
-    if (broadcast !== false) {
-      var frame = document.getElementById("app-viewport");
-      if (frame && frame.contentWindow) {
-        try { frame.contentWindow.postMessage({ type: "SITABUTR_TEXT_SCALE", scale: sc }, "*"); } catch (_e) {}
-      }
-    }
-    return sc;
+    return ratio;
   }
 
   function setLang(lang, broadcast) {
@@ -561,7 +573,6 @@
       html += '<button type="button" data-sita-lang="' + l + '" aria-label="' + labels[l] + '" title="' + labels[l] + '" style="padding:3px;border-radius:6px;border:none;background:#ffffff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform 0.12s;">' +
         flagSvg(l) + "</button>";
     }
-    html += '<button type="button" data-sita-scale-toggle="1" aria-label="ปรับขนาดตัวอักษร (มาตรฐาน / ใหญ่)" title="ปรับขนาดตัวอักษร (100% / 110%)" style="width:30px;height:26px;border-radius:7px;border:1px solid rgba(148,163,184,0.45);background:#ffffff;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;">A+</button>';
     html += '<button type="button" data-sita-theme-toggle="1" aria-label="สลับโหมดมืด/สว่าง" title="โหมดมืด / โหมดสว่าง" style="width:30px;height:26px;border-radius:7px;border:1px solid rgba(148,163,184,0.45);background:#ffffff;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:0.82rem;"><i class="fas fa-moon"></i></button>';
     container.innerHTML = html;
 
@@ -569,14 +580,6 @@
     for (var j = 0; j < langBtns.length; j++) {
       langBtns[j].addEventListener("click", function () {
         setLang(this.getAttribute("data-sita-lang"), true);
-      });
-    }
-    var scBtn = container.querySelector("[data-sita-scale-toggle]");
-    if (scBtn) {
-      scBtn.addEventListener("click", function () {
-        var cur = "md";
-        try { cur = localStorage.getItem(SCALE_KEY) === "lg" ? "lg" : "md"; } catch (_e) {}
-        applyTextScale(cur === "lg" ? "md" : "lg", true);
       });
     }
     var thBtn = container.querySelector("[data-sita-theme-toggle]");
@@ -589,7 +592,7 @@
     }
     setLang(currentLang, false);
     try { applyTheme(localStorage.getItem(THEME_KEY) || "light", false); } catch (_e) {}
-    try { applyTextScale(localStorage.getItem(SCALE_KEY) || "md", false); } catch (_e) {}
+    lockStandardFontScale();
   }
 
   if (typeof window !== "undefined") {
@@ -598,8 +601,14 @@
       if (!d || typeof d !== "object") return;
       if (d.type === "SITABUTR_LANG" && d.lang) setLang(d.lang, false);
       else if (d.type === "SITABUTR_THEME" && d.theme) applyTheme(d.theme, false);
-      else if (d.type === "SITABUTR_TEXT_SCALE" && d.scale) applyTextScale(d.scale, false);
     });
+    window.addEventListener("resize", lockStandardFontScale);
+    window.addEventListener("orientationchange", lockStandardFontScale);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) lockStandardFontScale();
+      });
+    }
   }
 
   function startObserver() {
@@ -619,13 +628,13 @@
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
         try { applyTheme(localStorage.getItem(THEME_KEY) || "light", false); } catch (_e) {}
-        try { applyTextScale(localStorage.getItem(SCALE_KEY) || "md", false); } catch (_e) {}
+        lockStandardFontScale();
         if (currentLang !== "th") setLang(currentLang, false);
         startObserver();
       });
     } else {
       try { applyTheme(localStorage.getItem(THEME_KEY) || "light", false); } catch (_e) {}
-      try { applyTextScale(localStorage.getItem(SCALE_KEY) || "md", false); } catch (_e) {}
+      lockStandardFontScale();
       if (currentLang !== "th") setLang(currentLang, false);
       startObserver();
     }
@@ -635,6 +644,7 @@
     getLang: function () { return currentLang; },
     setLang: setLang,
     applyTheme: applyTheme,
+    lockStandardFontScale: lockStandardFontScale,
     renderControls: renderControls,
     translateText: function (txt) { return translateString(txt, currentLang); }
   };

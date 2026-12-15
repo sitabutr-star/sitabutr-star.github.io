@@ -34,11 +34,12 @@
 /* 60% Clean Sky Base + Modern UI Typography (Noto Sans Thai) + Anti-OS-Oversize Guard */
 html {
   font-size: 15px;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100% !important;
+  -moz-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
 }
-html[data-text-scale="lg"] {
-  font-size: 16.5px;
+body, .main-topbar, .dash-card, .section-card, .card, table, button, input, select, textarea {
+  max-height: 999999px;
 }
 html,
 body {
