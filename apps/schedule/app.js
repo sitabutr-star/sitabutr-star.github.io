@@ -3608,9 +3608,9 @@
                 for (let sub of group.subItems) {
                   //  ตรวจสอบคาบคงเหลือแบบแม่นยำรายคาบ ป้องกันการจัดเกิน (Zero Overbooking)
                   if ((assignedCount + pOffset) < sub.remaining) {
-                    // ตรวจสอบห้องเรียนไม่ว่าง (ทั้งในตารางหลัก และในชุดชั่วคราวคาบเดียวกัน)
-                    let isRoomBusy = schedule.some(s => s.day === rDay && s.periodIndex === targetPeriod.index && s.room === sub.item.room) ||
-                                     tempAssignments.some(s => s.periodIndex === targetPeriod.index && s.room === sub.item.room && ((sub.item.subjectCode && s.subjectCode) ? s.subjectCode !== sub.item.subjectCode : s.subject !== sub.item.subject));
+                    // ตรวจสอบห้องเรียนไม่ว่าง (ทั้งในตารางหลัก และในชุดชั่วคราวคาบเดียวกัน — ยกเว้นกลุ่ม GroupID เดียวกันเช่น Split Class)
+                    let isRoomBusy = schedule.some(s => s.day === rDay && s.periodIndex === targetPeriod.index && s.room === sub.item.room && !(group.generatedGroupId && s.groupId === group.generatedGroupId)) ||
+                                     (!group.generatedGroupId && tempAssignments.some(s => s.periodIndex === targetPeriod.index && s.room === sub.item.room && ((sub.item.subjectCode && s.subjectCode) ? s.subjectCode !== sub.item.subjectCode : s.subject !== sub.item.subject)));
                     
                     let isCombinedClass = group.generatedGroupId && (
                       group.generatedGroupId.startsWith('GRP_COMB_') ||
