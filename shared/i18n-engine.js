@@ -703,7 +703,29 @@
     "ห้องเรียนในระบบทั้งหมด": { en: "Total Classrooms", zh: "系统总班级数" },
     "หลักสูตรในระบบทั้งหมด": { en: "Total Curriculums", zh: "系统总课程数" },
     "สร้างหลักสูตรใหม่": { en: "Create New Curriculum", zh: "新建课程" },
-    "ค้นหารายงาน": { en: "Search Reports", zh: "查询报表" }
+    "ค้นหารายงาน": { en: "Search Reports", zh: "查询报表" },
+    "กำลังตรวจสอบ...": { en: "Checking...", zh: "正在检查..." },
+    "สถานะ: กำลังตรวจสอบ...": { en: "Status: Checking...", zh: "状态：正在检查..." },
+    "ยังไม่มีการแจ้งเตือน": { en: "No notifications yet", zh: "暂无通知" },
+    "การแจ้งเตือนของเจ้าหน้าที่": { en: "Staff Notifications", zh: "教职工通知" },
+    "โครงสร้างหลักสูตร": { en: "Curriculum Structure", zh: "课程结构" },
+    "หลักสูตรในระบบทั้งหมด": { en: "Total Curriculums", zh: "系统总课程数" },
+    "ปวดท้องประจำเดือน": { en: "Menstrual Cramps", zh: "痛经" },
+    "เลือดกำเดาไหล": { en: "Nosebleed", zh: "流鼻血" },
+    "ปวดศีรษะ": { en: "Headache", zh: "头痛" },
+    "ปวดศรีษะ": { en: "Headache", zh: "头痛" },
+    "ปวดท้อง": { en: "Stomachache", zh: "腹痛" },
+    "ปวดหัว": { en: "Headache", zh: "头痛" },
+    "ผู้เข้ารับบริการ": { en: "Patients / Visitors", zh: "就诊人数" },
+    "ตารางสอนครู โรงเรียนสีตบุตรบำรุง": { en: "Teacher Timetable — Sitabutr Bamrung School", zh: "教师课程表 — 诗达布班隆学校" },
+    "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง": { en: "Director of Sitabutr Bamrung School", zh: "诗达布班隆学校校长" },
+    "เสริมทักษะการอ่าน": { en: "Reading Skill Practice", zh: "阅读技能训练" },
+    "กิจกรรมหน้าเสาธง": { en: "Morning Assembly", zh: "升旗晨会" },
+    "กิจกรรมโฮมรูม": { en: "Homeroom Activity", zh: "班主任活动" },
+    "พักกลางวัน": { en: "Lunch Break", zh: "午休用餐" },
+    "พักเบรก 10 นาที": { en: "10-Min Break", zh: "课间休息 10 分钟" },
+    "ปัดหน้าจอซ้าย-ขวา เพื่อดูตารางสอนให้ครบทุกคาบ": { en: "Swipe left/right to view all periods", zh: "左右滑动查看全部课程节次" },
+    "วัน / เวลา": { en: "Day / Time", zh: "星期 / 时间" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
@@ -781,7 +803,6 @@
     "อื่นๆ": { en: "Other", zh: "其他" },
     "นาย": { en: "Mr.", zh: "先生" },
     "นาง": { en: "Mrs.", zh: "女士" },
-    "ชื่อ": { en: "Name", zh: "姓名" },
     "หรือ": { en: "or", zh: "或" },
     "และ": { en: "and", zh: "和" },
     "เบอร์": { en: "No.", zh: "号" },
@@ -810,7 +831,7 @@
       s = s.replace(/หน้า\s*(\d+)\s*\/\s*(\d+)/g, "Page $1 / $2");
       s = s.replace(/คาบ\s*(\d+)/g, "Period $1");
       s = s.replace(/พ\.ศ\.\s*(\d{4})/g, "B.E. $1");
-      s = s.replace(/(\d+)\s*หลัก/g, "$1 digits");
+      s = s.replace(/(\d+)\s*หลัก(?!สูตร)/g, "$1 digits");
       s = s.replace(/(\d+)\s*คาบ/g, "$1 periods");
       s = s.replace(/(\d+)\s*วัน/g, "$1 days");
       s = s.replace(/(\d+)\s*บาท/g, "$1 THB");
@@ -845,7 +866,7 @@
       s = s.replace(/หน้า\s*(\d+)\s*\/\s*(\d+)/g, "第 $1 / $2 页");
       s = s.replace(/คาบ\s*(\d+)/g, "第 $1 节");
       s = s.replace(/พ\.ศ\.\s*(\d{4})/g, "佛历 $1 年");
-      s = s.replace(/(\d+)\s*หลัก/g, "$1 位数字");
+      s = s.replace(/(\d+)\s*หลัก(?!สูตร)/g, "$1 位数字");
       s = s.replace(/(\d+)\s*คาบ/g, "$1 节课");
       s = s.replace(/(\d+)\s*วัน/g, "$1 天");
       s = s.replace(/(\d+)\s*บาท/g, "$1 泰铢");
