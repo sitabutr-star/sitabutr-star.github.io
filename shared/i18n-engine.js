@@ -829,7 +829,14 @@
     "แตะบัตร หรือ พิมพ์รหัสนักเรียน": { en: "Tap card or type student ID", zh: "刷卡或输入学号" },
     "ขั้นตอนการใช้งานระบบ": { en: "System Usage Steps", zh: "系统使用步骤" },
     "เสร็จสิ้น": { en: "Completed", zh: "已完成" },
-    "ดึงรายวิชาจากหลักสูตรกลาง": { en: "Load Subjects from Central Curriculum", zh: "从中央课程加载科目" }
+    "ดึงรายวิชาจากหลักสูตรกลาง": { en: "Load Subjects from Central Curriculum", zh: "从中央课程加载科目" },
+    // Dynamic / Split UI Tokens
+    "ท่าน": { en: "staff", zh: "人" },
+    "ผู้ดูแลระบบ": { en: "System Admin", zh: "系统管理员" },
+    "ความสามารถของผู้เรียน:": { en: "Student Competency:", zh: "学生能力：" },
+    "3 - ดี (ปฏิบัติได้ดี)": { en: "3 - Good (Performs well)", zh: "3 - 良好（表现优秀）" },
+    "2 - พอใช้ (มีผู้ชี้แนะ)": { en: "2 - Fair (With guidance)", zh: "2 - 尚可（需指导）" },
+    "1 - ควรส่งเสริม (ชี้แนะพิเศษ)": { en: "1 - Needs Support (Special guidance)", zh: "1 - 需加强（特别指导）" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
@@ -928,7 +935,7 @@
   };
   var TOKEN_KEYS = Object.keys(TOKEN_DICT).sort(function (a, b) { return b.length - a.length; });
 
-  var CACHE_PREFIX = "sitabutr_i18n_cache_v6_";
+  var CACHE_PREFIX = "sitabutr_i18n_cache_v7_";
   var TRAD_TO_SIMP_ZH = {
     "體":"体","學":"学","國":"国","資":"资","訊":"讯","設":"设","計":"计","點":"点","擊":"击","請":"请",
     "選":"选","擇":"择","檔":"档","記":"记","錄":"录","報":"报","時":"时","醫":"医","課":"课","師":"师",
@@ -1222,6 +1229,35 @@
     return s;
   }
 
+  var THAI_DIGITS_MAP = { "๐": "0", "๑": "1", "๒": "2", "๓": "3", "๔": "4", "๕": "5", "๖": "6", "๗": "7", "๘": "8", "๙": "9" };
+
+  function translateStructuredPartial(str, lang) {
+    var s = str;
+    var isZh = lang === "zh";
+    s = s.replace(/^([๐-๙]+)(\s*·\s*)/, function (_m, d, sep) {
+      return d.replace(/[๐-๙]/g, function (c) { return THAI_DIGITS_MAP[c] || c; }) + sep;
+    });
+    s = s.replace(/รหัสงาน:\s*/g, isZh ? "任务编号：" : "Task ID: ");
+    s = s.replace(/มอบหมายโดย:\s*ผู้ดูแลระบบ/g, isZh ? "分配人：系统管理员" : "Assigned by: System Admin");
+    s = s.replace(/มอบหมายโดย:\s*/g, isZh ? "分配人：" : "Assigned by: ");
+    s = s.replace(/เลือกผู้มอบหมายงาน:\s*/g, isZh ? "已选分配人：" : "Selected Assigner: ");
+    s = s.replace(/กำหนดส่ง:\s*/g, isZh ? "截止日期：" : "Due: ");
+    s = s.replace(/ครูผู้สอน:\s*/g, isZh ? "授课教师：" : "Teacher: ");
+    s = s.replace(/ภาคเรียนที่\s*(\d+)\s*ปีการศึกษา\s*(\d{4})/g, isZh ? "第 $1 学期 $2 学年" : "Semester $1, Academic Year $2");
+    s = s.replace(/ภาคเรียนที่\s*(\d+)\s*\/\s*(\d{4})\s*\(ปัจจุบัน\)/g, isZh ? "第 $1 学期 / $2（当前）" : "Semester $1 / $2 (Current)");
+    s = s.replace(/ภาคเรียนที่\s*(\d+)\s*\/\s*(\d{4})\s*\(ย้อนหลัง\)/g, isZh ? "第 $1 学期 / $2（往期）" : "Semester $1 / $2 (Past)");
+    s = s.replace(/(\d+)\/(\d{4})\s*\(ภาคเรียนที่\s*(\d+)\/(\d{4})\s*-\s*ปัจจุบัน\)/g, isZh ? "$1/$2（第 $3/$4 学期 - 当前）" : "$1/$2 (Semester $3/$4 - Current)");
+    s = s.replace(/รูปแบบไทย:\s*([0-9/:\s]+?)\s*น\.\s*\(ระบบลบอัตโนมัติเมื่อหมดเวลา\)/g, isZh ? "泰历格式：$1（到期后系统自动删除）" : "Thai Format: $1 (Auto-deleted upon expiry)");
+    s = s.replace(/รูปแบบไทย:\s*([0-9/:\s]+?)\s*น\./g, isZh ? "泰历格式：$1" : "Thai Format: $1");
+    s = s.replace(/^ห้อง\s+([^(]+?)\s*\((\d+)\s*คน\)$/g, isZh ? "班级 $1（$2 人）" : "Room $1 ($2 students)");
+    s = s.replace(/^ชั้น\s+(.+)$/g, isZh ? "班级 $1" : "Class $1");
+    s = s.replace(/^ความสามารถของผู้เรียน:\s*/g, isZh ? "学生能力：" : "Student Competency: ");
+    s = s.replace(/ลงชื่อ(\.{5,})/g, function (_m, dots) {
+      return (isZh ? "签名" : "Signature") + dots;
+    });
+    return s;
+  }
+
   function translateString(str, lang) {
     if (!str || lang === "th") return str;
     var trimmed = str.trim();
@@ -1243,6 +1279,11 @@
     var pat = translatePattern(norm, lang);
     if (!/[\u0E00-\u0E7F]/.test(pat)) {
       return lead + pat + trail;
+    }
+
+    var partial = translateStructuredPartial(norm, lang);
+    if (partial !== norm) {
+      return lead + partial + trail;
     }
 
     enqueueAutoTranslate(norm, lang);
