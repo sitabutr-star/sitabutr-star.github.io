@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -231,14 +232,15 @@ Deno.serve(async (req) => {
             const { data: cls } = await sb.from("classrooms").select("homeroom_teacher_1_id, homeroom_teacher_2_id").eq("room", row.room).maybeSingle();
             const tids = [cls?.homeroom_teacher_1_id, cls?.homeroom_teacher_2_id].map((x) => String(x || "").trim()).filter(Boolean);
             if (tids.length > 0) {
-              await sb.from("staff_notifications").insert(tids.map((tid) => ({
-                user_id: tid,
-                target_teacher_id: tid,
-                title: `แจ้งเตือนห้องพยาบาล (${row.room})`,
+              await notifyTeachersWithPush(sb, {
+                teacherIds: tids,
+                title: `🏥 แจ้งเตือนห้องพยาบาล (${row.room})`,
                 body: `${row.patient_name}: ${row.symptoms || "-"} → ${row.disposition}`,
                 category: "nurse",
-                payload_json: { visitId, room: row.room, studentId: row.student_id },
-              })));
+                url: "./#nurse",
+                tag: `nurse-${visitId}`,
+                payload: { visitId, room: row.room, studentId: row.student_id },
+              });
             }
           } catch (_e) {}
         }

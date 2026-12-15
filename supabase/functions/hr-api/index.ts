@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -397,6 +398,15 @@ Deno.serve(async (req) => {
           { onConflict: "teacher_id" },
         );
         if (error) throw error;
+        await notifyTeachersWithPush(sb, {
+          teacherIds: [sid],
+          title: "👤 อัปเดตข้อมูลบุคลากรของคุณ",
+          body: `ข้อมูลประวัติบุคลากร (${sid}) ได้รับการอัปเดตโดยฝ่ายบุคลากร`,
+          category: "hr",
+          url: "./#profile",
+          tag: `hr-update-${sid}`,
+          payload: { staffId: sid },
+        });
         return respond({ success: true, staffId: sid, message: `บันทึกข้อมูลบุคลากร (${sid}) เรียบร้อยแล้ว` });
       }
 
@@ -593,6 +603,15 @@ Deno.serve(async (req) => {
           user_name: sess.userId,
           action: "renameStaffId",
           detail: `${oldId} -> ${newId}`,
+        });
+        await notifyTeachersWithPush(sb, {
+          teacherIds: [newId],
+          title: "🔑 เปลี่ยนรหัสประจำตัวบุคลากร",
+          body: `รหัสประจำตัวของคุณถูกเปลี่ยนจาก ${oldId} เป็น ${newId} แล้ว`,
+          category: "hr",
+          url: "./#profile",
+          tag: `hr-rename-${newId}`,
+          payload: { oldStaffId: oldId, newStaffId: newId },
         });
         return respond({
           success: true,

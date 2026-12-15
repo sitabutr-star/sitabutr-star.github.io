@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -544,22 +545,25 @@ Deno.serve(async (req) => {
           const tNames = Array.from(new Set((Array.isArray(timetableResult) ? timetableResult : []).map((s: Record<string, unknown>) => String(s.teacher || "").trim()).filter(Boolean)));
           if (tNames.length > 0) {
             const { data: tRows } = await sb.from("teachers").select("teacher_id, prefix, first_name, last_name");
-            const notifs: Record<string, unknown>[] = [];
+            const matchedIds: string[] = [];
             for (const tr of tRows || []) {
               const full = `${tr.prefix || ""}${tr.first_name || ""} ${tr.last_name || ""}`.trim();
               const clean = `${tr.first_name || ""} ${tr.last_name || ""}`.trim();
               if (tNames.some((n) => n === full || (clean.length >= 3 && n.includes(clean)))) {
-                notifs.push({
-                  user_id: String(tr.teacher_id),
-                  target_teacher_id: String(tr.teacher_id),
-                  title: "อัปเดตตารางสอนของคุณแล้ว",
-                  body: `ตารางสอนภาคเรียนที่ ${term}/${year} มีการบันทึกข้อมูลล่าสุด (ดูได้ที่เมนู ตารางสอนของฉัน)`,
-                  category: "schedule",
-                  payload_json: { academicYear: year, academicTerm: term },
-                });
+                matchedIds.push(String(tr.teacher_id));
               }
             }
-            if (notifs.length > 0) await sb.from("staff_notifications").insert(notifs);
+            if (matchedIds.length > 0) {
+              await notifyTeachersWithPush(sb, {
+                teacherIds: matchedIds,
+                title: "📅 อัปเดตตารางสอนของคุณแล้ว",
+                body: `ตารางสอนภาคเรียนที่ ${term}/${year} มีการบันทึกข้อมูลล่าสุด (ดูได้ที่เมนู ตารางสอนของฉัน)`,
+                category: "schedule",
+                url: "./#my-timetable",
+                tag: `schedule-${year}-${term}`,
+                payload: { academicYear: year, academicTerm: term },
+              });
+            }
           }
         } catch (_nErr) {}
         return respond({ success: true, message: `บันทึกตารางสอน ${year}/${term} เรียบร้อย` });

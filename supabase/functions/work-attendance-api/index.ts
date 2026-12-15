@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import webpush from "npm:web-push@3.6.7";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 async function notifyStaffScan(
   sb: ReturnType<typeof createClient>,
@@ -28,62 +28,21 @@ async function notifyStaffScan(
     const timeShort = String(row.log_time || "").slice(0, 5);
     const body = `${row.person_name || pid} • ${timeShort} น. (${status || dir})`;
 
-    await sb.from("staff_notifications").insert({
-      user_id: pid,
+    await notifyTeachersWithPush(sb, {
+      teacherIds: [pid],
       title,
       body,
       category: "attendance",
-      payload_json: {
+      url: "./#work-attendance",
+      tag: `scan-${pid}-${row.log_date}-${dir}`,
+      payload: {
         log_date: row.log_date,
         log_time: row.log_time,
         direction: dir,
         status,
         method: row.method,
-        url: "./#work-attendance",
       },
     });
-
-    const pubKey = Deno.env.get("VAPID_PUBLIC_KEY") || "";
-    const privKey = Deno.env.get("VAPID_PRIVATE_KEY") || "";
-    const subject = Deno.env.get("VAPID_SUBJECT") || "mailto:twotopcake@gmail.com";
-    if (!pubKey || !privKey) return;
-
-    const { data: subs } = await sb
-      .from("staff_push_subscriptions")
-      .select("id, endpoint, p256dh, auth")
-      .ilike("user_id", pid)
-      .eq("is_active", true);
-    if (!subs || subs.length === 0) return;
-
-    webpush.setVapidDetails(subject, pubKey, privKey);
-    const payload = JSON.stringify({
-      title,
-      body,
-      url: "./#work-attendance",
-      tag: `scan-${pid}-${row.log_date}-${dir}`,
-    });
-
-    await Promise.all(
-      subs.map(async (s) => {
-        try {
-          await webpush.sendNotification(
-            {
-              endpoint: String(s.endpoint),
-              keys: { p256dh: String(s.p256dh), auth: String(s.auth) },
-            },
-            payload,
-          );
-        } catch (err) {
-          const code = Number((err as { statusCode?: number })?.statusCode || 0);
-          if (code === 404 || code === 410) {
-            await sb
-              .from("staff_push_subscriptions")
-              .update({ is_active: false, updated_at: new Date().toISOString() })
-              .eq("id", s.id);
-          }
-        }
-      }),
-    );
   } catch (err) {
     console.error("notifyStaffScan error:", err);
   }

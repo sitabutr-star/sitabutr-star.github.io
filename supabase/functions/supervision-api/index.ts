@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -152,13 +153,14 @@ Deno.serve(async (req) => {
             const { data: tRows } = await sb.from("teachers").select("teacher_id, prefix, first_name, last_name");
             const hit = (tRows || []).find((t) => String(ex.teacher_name).includes(String(t.first_name || "")));
             if (hit) {
-              await sb.from("staff_notifications").insert({
-                user_id: String(hit.teacher_id),
-                target_teacher_id: String(hit.teacher_id),
-                title: `ผลตรวจแผนการสอน: ${status}`,
+              await notifyTeachersWithPush(sb, {
+                teacherIds: [String(hit.teacher_id)],
+                title: `📋 ผลตรวจแผนการสอน: ${status}`,
                 body: `${ex.plan_title || id}${comment ? " — " + comment : ""}`,
                 category: "supervision",
-                payload_json: { planId: id, status },
+                url: "./#supervision",
+                tag: `supervision-${id}`,
+                payload: { planId: id, status },
               });
             }
           } catch (_e) {}

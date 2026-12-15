@@ -587,6 +587,11 @@ body.embedded-in-portal .main-header {
   padding: 0 !important;
 }
 
+@keyframes sitaCenterModalIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 .modal-overlay[data-center-modal="1"] {
   justify-content: center !important;
   align-items: center !important;
@@ -594,11 +599,18 @@ body.embedded-in-portal .main-header {
 }
 .modal-overlay[data-center-modal="1"] .modal-container {
   margin: auto !important;
-  width: min(700px, 94vw) !important;
+  width: min(var(--center-modal-max, 700px), 94vw) !important;
   height: auto !important;
   max-height: 88vh !important;
   border-radius: 18px !important;
   box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25) !important;
+  animation: sitaCenterModalIn 0.18s ease-out !important;
+}
+.modal-overlay[data-center-modal="1"] .modal-confirm-box {
+  --center-modal-max: 440px;
+}
+.modal-overlay[data-center-modal="1"][data-modal-size="wide"] .modal-container {
+  --center-modal-max: 960px;
 }
 
 .modal-panel,

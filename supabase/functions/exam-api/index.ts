@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -1345,16 +1346,15 @@ Deno.serve(async (req: Request) => {
         const { error: insErr } = await supabase.from("subjects").insert({ subject_id: insertKey, subject_name: name, rooms, teacher_id: teacherId });
         if (insErr) return jsonRes({ success: false, message: insErr.message || "ไม่สามารถบันทึกสิทธิ์รายวิชาได้" });
         if (teacherId) {
-          try {
-            await supabase.from("staff_notifications").insert({
-              user_id: teacherId,
-              target_teacher_id: teacherId,
-              title: "ได้รับสิทธิ์ออกข้อสอบรายวิชา",
-              body: `วิชา ${newId} ${name} (${rooms || "ทุกห้องที่กำหนด"})`,
-              category: "exam",
-              payload_json: { subjectCode: newId, rooms },
-            });
-          } catch (_e) {}
+          await notifyTeachersWithPush(supabase, {
+            teacherIds: [teacherId],
+            title: "📝 ได้รับสิทธิ์ออกข้อสอบรายวิชา",
+            body: `วิชา ${newId} ${name} (${rooms || "ทุกห้องที่กำหนด"})`,
+            category: "exam",
+            url: "./#exam",
+            tag: `exam-subj-${newId}`,
+            payload: { subjectCode: newId, rooms },
+          });
         }
         await writeActivityLog("Admin", "-", "Admin", "เพิ่มสิทธิ์วิชาสอบ", `วิชา: ${newId} - ${name} | ครู: ${teacherId} | ห้อง: ${rooms}`);
         return jsonRes({ success: true, message: "กำหนดสิทธิ์รายวิชาและห้องสอบสำเร็จ" });
@@ -1408,16 +1408,15 @@ Deno.serve(async (req: Request) => {
         const { error: lockErr } = await supabase.from("exams").update({ is_locked: lockState, updated_at: new Date().toISOString() }).eq("exam_id", examId);
         if (lockErr) throw lockErr;
         if (exRow && exRow.teacher_id) {
-          try {
-            await supabase.from("staff_notifications").insert({
-              user_id: normalizeId(exRow.teacher_id),
-              target_teacher_id: normalizeId(exRow.teacher_id),
-              title: lockState ? "Admin ล็อคชุดข้อสอบแล้ว" : "Admin ปลดล็อคชุดข้อสอบแล้ว",
-              body: `ชุดข้อสอบ: ${exRow.exam_name || examId}`,
-              category: "exam",
-              payload_json: { examId, isLocked: lockState },
-            });
-          } catch (_e) {}
+          await notifyTeachersWithPush(supabase, {
+            teacherIds: [normalizeId(exRow.teacher_id)],
+            title: lockState ? "🔒 Admin ล็อคชุดข้อสอบแล้ว" : "🔓 Admin ปลดล็อคชุดข้อสอบแล้ว",
+            body: `ชุดข้อสอบ: ${exRow.exam_name || examId}`,
+            category: "exam",
+            url: "./#exam",
+            tag: `exam-lock-${examId}`,
+            payload: { examId, isLocked: lockState },
+          });
         }
         await writeActivityLog("Admin", "-", "Admin", lockState ? "ล็อคข้อสอบ" : "ปลดล็อคข้อสอบ", `ExamID: ${examId}`);
         return jsonRes({ success: true, message: lockState ? "ล็อคข้อสอบเรียบร้อย" : "ปลดล็อคเรียบร้อย" });

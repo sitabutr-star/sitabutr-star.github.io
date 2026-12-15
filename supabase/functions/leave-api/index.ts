@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -312,16 +313,15 @@ Deno.serve(async (req) => {
           .eq("id", id);
         if (error) throw error;
         if (ex.staff_id) {
-          try {
-            await sb.from("staff_notifications").insert({
-              user_id: String(ex.staff_id),
-              target_teacher_id: String(ex.staff_id),
-              title: `อัปเดตสถานะใบลา: ${finalStatus}`,
-              body: `${ex.leave_type || "ใบลา"} (${ex.start_date || ""}) ${comment ? "— " + comment : ""}`.trim(),
-              category: "leave",
-              payload_json: { leaveId: id, status: finalStatus },
-            });
-          } catch (_e) {}
+          await notifyTeachersWithPush(sb, {
+            teacherIds: [String(ex.staff_id)],
+            title: `📄 อัปเดตสถานะใบลา: ${finalStatus}`,
+            body: `${ex.leave_type || "ใบลา"} (${ex.start_date || ""}) ${comment ? "— " + comment : ""}`.trim(),
+            category: "leave",
+            url: "./#leave",
+            tag: `leave-${id}`,
+            payload: { leaveId: id, status: finalStatus },
+          });
         }
         return respond(act === "REJECT" ? "บันทึกสำเร็จ" : "อนุมัติเรียบร้อย");
       }

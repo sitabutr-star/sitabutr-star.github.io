@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sitabutr-star-v8';
+const CACHE_NAME = 'sitabutr-star-v9';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -64,21 +64,22 @@ self.addEventListener('push', (event) => {
     data = { title: 'แจ้งเตือนระบบงานเจ้าหน้าที่', body: event.data ? event.data.text() : '' };
   }
   const title = data.title || 'โรงเรียนสีตบุตรบำรุง';
+  const targetUrl = data.url || (data.data && data.data.url) || './';
   const options = {
-    body: data.body || 'มีการบันทึกเวลาเข้า-ออกงาน',
+    body: data.body || 'มีแจ้งเตือนใหม่จากระบบโรงเรียนสีตบุตรบำรุง',
     icon: './assets/school-logo.png',
     badge: './assets/school-logo.png',
     vibrate: [150, 80, 150],
-    tag: data.tag || 'sitabutr-staff-scan',
+    tag: data.tag || 'sitabutr-staff-notif',
     renotify: true,
-    data: { url: data.url || './#work-attendance' },
+    data: { url: targetUrl },
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || './#work-attendance';
+  const targetUrl = (event.notification.data && event.notification.data.url) || './';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {

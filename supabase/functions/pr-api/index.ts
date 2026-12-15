@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -156,6 +157,18 @@ Deno.serve(async (req) => {
         };
         const { error } = await sb.from("pr_announcements").upsert(rec, { onConflict: "id" });
         if (error) throw error;
+        if (status === "active" || status === "published" || rec.target_type === "all" || rec.target_type === "staff") {
+          await notifyTeachersWithPush(sb, {
+            teacherIds: ["ALL"],
+            expandAll: true,
+            title: "📢 ข่าวประชาสัมพันธ์ใหม่",
+            body: rec.title,
+            category: "pr",
+            url: "./#pr",
+            tag: `pr-${newsCode}`,
+            payload: { newsCode },
+          });
+        }
         return respond({ success: true, newsCode, message: "บันทึกข่าวประชาสัมพันธ์เรียบร้อยแล้ว" });
       }
 

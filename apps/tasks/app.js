@@ -4787,6 +4787,14 @@ function checkAndShowAssignerNotifications(submissions, teacher) {
 
   if (pendingSubs.length > 0) {
     appState.pendingNewSubmissionsAlert = pendingSubs;
+    var activeModal = document.querySelector('.modal-overlay.show, .modal-overlay.active');
+    if (activeModal && activeModal.id !== 'modalNewSubmissionsAlert') return;
+    var seenKey = 'sita_seen_assigner_subs_' + String(teacher.empId || '');
+    var sig = pendingSubs.map(function(s) { return s.submissionId || s.taskId; }).sort().join(',');
+    try {
+      if (sessionStorage.getItem(seenKey) === sig) return;
+      sessionStorage.setItem(seenKey, sig);
+    } catch (_e) {}
     renderAndOpenNewSubmissionsAlert(pendingSubs, teacher);
   }
 }
@@ -5733,7 +5741,7 @@ function renderAndOpenNewTasksAlert(newTasks, teacher, urgentTasksOrCount, optPe
     if (summaryParts.length > 0) {
       sTextEl.innerHTML = 'ศูนย์รวมการแจ้งเตือน: ' + summaryParts.join(' | ') + ' ดังนี้:';
     } else {
-      sTextEl.innerHTML = 'ยินดีต้อนรับเข้าสู่ระบบมอบหมายงานโรงเรียนเทศบาล 5 เด่นห้า';
+      sTextEl.innerHTML = 'ยินดีต้อนรับเข้าสู่ระบบมอบหมายงานโรงเรียนสีตบุตรบำรุง';
     }
   }
 
@@ -7909,14 +7917,17 @@ window.copyDriveReadyLink = copyDriveReadyLink;
     if (window.SitabutrSSO && typeof window.SitabutrSSO.getUser === 'function') {
       var ssoUser = window.SitabutrSSO.getUser();
       if (ssoUser && !ssoUser.isGuest && ssoUser.uid) {
-        if (!appState.loggedTeacher) {
+        var curUid = appState.loggedTeacher ? String(appState.loggedTeacher.empId || '').trim().toUpperCase() : '';
+        if (!appState.loggedTeacher || curUid !== String(ssoUser.uid).trim().toUpperCase()) {
           appState.loggedTeacher = {
             empId: ssoUser.uid,
             fullName: ssoUser.name || ssoUser.uid,
             department: ssoUser.roleGroup || 'ครูและบุคลากรทางการศึกษา',
             position: ssoUser.roleGroup || 'ครู/บุคลากร',
-            phone: '-'
+            phone: '-',
+            loginTimestamp: Date.now()
           };
+          try { localStorage.setItem('sittabut_logged_teacher', JSON.stringify(appState.loggedTeacher)); } catch (_e) {}
           setTimeout(function() {
             if (typeof renderLoggedInTeacherPortal === 'function') renderLoggedInTeacherPortal();
           }, 180);

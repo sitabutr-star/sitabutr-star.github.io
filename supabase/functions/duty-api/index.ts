@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTeachersWithPush } from "../_shared/staff-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -278,6 +279,17 @@ Deno.serve(async (req) => {
         };
         const { error } = await sb.from("duty_logs").upsert(row, { onConflict: "id" });
         if (error) throw error;
+        if (row.staff_id) {
+          await notifyTeachersWithPush(sb, {
+            teacherIds: [row.staff_id],
+            title: "🛡️ บันทึกเวรประจำวันสำเร็จ",
+            body: `${row.staff_name || row.staff_id} • ${row.duty_type} (${row.location}) เวลา ${dutyTime} น.`,
+            category: "duty",
+            url: "./#duty-log",
+            tag: `duty-${row.staff_id}-${dutyDate}`,
+            payload: { logId, dutyDate, dutyShift: row.duty_type },
+          });
+        }
         const { count: slotCount } = await sb
           .from("duty_logs")
           .select("id", { count: "exact", head: true })

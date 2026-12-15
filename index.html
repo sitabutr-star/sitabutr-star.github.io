@@ -2758,9 +2758,53 @@
           }
           return;
         }
-        var slugToOpen = preferredSlug && (preferredSlug === "dashboard" || isSysAdmin || allowed.has(preferredSlug)) ? preferredSlug : "dashboard";
-        window.openPortalApp(slugToOpen);
+        var slugToOpen = preferredSlug && (preferredSlug === "dashboard" || isSysAdmin || allowed.has(preferredSlug)) ? preferredSlug : "";
+        if (preferredSlug && window.openPortalHash && window.openPortalHash("#" + preferredSlug, true)) {
+          return;
+        }
+        window.openPortalApp(slugToOpen || "dashboard");
       }
+
+      window.openPortalHash = function (hashStr, silentFallback) {
+        if (!currentUser) return false;
+        var rawHash = String(hashStr || "").replace(/^#/, "").trim();
+        if (!rawHash) {
+          if (!silentFallback) window.openPortalApp("dashboard");
+          return false;
+        }
+        var targetSlug = rawHash.split("?")[0];
+        var navEl = document.querySelector('a.nav-item[href="#' + targetSlug + '"]') ||
+          document.querySelector('a.nav-item[data-app="' + targetSlug + '"]');
+        var appSlug = (navEl && navEl.getAttribute("data-app")) || targetSlug;
+        var isSysAdmin = Boolean(currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin));
+        var allowed = new Set(currentUser.allowedApps || DEFAULT_STUDENT_APPS);
+        if (appSlug === "dashboard") {
+          window.openPortalApp("dashboard");
+          return true;
+        }
+        if (!isSysAdmin && !allowed.has(appSlug)) {
+          if (!silentFallback) window.openPortalApp("dashboard");
+          return false;
+        }
+        if (navEl) {
+          window.openPortalApp(
+            appSlug,
+            navEl.getAttribute("data-title") || "",
+            navEl.getAttribute("data-view") || "",
+            navEl.getAttribute("data-route") || "",
+            navEl.getAttribute("data-role") || "",
+          );
+        } else {
+          window.openPortalApp(appSlug);
+        }
+        return true;
+      };
+
+      window.addEventListener("hashchange", function () {
+        if (currentUser && window.location.hash) {
+          window.openPortalHash(window.location.hash, true);
+        }
+      });
 
       async function enterStudentMode(openAppSlug) {
         var allowed = DEFAULT_STUDENT_APPS;
@@ -2864,6 +2908,8 @@
           try { await window.SitabutrAPI.call("auth-api", "logout", [tok, pushEndpoint]); } catch (_e) {}
         }
         window.SitabutrSecurity.clearSession();
+        try { localStorage.removeItem("sittabut_logged_teacher"); } catch (_e) {}
+        if (window._resetStaffNotifState) window._resetStaffNotifState();
         currentUser = null;
         activeAppSlug = "";
         var frame = document.getElementById("app-viewport");
@@ -2872,26 +2918,6 @@
         shell.classList.remove("drawer-open");
         shell.style.display = "none";
         document.getElementById("login-gate").style.display = "flex";
-        window.addEventListener("message", function (ev) {
-        if (ev && ev.data && ev.data.type === "sitabutr:iframe-fullscreen") {
-          var vp = document.getElementById("app-viewport");
-          if (vp) vp.classList.toggle("portal-iframe-fullscreen", Boolean(ev.data.active));
-        }
-      });
-
-      function updatePortalNavyClock() {
-        var el = document.getElementById("portal-navy-time");
-        if (!el) return;
-        try {
-          el.textContent = new Date().toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour12: false });
-        } catch (_e) {
-          el.textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
-        }
-      }
-      updatePortalNavyClock();
-      setInterval(updatePortalNavyClock, 1000);
-
-      restoreRememberedLogin();
         document.getElementById("login-password").value = "";
         history.replaceState(null, "", "./");
       });
@@ -3505,31 +3531,34 @@
           try {
             var tok = window.SitabutrSecurity.getSessionToken();
             var usr = window.SitabutrSecurity.getSessionUser();
-            if (!tok || !usr || usr.isGuest) return;
+            if (!tok || !usr || usr.isGuest) return false;
             if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
               updatePushStatusText();
-              return;
+              return false;
             }
             var perm = Notification.permission;
             if (perm === "default" && requestPermission) {
               perm = await Notification.requestPermission();
             }
             updatePushStatusText();
-            if (perm !== "granted") return;
+            if (perm !== "granted") return false;
             var reg = await navigator.serviceWorker.ready;
             var sub = await reg.pushManager.getSubscription();
             if (!sub) {
               var vapidRes = await window.SitabutrAPI.call("auth-api", "getVapidPublicKey", []);
               var pubKey = vapidRes && vapidRes.publicKey;
-              if (!pubKey) return;
+              if (!pubKey) return false;
               sub = await reg.pushManager.subscribe({
                 userVisibleOnly: true,
                 applicationServerKey: urlBase64ToUint8Array(pubKey),
               });
             }
             var label = (navigator.platform || "Device") + " • " + (window.innerWidth < 768 ? "Mobile" : "Desktop");
-            await window.SitabutrAPI.call("auth-api", "registerPushSubscription", [tok, sub.toJSON(), label]);
-          } catch (_e) {}
+            var regRes = await window.SitabutrAPI.call("auth-api", "registerPushSubscription", [tok, sub.toJSON(), label]);
+            return Boolean(regRes && regRes.success !== false);
+          } catch (_e) {
+            return false;
+          }
         }
 
         async function refreshStaffNotifications(showNewToast) {
@@ -3557,13 +3586,16 @@
               } else {
                 var catLabels = {
                   attendance: "เข้างาน", schedule: "ตารางสอน", exam: "ระบบสอบ",
-                  tasks: "มอบหมายงาน", leave: "ใบลา", supervision: "นิเทศฯ", duty: "เวรประจำวัน"
+                  tasks: "มอบหมายงาน", leave: "ใบลา", supervision: "นิเทศฯ",
+                  duty: "เวรประจำวัน", nurse: "ห้องพยาบาล", hr: "บุคลากร", pr: "ประชาสัมพันธ์"
                 };
                 listEl.innerHTML = items.map(function (n) {
                   var dt = n.created_at ? new Date(n.created_at).toLocaleString("th-TH") : "";
                   var bg = n.is_read ? "rgba(148,163,184,0.10)" : "rgba(59,130,246,0.14)";
                   var catTxt = catLabels[n.category] || n.category || "แจ้งเตือน";
-                  return '<div style="padding:10px 12px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); background:' + bg + ';">' +
+                  var targetUrl = (n.payload_json && n.payload_json.url) ? String(n.payload_json.url) : "";
+                  var hashPart = targetUrl.indexOf("#") !== -1 ? targetUrl.slice(targetUrl.indexOf("#")) : "";
+                  return '<div class="staff-notif-item" data-notif-hash="' + window.SitabutrSecurity.escapeHtml(hashPart) + '" style="padding:10px 12px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); background:' + bg + ';' + (hashPart ? 'cursor:pointer;' : '') + '">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;">' +
                       '<span style="font-weight:700; font-size:0.98rem;">' + window.SitabutrSecurity.escapeHtml(n.title) + '</span>' +
                       '<span style="font-size:0.75rem;font-weight:700;padding:2px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;white-space:nowrap;">' + window.SitabutrSecurity.escapeHtml(catTxt) + '</span>' +
@@ -3572,6 +3604,16 @@
                     '<div style="font-size:0.78rem; opacity:0.7; margin-top:4px;">' + window.SitabutrSecurity.escapeHtml(dt) + '</div>' +
                   '</div>';
                 }).join("");
+                var notifItems = listEl.querySelectorAll(".staff-notif-item[data-notif-hash]");
+                for (var ni = 0; ni < notifItems.length; ni++) {
+                  notifItems[ni].addEventListener("click", function () {
+                    var h = this.getAttribute("data-notif-hash");
+                    if (h && window.openPortalHash) {
+                      closeNotifDrawer();
+                      window.openPortalHash(h, false);
+                    }
+                  });
+                }
               }
             }
           } catch (_e) {}
@@ -3599,8 +3641,19 @@
         document.getElementById("btn-close-staff-notif").addEventListener("click", closeNotifDrawer);
         document.getElementById("staff-notif-backdrop").addEventListener("click", closeNotifDrawer);
         document.getElementById("btn-enable-staff-push").addEventListener("click", function () {
-          syncPushSubscription(true).then(function () { showToast("ตั้งค่าแจ้งเตือน PWA Push เรียบร้อยแล้ว"); });
+          syncPushSubscription(true).then(function (ok) {
+            if (ok) showToast("เปิดรับแจ้งเตือนบนมือถือเครื่องนี้ (PWA Push) เรียบร้อยแล้ว");
+            else showToast("กรุณาอนุญาตการแจ้งเตือน (Notifications) ในเบราว์เซอร์ก่อน");
+          });
         });
+
+        window._resetStaffNotifState = function () {
+          lastSeenNotifId = null;
+          var b = document.getElementById("staff-notif-badge");
+          if (b) { b.textContent = "0"; b.style.display = "none"; }
+          var l = document.getElementById("staff-notif-list");
+          if (l) l.innerHTML = '<div style="text-align:center; opacity:0.7; padding:24px 0;">ยังไม่มีการแจ้งเตือนสำหรับรหัสประจำตัวของท่าน</div>';
+        };
 
         window.initStaffPushAndNotifs = function () {
           updatePushStatusText();

@@ -37,7 +37,7 @@
         <div class="header-brand-group left-panel" onclick="switchTab('dashboard')" style="cursor: pointer;">
           <div class="brand-text-container">
             <h1 class="app-title-main" id="sidebarAppTitle">ระบบมอบหมายงาน</h1>
-            <h1 class="dev-name app-subtitle-school" id="sidebarSchoolName" style="margin: 0; font-size: 13.5px; font-weight: 600;">Sitabutr&nbsp;Babrung&nbsp;School</h1>
+            <h1 class="dev-name app-subtitle-school" id="sidebarSchoolName" style="margin: 0; font-size: 13.5px; font-weight: 600;">Sitabutr&nbsp;Bamrung&nbsp;School</h1>
           </div>
         </div>
 
@@ -1021,7 +1021,7 @@
   </div>
 
   <!-- Modal 4: In-App PDF / Document Viewer (ดีไซน์พรีเมียมตามแบบหน้าต่างรายงาน A4) -->
-  <div id="modalPdfViewer" class="modal-overlay">
+  <div id="modalPdfViewer" class="modal-overlay" data-center-modal="1" data-modal-size="wide">
     <div class="modal-container modal-report-box" style="max-width: 960px; width: 96%; max-height: 94vh; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);">
       <div class="modal-header" style="background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
         <h3 class="modal-title" id="pdfViewerTitle" style="color: #FFFFFF; font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px;">
@@ -1096,7 +1096,7 @@
   </div>
 
   <!-- Modal 5: Deadline Alert Popup (แจ้งเตือนภาระงานใกล้ถึงกำหนดส่ง) -->
-  <div id="modalDeadlineAlertPopup" class="modal-overlay">
+  <div id="modalDeadlineAlertPopup" class="modal-overlay" data-center-modal="1">
     <div class="modal-container" style="max-width: 680px; width: 95%;">
       <div class="modal-header" style="background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); color: #FFFFFF;">
         <h3 class="modal-title" style="color: #FFFFFF;">
@@ -1133,7 +1133,7 @@
   </div>
 
   <!-- Modal Overdue Lock Alert: แจ้งเตือนเมื่อพยายามส่งงานหลังเกินกำหนด -->
-  <div id="modalOverdueLockAlert" class="modal-overlay">
+  <div id="modalOverdueLockAlert" class="modal-overlay" data-center-modal="1">
     <div class="modal-container" style="max-width: 580px; width: 95%;">
       <div class="modal-header" style="background: linear-gradient(135deg, #991B1B 0%, #DC2626 100%); color: #FFFFFF;">
         <h3 class="modal-title" style="color: #FFFFFF;">
@@ -1191,7 +1191,7 @@
   </div>
 
   <!-- Modal 6: Assigner Feedback for Teacher (ข้อความและข้อเสนอแนะจากผู้มอบหมายงาน) -->
-  <div id="modalAssignerFeedback" class="modal-overlay">
+  <div id="modalAssignerFeedback" class="modal-overlay" data-center-modal="1">
     <div class="modal-container" style="max-width: 580px;">
       <div class="modal-header">
         <h3 class="modal-title">
@@ -1294,7 +1294,7 @@
   
 
   <!-- Modal 9: Assigner New Submissions Notification (ระบบแจ้งเตือนเมื่อมีผลงานส่งเข้ามาใหม่สำหรับผู้มอบหมายงาน) -->
-  <div id="modalNewSubmissionsAlert" class="modal-overlay">
+  <div id="modalNewSubmissionsAlert" class="modal-overlay" data-center-modal="1">
     <div class="modal-container" style="max-width: 760px; width: 95%;">
       <div class="modal-header" style="background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%); color: #FFFFFF;">
         <h3 class="modal-title" style="color: #FFFFFF;">
@@ -1444,7 +1444,7 @@
   </div>
 
   <!-- Modal 11: Task Submissions Report (รายงานการส่งงาน ขนาด A4 ระยะขอบ 1 ซม.) -->
-  <div id="modalTaskSubmissionsReport" class="modal-overlay">
+  <div id="modalTaskSubmissionsReport" class="modal-overlay" data-center-modal="1" data-modal-size="wide">
     <div class="modal-container modal-report-box" style="max-width: 920px; width: 96%; max-height: 94vh; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);">
       <div class="modal-header" style="background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
         <h3 class="modal-title" style="color: #FFFFFF; font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px;">
@@ -1476,7 +1476,7 @@
   </div>
 
   <!-- Modal 12: Task Submissions Download Hub (ดาวน์โหลดผลงานแบบแยก Part และ Google Drive) -->
-  <div id="modalTaskSubmissionsDownload" class="modal-overlay">
+  <div id="modalTaskSubmissionsDownload" class="modal-overlay" data-center-modal="1" data-modal-size="wide">
     <div class="modal-container" style="max-width: 680px; width: 94%; max-height: 90vh; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.3);">
       <div class="modal-header" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; padding: 16px 22px;">
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -1659,7 +1659,7 @@
   </div>
 
   <!-- Modal 13: Google Drive Folder Ready Alert & Direct Launcher (ป้องกัน Browser Popup Blocker 100%) -->
-  <div id="modalDriveFolderReady" class="modal-overlay">
+  <div id="modalDriveFolderReady" class="modal-overlay" data-center-modal="1">
     <div class="modal-container" style="max-width: 540px; width: 92%; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.3);">
       <div class="modal-header" style="background: linear-gradient(135deg, #1E40AF 0%, #2563EB 100%); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; padding: 16px 22px;">
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -1709,7 +1709,7 @@
   </div>
 
   <!-- Modal 10: Modern Custom Action Confirmation Dialog (กล่องข้อความยืนยันการทำรายการแบบพรีเมียม) -->
-  <div id="modalCustomConfirm" class="modal-overlay">
+  <div id="modalCustomConfirm" class="modal-overlay" data-center-modal="1">
     <div class="modal-container modal-confirm-box" style="max-width: 440px; width: 92%; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.25);">
       <div class="modal-body" style="padding: 28px 24px 20px 24px; text-align: center;">
         <div id="confirmDialogIconContainer" class="confirm-icon-pulse" style="width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; font-size: 30px;">
