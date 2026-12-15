@@ -5132,9 +5132,10 @@
       const semesterYearInfo = `ภาคเรียนที่ ${academicTerm} ปีการศึกษา ${academicYear}`;
       const homeroomTeacher = type === 'room' ? getHomeroomTeacher(filterVal) : '';
       const cleanRoomName = String(filterVal).replace(/\s*\(CEC\)/i, '').trim();
+      const centralSchoolName = (typeof serverData !== 'undefined' && serverData && serverData.schoolName) ? serverData.schoolName : 'โรงเรียนสีตบุตรบำรุง';
       const reportTitle = isKg 
-        ? (type === 'teacher' ? `ตารางสอนครู ${filterVal} (ระดับปฐมวัย) โรงเรียนสีตบุตรบำรุง` : `ตารางกิจกรรมพัฒนาเด็กปฐมวัย ห้อง ${cleanRoomName} โรงเรียนสีตบุตรบำรุง`)
-        : `ตาราง${type === 'teacher' ? 'สอนครู ' : 'เรียนห้อง '}${filterVal} โรงเรียนสีตบุตรบำรุง`;
+        ? (type === 'teacher' ? `ตารางสอนครู ${filterVal} (ระดับปฐมวัย) ${centralSchoolName}` : `ตารางกิจกรรมพัฒนาเด็กปฐมวัย ห้อง ${cleanRoomName} ${centralSchoolName}`)
+        : `ตาราง${type === 'teacher' ? 'สอนครู ' : 'เรียนห้อง '}${filterVal} ${centralSchoolName}`;
       let tableLegend = {}; 
 
       //  คำนวณความกว้างคอลัมน์ให้ทุกคาบสอนมีขนาดเท่ากัน 100% (Equal Column Widths)
@@ -5278,7 +5279,7 @@
         const teacherPrefixThai = (type === 'teacher') ? `ครูผู้สอน: ${escapeHtml(cleanTeacher)} • ` : '';
         const homeroomPrefixThai = (type === 'room' && homeroomTeacher) ? `ครูประจำชั้น: ${escapeHtml(homeroomTeacher)} • ` : '';
         const fullSemesterInfo = `${teacherPrefixThai}${homeroomPrefixThai}${semesterYearInfo}`;
-        const displayTitle = (type === 'teacher') ? 'ตารางสอนครู โรงเรียนสีตบุตรบำรุง' : reportTitle;
+        const displayTitle = (type === 'teacher') ? `ตารางสอนครู ${centralSchoolName}` : reportTitle;
         headerBannerHtml = `
         <div class="print-header-banner report-title-cell">
           <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%;">

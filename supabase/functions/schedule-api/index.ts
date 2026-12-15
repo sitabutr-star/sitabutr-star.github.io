@@ -149,15 +149,16 @@ Deno.serve(async (req) => {
     const sb = getSupabase();
     const respond = (result: unknown) => json({ ok: true, result });
 
-    const getActiveTermSettings = async (): Promise<{ year: string; term: string }> => {
+    const getActiveTermSettings = async (): Promise<{ year: string; term: string; schoolName: string }> => {
       const [{ data: mainCfg }, { data: schedCfg }] = await Promise.all([
-        sb.from("school_settings").select("academic_year, current_term").eq("key", "MAIN").maybeSingle(),
+        sb.from("school_settings").select("academic_year, current_term, school_name").eq("key", "MAIN").maybeSingle(),
         sb.from("schedule_results").select("result_json").eq("id", "SETTINGS_TERM").maybeSingle(),
       ]);
       const cfg = (schedCfg?.result_json || {}) as Record<string, unknown>;
       return {
         year: String(mainCfg?.academic_year || cfg.academicYear || "2569"),
         term: String(mainCfg?.current_term || cfg.academicTerm || "1"),
+        schoolName: String(mainCfg?.school_name || "โรงเรียนสีตบุตรบำรุง").trim(),
       };
     };
 
@@ -274,6 +275,7 @@ Deno.serve(async (req) => {
         { data: termResRow },
         { data: latestResRow },
         { data: hrRows, error: hrErr },
+        { data: centralClsRows },
         externalEntities,
       ] = await Promise.all([
         sb.from("schedule_workloads").select("*").eq("academic_year", year).eq("academic_term", term).order("id"),
@@ -281,6 +283,7 @@ Deno.serve(async (req) => {
         sb.from("schedule_results").select("result_json").eq("id", termKey).maybeSingle(),
         sb.from("schedule_results").select("result_json").eq("id", "LATEST").maybeSingle(),
         sb.from("schedule_homerooms").select("*"),
+        sb.from("classrooms").select("room, homeroom_teacher_1_name, homeroom_teacher_2_name"),
         getExternal(),
       ]);
       if (swErr) throw swErr;
@@ -301,11 +304,18 @@ Deno.serve(async (req) => {
         fixedPeriod: r.fixed_period ?? null,
       }));
 
+      let teachingSeq = 0;
       const periodsConfig = (pRows && pRows.length > 0)
         ? pRows.map((p, idx) => {
-            const pName = String(p.activity || `คาบ ${p.period_no}`);
-            const isTeaching = pName.toLowerCase().includes("คาบ") || (p.raw_json && typeof p.raw_json === "object" && "isTeaching" in p.raw_json ? Boolean((p.raw_json as Record<string, unknown>).isTeaching) : false);
-            const rawName = isTeaching ? `คาบ ${p.period_no}` : "";
+            const actText = String(p.activity || "").trim();
+            const isTeaching = !actText ||
+              actText.toLowerCase().includes("คาบ") ||
+              (p.raw_json && typeof p.raw_json === "object" && "isTeaching" in p.raw_json
+                ? Boolean((p.raw_json as Record<string, unknown>).isTeaching)
+                : false);
+            if (isTeaching) teachingSeq += 1;
+            const pName = isTeaching ? `คาบ ${teachingSeq}` : (actText || `กิจกรรม ${p.period_no}`);
+            const rawName = isTeaching ? `คาบ ${teachingSeq}` : "";
             return {
               index: idx,
               periodName: pName,
@@ -327,6 +337,12 @@ Deno.serve(async (req) => {
 
       const homeroomTeachers: Record<string, string> = {};
       for (const h of hrRows || []) homeroomTeachers[h.room] = h.teacher_name;
+      for (const c of centralClsRows || []) {
+        const names = [String(c.homeroom_teacher_1_name || "").trim(), String(c.homeroom_teacher_2_name || "").trim()].filter(Boolean);
+        if (c.room && names.length > 0) {
+          homeroomTeachers[String(c.room)] = names.join(", ");
+        }
+      }
 
       return {
         workload,
@@ -338,6 +354,7 @@ Deno.serve(async (req) => {
         homeroomTeachers,
         currentAcademicYear: year,
         currentAcademicTerm: term,
+        schoolName: defaults.schoolName,
         scheduleVersion: "1",
       };
     };
@@ -523,6 +540,7 @@ Deno.serve(async (req) => {
           teacherName,
           academicYear: year,
           academicTerm: term,
+          schoolName: bundle.schoolName || defaults.schoolName,
           periodsConfig: bundle.periodsConfig,
           periodsConfigKindergarten: bundle.periodsConfigKindergarten,
           slots: (teacherId || teacherName) ? allSched.filter((s) => matchT(s.teacher)) : [],
