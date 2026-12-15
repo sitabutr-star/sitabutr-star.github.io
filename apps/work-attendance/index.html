@@ -124,47 +124,6 @@
         </div>
 
       </div>
-
-      <!-- AUDIT LOG TABLE -->
-      <div class="section-card">
-        <div class="section-title" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-list-check" style="color: #1e40af;"></i>
-            <span>ประวัติการสแกนลงเวลาล่าสุด (Real-Time Audit Logs)</span>
-          </div>
-          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <input type="text" id="kioskQuickLogSearch" oninput="filterTodayKioskLogs(this.value)" placeholder="ค้นหาชื่อ / รหัส ในรายการวันนี้..." style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 10px; min-width: 220px;">
-            <button type="button" id="btnOpenStaffReportFromKiosk" onclick="openAuditReportView('STAFF')" style="background: #1d4ed8; color: #ffffff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-chalkboard-user"></i> <span>รายงานครูและบุคลากร</span>
-            </button>
-            <button type="button" id="btnOpenStudentReportFromKiosk" onclick="openAuditReportView('STUDENT')" style="background: #0f766e; color: #ffffff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-user-graduate"></i> <span>รายงานนักเรียน</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>วัน/เดือน/ปี เวลาสแกน</th>
-                <th>รหัสนักเรียน/บุคลากร</th>
-                <th>ชื่อ - นามสกุล</th>
-                <th>ชั้นเรียน/ตำแหน่ง</th>
-                <th>ช่องทางสแกน</th>
-                <th>สถานะการเข้างาน</th>
-              </tr>
-            </thead>
-            <tbody id="logsTableBody">
-              <tr>
-                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
-                  ยังไม่มีข้อมูลการสแกนในรอบปัจจุบัน (แตะบัตรหรือสแกนหน้าเพื่อเริ่มต้น)
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </div>
 
     <!-- ====================================================================
@@ -388,28 +347,13 @@
         <div class="section-title" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-chart-column" style="color: #1d4ed8;"></i>
-            <span>ประวัติการสแกนหน้า &amp; ออกรายงาน (แยกครูและนักเรียน)</span>
+            <span id="auditLogsTitleText">ประวัติการสแกนหน้า &amp; ออกรายงาน (แยกครูและนักเรียน)</span>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span id="academicCalendarPill" class="wa-cal-pill">
               <i class="fa-solid fa-calendar-check"></i> กำลังเทียบปีการศึกษา/ภาคเรียนจากฐานข้อมูลกลาง...
             </span>
-            <button type="button" onclick="switchTab('scope-kiosk')" style="background: #0f172a; color: #ffffff; border: none; border-radius: 10px; padding: 7px 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-camera"></i> <span>กลับหน้าสแกนใบหน้า</span>
-            </button>
           </div>
-        </div>
-
-        <!-- GROUP SWITCHER TABS: STAFF VS STUDENT -->
-        <div class="wa-group-tabs" role="tablist">
-          <button type="button" id="tabReportStaff" class="wa-group-tab active" onclick="switchHistoryGroupTab('STAFF')">
-            <i class="fas fa-chalkboard-user"></i>
-            <span>ครูและบุคลากร (Personnel)</span>
-          </button>
-          <button type="button" id="tabReportStudent" class="wa-group-tab" onclick="switchHistoryGroupTab('STUDENT')">
-            <i class="fas fa-user-graduate"></i>
-            <span>นักเรียน (Students)</span>
-          </button>
         </div>
 
         <!-- 4 MODERN KPI SUMMARY CARDS -->

@@ -1060,8 +1060,10 @@
     // TAB SWITCHER
     function switchTab(tabId, el) {
       if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) {
-        tabId = 'scope-kiosk';
-        el = document.querySelector('.sidebar-menu .menu-item[onclick*="scope-kiosk"]') || el;
+        if (tabId !== 'scope-kiosk' && tabId !== 'scope-audit-logs') {
+          tabId = 'scope-kiosk';
+          el = document.querySelector('.sidebar-menu .menu-item[onclick*="scope-kiosk"]') || el;
+        }
       }
       document.querySelectorAll('.sidebar-menu .menu-item').forEach(m => m.classList.remove('active'));
       if (el) el.classList.add('active');
@@ -3446,7 +3448,9 @@
       (function initPortalSubMenuNav() {
         function navigateWorkAttendanceView(view) {
           if (window.SitabutrSSO && typeof window.SitabutrSSO.isTeacherMode === 'function' && window.SitabutrSSO.isTeacherMode()) {
-            view = 'scope-kiosk';
+            if (view !== 'scope-kiosk' && view !== 'scope-audit-logs' && view !== 'scope-audit-logs-staff' && view !== 'scope-audit-logs-student') {
+              view = 'scope-kiosk';
+            }
           }
           if (!view) return;
           let targetGroup = null;
@@ -3534,7 +3538,9 @@
         const roomWrap = document.getElementById('histRoomWrap');
         const lblPdf = document.getElementById('lblExportPdf');
         const lblExcel = document.getElementById('lblExportExcel');
+        const titleTxtEl = document.getElementById('auditLogsTitleText');
         const grpTxt = _histActiveGroup === 'STUDENT' ? 'นักเรียน' : 'ครูและบุคลากร';
+        if (titleTxtEl) titleTxtEl.textContent = `รายงานการสแกนหน้า — ${grpTxt}`;
         if (btnStaff) btnStaff.classList.toggle('active', _histActiveGroup === 'STAFF');
         if (btnStu) btnStu.classList.toggle('active', _histActiveGroup === 'STUDENT');
         if (roomWrap) roomWrap.style.display = _histActiveGroup === 'STUDENT' ? 'block' : 'none';
