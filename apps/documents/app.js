@@ -159,9 +159,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             const today = new Date();
-            currentDateSpan.textContent = today.toLocaleDateString('th-TH', { 
-                year: 'numeric', month: 'long', day: 'numeric' 
-            });
+            if (currentDateSpan) {
+                currentDateSpan.textContent = today.toLocaleDateString('th-TH', { 
+                    year: 'numeric', month: 'long', day: 'numeric' 
+                });
+            }
             
             // Load Settings and update stats card
             loadSettingsToForm();
