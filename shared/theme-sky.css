@@ -1345,7 +1345,113 @@ html .pp1-page-a4 select {
   font-family: var(--sita-font-official) !important;
 }
 
+/* === Global 10-Principle Motion & Micro-Interaction System === */
+:root {
+  --sita-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sita-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sita-dur-fast: 120ms;
+  --sita-dur-base: 220ms;
+}
+
+@keyframes sitaModalStage {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes sitaOriginTopRight {
+  from { opacity: 0; transform: scale(0.94) translateY(-6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes sitaCardEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sitaPeakPop {
+  0%   { transform: scale(0.75); }
+  60%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* Frequency of use & Interruptible motion (GPU transform/opacity, 120ms) */
+.nav-item,
+.sita-btn,
+button.btn,
+.wa-btn,
+.duty-btn {
+  transition: transform var(--sita-dur-fast) var(--sita-ease-out),
+              opacity var(--sita-dur-fast) var(--sita-ease-out),
+              background-color var(--sita-dur-fast) var(--sita-ease-out),
+              box-shadow var(--sita-dur-fast) var(--sita-ease-out);
+}
+.sita-btn:active,
+button.btn:active,
+.wa-btn:active,
+.duty-btn:active {
+  transform: scale(0.98);
+}
+.sita-btn-primary:hover,
+.btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+/* Staging (Modals & Backdrops) */
+.sita-esign-backdrop,
+.sita-dialog-overlay {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.sita-esign-modal,
+.sita-dialog-box,
+.duty-rules-modal {
+  animation: sitaModalStage var(--sita-dur-base) var(--sita-ease-out) backwards;
+}
+
+/* Origin awareness (Top-Right Popovers & Toasts) */
+.sita-hover-popover,
+.sita-toast,
+.notif-panel.open {
+  transform-origin: top right;
+  animation: sitaOriginTopRight var(--sita-dur-base) var(--sita-ease-out) backwards;
+}
+
+/* Light Staggering (Dashboard KPI cards <= 150ms total) */
+.kpi-grid > *,
+.dash-kpi-grid > * {
+  animation: sitaCardEnter var(--sita-dur-base) var(--sita-ease-out) backwards;
+}
+.kpi-grid > *:nth-child(1), .dash-kpi-grid > *:nth-child(1) { animation-delay: 0ms; }
+.kpi-grid > *:nth-child(2), .dash-kpi-grid > *:nth-child(2) { animation-delay: 30ms; }
+.kpi-grid > *:nth-child(3), .dash-kpi-grid > *:nth-child(3) { animation-delay: 60ms; }
+.kpi-grid > *:nth-child(4), .dash-kpi-grid > *:nth-child(4) { animation-delay: 90ms; }
+.kpi-grid > *:nth-child(5), .dash-kpi-grid > *:nth-child(5) { animation-delay: 120ms; }
+.kpi-grid > *:nth-child(6), .dash-kpi-grid > *:nth-child(6) { animation-delay: 150ms; }
+
+/* Peak-End Rule (Success confirmation pop) */
+.sita-toast-success i,
+.sita-esign-slot.has-sig img {
+  animation: sitaPeakPop 260ms var(--sita-ease-spring) backwards;
+}
+
+/* Fitts's Law (Mobile & Tablet Touch Targets >= 44px) */
+@media (max-width: 1023px) {
+  .sita-btn, button.btn, .wa-btn, .duty-btn { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
   html body .table-container,
   html body .table-responsive,
   html body .sb-table-responsive,
