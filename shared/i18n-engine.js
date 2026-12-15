@@ -588,7 +588,122 @@
     "กรอกรหัสผ่านเพื่อเข้าใช้งาน": { en: "Enter password to access", zh: "请输入密码以访问" },
     "ความคิดเห็นเกี่ยวกับนักเรียน": { en: "Comments on Student", zh: "学生评价意见" },
     "กำลังโหลดข้อมูลจากฐานข้อมูลกลาง...": { en: "Loading data from central database...", zh: "正在从中央数据库加载数据..." },
-    "โรงเรียนสีตบุตรบำรุง • ฝ่ายกิจการนักเรียน": { en: "Sitabutr Bamrung School • Student Affairs", zh: "诗达布班隆学校 • 学生事务部" }
+    "โรงเรียนสีตบุตรบำรุง • ฝ่ายกิจการนักเรียน": { en: "Sitabutr Bamrung School • Student Affairs", zh: "诗达布班隆学校 • 学生事务部" },
+    // Portal Shell, Topbar, Drawer & System Control
+    "การแจ้งเตือนของเจ้าหน้าที่": { en: "Staff Notifications", zh: "教职工通知" },
+    "โหมดมืด / โหมดสว่าง": { en: "Dark / Light Mode", zh: "深色 / 浅色模式" },
+    "เข้าสู่ระบบสำเร็จ:": { en: "Sign in successful:", zh: "登录成功：" },
+    "ระบบร้านค้าสวัสดิการ": { en: "Welfare Store System", zh: "校园福利商店系统" },
+    "จุดสแกนบัตร (Kiosk Terminal)": { en: "Card Scan Terminal (Kiosk)", zh: "刷卡终端 (Kiosk)" },
+    "ประวัติการลงเวลา": { en: "Attendance History", zh: "考勤历史记录" },
+    "กำหนดวันทำงาน & เวลาเข้าออก": { en: "Workdays & Shift Settings", zh: "工作日与考勤时间设置" },
+    "ลงทะเบียนใบหน้านักเรียน": { en: "Student Face Enrollment", zh: "学生人脸注册" },
+    "ระบบเข้างาน - โรงเรียนสีตบุตรบำรุง": { en: "Staff Attendance — Sitabutr Bamrung School", zh: "教职工考勤系统 — 诗达布班隆学校" },
+    "ตารางสอนของฉัน — โรงเรียนสีตบุตรบำรุง": { en: "My Timetable — Sitabutr Bamrung School", zh: "我的课程表 — 诗达布班隆学校" },
+    "ระบบบันทึกเวรประจำวัน - โรงเรียนสีตบุตรบำรุง": { en: "Daily Duty Log — Sitabutr Bamrung School", zh: "每日值班记录 — 诗达布班隆学校" },
+    "ระบบเช็คชื่อนักเรียน - โรงเรียนสีตบุตรบำรุง": { en: "Student Attendance — Sitabutr Bamrung School", zh: "学生考勤系统 — 诗达布班隆学校" },
+    "ระบบกรอกคะแนน - โรงเรียนสีตบุตรบำรุง": { en: "Grade Entry — Sitabutr Bamrung School", zh: "成绩录入系统 — 诗达布班隆学校" },
+    "ระบบมอบหมายงาน - โรงเรียนสีตบุตรบำรุง": { en: "Task Assignment — Sitabutr Bamrung School", zh: "任务分配系统 — 诗达布班隆学校" },
+    "ระบบประชาสัมพันธ์ - โรงเรียนสีตบุตรบำรุง": { en: "Public Relations — Sitabutr Bamrung School", zh: "校园公告系统 — 诗达布班隆学校" },
+    "ระบบออกบัตรประจำตัวนักเรียนและครู - โรงเรียนสีตบุตรบำรุง": { en: "ID Card Studio — Sitabutr Bamrung School", zh: "校园卡制作系统 — 诗达布班隆学校" },
+    "ระบบบริหารจัดการกระเป๋าเงินนักเรียน - โรงเรียนสีตบุตรบำรุง": { en: "Student Wallet Management — Sitabutr Bamrung School", zh: "学生钱包管理系统 — 诗达布班隆学校" },
+    "ระบบบริหารจัดการฐานข้อมูลครูและรับสมัครงาน - โรงเรียนสีตบุตรบำรุง": { en: "HR & Recruitment — Sitabutr Bamrung School", zh: "人事与招聘系统 — 诗达布班隆学校" },
+    "ระบบบริหารจัดการการนิเทศการสอนออนไลน์ - โรงเรียนสีตบุตรบำรุง": { en: "Teaching Supervision — Sitabutr Bamrung School", zh: "在线教学督导系统 — 诗达布班隆学校" },
+    "ระบบสมุดบันทึกพัฒนาการนักเรียนปฐมวัย - โรงเรียนสีตบุตรบำรุง": { en: "Kindergarten Development — Sitabutr Bamrung School", zh: "幼儿发展评估系统 — 诗达布班隆学校" },
+    "ระบบนำเข้าและจัดการโครงสร้างหลักสูตร": { en: "Curriculum Management System", zh: "课程结构管理系统" },
+    "ระบบรายชื่อนักเรียน": { en: "Student Roster System", zh: "学生花名册系统" },
+    "ใบสมัครเข้าเรียน - โรงเรียนสีตบุตรบำรุง": { en: "Admission Form — Sitabutr Bamrung School", zh: "入学申请表 — 诗达布班隆学校" },
+    "โรงเรียนสีตบุตรบำรุง - ระบบห้องพยาบาล & ภาวะโภชนาการ": { en: "Infirmary & Nutrition — Sitabutr Bamrung School", zh: "校医室与营养健康 — 诗达布班隆学校" },
+    // Duty Log, Attendance, Grades, Tasks, Leave, Supervision, Kindergarten, HR, Schedule, PR, ID Card, Topup, Welfare, Election
+    "ระบบบันทึกเวลาปฏิบัติหน้าที่เวรประจำวัน": { en: "Daily Duty Check-in System", zh: "每日值班考勤打卡系统" },
+    "ข้อควรรู้การบันทึกเวลาเวรประจำวัน": { en: "Daily Duty Check-in Guidelines", zh: "每日值班打卡须知" },
+    "กรุณาอ่านทำความเข้าใจก่อนบันทึกลงเวร": { en: "Please read carefully before checking in for duty", zh: "值班签到前请仔细阅读" },
+    "รับทราบและเข้าใจข้อกำหนด (เข้าสู่การบันทึกเวร)": { en: "I Understand (Proceed to Duty Check-in)", zh: "我已阅读并理解（进入值班签到）" },
+    "บันทึกลงเวร": { en: "Check In Duty", zh: "值班签到" },
+    "เปิดบันทึก": { en: "Open", zh: "开放签到" },
+    "แผงควบคุมระบบเช็คชื่อ": { en: "Attendance Control Panel", zh: "考勤控制面板" },
+    "หน้าแรก (เลือกโหมด)": { en: "Home (Select Mode)", zh: "首页（选择模式）" },
+    "กรุณาเลือกโหมดการเช็คชื่อเข้าเรียน": { en: "Please select an attendance mode", zh: "请选择考勤模式" },
+    "เช็คชื่อนักเรียนช่วงเช้า (รองรับการตั้งค่าวันหยุดประจำห้อง)": { en: "Morning homeroom roll call (supports room holiday settings)", zh: "晨间班主任点名（支持班级节假日设置）" },
+    "บันทึกชื่อวิชา คาบเรียนที่สอน และพิมพ์รายงานประจำวัน/รายงานสะสมปีการศึกษา": { en: "Record subject, teaching period, and print daily/yearly reports", zh: "记录课程与节次，并打印每日/学年汇总报表" },
+    "เลือกวิชาและห้องเรียน": { en: "Select Subject & Classroom", zh: "选择科目与班级" },
+    "-- เลือกห้องเรียน --": { en: "-- Select Classroom --", zh: "-- 请选择班级 --" },
+    "-- เลือกวิชา --": { en: "-- Select Subject --", zh: "-- 请选择科目 --" },
+    "ประเภทวิชา": { en: "Subject Type", zh: "科目类型" },
+    "พื้นฐาน (60:40)": { en: "Core (60:40)", zh: "必修基础课 (60:40)" },
+    "เพิ่มเติม (70:30)": { en: "Elective (70:30)", zh: "选修拓展课 (70:30)" },
+    "แสดงทุกห้อง/วิชาในโรงเรียน": { en: "Show all rooms/subjects in school", zh: "显示全校所有班级/科目" },
+    "โหลดตาราง": { en: "Load Table", zh: "加载成绩表" },
+    "เชื่อมต่อ Real-time": { en: "Real-time Connected", zh: "实时同步已连接" },
+    "ภาระงานของฉัน / ส่งงาน": { en: "My Tasks / Submit Work", zh: "我的任务 / 提交作业" },
+    "ระบบติดตามการส่งงาน Real-time": { en: "Real-time Task Submission Tracker", zh: "实时任务提交跟踪系统" },
+    "วิเคราะห์ข้อมูลแบบ Real-time": { en: "Real-time Analytics", zh: "实时数据分析" },
+    "รีเฟรชข้อมูลวิเคราะห์": { en: "Refresh Analytics", zh: "刷新分析数据" },
+    "จัดการงานทั้งหมด": { en: "Manage All Tasks", zh: "管理全部任务" },
+    "ยังส่งไม่ครบ": { en: "Incomplete", zh: "未交齐" },
+    "ส่งครบแล้ว": { en: "All Submitted", zh: "已全部提交" },
+    "รอดำเนินการ / กำลังทำ": { en: "Pending / In Progress", zh: "待处理 / 进行中" },
+    "ส่งงานแล้ว / เสร็จสมบูรณ์": { en: "Submitted / Completed", zh: "已提交 / 已完成" },
+    "รอดำเนินการ": { en: "Pending", zh: "待处理" },
+    "กำลังดำเนินการ": { en: "In Progress", zh: "进行中" },
+    "ส่งงานแล้ว": { en: "Submitted", zh: "已提交" },
+    "เสร็จสมบูรณ์": { en: "Completed", zh: "已完成" },
+    "ส่งงาน / รายงานผล": { en: "Submit / Report", zh: "提交 / 汇报" },
+    "หมดเวลาส่ง": { en: "Overdue", zh: "已截止" },
+    "รายการใบลาที่รอการพิจารณา": { en: "Pending Leave Requests", zh: "待审批请假列表" },
+    "รอการพิจารณา": { en: "Pending Review", zh: "待审批" },
+    "สถิติการลางาน": { en: "Leave Statistics", zh: "请假统计" },
+    "ระบบพิมพ์เอกสาร": { en: "Document Printing", zh: "文档打印" },
+    "ฟอร์มขอลางานออนไลน์": { en: "Online Leave Request Form", zh: "在线请假申请表" },
+    "ตั้งแต่วันที่": { en: "From Date", zh: "开始日期" },
+    "จำนวน (วัน)": { en: "Duration (Days)", zh: "请假天数" },
+    "เหตุผลการลา / สถานที่ปฏิบัติงาน": { en: "Reason / Work Location", zh: "请假事由 / 外出地点" },
+    "ที่อยู่ที่ติดต่อได้ระหว่างลา": { en: "Contact Address During Leave", zh: "请假期间联系地址" },
+    "เบอร์โทรศัพท์ติดต่อ": { en: "Contact Phone", zh: "联系电话" },
+    "วันที่จะกลับมาทำงาน": { en: "Return to Work Date", zh: "返岗日期" },
+    "ลายมือชื่อผู้ขอลา": { en: "Applicant Signature", zh: "申请人签名" },
+    "ยืนยันการส่งคำขอ": { en: "Submit Request", zh: "确认提交申请" },
+    "ติดตามสถานะ": { en: "Track Status", zh: "跟踪审批状态" },
+    "ระบบบริหารจัดการการนิเทศการสอนออนไลน์": { en: "Online Teaching Supervision System", zh: "在线教学督导管理系统" },
+    "ขั้นตอนการใช้งาน": { en: "How to Use", zh: "使用步骤" },
+    "งานทั้งหมดในระบบ": { en: "Total Tasks", zh: "系统总任务" },
+    "รอประเมิน / รออนุมัติ": { en: "Pending Evaluation / Approval", zh: "待评估 / 待审批" },
+    "เสร็จสิ้นสมบูรณ์": { en: "Completed", zh: "已全部完成" },
+    "ส่งแผนการสอนใหม่": { en: "Submit New Lesson Plan", zh: "提交新教案" },
+    "อนุมัติผล (ผู้บริหาร)": { en: "Approve Results (Executive)", zh: "审批结果（校领导）" },
+    "ตั้งค่าคณะกรรมการ": { en: "Committee Settings", zh: "督导委员会设置" },
+    "สมุดบันทึกพัฒนาการนักเรียนปฐมวัย": { en: "Kindergarten Development Record", zh: "幼儿发展评估记录册" },
+    "ประวัติการประเมิน": { en: "Evaluation History", zh: "评估历史" },
+    "แสดงหน้า": { en: "Showing page", zh: "当前第" },
+    "จากทั้งหมด": { en: "of", zh: "页 / 共" },
+    "ระบบบริหารจัดการกระเป๋าเงินนักเรียน": { en: "Student Wallet Management System", zh: "学生钱包管理系统" },
+    "เครื่องอ่าน 13.56 MHz พร้อมใช้งาน": { en: "13.56 MHz Reader Ready", zh: "13.56 MHz 读卡器已就绪" },
+    "เติมเงินสด (Cash)": { en: "Cash Top-up", zh: "现金充值" },
+    "โอนเงินระหว่างบัตร": { en: "Card-to-Card Transfer", zh: "卡间转账" },
+    "จัดการร้านค้าในระบบ": { en: "Manage Shops", zh: "管理店铺" },
+    "นำเข้า QR Code ร้านค้า": { en: "Import Shop QR Code", zh: "导入商家二维码" },
+    "รายงานยอดขาย & สต็อก": { en: "Sales & Inventory Report", zh: "销售与库存报表" },
+    "จุดขาย POS / แตะบัตร": { en: "POS / Card Tap", zh: "POS 收银 / 刷卡" },
+    "เปิดจุดคิดเงิน POS / แตะบัตร": { en: "Open POS Checkout", zh: "打开 POS 收银台" },
+    "ยืนยันตัวตนเพื่อใช้สิทธิ์": { en: "Verify Identity to Vote", zh: "验证身份以投票" },
+    "จัดการผู้สมัคร": { en: "Manage Candidates", zh: "管理候选人" },
+    "เปิดจอ Dashboard ดูคะแนนสด": { en: "Open Live Results Dashboard", zh: "打开实时计票大屏" },
+    "ระบบพิมพ์และออกบัตรประจำตัว (CR80 300DPI)": { en: "ID Card Printing System (CR80 300DPI)", zh: "校园卡打印制作系统 (CR80 300DPI)" },
+    "พลิกหน้า/หลัง (Flip)": { en: "Flip Front / Back", zh: "翻转正背面" },
+    "สั่งพิมพ์บัตร (พิมพ์เดี่ยว / ยกห้อง / ทั้งหมด)": { en: "Print ID Cards (Single / Room / All)", zh: "打印校园卡（单张 / 全班 / 全部）" },
+    "ดาวน์โหลดภาพ PNG บัตรใบนี้ (300 DPI)": { en: "Download PNG (300 DPI)", zh: "下载高清 PNG 卡图 (300 DPI)" },
+    "ผูก / สแกน Mifare 1K UID บัตรใบนี้": { en: "Bind / Scan Mifare 1K Card UID", zh: "绑定 / 扫描 Mifare 1K 卡号" },
+    "บันทึกข่าวสาร": { en: "Post Announcement", zh: "发布公告" },
+    "ประวัติ & จัดการข่าวสาร": { en: "Announcement History & Manage", zh: "公告历史与管理" },
+    "หัวข้อข่าวประชาสัมพันธ์": { en: "Announcement Title", zh: "公告标题" },
+    "รายละเอียดเนื้อหาข่าว": { en: "Announcement Content", zh: "公告正文" },
+    "บันทึกและเผยแพร่ข่าวสาร": { en: "Save & Publish", zh: "保存并发布" },
+    "ตั้งค่าภาคเรียน": { en: "Semester Settings", zh: "学期设置" },
+    "สถานะการเชื่อมต่อข้อมูล": { en: "Connection Status", zh: "数据连接状态" },
+    "ห้องเรียนในระบบทั้งหมด": { en: "Total Classrooms", zh: "系统总班级数" },
+    "หลักสูตรในระบบทั้งหมด": { en: "Total Curriculums", zh: "系统总课程数" },
+    "สร้างหลักสูตรใหม่": { en: "Create New Curriculum", zh: "新建课程" },
+    "ค้นหารายงาน": { en: "Search Reports", zh: "查询报表" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
@@ -675,6 +790,12 @@
     "ไม่เกิน": { en: "Max", zh: "不超过" },
     "ว่าง": { en: "Free", zh: "空闲" },
     "พ.ศ.": { en: "B.E.", zh: "佛历" },
+    "ในระบบ": { en: "in System", zh: "系统内" },
+    "เปิดใช้งาน": { en: "Enabled", zh: "已启用" },
+    "ตรวจสอบ": { en: "Review", zh: "审核" },
+    "ประจำ": { en: "for", zh: "所属" },
+    "ระบบ": { en: "System", zh: "系统" },
+    "เมนู": { en: "Menus", zh: "菜单" },
     "วัน": { en: "Day", zh: "日" },
     "คน": { en: "people", zh: "人" }
   };
@@ -908,15 +1029,29 @@
     return ratio;
   }
 
+  var origDocTitle = typeof document !== "undefined" ? (document.title || "") : "";
+
   function setLang(lang, broadcast) {
     currentLang = (lang === "en" || lang === "zh") ? lang : "th";
     try { localStorage.setItem(LANG_KEY, currentLang); } catch (_e) {}
+    if (typeof document !== "undefined") {
+      if (!origDocTitle && document.title) origDocTitle = document.title;
+      if (origDocTitle) {
+        document.title = currentLang === "th" ? origDocTitle : translateString(origDocTitle, currentLang);
+      }
+    }
     if (document.body) translateNodeTree(document.body, currentLang);
     var btns = document.querySelectorAll("[data-sita-lang]");
     for (var i = 0; i < btns.length; i++) {
       var active = btns[i].getAttribute("data-sita-lang") === currentLang;
       btns[i].style.outline = active ? "2px solid #facc15" : "1px solid rgba(148,163,184,0.45)";
       btns[i].style.transform = active ? "scale(1.08)" : "scale(1)";
+    }
+    var themeBtns = document.querySelectorAll("[data-sita-theme-toggle]");
+    for (var t = 0; t < themeBtns.length; t++) {
+      var lbl = currentLang === "th" ? "สลับโหมดมืด/สว่าง" : translateString("สลับโหมดมืด/สว่าง", currentLang);
+      themeBtns[t].setAttribute("aria-label", lbl);
+      themeBtns[t].setAttribute("title", currentLang === "th" ? "โหมดมืด / โหมดสว่าง" : translateString("โหมดมืด / โหมดสว่าง", currentLang));
     }
     if (broadcast !== false) {
       var frame = document.getElementById("app-viewport");
