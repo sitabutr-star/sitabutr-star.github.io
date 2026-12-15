@@ -4078,14 +4078,14 @@ const STB_APP = {
       '      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 15px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 8.5pt; text-align: center;">\n' +
       '        <div>\n' +
       '          <div style="margin-bottom: 28px;">ลงชื่อ..............................................................ผู้จัดทำรายงาน</div>\n' +
-      '          <div>( .............................................................. )</div>\n' +
-      '          <div style="color: #64748b; margin-top: 2px;">เจ้าหน้าที่ฝ่ายบริหารงานบุคคล โรงเรียนสีตบุตรบำรุง</div>\n' +
+      '          <div>' + ((window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('head_personnel', 'หัวหน้าฝ่ายบริหารงานบุคคลและงบประมาณ').formattedName : '( .............................................................. )') + '</div>\n' +
+      '          <div style="color: #64748b; margin-top: 2px;">' + ((window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('head_personnel', 'เจ้าหน้าที่ฝ่ายบริหารงานบุคคล โรงเรียนสีตบุตรบำรุง').title : 'เจ้าหน้าที่ฝ่ายบริหารงานบุคคล โรงเรียนสีตบุตรบำรุง') + '</div>\n' +
       '          <div style="color: #94a3b8; font-size: 8pt; margin-top: 1px;">วันที่ ........ / ........ / ................</div>\n' +
       '        </div>\n' +
       '        <div>\n' +
       '          <div style="margin-bottom: 28px;">ลงชื่อ..............................................................ผู้ตรวจรับรอง / ผู้อนุมัติ</div>\n' +
-      '          <div>( .............................................................. )</div>\n' +
-      '          <div style="color: #64748b; margin-top: 2px;">ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</div>\n' +
+      '          <div>' + ((window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง').formattedName : '( .............................................................. )') + '</div>\n' +
+      '          <div style="color: #64748b; margin-top: 2px;">' + ((window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง').title : 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง') + '</div>\n' +
       '          <div style="color: #94a3b8; font-size: 8pt; margin-top: 1px;">วันที่ ........ / ........ / ................</div>\n' +
       '        </div>\n' +
       '      </div>\n' +
@@ -4359,14 +4359,14 @@ const STB_APP = {
       '      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 15px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 8.5pt; text-align: center;">\n' +
       '        <div>\n' +
       '          <div style="margin-bottom: 28px;">ลงชื่อ..............................................................ผู้ตรวจรายงานฝ่ายบุคคล</div>\n' +
-      '          <div>( .............................................................. )</div>\n' +
-      '          <div style="color: #64748b; margin-top: 2px;">เจ้าหน้าที่ฝ่ายบริหารงานบุคคล โรงเรียนสีตบุตรบำรุง</div>\n' +
+      '          <div>' + ((window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('head_personnel', 'หัวหน้าฝ่ายบริหารงานบุคคลและงบประมาณ').formattedName : '( .............................................................. )') + '</div>\n' +
+      '          <div style="color: #64748b; margin-top: 2px;">' + ((window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('head_personnel', 'เจ้าหน้าที่ฝ่ายบริหารงานบุคคล โรงเรียนสีตบุตรบำรุง').title : 'เจ้าหน้าที่ฝ่ายบริหารงานบุคคล โรงเรียนสีตบุตรบำรุง') + '</div>\n' +
       '          <div style="color: #94a3b8; font-size: 8pt; margin-top: 1px;">วันที่ ........ / ........ / ................</div>\n' +
       '        </div>\n' +
       '        <div>\n' +
       '          <div style="margin-bottom: 28px;">ลงชื่อ..............................................................ผู้ตรวจรับทราบ / ผู้อนุมัติ</div>\n' +
-      '          <div>( .............................................................. )</div>\n' +
-      '          <div style="color: #64748b; margin-top: 2px;">ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</div>\n' +
+      '          <div>' + ((window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง').formattedName : '( .............................................................. )') + '</div>\n' +
+      '          <div style="color: #64748b; margin-top: 2px;">' + ((window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง').title : 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง') + '</div>\n' +
       '          <div style="color: #94a3b8; font-size: 8pt; margin-top: 1px;">วันที่ ........ / ........ / ................</div>\n' +
       '        </div>\n' +
       '      </div>\n' +

@@ -437,10 +437,11 @@
       .header-controls, .sidebar, .btn-delete, .btn-lock, #statusAction, .lock-icon, .filter-section, .tip-box, .teacher-summary-box, .filter-tabs, .sidebar-progress-container, .group-tag, .legend-box, #toastContainer, .sita-toast-container, .sita-toast, .sita-toast-progress, .modal-overlay, .sita-dialog-overlay, .swal2-container, #splitScreenLoginModal, .btn-login { display: none !important; visibility: hidden !important; opacity: 0 !important; }
       .main-layout { display: block !important; margin: 0 !important; gap: 0 !important; }
       .table-container { border: none !important; padding: 0 !important; box-shadow: none !important; overflow: visible !important; }
-      table { width: 100% !important; border-collapse: collapse !important; border-spacing: 0 !important; table-layout: fixed !important; border: 1.5px solid #000000 !important; empty-cells: show !important; box-sizing: border-box !important; background: transparent !important; }
+      table, table.timetable-grid { width: 100% !important; min-width: 0 !important; border-collapse: collapse !important; border-spacing: 0 !important; table-layout: fixed !important; border: 1.5px solid #000000 !important; empty-cells: show !important; box-sizing: border-box !important; background: transparent !important; }
       th, td { border: 1.5px solid #000000 !important; text-align: center !important; vertical-align: middle !important; box-sizing: border-box !important; empty-cells: show !important; background: transparent !important; }
       thead th { background-color: transparent !important; color: #000000 !important; font-weight: bold !important; }
       thead th small { color: #000000 !important; font-weight: 600 !important; display: block !important; }
+      .activity-time-stacked .time-val, .activity-time-stacked .time-sep { color: #000000 !important; }
       .day-header { background-color: transparent !important; color: #000000 !important; font-weight: bold !important; }
       .fixed-activity { background: transparent !important; background-color: transparent !important; color: #000000 !important; font-weight: bold !important; padding: 0 !important; vertical-align: middle !important; text-align: center !important; box-sizing: border-box !important; height: auto !important; max-height: none !important; border-top: none !important; border-bottom: none !important; }
       tbody tr:first-child .fixed-activity { border-top: 1.5px solid #000000 !important; }

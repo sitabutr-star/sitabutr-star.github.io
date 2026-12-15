@@ -3472,14 +3472,14 @@ ${inlineStyles}
   <div style="display:flex;margin-top:10px;gap:0;align-items:flex-end;">
     <div style="flex:1;text-align:center;font-size:10pt;padding:0 6px;">
       <div>ลงชื่อ <input id="pp5sig_group" type="text" placeholder="ลายมือชื่อ" style="width:55%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"></div>
-      <div style="margin-top:3px;">( <input id="pp5sig_group_full" type="text" value="นางสาวอรวรรยา ฉิมพลี" placeholder="ชื่อ-นามสกุล" style="width:55%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"> )</div>
+      <div style="margin-top:3px;">( <input id="pp5sig_group_full" type="text" value="" placeholder="ชื่อ-นามสกุล หัวหน้ากลุ่มสาระฯ" style="width:55%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"> )</div>
       <div style="margin-top:2px;">หัวหน้ากลุ่มสาระการเรียนรู้</div>
     </div>
     <div style="flex:1;font-size:10.5pt;padding:6px 12px;text-align:center;">
       <div style="margin-bottom:6px;"><input type="checkbox" id="pp5cb_approve" style="transform:scale(1.3);margin-right:6px;" checked> อนุมัติ &nbsp;&nbsp; <input type="checkbox" id="pp5cb_notapprove" style="transform:scale(1.3);margin-right:6px;"> ไม่อนุมัติ</div>
       <div>ลงชื่อ <input id="pp5sig_director" type="text" placeholder="ลายมือชื่อ" style="width:50%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"></div>
-      <div style="margin-top:3px;">( <input id="pp5sig_director_full" type="text" value="นายอริยะ กาญจนศิริสกุล" placeholder="ชื่อ-นามสกุล" style="width:50%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"> )</div>
-      <div style="margin-top:2px;">ผู้อำนวยการโรงเรียน</div>
+      <div style="margin-top:3px;">( <input id="pp5sig_director_full" type="text" value="${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน').name : ''}" placeholder="ชื่อ-นามสกุล ผู้อำนวยการ" style="width:50%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"> )</div>
+      <div style="margin-top:2px;">${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน').title : 'ผู้อำนวยการโรงเรียน'}</div>
     </div>
   </div>
 
@@ -3487,8 +3487,8 @@ ${inlineStyles}
   <div style="display:flex;margin-top:10px;gap:0;align-items:flex-end;">
     <div style="flex:1;text-align:center;font-size:10pt;padding:0 6px;">
       <div>ลงชื่อ <input id="pp5sig_eval" type="text" placeholder="ลายมือชื่อ" style="width:55%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"></div>
-      <div style="margin-top:3px;">( <input id="pp5sig_eval_full" type="text" value="นางอังคณา พรของอินทร์" placeholder="ชื่อ-นามสกุล" style="width:55%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"> )</div>
-      <div style="margin-top:2px;">หัวหน้าฝ่ายวัดผลและประเมินผล</div>
+      <div style="margin-top:3px;">( <input id="pp5sig_eval_full" type="text" value="${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('academic_staff', 'หัวหน้าฝ่ายวัดผลและประเมินผล').name : ''}" placeholder="ชื่อ-นามสกุล หัวหน้าฝ่ายวัดผล" style="width:55%;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"> )</div>
+      <div style="margin-top:2px;">${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('academic_staff', 'หัวหน้าฝ่ายวัดผลและประเมินผล').title : 'หัวหน้าฝ่ายวัดผลและประเมินผล'}</div>
     </div>
     <div style="flex:1;font-size:10pt;padding:6px 12px;display:flex;align-items:flex-end;justify-content:center;">
       <span>วันที่ <input id="pp5_date_day" type="number" min="1" max="31" value="${thDay}" style="width:36px;border:none;border-bottom:1px dashed #999;text-align:center;font-family:inherit;font-size:10pt;background:transparent;"> เดือน
@@ -4657,18 +4657,18 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                         </div>
                         <div>
                             <div style="margin-bottom:2px;">ลงชื่อ ................................................................</div>
-                            <div>( นางอังคณา พรของอินทร์ )</div>
-                            <div>หัวหน้าฝ่ายวัดผลและประเมินผล</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('academic_staff', 'หัวหน้าฝ่ายวัดผลและประเมินผล').formattedName : '(...........................................)'}</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('academic_staff', 'หัวหน้าฝ่ายวัดผลและประเมินผล').title : 'หัวหน้าฝ่ายวัดผลและประเมินผล'}</div>
                         </div>
                         <div style="margin-top:6px;">
                             <div style="margin-bottom:2px;">ลงชื่อ ................................................................</div>
-                            <div>( นางวาสนา ศรีแสง )</div>
-                            <div>หัวหน้าฝ่ายบริหารงานวิชาการ</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('head_academic', 'หัวหน้าฝ่ายบริหารงานวิชาการ').formattedName : '(...........................................)'}</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('head_academic', 'หัวหน้าฝ่ายบริหารงานวิชาการ').title : 'หัวหน้าฝ่ายบริหารงานวิชาการ'}</div>
                         </div>
                         <div style="margin-top:6px;">
                             <div style="margin-bottom:2px;">ลงชื่อ ................................................................</div>
-                            <div>( นายอริยะ กาญจนศิริสกุล )</div>
-                            <div>ผู้อำนวยการโรงเรียน</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน').formattedName : '(...........................................)'}</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน').title : 'ผู้อำนวยการโรงเรียน'}</div>
                         </div>
                     </div>
                 `;
@@ -4962,17 +4962,17 @@ document.getElementById('pp5AcadPrintBtn')?.addEventListener('click', function()
                         <div>
                             <div style="margin-bottom:2px;">ลงชื่อ .....................................................</div>
                             <div>( นางอังคณา พรของอินทร์ )</div>
-                            <div>หัวหน้าฝ่ายวัดผลและประเมินผล</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('academic_staff', 'หัวหน้าฝ่ายวัดผลและประเมินผล').title : 'หัวหน้าฝ่ายวัดผลและประเมินผล'}</div>
                         </div>
                         <div style="margin-top:4px;">
                             <div style="margin-bottom:2px;">ลงชื่อ .....................................................</div>
-                            <div>( นางวาสนา ศรีแสง )</div>
-                            <div>หัวหน้าฝ่ายบริหารงานวิชาการ</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('head_academic', 'หัวหน้าฝ่ายบริหารงานวิชาการ').formattedName : '(...........................................)'}</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('head_academic', 'หัวหน้าฝ่ายบริหารงานวิชาการ').title : 'หัวหน้าฝ่ายบริหารงานวิชาการ'}</div>
                         </div>
                         <div style="margin-top:4px;">
                             <div style="margin-bottom:2px;">ลงชื่อ .....................................................</div>
-                            <div>( นายอริยะ กาญจนศิริสกุล )</div>
-                            <div>ผู้อำนวยการโรงเรียน</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน').formattedName : '(...........................................)'}</div>
+                            <div>${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน').title : 'ผู้อำนวยการโรงเรียน'}</div>
                         </div>
                     </div>
                 `;

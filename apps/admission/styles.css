@@ -625,24 +625,24 @@
         }
 
         /* Compact Page 1 layout in PDF mode so Director Signature never overflows */
-        .pdf-view-mode .header, @media print .header {
+        .pdf-view-mode .header {
             margin-bottom: 6px !important;
         }
-        .pdf-view-mode .header img, @media print .header img {
+        .pdf-view-mode .header img {
             width: 60px !important;
             height: auto !important;
             margin-bottom: 4px !important;
         }
-        .pdf-view-mode .header h3, @media print .header h3 {
+        .pdf-view-mode .header h3 {
             font-size: 1.15rem !important;
             margin: 0 !important;
         }
-        .pdf-view-mode .header h2, @media print .header h2 {
+        .pdf-view-mode .header h2 {
             font-size: 1.35rem !important;
             margin: 3px 0 !important;
         }
 
-        .pdf-view-mode .section-title, @media print .section-title {
+        .pdf-view-mode .section-title {
             margin-top: 5px !important;
             margin-bottom: 2px !important;
             padding: 2px 4px !important;
@@ -655,14 +655,30 @@
             box-shadow: none !important;
         }
 
-        .pdf-view-mode label, @media print label {
+        .pdf-view-mode label {
             margin-top: 1px !important;
             font-size: 0.78em !important;
         }
 
-        .pdf-view-mode .grid-2, @media print .grid-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
-        .pdf-view-mode .grid-3, @media print .grid-3 { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
-        .pdf-view-mode .grid-4, @media print .grid-4 { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
+        .pdf-view-mode .grid-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
+        .pdf-view-mode .grid-3 { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
+        .pdf-view-mode .grid-4 { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
+
+        @media print {
+            .header { margin-bottom: 6px !important; }
+            .header img { width: 60px !important; height: auto !important; margin-bottom: 4px !important; }
+            .header h3 { font-size: 1.15rem !important; margin: 0 !important; }
+            .header h2 { font-size: 1.35rem !important; margin: 3px 0 !important; }
+            .section-title {
+                margin-top: 5px !important; margin-bottom: 2px !important; padding: 2px 4px !important;
+                font-size: 0.88em !important; background: none !important; background-color: transparent !important;
+                color: #000 !important; border-bottom: 1.5px solid #000 !important; border-radius: 0 !important; box-shadow: none !important;
+            }
+            label { margin-top: 1px !important; font-size: 0.78em !important; }
+            .grid-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
+            .grid-3 { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
+            .grid-4 { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2px 8px !important; margin-bottom: 1px !important; }
+        }
 
         .pdf-view-mode input[type="text"], 
         .pdf-view-mode input[type="date"], 

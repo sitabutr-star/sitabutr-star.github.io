@@ -1050,13 +1050,16 @@ const App = {
       startY += 30;
     });
 
-    // Signature
+    // Signature (from Central Signatories Registry)
+    const dirSig = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === 'function')
+      ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง')
+      : { formattedName: '( ............................................................ )', title: 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง' };
     ctx.fillStyle = '#1e293b';
     ctx.font = '600 20px "TH Sarabun PSK", "TH Sarabun New", "Sarabun", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('( ............................................................ )', width / 2, startY + 45);
+    ctx.fillText(dirSig.formattedName, width / 2, startY + 45);
     ctx.font = '400 18px "TH Sarabun PSK", "TH Sarabun New", "Sarabun", sans-serif';
-    ctx.fillText('ผู้อำนวยการโรงเรียนสีตบุตรบำรุง', width / 2, startY + 70);
+    ctx.fillText(dirSig.title || 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง', width / 2, startY + 70);
 
     // Mifare UID & Barcode / QR Code (แสดงเฉพาะเมื่อใช้เทมเพลตเริ่มต้น)
     const mifareUid = person.mifareUid || 'E284920A';

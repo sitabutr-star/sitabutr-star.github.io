@@ -7,6 +7,9 @@
   <meta http-equiv="Pragma" content="no-cache">
   <title>ตารางสอนของฉัน — โรงเรียนสีตบุตรบำรุง</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../shared/theme-sky.css">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -196,30 +199,53 @@
     }
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
-      body { padding: 0 !important; background: #ffffff !important; color: #000000 !important; }
+      body { padding: 0 !important; background: #ffffff !important; color: #000000 !important; font-family: 'TH Sarabun New', 'Sarabun', sans-serif !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .no-print, .mobile-scroll-hint { display: none !important; }
       .mt-card, .mt-header, .mt-timetable-card .table-container {
-        border: none !important; box-shadow: none !important; padding: 0 !important; background: #ffffff !important;
+        border: none !important; box-shadow: none !important; padding: 0 !important; background: #ffffff !important; overflow: visible !important;
       }
       .mt-timetable-card .timetable-grid,
       .mt-timetable-card .kindergarten-grid {
-        min-width: 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        border-spacing: 0 !important;
         background: #ffffff !important;
-        border-color: #000000 !important;
+        border: 1.5px solid #000000 !important;
       }
       .mt-timetable-card .timetable-grid th,
       .mt-timetable-card .timetable-grid td,
       .mt-timetable-card .kindergarten-grid th,
       .mt-timetable-card .kindergarten-grid td {
-        border-color: #000000 !important;
+        border: 1px solid #000000 !important;
         color: #000000 !important;
         background: #ffffff !important;
+        background-color: #ffffff !important;
+      }
+      .mt-timetable-card .timetable-grid thead th,
+      .mt-timetable-card .kindergarten-grid thead th,
+      .mt-timetable-card .timetable-grid thead th small,
+      .mt-timetable-card .kindergarten-grid thead th small {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+      }
+      .mt-timetable-card .activity-time-stacked .time-val,
+      .mt-timetable-card .activity-time-stacked .time-sep {
+        color: #000000 !important;
+        font-size: 8.5pt !important;
       }
       .mt-timetable-card .fixed-activity,
       .mt-timetable-card .kindergarten-grid .kg-activity-cell {
+        border-top: none !important;
         border-bottom: none !important;
         background: #ffffff !important;
         color: #000000 !important;
+      }
+      .mt-timetable-card tbody tr:first-child .fixed-activity,
+      .mt-timetable-card .kindergarten-grid tbody tr:first-child .kg-activity-cell {
+        border-top: 1px solid #000000 !important;
       }
       .mt-timetable-card tbody tr:last-child .fixed-activity,
       .mt-timetable-card .kindergarten-grid tbody tr:last-child .kg-activity-cell {
@@ -745,12 +771,16 @@
 
         html += "</tbody></table>";
 
+        var dirSig = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === "function")
+          ? window.SitabutrAPI.getSignatory("director", "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง")
+          : { formattedName: "(...........................................)", title: "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง" };
+
         if (isKg) {
           html +=
             '<div class="print-signature-container" style="display:flex;justify-content:flex-end;width:100%;box-sizing:border-box;margin-top:18px;padding-right:0;">' +
               '<div class="print-sig-col" style="text-align:center;min-width:260px;margin-left:auto;">' +
                 '<div class="sig-line">Signed ...........................................................</div>' +
-                '<div class="sig-name">(Miss Pattarachanok Ekkeerati)</div>' +
+                '<div class="sig-name">' + esc(dirSig.formattedName) + "</div>" +
                 '<div class="sig-role"><b>School Director</b></div>' +
               "</div>" +
             "</div>";
@@ -759,8 +789,8 @@
             '<div class="print-signature-container" style="display:flex;justify-content:flex-end;width:100%;box-sizing:border-box;margin-top:18px;padding-right:0;">' +
               '<div class="print-sig-col" style="text-align:center;min-width:260px;margin-left:auto;">' +
                 '<div class="sig-line">ลงชื่อ..........................................................</div>' +
-                '<div class="sig-name">(นางสาวภัทรชนก เอกกีรติ)</div>' +
-                '<div class="sig-role"><b>ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</b></div>' +
+                '<div class="sig-name">' + esc(dirSig.formattedName) + "</div>" +
+                '<div class="sig-role"><b>' + esc(dirSig.title || "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง") + "</b></div>" +
               "</div>" +
             "</div>";
         }
@@ -771,8 +801,12 @@
       function loadMyTimetable(isManual) {
         if (!window.SitabutrAPI) return;
         var user = getCurrentUser();
-        window.SitabutrAPI.call("schedule-api", "getMyTeacherTimetable", [{ _t: Date.now() }])
-          .then(function (res) {
+        Promise.all([
+          window.SitabutrAPI.getSchoolSettings ? window.SitabutrAPI.getSchoolSettings(Boolean(isManual)) : Promise.resolve({}),
+          window.SitabutrAPI.call("schedule-api", "getMyTeacherTimetable", [{ _t: Date.now() }])
+        ])
+          .then(function (arr) {
+            var res = arr[1];
             if (res && res.success) {
               renderTimetable(res);
               if (isManual) showMiniToast("อัปเดตตารางสอนล่าสุดเรียบร้อย");

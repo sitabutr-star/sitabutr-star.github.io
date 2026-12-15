@@ -1858,10 +1858,13 @@
         p3Html.push('        <div>ครูประจำชั้น</div>');
         p3Html.push('        <div>วันที่......../............/............</div>');
         p3Html.push('      </div>');
+        const _kgDirSig = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === 'function')
+          ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง')
+          : { formattedName: '(...........................................)', title: 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง' };
         p3Html.push('      <div style="width: 48%;">');
         p3Html.push('        <div>ลงชื่อ............................................................</div>');
-        p3Html.push('        <div>(นายอริยะ กาญจนศิริสกุล)</div>');
-        p3Html.push('        <div>ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</div>');
+        p3Html.push('        <div>' + escapeHtml(_kgDirSig.formattedName) + '</div>');
+        p3Html.push('        <div>' + escapeHtml(_kgDirSig.title || 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง') + '</div>');
         p3Html.push('        <div>วันที่......../............/............</div>');
         p3Html.push('      </div>');
         p3Html.push('    </div>');
@@ -1874,8 +1877,8 @@
         p3Html.push('      </div>');
         p3Html.push('      <div style="width: 48%;">');
         p3Html.push('        <div>ลงชื่อ............................................................</div>');
-        p3Html.push('        <div>(นายอริยะ กาญจนศิริสกุล)</div>');
-        p3Html.push('        <div>ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</div>');
+        p3Html.push('        <div>' + escapeHtml(_kgDirSig.formattedName) + '</div>');
+        p3Html.push('        <div>' + escapeHtml(_kgDirSig.title || 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง') + '</div>');
         p3Html.push('        <div>วันที่......../............/............</div>');
         p3Html.push('      </div>');
         p3Html.push('    </div>');
@@ -2193,10 +2196,13 @@
         html.push('      <div>ครูประจำชั้น</div>');
         html.push('      <div>วันที่ ...... เดือน ........................ พ.ศ. ..........</div>');
         html.push('    </div>');
+        const _kgDirSig2 = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === 'function')
+          ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง')
+          : { formattedName: '(...........................................)', title: 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง' };
         html.push('    <div class="sita-wall-pdf-sign-col">');
         html.push('      <div>ลงชื่อ............................................................</div>');
-        html.push('      <div>(นายอริยะ กาญจนศิริสกุล)</div>');
-        html.push('      <div>ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</div>');
+        html.push('      <div>' + escapeHtml(_kgDirSig2.formattedName) + '</div>');
+        html.push('      <div>' + escapeHtml(_kgDirSig2.title || 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง') + '</div>');
         html.push('      <div>วันที่ ...... เดือน ........................ พ.ศ. ..........</div>');
         html.push('    </div>');
         html.push('  </div>');

@@ -5543,12 +5543,16 @@
       });
       html += `</tbody></table>`;
       
+      const dirSig = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === 'function')
+        ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง')
+        : { formattedName: '(...........................................)', title: 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง' };
+
       if (isKg) {
         html += `
           <div class="print-signature-container" style="display: flex; justify-content: flex-end; width: 100%; box-sizing: border-box; margin-top: 18px; padding-right: 0;">
             <div class="print-sig-col" style="text-align: center; min-width: 260px; margin-left: auto;">
               <div class="sig-line">Signed ...........................................................</div>
-              <div class="sig-name">(Miss Pattarachanok Ekkeerati)</div>
+              <div class="sig-name">${dirSig.formattedName}</div>
               <div class="sig-role"><b>School Director</b></div>
             </div>
           </div>
@@ -5558,8 +5562,8 @@
           <div class="print-signature-container" style="display: flex; justify-content: flex-end; width: 100%; box-sizing: border-box; margin-top: 18px; padding-right: 0;">
             <div class="print-sig-col" style="text-align: center; min-width: 260px; margin-left: auto;">
               <div class="sig-line">ลงชื่อ..........................................................</div>
-              <div class="sig-name">(นางสาวภัทรชนก เอกกีรติ)</div>
-              <div class="sig-role"><b>ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</b></div>
+              <div class="sig-name">${dirSig.formattedName}</div>
+              <div class="sig-role"><b>${dirSig.title || 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง'}</b></div>
             </div>
           </div>
         `;

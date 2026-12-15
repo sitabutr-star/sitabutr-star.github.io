@@ -2728,8 +2728,8 @@ function renderPP5Table(students, category) {
                                 <div class="sig-name">(${tData.teacherName || '....................................................'})</div>
                             </div>
                             <div class="sig-box">
-                                <div class="sig-line">.................................................... ผู้อำนวยการโรงเรียน</div>
-                                <div class="sig-name">(....................................................)</div>
+                                <div class="sig-line">.................................................... ${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน').title : 'ผู้อำนวยการโรงเรียน'}</div>
+                                <div class="sig-name">${(window.SitabutrAPI && window.SitabutrAPI.getSignatory) ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียน').formattedName : '(....................................................)'}</div>
                             </div>
                         </div>
 

@@ -59,8 +59,12 @@
     html[data-theme="dark"] .al-chip.active { background: #1d4ed8; color: #ffffff; }
     html[data-theme="dark"] .al-table-wrap { border-color: #334155; }
     @media print {
+      @page { size: A4 landscape; margin: 10mm; }
       .al-actions, .al-filters, .al-chips, .al-btn-detail { display: none !important; }
+      .al-table-wrap { overflow: visible !important; border: none !important; }
       body, .al-card, th, td { background: #ffffff !important; color: #000000 !important; font-family: 'TH Sarabun New', 'Sarabun', sans-serif !important; }
+      table { width: 100% !important; border-collapse: collapse !important; border: 1px solid #000000 !important; }
+      th, td { border: 1px solid #000000 !important; }
     }
   </style>
   <script src="../../shared/sb-client.js"></script>

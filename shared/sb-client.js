@@ -221,11 +221,59 @@
     return _centralTermsPromise;
   }
 
+  var _schoolSettingsCache = null;
+  var _schoolSettingsPromise = null;
+  function getSchoolSettings(forceRefresh) {
+    if (_schoolSettingsCache && !forceRefresh) return Promise.resolve(_schoolSettingsCache);
+    if (_schoolSettingsPromise && !forceRefresh) return _schoolSettingsPromise;
+    _schoolSettingsPromise = call("auth-api", "getPublicSchoolSettings", [])
+      .then(function (res) {
+        if (res && res.settings) {
+          _schoolSettingsCache = res.settings;
+          return res.settings;
+        }
+        return _schoolSettingsCache || { school_name: "โรงเรียนสีตบุตรบำรุง", signatories_json: {} };
+      })
+      .catch(function () {
+        return _schoolSettingsCache || { school_name: "โรงเรียนสีตบุตรบำรุง", signatories_json: {} };
+      });
+    return _schoolSettingsPromise;
+  }
+
+  function getSignatory(roleKey, fallbackTitle) {
+    var s = _schoolSettingsCache || {};
+    var sigs = (s.signatories_json && typeof s.signatories_json === "object") ? s.signatories_json : {};
+    var entry = (sigs[roleKey] && typeof sigs[roleKey] === "object") ? sigs[roleKey] : {};
+    var name = String(entry.name || "").trim();
+    var title = String(entry.title || "").trim();
+    if (!name) {
+      if (roleKey === "director") name = String(s.director_name || "").trim();
+      else if (roleKey === "deputy_academic") name = String(s.deputy_academic_name || "").trim();
+      else if (roleKey === "head_academic") name = String(s.head_academic_name || "").trim();
+    }
+    if (!title && roleKey === "director") {
+      title = String(s.director_title || "").trim();
+    }
+    if (!title) title = fallbackTitle || "";
+    return {
+      name: name,
+      title: title,
+      formattedName: name ? "(" + name + ")" : "(...........................................)"
+    };
+  }
+
+  // Non-blocking auto-hydration so synchronous getSignatory() is ready for printouts
+  try {
+    setTimeout(function () { getSchoolSettings(false); }, 0);
+  } catch (_e) {}
+
   global.SitabutrAPI = {
     SUPABASE_URL: SUPABASE_URL,
     PUBLISHABLE_KEY: PUBLISHABLE_KEY,
     call: call,
     installGasShim: installGasShim,
-    getCentralAcademicTerm: getCentralAcademicTerm
+    getCentralAcademicTerm: getCentralAcademicTerm,
+    getSchoolSettings: getSchoolSettings,
+    getSignatory: getSignatory
   };
 })(window);

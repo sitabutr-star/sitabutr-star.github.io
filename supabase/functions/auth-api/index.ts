@@ -925,6 +925,28 @@ Deno.serve(async (req) => {
         return respond({ success: true });
       }
 
+      case "getPublicSchoolSettings": {
+        const { data } = await sb
+          .from("school_settings")
+          .select("key, academic_year, current_term, term1_start, term1_end, term2_start, term2_end, school_name, director_name, director_title, deputy_academic_name, head_academic_name, signatories_json")
+          .eq("key", "MAIN")
+          .maybeSingle();
+        return respond({
+          success: true,
+          settings: data || {
+            key: "MAIN",
+            academic_year: "2569",
+            current_term: "1",
+            school_name: "โรงเรียนสีตบุตรบำรุง",
+            director_name: "",
+            director_title: "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง",
+            deputy_academic_name: "",
+            head_academic_name: "",
+            signatories_json: {},
+          },
+        });
+      }
+
       case "getCentralMasterData": {
         const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
         const parsed = await verifyPortalToken(token);
@@ -967,6 +989,22 @@ Deno.serve(async (req) => {
         const term2Start = String(p.term2_start || "2026-11-01").trim();
         const term2End = String(p.term2_end || "2027-03-31").trim();
         const holidays = Array.isArray(p.holidays_json) ? p.holidays_json : [];
+        const rawSig = (p.signatories_json && typeof p.signatories_json === "object" && !Array.isArray(p.signatories_json))
+          ? (p.signatories_json as Record<string, Record<string, unknown>>)
+          : {};
+        const cleanSig: Record<string, { name: string; title: string }> = {};
+        for (const [k, v] of Object.entries(rawSig)) {
+          if (v && typeof v === "object") {
+            cleanSig[String(k)] = {
+              name: String(v.name || "").trim(),
+              title: String(v.title || "").trim(),
+            };
+          }
+        }
+        const dirName = String((cleanSig.director && cleanSig.director.name) ?? p.director_name ?? "").trim();
+        const dirTitle = String((cleanSig.director && cleanSig.director.title) ?? p.director_title ?? "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง").trim();
+        const depName = String((cleanSig.deputy_academic && cleanSig.deputy_academic.name) ?? p.deputy_academic_name ?? "").trim();
+        const headName = String((cleanSig.head_academic && cleanSig.head_academic.name) ?? p.head_academic_name ?? "").trim();
 
         const { error } = await sb.from("school_settings").upsert({
           key: "MAIN",
@@ -977,10 +1015,11 @@ Deno.serve(async (req) => {
           term2_start: term2Start,
           term2_end: term2End,
           school_name: String(p.school_name || "โรงเรียนสีตบุตรบำรุง").trim(),
-          director_name: String(p.director_name || "").trim(),
-          director_title: String(p.director_title || "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง").trim(),
-          deputy_academic_name: String(p.deputy_academic_name || "").trim(),
-          head_academic_name: String(p.head_academic_name || "").trim(),
+          director_name: dirName,
+          director_title: dirTitle || "ผู้อำนวยการโรงเรียนสีตบุตรบำรุง",
+          deputy_academic_name: depName,
+          head_academic_name: headName,
+          signatories_json: cleanSig,
           holidays_json: holidays,
           updated_at: new Date().toISOString(),
         });

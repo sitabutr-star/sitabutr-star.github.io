@@ -2526,8 +2526,13 @@
         const srv = window._latestServerSignatures || {};
         const pInput = document.getElementById('signNamePrepared');
         const dInput = document.getElementById('signNameDirector');
+        const dTitleEl = document.getElementById('repSignTitleDirector');
+        const dirSig = (window.SitabutrAPI && typeof window.SitabutrAPI.getSignatory === 'function')
+          ? window.SitabutrAPI.getSignatory('director', 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง')
+          : { name: '', title: 'ผู้อำนวยการโรงเรียนสีตบุตรบำรุง' };
         if (pInput) pInput.value = srv.preparedSignerName || '';
-        if (dInput) dInput.value = srv.directorSignerName || '';
+        if (dInput) dInput.value = srv.directorSignerName || dirSig.name || '';
+        if (dTitleEl && dirSig.title) dTitleEl.textContent = dirSig.title;
       } catch (e) {}
     }
 

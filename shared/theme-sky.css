@@ -63,12 +63,21 @@ button:not(.official-doc *), input:not(.official-doc *), select:not(.official-do
   @page {
     margin: 10mm;
   }
+  html, body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
   html, body,
   body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not([class^="bi-"]):not([class*=" bi-"]) {
     font-family: var(--sita-font-official) !important;
   }
-  html, body {
+  table thead,
+  table thead tr,
+  table thead th {
     background: #ffffff !important;
+    background-color: #ffffff !important;
     color: #000000 !important;
   }
 }
