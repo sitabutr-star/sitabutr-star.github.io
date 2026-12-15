@@ -1676,10 +1676,15 @@
             initExternalEntities(data.externalEntities);
           }
           if (data && data.currentAcademicYear) {
+            const yrEl = document.getElementById('academicYear');
+            const centralY = parseInt(data.currentAcademicYear, 10);
+            if (yrEl && !isNaN(centralY)) {
+              const years = [centralY + 1, centralY, centralY - 1, centralY - 2].map(String);
+              yrEl.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+            }
             const curY = localStorage.getItem('school_academic_year');
-            if (!curY || curY !== data.currentAcademicYear) {
+            if (!curY || !yrEl || !Array.from(yrEl.options).some(o => o.value === curY) || curY === '2571') {
               localStorage.setItem('school_academic_year', data.currentAcademicYear);
-              const yrEl = document.getElementById('academicYear');
               if (yrEl) yrEl.value = data.currentAcademicYear;
             }
           }
@@ -5348,20 +5353,14 @@
         let skipCount = 0; 
         periodsConfig.forEach((p, pIndexInConfig) => {
           if (!p.isTeaching) {
-            const middleDayIdx = Math.floor(days.length / 2);
-            if (isKg) {
-              // Copy table matrix architecture from Primary & Secondary for full vertical and horizontal gridlines
-              // Supported dedicated kindergarten architecture with rowspan="${days.length}" and continuous grid matrix
-              const content = (dayIdx === middleDayIdx) 
-                ? `<span class="kg-activity-label">${escapeHtml(p.periodName)}</span>` 
-                : '&nbsp;';
-              html += `<td class="fixed-activity kg-activity-cell">${content}</td>`;
-              return;
-            } else {
-              const content = (dayIdx === middleDayIdx) ? convertToVerticalText(p.periodName) : '&nbsp;';
-              html += `<td class="fixed-activity">${content}</td>`;
-              return;
+            if (dayIdx === 0) {
+              if (isKg) {
+                html += `<td class="fixed-activity kg-activity-cell" rowspan="${days.length}"><span class="kg-activity-label">${escapeHtml(p.periodName)}</span></td>`;
+              } else {
+                html += `<td class="fixed-activity" rowspan="${days.length}">${convertToVerticalText(p.periodName)}</td>`;
+              }
             }
+            return;
           }
           if (skipCount > 0) { skipCount--; return; }
 
@@ -7172,9 +7171,12 @@
         display.innerHTML = `<div class="${wrapperClass}">${tableHTML}</div>`;
       }
       
+      autoFitTimetableSlots(display);
       setTimeout(() => { 
+        autoFitTimetableSlots(display);
         window.print(); 
         display.innerHTML = originalHTML; 
+        autoFitTimetableSlots(display);
       }, 500);
     }
 

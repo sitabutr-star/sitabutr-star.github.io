@@ -184,7 +184,9 @@
     th { background: #f8fafc; color: #475569; font-weight: bold; font-size: 12px; }
     th small { display: block; font-weight: normal; color: #64748b; margin-top: 2px; font-size: 10px; }
     .fixed-activity { background: #ffedd5 !important; color: #ea580c !important; font-weight: bold; font-size: 13px; padding: 0 !important; border-bottom: none !important; position: relative !important; overflow: visible !important; }
-    tbody tr:last-child .fixed-activity { border-bottom: 1px solid #cbd5e1 !important; }
+    tbody tr:last-child .fixed-activity,
+    table.timetable-grid td.fixed-activity[rowspan],
+    table.kindergarten-grid td.kg-activity-cell[rowspan] { border-bottom: 1px solid #cbd5e1 !important; }
     .rotate-text-up { writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; font-size: 11px; letter-spacing: 0.5px; line-height: 1; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-height: none !important; overflow: visible !important; z-index: 2; pointer-events: none; }
     .empty-dropzone { color: #cbd5e1; font-size: 11px; height: 100%; display: flex; align-items: center; justify-content: center; border: 1px dashed transparent; border-radius: 4px; }
     .drag-over-zone { border-color: #3b82f6 !important; background: #eff6ff !important; color: #3b82f6 !important; font-weight: bold; }

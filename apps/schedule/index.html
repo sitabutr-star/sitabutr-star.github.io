@@ -47,14 +47,6 @@
 
   <div class="sita-wall-app">
   <div class="header-controls sita-wall-header">
-    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
-      <div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <h2 style="margin: 0; font-size: 1.35rem; color: #1e3a8a;">โรงเรียนสีตบุตรบำรุง</h2>
-        </div>
-        <div style="font-size: 0.875rem; color: #64748b; font-weight: 600; margin-top: 2px;">ระบบจัดตารางสอน</div>
-      </div>
-    </div>
     <div class="btn-group btn-toolbar-clusters">
       <div class="btn-cluster">
         <button type="button" class="sita-btn sita-btn-primary btn-auto" onclick="generateTimetable()"><i class="fa-solid fa-wand-magic-sparkles"></i> จัดตารางอัตโนมัติ</button>
@@ -62,7 +54,6 @@
         <button type="button" id="btnToggleSchedulePalette" class="sita-btn sita-btn-secondary" onclick="toggleSchedulePalette()"><i class="fa-solid fa-bars-staggered"></i> <span>แถบวิชา (ลากวาง)</span></button>
         <button type="button" class="btn-lock-all" onclick="applyAndNotifyLockedTasks()" title="นำวิชาที่ล็อควันและคาบไว้ในฐานข้อมูลตารางสอน ใส่ลงในตารางทันที" style="display: none;"><i class="fa-solid fa-lock"></i> ลงคาบล็อคทันที</button>
         <button type="button" class="btn-save" onclick="saveToSheet()" style="display: none;"><i class="fa-solid fa-floppy-disk"></i> บันทึกลงฐานข้อมูล</button>
-        <button type="button" class="btn-homeroom" onclick="openHomeroomModal()" style="display: none;"><i class="fa-solid fa-chalkboard-user"></i> ครูประจำชั้น</button>
         <button type="button" id="btnUndo" class="btn-undo" onclick="undoLastAction()" style="display: none;"><i class="fa-solid fa-rotate-left"></i> ย้อนกลับ</button>
         <button type="button" id="btnAudit" class="btn-audit" onclick="inspectScheduleConflicts()" style="display: none;"><i class="fa-solid fa-magnifying-glass-chart"></i> ตรวจสอบตารางชน</button>
       </div>
@@ -108,14 +99,11 @@
         </select>
         <span id="teacherLevelBadge" style="display: none; padding: 4px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; align-items: center; gap: 4px;"></span>
       </div>
-      <div id="homeroomTeacherControl" style="display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; padding: 4px 10px; border-radius: 6px; border: 1px solid #bbf7d0;">
+      <div id="homeroomTeacherControl" style="display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; padding: 4px 10px; border-radius: 6px; border: 1px solid #bbf7d0;" title="ข้อมูลครูประจำชั้นดึงอัตโนมัติจากเมนู ตั้งค่าข้อมูลกลางสถานศึกษา">
         <label for="homeroomTeacherInput" style="font-size: 13px; font-weight: 700; color: #166534; display: flex; align-items: center; gap: 4px; white-space: nowrap; margin: 0;">
-          <i class="fa-solid fa-chalkboard-user"></i> ครูประจำชั้น:
+          <i class="fa-solid fa-chalkboard-user"></i> ครูประจำชั้น (ข้อมูลกลาง):
         </label>
-        <input type="text" id="homeroomTeacherInput" list="teachersDatalist" placeholder="ระบุครูประจำชั้น..." style="padding: 4px 8px; font-size: 13px; font-weight: 600; border-radius: 4px; border: 1px solid #86efac; background: white; color: #14532d; width: 175px;" oninput="onHomeroomTeacherInput(this.value)" onchange="saveCurrentRoomHomeroomTeacher(this.value)">
-        <button type="button" class="btn-manage-homeroom" onclick="openHomeroomModal()" title="จัดการครูประจำชั้นทุกห้องเรียน" style="background: #16a34a; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 600;">
-          <i class="fa-solid fa-users"></i> ทุกห้อง
-        </button>
+        <input type="text" id="homeroomTeacherInput" readonly placeholder="ดึงจากข้อมูลกลางสถานศึกษา" title="จัดการครูประจำชั้นได้ที่เมนู ตั้งค่าข้อมูลกลางสถานศึกษา" style="padding: 4px 8px; font-size: 13px; font-weight: 600; border-radius: 4px; border: 1px solid #86efac; background: #f8fafc; color: #14532d; width: 195px; cursor: default;">
       </div>
       <div style="display: inline-flex; align-items: center; gap: 6px; background: #faf5ff; padding: 4px 10px; border-radius: 6px; border: 1px solid #d8b4fe;">
         <label for="printLayoutFormat" style="font-size: 12.5px; font-weight: bold; color: #6b21a8; display: flex; align-items: center; gap: 4px; white-space: nowrap; margin: 0;">
@@ -140,12 +128,10 @@
             ปีการศึกษา:
           </label>
           <select id="academicYear" onchange="onAcademicYearChange()" style="padding: 4px 8px; font-size: 13px; font-weight: 600; border-radius: 4px; border: 1px solid #93c5fd; background: white; color: #1e3a8a; cursor: pointer;">
-            <option value="2571">2571</option>
+            <option value="2569" selected>2569</option>
             <option value="2570">2570</option>
-            <option value="2569">2569</option>
             <option value="2568">2568</option>
             <option value="2567">2567</option>
-            <option value="2566">2566</option>
           </select>
         </div>
         <div id="academicRetentionNote" style="font-size: 11.5px; color: #dc2626; font-weight: 600; display: flex; align-items: center; gap: 4px; line-height: 1.2;">
