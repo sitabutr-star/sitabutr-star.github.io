@@ -524,6 +524,7 @@ Deno.serve(async (req) => {
           academicYear: year,
           academicTerm: term,
           periodsConfig: bundle.periodsConfig,
+          periodsConfigKindergarten: bundle.periodsConfigKindergarten,
           slots: (teacherId || teacherName) ? allSched.filter((s) => matchT(s.teacher)) : [],
           workload: (teacherId || teacherName) ? allWork.filter((w) => matchT(w.teacher)) : [],
         });

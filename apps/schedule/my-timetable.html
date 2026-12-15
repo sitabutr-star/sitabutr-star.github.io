@@ -8,6 +8,7 @@
   <title>ตารางสอนของฉัน (Realtime) — โรงเรียนสีตบุตรบำรุง</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="../../shared/theme-sky.css">
+  <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../shared/security.js"></script>
   <script src="../../shared/sb-client.js"></script>
@@ -67,42 +68,156 @@
       padding: 16px;
       margin-bottom: 16px;
     }
-    .timetable-grid {
-      width: 100%;
-      min-width: 820px;
-      border-collapse: collapse;
-      table-layout: fixed;
-      text-align: center;
-      font-size: 13px;
+    .mt-timetable-card .table-container {
+      border: none;
+      box-shadow: none;
+      padding: 4px 0;
+      background: transparent;
     }
-    .timetable-grid th, .timetable-grid td {
-      border: 1px solid var(--line-default, #cbd5e1);
-      padding: 6px 4px;
-      vertical-align: middle;
-      min-height: 54px;
-    }
-    .timetable-grid th { background: var(--surface-subtle, #f8fafc); color: var(--ink-primary, #0f172a); font-weight: 700; }
-    .timetable-grid th.day-col { width: 92px; }
-    .mt-slot {
-      background: #e0f2fe;
-      border: 1px solid #bae6fd;
-      border-radius: 8px;
-      padding: 5px 4px;
-      color: #0f172a;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    .mt-timetable-card .slot { cursor: default; }
+    .mobile-scroll-hint {
+      display: none;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0369a1;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 6px 10px;
     }
-    html[data-theme="dark"] .mt-slot { background: #1e3a8a; border-color: #3b82f6; color: #f8fafc; }
-    .mt-slot-code { font-weight: 700; font-size: 11.5px; color: #1d4ed8; }
-    html[data-theme="dark"] .mt-slot-code { color: #93c5fd; }
-    .mt-slot-sub { font-weight: 600; font-size: 12px; line-height: 1.25; word-break: break-word; }
-    .mt-slot-room { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #ffffff; color: #0369a1; }
-    html[data-theme="dark"] .mt-slot-room { background: #0f172a; color: #38bdf8; }
-    .mt-activity { background: #fff7ed; color: #c2410c; font-weight: 700; font-size: 11.5px; }
-    html[data-theme="dark"] .mt-activity { background: #431407; color: #fdba74; }
+    @media (max-width: 900px) {
+      .mobile-scroll-hint { display: flex; }
+    }
+    .mt-summary-wrap { overflow-x: auto; }
+    .mt-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--line-default, #cbd5e1);
+      border-left: 1px solid var(--line-default, #cbd5e1);
+      background: var(--surface-card, #ffffff);
+      font-size: 13.5px;
+      margin-top: 0;
+      text-align: left;
+    }
+    .mt-summary-table th,
+    .mt-summary-table td {
+      height: auto;
+      padding: 10px 12px;
+      border-right: 1px solid var(--line-default, #cbd5e1);
+      border-bottom: 1px solid var(--line-default, #cbd5e1);
+      color: var(--ink-primary, #0f172a);
+    }
+    .mt-summary-table thead th {
+      background: var(--surface-subtle, #f8fafc);
+      font-weight: 700;
+      color: var(--ink-primary, #0f172a);
+    }
+
+    /* Dark Mode Parity for Canonical Timetable Grid (WCAG >= 4.5:1) */
+    html[data-theme="dark"] .mt-timetable-card .table-container {
+      background: transparent;
+    }
+    html[data-theme="dark"] .mt-timetable-card .print-header-banner {
+      background: transparent !important;
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card .print-header-banner span {
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card .report-semester-year-banner {
+      color: #93c5fd !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card .mobile-scroll-hint {
+      background: #1e293b;
+      border-color: #334155;
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .mt-timetable-card table.timetable-grid,
+    html[data-theme="dark"] .mt-timetable-card table.kindergarten-grid {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card .timetable-grid th,
+    html[data-theme="dark"] .mt-timetable-card .timetable-grid td,
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid th,
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid td {
+      border-color: #334155 !important;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .mt-timetable-card .timetable-grid thead th,
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid thead th {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .mt-timetable-card .timetable-grid thead th small,
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid thead th small {
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .mt-timetable-card .day-header,
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid .day-header {
+      background: #1e293b !important;
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card th.activity-th,
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid thead th.activity-th {
+      background: #431407 !important;
+      color: #fed7aa !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card .activity-time-stacked .time-val,
+    html[data-theme="dark"] .mt-timetable-card .activity-time-stacked .time-sep {
+      color: #fed7aa !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card .fixed-activity,
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid .kg-activity-cell {
+      background: #431407 !important;
+      color: #fed7aa !important;
+      border-right-color: #334155 !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card tbody tr:last-child .fixed-activity,
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid tbody tr:last-child .kg-activity-cell {
+      border-bottom-color: #334155 !important;
+    }
+    html[data-theme="dark"] .mt-timetable-card .slot {
+      background: #1e3a8a;
+      border-color: #3b82f6;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .mt-timetable-card .slot b.sub-code {
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .mt-timetable-card .slot b.sub-title {
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .mt-timetable-card .slot .sub-name {
+      color: #e0f2fe;
+    }
+    html[data-theme="dark"] .mt-timetable-card .empty-dropzone {
+      color: #64748b;
+    }
+    html[data-theme="dark"] .mt-timetable-card .print-signature-container,
+    html[data-theme="dark"] .mt-timetable-card .print-sig-col .sig-line,
+    html[data-theme="dark"] .mt-timetable-card .print-sig-col .sig-name,
+    html[data-theme="dark"] .mt-timetable-card .print-sig-col .sig-role {
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .mt-summary-table {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .mt-summary-table th,
+    html[data-theme="dark"] .mt-summary-table td {
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .mt-summary-table thead th {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
     .mt-toast {
       position: fixed; top: 16px; right: 16px; z-index: 9999;
       background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 10px;
@@ -112,19 +227,58 @@
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       body { padding: 0 !important; background: #ffffff !important; color: #000000 !important; }
-      .no-print { display: none !important; }
-      .mt-card, .mt-header { border: none !important; box-shadow: none !important; padding: 0 !important; }
-      .timetable-grid { min-width: 100% !important; font-size: 12pt !important; }
-      .timetable-grid th, .timetable-grid td { border: 1px solid #000000 !important; color: #000000 !important; background: #ffffff !important; }
-      .mt-slot { background: #ffffff !important; border: none !important; color: #000000 !important; }
-      .mt-slot-code, .mt-slot-room { color: #000000 !important; background: transparent !important; }
+      .no-print, .mobile-scroll-hint { display: none !important; }
+      .mt-card, .mt-header, .mt-timetable-card .table-container {
+        border: none !important; box-shadow: none !important; padding: 0 !important; background: #ffffff !important;
+      }
+      .mt-timetable-card .timetable-grid,
+      .mt-timetable-card .kindergarten-grid {
+        min-width: 100% !important;
+        background: #ffffff !important;
+        border-color: #000000 !important;
+      }
+      .mt-timetable-card .timetable-grid th,
+      .mt-timetable-card .timetable-grid td,
+      .mt-timetable-card .kindergarten-grid th,
+      .mt-timetable-card .kindergarten-grid td {
+        border-color: #000000 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+      }
+      .mt-timetable-card .fixed-activity,
+      .mt-timetable-card .kindergarten-grid .kg-activity-cell {
+        border-bottom: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .mt-timetable-card tbody tr:last-child .fixed-activity,
+      .mt-timetable-card .kindergarten-grid tbody tr:last-child .kg-activity-cell {
+        border-bottom: 1px solid #000000 !important;
+      }
+      .mt-timetable-card .slot {
+        background: #ffffff !important;
+        border: none !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+      }
+      .mt-timetable-card .slot b.sub-code,
+      .mt-timetable-card .slot b.sub-title,
+      .mt-timetable-card .slot .sub-name,
+      .mt-timetable-card .print-header-banner span,
+      .mt-timetable-card .report-semester-year-banner,
+      .mt-timetable-card .print-sig-col .sig-line,
+      .mt-timetable-card .print-sig-col .sig-name,
+      .mt-timetable-card .print-sig-col .sig-role {
+        color: #000000 !important;
+      }
+      .mt-timetable-card .empty-dropzone { visibility: hidden; }
     }
   </style>
 </head>
 <body>
   <div id="mtToast" class="mt-toast" role="status"></div>
 
-  <div class="mt-header">
+  <div class="mt-header no-print">
     <div>
       <h1 class="mt-title">
         <i class="fa-solid fa-calendar-days" style="color: var(--sita-royal, #1d4ed8);"></i>
@@ -136,7 +290,7 @@
         <span class="mt-live-pill" id="mtLiveStatus"><i class="fa-solid fa-circle-dot"></i> เชื่อมต่อ Realtime (ไม่แคชข้อมูลเก่า)</span>
       </div>
     </div>
-    <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
       <button type="button" class="sita-btn sita-btn-secondary" onclick="loadMyTimetable(true)">
         <i class="fa-solid fa-rotate"></i> รีเฟรชสด
       </button>
@@ -177,7 +331,7 @@
     </div>
   </div>
 
-  <div class="mt-card official-doc">
+  <div class="mt-card mt-timetable-card official-doc">
     <div id="mtGridWrap" class="table-container">
       <div style="text-align: center; padding: 36px; color: var(--ink-muted, #475569);">
         <i class="fa-solid fa-spinner fa-spin"></i> กำลังดึงตารางสอนล่าสุดจากฐานข้อมูลกลาง...
@@ -186,18 +340,18 @@
   </div>
 
   <div class="mt-card no-print">
-    <h3 style="margin: 0 0 12px 0; font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+    <h3 style="margin: 0 0 12px 0; font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--ink-primary, #0f172a);">
       <i class="fa-solid fa-list-check" style="color: var(--sita-royal, #1d4ed8);"></i>
       <span>สรุปรายวิชาและภาระงานสอนของฉัน</span>
     </h3>
-    <div class="table-container">
-      <table style="width: 100%; border-collapse: collapse; font-size: 13.5px;">
+    <div class="mt-summary-wrap">
+      <table class="mt-summary-table">
         <thead>
           <tr>
-            <th style="padding: 8px; text-align: left;">รหัสวิชา</th>
-            <th style="padding: 8px; text-align: left;">ชื่อวิชา</th>
-            <th style="padding: 8px; text-align: center;">ห้องเรียน</th>
-            <th style="padding: 8px; text-align: center;">คาบ / สัปดาห์</th>
+            <th style="text-align: left;">รหัสวิชา</th>
+            <th style="text-align: left;">ชื่อวิชา</th>
+            <th style="text-align: center;">ห้องเรียน</th>
+            <th style="text-align: center;">คาบ / สัปดาห์</th>
           </tr>
         </thead>
         <tbody id="mtSummaryBody">
@@ -215,6 +369,13 @@
       var _rtChannel = null;
       var _reloadTimer = null;
       var DAYS = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
+      var DAY_ENG_MAP = {
+        "จันทร์": "Monday",
+        "อังคาร": "Tuesday",
+        "พุธ": "Wednesday",
+        "พฤหัสบดี": "Thursday",
+        "ศุกร์": "Friday"
+      };
 
       function esc(s) {
         return String(s == null ? "" : s)
@@ -256,24 +417,157 @@
         return false;
       }
 
+      function isKindergartenRoom(room) {
+        if (!room) return false;
+        var r = String(room).trim().toLowerCase();
+        if (/^ป[\.\s]*\d/i.test(r) || /^ม[\.\s]*\d/i.test(r)) return false;
+        if (/^อ[\.\s]*\d/i.test(r)) return true;
+        if (/^(kg|k)[\.\s]*\d/i.test(r)) return true;
+        if (/^pre[\s\-_]?(k|kg|kindergarten)/i.test(r)) return true;
+        if (r.indexOf("อนุบาล") !== -1 || r.indexOf("ปฐมวัย") !== -1 || r.indexOf("เตรียมอนุบาล") !== -1 ||
+            r.indexOf("cec") !== -1 || r.indexOf("kindergarten") !== -1 || r.indexOf("pre-k") !== -1 || r.indexOf("prek") !== -1) {
+          return true;
+        }
+        return false;
+      }
+
+      function isScoutSubject(subjectName) {
+        if (!subjectName) return false;
+        return /ลูกเสือ|เนตรนารี|ยุวกาชาด|บำเพ็ญประโยชน์|scout/i.test(String(subjectName).trim().toLowerCase());
+      }
+
+      function timeToMinutes(timeStr) {
+        if (!timeStr || typeof timeStr !== "string") return -1;
+        var parts = timeStr.trim().split(":");
+        if (parts.length < 2) return -1;
+        var h = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        return (isNaN(h) || isNaN(m)) ? -1 : (h * 60 + m);
+      }
+
+      function getOverlapMinutes(s1, e1, s2, e2) {
+        var a1 = timeToMinutes(s1), b1 = timeToMinutes(e1);
+        var a2 = timeToMinutes(s2), b2 = timeToMinutes(e2);
+        if (a1 < 0 || b1 < 0 || a2 < 0 || b2 < 0) return 0;
+        return Math.max(0, Math.min(b1, b2) - Math.max(a1, a2));
+      }
+
+      function isMatchingPeriodByTime(slot, targetPeriod, targetPeriodsConfig) {
+        if (!slot || !targetPeriod || !targetPeriod.isTeaching) return false;
+        var teachingPeriods = (targetPeriodsConfig || []).filter(function (tp) { return tp.isTeaching; });
+        if (!teachingPeriods.length) return Number(slot.periodIndex) === Number(targetPeriod.index);
+        if (slot.startTime && slot.endTime) {
+          var maxOverlap = 0;
+          var bestPeriod = null;
+          teachingPeriods.forEach(function (tp) {
+            if (tp.startTime && tp.endTime) {
+              var overlap = getOverlapMinutes(slot.startTime, slot.endTime, tp.startTime, tp.endTime);
+              if (overlap > maxOverlap) {
+                maxOverlap = overlap;
+                bestPeriod = tp;
+              }
+            }
+          });
+          if (bestPeriod) return Number(bestPeriod.index) === Number(targetPeriod.index);
+        }
+        return Number(slot.periodIndex) === Number(targetPeriod.index);
+      }
+
+      function normalizePeriods(rawList) {
+        if (!Array.isArray(rawList) || !rawList.length) {
+          return [
+            { index: 0, periodName: "หน้าเสาธง", time: "07:45 - 08:30", startTime: "07:45", endTime: "08:30", isTeaching: false },
+            { index: 1, periodName: "คาบ 1", time: "08:30 - 09:20", startTime: "08:30", endTime: "09:20", isTeaching: true },
+            { index: 2, periodName: "คาบ 2", time: "09:20 - 10:10", startTime: "09:20", endTime: "10:10", isTeaching: true },
+            { index: 3, periodName: "คาบ 3", time: "10:20 - 11:10", startTime: "10:20", endTime: "11:10", isTeaching: true },
+            { index: 4, periodName: "คาบ 4", time: "11:10 - 12:00", startTime: "11:10", endTime: "12:00", isTeaching: true },
+            { index: 5, periodName: "พักกลางวัน", time: "12:00 - 13:00", startTime: "12:00", endTime: "13:00", isTeaching: false },
+            { index: 6, periodName: "คาบ 5", time: "13:00 - 13:50", startTime: "13:00", endTime: "13:50", isTeaching: true },
+            { index: 7, periodName: "คาบ 6", time: "13:50 - 14:40", startTime: "13:50", endTime: "14:40", isTeaching: true },
+            { index: 8, periodName: "คาบ 7", time: "14:40 - 15:30", startTime: "14:40", endTime: "15:30", isTeaching: true }
+          ];
+        }
+        return rawList.map(function (p, idx) {
+          var isTeaching = (typeof p.isTeaching === "boolean") ? p.isTeaching : !p.isActivity;
+          var pName = p.periodName || p.activity || p.name || (isTeaching ? ("คาบ " + (p.period || idx + 1)) : "กิจกรรม");
+          var pTime = p.time || ((p.startTime && p.endTime) ? (p.startTime + " - " + p.endTime) : "");
+          return {
+            index: (p.index !== undefined && p.index !== null) ? Number(p.index) : idx,
+            periodName: String(pName),
+            startTime: p.startTime || "",
+            endTime: p.endTime || "",
+            time: String(pTime),
+            isTeaching: isTeaching,
+            legacyPeriod: p.period || p.id || ""
+          };
+        });
+      }
+
+      function formatHeaderPeriodTime(timeStr, isNarrowCol) {
+        if (!timeStr) return "";
+        var cleanTime = String(timeStr).trim();
+        if (!isNarrowCol) {
+          return "<small>" + esc(cleanTime) + "</small>";
+        }
+        var parts = cleanTime.split(/\s*-\s*/);
+        if (parts.length === 2 && parts[0] && parts[1]) {
+          return '<small class="activity-time-stacked"><span class="time-val">' + esc(parts[0]) +
+            '</span><span class="time-sep">-</span><span class="time-val">' + esc(parts[1]) + "</span></small>";
+        }
+        return '<small class="activity-time-stacked"><span class="time-val">' + esc(cleanTime) + "</span></small>";
+      }
+
+      function convertToVerticalText(text) {
+        return '<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><div class="rotate-text-up">' +
+          esc(text) + "</div></div>";
+      }
+
+      function slotMatchesDay(slot, day, dayIdx) {
+        var sDay = String(slot.day || "").trim();
+        return sDay === day || Number(sDay) === dayIdx || Number(sDay) === dayIdx + 1;
+      }
+
+      function getSlotsForCell(teachSlots, day, dayIdx, periodObj, isKgTable, kgPeriods, stdPeriods) {
+        if (!periodObj || !periodObj.isTeaching) return [];
+        return teachSlots.filter(function (s) {
+          if (!slotMatchesDay(s, day, dayIdx)) return false;
+          var isSlotKg = isKindergartenRoom(s.room);
+          if (isKgTable) {
+            if (isSlotKg && s.periodIndex !== undefined && s.periodIndex !== null) {
+              return Number(s.periodIndex) === Number(periodObj.index);
+            }
+            return isMatchingPeriodByTime(s, periodObj, kgPeriods);
+          }
+          if (!isSlotKg && s.periodIndex !== undefined && s.periodIndex !== null) {
+            return Number(s.periodIndex) === Number(periodObj.index);
+          }
+          if (s.period !== undefined && s.period !== null && periodObj.legacyPeriod !== "") {
+            return String(s.period) === String(periodObj.legacyPeriod);
+          }
+          return isMatchingPeriodByTime(s, periodObj, stdPeriods);
+        });
+      }
+
       function renderTimetable(payload) {
         _liveState = payload;
         var user = getCurrentUser();
         var slots = Array.isArray(payload.slots) ? payload.slots : [];
-        var periods = Array.isArray(payload.periodsConfig) ? payload.periodsConfig : [];
         var workloads = Array.isArray(payload.workload) ? payload.workload : [];
+        var teacherDisplayName = String(payload.teacherName || user.name || "ครูผู้สอน").replace(/^ครู\s*/, "").trim() || "ครูผู้สอน";
+        var teacherUid = String(payload.teacherId || user.uid || "").trim();
+        var acYear = String(payload.academicYear || "-");
+        var acTerm = String(payload.academicTerm || "1");
 
         document.getElementById("mtTeacherBadge").innerHTML =
           '<i class="fa-solid fa-user-tie"></i> ' + esc(payload.teacherName || user.name || "ครูผู้สอน") +
-          (payload.teacherId || user.uid ? " (" + esc(payload.teacherId || user.uid) + ")" : "");
+          (teacherUid ? " (" + esc(teacherUid) + ")" : "");
         document.getElementById("mtTermBadge").innerHTML =
-          '<i class="fa-solid fa-graduation-cap"></i> ปีการศึกษา ' + esc(payload.academicYear || "-") +
-          " ภาคเรียนที่ " + esc(payload.academicTerm || "1");
+          '<i class="fa-solid fa-graduation-cap"></i> ปีการศึกษา ' + esc(acYear) +
+          " ภาคเรียนที่ " + esc(acTerm);
 
-        var nowStr = new Date().toLocaleTimeString("th-TH", { hour12: false });
-        document.getElementById("mtLastSync").textContent = nowStr;
+        document.getElementById("mtLastSync").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
 
-        // KPI calculations
+        // KPI & Summary calculations
         var teachSlots = slots.filter(function (s) { return !s.isActivity; });
         var subSet = new Set();
         var roomSet = new Set();
@@ -294,7 +588,6 @@
         document.getElementById("mtTotalSubjects").textContent = String(subSet.size);
         document.getElementById("mtTotalRooms").textContent = String(roomSet.size);
 
-        // Render Summary Table
         var sumBody = document.getElementById("mtSummaryBody");
         var sumRows = Object.keys(summaryMap).map(function (k) { return summaryMap[k]; });
         if (sumRows.length === 0 && workloads.length > 0) {
@@ -304,65 +597,247 @@
         }
         sumBody.innerHTML = sumRows.length
           ? sumRows.map(function (r) {
-              return '<tr>' +
-                '<td style="padding:8px;font-weight:700;color:#1d4ed8;">' + esc(r.code) + '</td>' +
-                '<td style="padding:8px;">' + esc(r.name) + '</td>' +
-                '<td style="padding:8px;text-align:center;">' + esc(r.room) + '</td>' +
-                '<td style="padding:8px;text-align:center;font-weight:700;">' + esc(r.count) + '</td>' +
-              '</tr>';
+              return "<tr>" +
+                '<td style="font-weight:700;color:#1d4ed8;">' + esc(r.code) + "</td>" +
+                "<td>" + esc(r.name) + "</td>" +
+                '<td style="text-align:center;">' + esc(r.room) + "</td>" +
+                '<td style="text-align:center;font-weight:700;">' + esc(r.count) + "</td>" +
+              "</tr>";
             }).join("")
           : '<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--ink-muted);">ยังไม่มีรายวิชาในตารางสอนของท่านสำหรับภาคเรียนนี้</td></tr>';
 
-        // Build Grid
-        var wrap = document.getElementById("mtGridWrap");
-        if (!periods.length) {
-          periods = [
-            { period: 1, time: "08:30-09:20" }, { period: 2, time: "09:20-10:10" },
-            { period: 3, time: "10:20-11:10" }, { period: 4, time: "11:10-12:00" },
-            { period: "L", time: "12:00-13:00", isActivity: true, name: "พักกลางวัน" },
-            { period: 5, time: "13:00-13:50" }, { period: 6, time: "13:50-14:40" },
-            { period: 7, time: "14:40-15:30" }
-          ];
-        }
+        // Determine Kindergarten vs Primary/Secondary parity with buildTableHTML('teacher', ...)
+        var allRooms = teachSlots.map(function (s) { return s.room; })
+          .concat(workloads.map(function (w) { return w.room; }))
+          .filter(Boolean);
+        var isKg = allRooms.length > 0 && allRooms.every(isKindergartenRoom);
 
-        var html = '<table class="timetable-grid"><thead><tr><th class="day-col">วัน / คาบ</th>';
-        periods.forEach(function (p) {
-          var lbl = p.isActivity ? (p.name || "กิจกรรม") : ("คาบ " + (p.period || p.label || ""));
-          html += '<th class="' + (p.isActivity ? "activity-th" : "") + '">' + esc(lbl) +
-            (p.time ? '<br><small style="font-weight:500;">' + esc(p.time) + '</small>' : "") + '</th>';
+        var stdPeriods = normalizePeriods(payload.periodsConfig);
+        var kgPeriods = (Array.isArray(payload.periodsConfigKindergarten) && payload.periodsConfigKindergarten.length)
+          ? normalizePeriods(payload.periodsConfigKindergarten)
+          : stdPeriods;
+        var periodsConfig = isKg ? kgPeriods : stdPeriods;
+
+        // Equal Column Widths (<colgroup>)
+        var dayColWidth = isKg ? 7.2 : 6.5;
+        var fixedActivityWidth = isKg ? 3.8 : 2.8;
+        var activityCount = periodsConfig.filter(function (p) { return !p.isTeaching; }).length;
+        var teachingCount = periodsConfig.filter(function (p) { return p.isTeaching; }).length;
+        var remainingWidth = 100 - dayColWidth - (activityCount * fixedActivityWidth);
+        var teachingColWidth = teachingCount > 0 ? (remainingWidth / teachingCount) : 10;
+
+        var colgroupHtml = '<colgroup><col style="width:' + dayColWidth + '%;">';
+        periodsConfig.forEach(function (p) {
+          var w = p.isTeaching ? teachingColWidth : fixedActivityWidth;
+          colgroupHtml += '<col style="width:' + w + '%;">';
         });
-        html += '</tr></thead><tbody>';
+        colgroupHtml += "</colgroup>";
 
+        // Table-wide Uniform Period Scaling Engine
+        var maxSubjectLen = 0;
+        var maxSecondaryLen = 0;
+        var maxItemsInCell = 1;
         DAYS.forEach(function (day, dayIdx) {
-          html += '<tr><th class="day-col">' + esc(day) + '</th>';
-          periods.forEach(function (p) {
-            if (p.isActivity) {
-              html += '<td class="mt-activity">' + esc(p.name || "พัก") + '</td>';
-              return;
-            }
-            var pNum = String(p.period || p.id || "");
-            var matched = teachSlots.filter(function (s) {
-              var sDay = String(s.day || "");
-              var dayOk = (sDay === day || Number(sDay) === dayIdx || Number(sDay) === dayIdx + 1);
-              return dayOk && String(s.period) === pNum;
-            });
-            if (!matched.length) {
-              html += '<td style="color:#94a3b8;font-size:11px;">-</td>';
-            } else {
-              html += '<td>' + matched.map(function (m) {
-                var code = m.subjectCode || m.subject_code || "";
-                return '<div class="mt-slot">' +
-                  (code ? '<span class="mt-slot-code">' + esc(code) + '</span>' : "") +
-                  '<span class="mt-slot-sub">' + esc(m.subject || m.subject_name || "") + '</span>' +
-                  '<span class="mt-slot-room">' + esc(m.room || "-") + '</span>' +
-                '</div>';
-              }).join("") + '</td>';
+          periodsConfig.forEach(function (p) {
+            if (!p.isTeaching) return;
+            var curSlots = getSlotsForCell(teachSlots, day, dayIdx, p, isKg, kgPeriods, stdPeriods);
+            if (curSlots.length > 0) {
+              if (curSlots.length > maxItemsInCell) maxItemsInCell = curSlots.length;
+              curSlots.forEach(function (s) {
+                var subTitle = String(s.subject || s.subject_name || "").trim();
+                var c = String(s.subjectCode || s.subject_code || "").trim();
+                var longestLine = Math.max(c.length, subTitle.length);
+                if (longestLine > maxSubjectLen) maxSubjectLen = longestLine;
+              });
+              var roomsStr = Array.from(new Set(curSlots.map(function (s) { return s.room || ""; }).filter(Boolean))).join(", ");
+              if (roomsStr.length > maxSecondaryLen) maxSecondaryLen = roomsStr.length;
             }
           });
-          html += '</tr>';
         });
-        html += '</tbody></table>';
-        wrap.innerHTML = html;
+
+        var tableScaleClass = "table-scale-normal";
+        var fontClass = "sub-title-normal";
+        if (maxSubjectLen > 32 || maxSecondaryLen > 32 || maxItemsInCell >= 3) {
+          tableScaleClass = "table-scale-ultra";
+          fontClass = "sub-title-compact";
+        } else if (maxSubjectLen > 24 || maxSecondaryLen > 24 || maxItemsInCell >= 2) {
+          tableScaleClass = "table-scale-compact";
+          fontClass = "sub-title-compact";
+        } else if (maxSubjectLen > 18 || maxSecondaryLen > 18) {
+          tableScaleClass = "table-scale-medium";
+          fontClass = "sub-title-medium";
+        }
+
+        function getSubjectTitleHtml(code, name) {
+          var subTitle = String(name || "").trim();
+          var c = String(code || "").trim();
+          if (c) {
+            return '<b class="sub-code ' + fontClass + '">' + esc(c) + '</b><b class="sub-title ' + fontClass + '">' + esc(subTitle) + "</b>";
+          }
+          return '<b class="sub-title ' + fontClass + '">' + esc(subTitle) + "</b>";
+        }
+
+        // Header Banner
+        var headerBannerHtml = "";
+        if (isKg) {
+          var kgSubTitle = "Teacher: " + esc(teacherDisplayName) + " • Semester " + esc(acTerm) + " • Academic Year " + esc(acYear) + " • Kindergarten Level";
+          headerBannerHtml =
+            '<div class="print-header-banner report-title-cell kindergarten-header-banner">' +
+              '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;">' +
+                '<div style="display:flex;align-items:center;justify-content:center;gap:8px;">' +
+                  '<img src="../../assets/school-logo.png" alt="โลโก้โรงเรียนสีตบุตรบำรุง" class="print-school-logo">' +
+                  '<span style="font-size:1.18rem;font-weight:800;color:#1e3a8a;">SitabutrBamrung School</span>' +
+                "</div>" +
+                '<div class="report-semester-year-banner" style="font-size:13.5px;font-weight:700;color:#0369a1;">' + kgSubTitle + "</div>" +
+              "</div>" +
+            "</div>";
+        } else {
+          var fullSemesterInfo = "ครูผู้สอน: " + esc(teacherDisplayName) + " • ภาคเรียนที่ " + esc(acTerm) + " ปีการศึกษา " + esc(acYear);
+          headerBannerHtml =
+            '<div class="print-header-banner report-title-cell">' +
+              '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;">' +
+                '<div style="display:flex;align-items:center;justify-content:center;gap:8px;">' +
+                  '<img src="../../assets/school-logo.png" alt="โลโก้โรงเรียนสีตบุตรบำรุง" class="print-school-logo">' +
+                  '<span style="font-size:1.18rem;font-weight:800;color:#1e3a8a;">ตารางสอนครู โรงเรียนสีตบุตรบำรุง</span>' +
+                "</div>" +
+                '<div class="report-semester-year-banner" style="font-size:13.5px;font-weight:700;color:#0369a1;">' + fullSemesterInfo + "</div>" +
+              "</div>" +
+            "</div>";
+        }
+
+        var dayHeaderHtml = isKg
+          ? '<i class="fa-regular fa-clock"></i> Day / Time'
+          : '<i class="fa-regular fa-clock"></i> วัน / เวลา';
+        var tableTagHtml = isKg
+          ? '<table class="kindergarten-grid timetable-grid ' + tableScaleClass + '">' + colgroupHtml + "<thead>"
+          : '<table class="timetable-grid ' + tableScaleClass + '">' + colgroupHtml + "<thead>";
+        var mobileScrollHintHtml =
+          '<div class="mobile-scroll-hint no-print" style="width:100%;box-sizing:border-box;clear:both;margin:8px 0 10px 0;">' +
+            '<i class="fa-solid fa-arrows-left-right"></i> ปัดหน้าจอซ้าย-ขวา เพื่อดูตารางสอนให้ครบทุกคาบ' +
+          "</div>";
+
+        var html = headerBannerHtml + mobileScrollHintHtml + tableTagHtml + '<tr><th class="day-header">' + dayHeaderHtml + "</th>";
+        var kgTeachingIdx = 1;
+        periodsConfig.forEach(function (p) {
+          if (isKg) {
+            if (p.isTeaching) {
+              html += "<th>Period " + kgTeachingIdx + "<small>" + esc(p.time) + "</small></th>";
+              kgTeachingIdx++;
+            } else {
+              html += '<th class="activity-th">' + formatHeaderPeriodTime(p.time, true) + "</th>";
+            }
+          } else {
+            var timeHtml = formatHeaderPeriodTime(p.time, !p.isTeaching);
+            html += "<th" + (!p.isTeaching ? ' class="activity-th"' : "") + ">" +
+              (p.isTeaching ? esc(p.periodName) : "&nbsp;") + timeHtml + "</th>";
+          }
+        });
+        html += "</tr></thead><tbody>";
+
+        var middleDayIdx = Math.floor(DAYS.length / 2);
+        DAYS.forEach(function (day, dayIdx) {
+          var displayDay = isKg ? (DAY_ENG_MAP[day] || day) : day;
+          html += '<tr><td class="day-header">' + esc(displayDay) + "</td>";
+          var skipCount = 0;
+
+          periodsConfig.forEach(function (p, pIndexInConfig) {
+            if (!p.isTeaching) {
+              if (isKg) {
+                var kgContent = (dayIdx === middleDayIdx)
+                  ? '<span class="kg-activity-label">' + esc(p.periodName) + "</span>"
+                  : "&nbsp;";
+                html += '<td class="fixed-activity kg-activity-cell">' + kgContent + "</td>";
+                return;
+              }
+              var content = (dayIdx === middleDayIdx) ? convertToVerticalText(p.periodName) : "&nbsp;";
+              html += '<td class="fixed-activity">' + content + "</td>";
+              return;
+            }
+            if (skipCount > 0) { skipCount--; return; }
+
+            var cellSlots = getSlotsForCell(teachSlots, day, dayIdx, p, isKg, kgPeriods, stdPeriods);
+            if (cellSlots.length > 0) {
+              var consecutiveCount = 1;
+              for (var i = pIndexInConfig + 1; i < periodsConfig.length; i++) {
+                if (!periodsConfig[i].isTeaching) break;
+                var nextSlots = getSlotsForCell(teachSlots, day, dayIdx, periodsConfig[i], isKg, kgPeriods, stdPeriods);
+                var matchAll = nextSlots.length === cellSlots.length && cellSlots.every(function (s) {
+                  return nextSlots.some(function (ns) {
+                    return (ns.subject || ns.subject_name) === (s.subject || s.subject_name) &&
+                      ((s.subjectCode || s.subject_code || "") === "" || (ns.subjectCode || ns.subject_code || "") === (s.subjectCode || s.subject_code || "")) &&
+                      (ns.room || "") === (s.room || "") &&
+                      (ns.groupId || "") === (s.groupId || "");
+                  });
+                });
+                if (matchAll) consecutiveCount++; else break;
+              }
+              skipCount = consecutiveCount - 1;
+
+              var slotData = cellSlots[0];
+              var groupId = slotData.groupId || "";
+              var uniqueSubjects = Array.from(new Set(cellSlots.map(function (s) {
+                return getSubjectTitleHtml(s.subjectCode || s.subject_code, s.subject || s.subject_name);
+              }))).join("<br>");
+
+              var isScout = cellSlots.some(function (s) { return isScoutSubject(s.subject || s.subject_name); });
+              var secondaryText = "";
+              if (!isScout) {
+                var roomLabels = cellSlots.map(function (s) {
+                  var r = String(s.room || "").trim();
+                  if (!r) return "";
+                  if (isKindergartenRoom(r)) {
+                    var timeStr = (s.startTime && s.endTime) ? (" (" + s.startTime + "-" + s.endTime + ")") : "";
+                    return '<span class="kg-room-tag" style="background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;border-radius:3px;padding:1px 4px;font-size:10px;font-weight:700;"><i class="fa-solid fa-shapes"></i> ' + esc(r) + esc(timeStr) + "</span>";
+                  }
+                  return esc(r);
+                }).filter(Boolean);
+                var uniqueRooms = Array.from(new Set(roomLabels)).join(", ");
+                secondaryText = uniqueRooms ? ("ห้อง: " + uniqueRooms) : "";
+              }
+              var subNameHtml = secondaryText ? '<span class="sub-name">' + secondaryText + "</span>" : "";
+              var groupBadge = groupId ? '<span class="group-tag" style="color:#7e22ce;font-size:9.5px;line-height:1.1;font-weight:bold;display:block;margin-top:1px;"><i class="fa-solid fa-users-rectangle"></i> ' + esc(groupId) + "</span>" : "";
+
+              var slotCodes = Array.from(new Set(cellSlots.map(function (s) { return s.subjectCode || s.subject_code; }).filter(Boolean))).join(", ");
+              var slotNames = Array.from(new Set(cellSlots.map(function (s) { return s.subject || s.subject_name; }).filter(Boolean))).join(", ");
+              var slotRooms = Array.from(new Set(cellSlots.map(function (s) { return s.room; }).filter(Boolean))).join(", ");
+              var slotTooltip = isKg
+                ? "Subject Code: " + (slotCodes || "-") + "\nSubject: " + (slotNames || "-") + "\nRoom: " + (slotRooms || "-")
+                : "รหัสวิชา: " + (slotCodes || "-") + "\nวิชา: " + (slotNames || "-") + "\nห้องเรียน: " + (slotRooms || "-");
+
+              html += '<td colspan="' + consecutiveCount + '"><div class="slot" title="' + esc(slotTooltip) + '">' +
+                uniqueSubjects + subNameHtml + groupBadge + "</div></td>";
+            } else {
+              var emptyContent = isKg ? "&nbsp;" : "ว่าง";
+              html += '<td><div class="empty-dropzone">' + emptyContent + "</div></td>";
+            }
+          });
+
+          html += "</tr>";
+        });
+
+        html += "</tbody></table>";
+
+        if (isKg) {
+          html +=
+            '<div class="print-signature-container" style="display:flex;justify-content:flex-end;width:100%;box-sizing:border-box;margin-top:18px;padding-right:0;">' +
+              '<div class="print-sig-col" style="text-align:center;min-width:260px;margin-left:auto;">' +
+                '<div class="sig-line">Signed ...........................................................</div>' +
+                '<div class="sig-name">(Miss Pattarachanok Ekkeerati)</div>' +
+                '<div class="sig-role"><b>School Director</b></div>' +
+              "</div>" +
+            "</div>";
+        } else {
+          html +=
+            '<div class="print-signature-container" style="display:flex;justify-content:flex-end;width:100%;box-sizing:border-box;margin-top:18px;padding-right:0;">' +
+              '<div class="print-sig-col" style="text-align:center;min-width:260px;margin-left:auto;">' +
+                '<div class="sig-line">ลงชื่อ..........................................................</div>' +
+                '<div class="sig-name">(นางสาวภัทรชนก เอกกีรติ)</div>' +
+                '<div class="sig-role"><b>ผู้อำนวยการโรงเรียนสีตบุตรบำรุง</b></div>' +
+              "</div>" +
+            "</div>";
+        }
+
+        document.getElementById("mtGridWrap").innerHTML = html;
       }
 
       function loadMyTimetable(isManual) {
@@ -378,7 +853,6 @@
             throw new Error("fallback");
           })
           .catch(function () {
-            // Clean fallback during staged deploy before schedule-api update
             window.SitabutrAPI.call("schedule-api", "loadSpreadsheetData", [])
               .then(function (data) {
                 var allSched = Array.isArray(data && data.savedSchedule) ? data.savedSchedule : [];
@@ -388,9 +862,10 @@
                 renderTimetable({
                   teacherName: user.name || "ครูผู้สอน",
                   teacherId: user.uid || "",
-                  academicYear: (data && data.academicYear) || String(new Date().getFullYear() + 543),
-                  academicTerm: (data && data.academicTerm) || "1",
+                  academicYear: (data && (data.academicYear || data.currentAcademicYear)) || String(new Date().getFullYear() + 543),
+                  academicTerm: (data && (data.academicTerm || data.currentAcademicTerm)) || "1",
                   periodsConfig: (data && data.periodsConfig) || [],
+                  periodsConfigKindergarten: (data && data.periodsConfigKindergarten) || [],
                   slots: mySlots,
                   workload: myWork
                 });
@@ -398,7 +873,7 @@
               })
               .catch(function (err) {
                 document.getElementById("mtGridWrap").innerHTML =
-                  '<div style="text-align:center;padding:30px;color:#dc2626;">ไม่สามารถโหลดตารางสอนได้: ' + esc(err.message || err) + '</div>';
+                  '<div style="text-align:center;padding:30px;color:#dc2626;">ไม่สามารถโหลดตารางสอนได้: ' + esc(err.message || err) + "</div>";
               });
           });
       }
