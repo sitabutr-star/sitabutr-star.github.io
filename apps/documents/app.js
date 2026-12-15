@@ -473,9 +473,11 @@ document.addEventListener('DOMContentLoaded', () => {
             showSection('setup');
         });
 
-        backToDashboardBtn.addEventListener('click', () => {
-            showSection('dashboard');
-        });
+        if (backToDashboardBtn) {
+            backToDashboardBtn.addEventListener('click', () => {
+                showSection('dashboard');
+            });
+        }
 
         // Report Generation
         generateReportBtn.addEventListener('click', () => {
@@ -1059,10 +1061,13 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('pp1-section').style.display = 'block';
         });
 
-        document.getElementById('pp1BackToDashboardBtn').addEventListener('click', () => {
-            hideAllSections();
-            document.getElementById('dashboard-section').style.display = 'block';
-        });
+        const _pp1BackBtn = document.getElementById('pp1BackToDashboardBtn');
+        if (_pp1BackBtn) {
+            _pp1BackBtn.addEventListener('click', () => {
+                hideAllSections();
+                document.getElementById('dashboard-section').style.display = 'block';
+            });
+        }
 
         document.getElementById('btnPP1Primary').addEventListener('click', () => {
             document.getElementById('pp1-section').style.display = 'none';

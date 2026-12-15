@@ -67,22 +67,6 @@
 
         <!-- Main Workspace Area -->
         <main class="main-workspace">
-            <!-- Header section inside Main content -->
-            <section class="workspace-header">
-                <div class="page-info">
-                    <h1 id="main-heading-text"><i class="fa-solid fa-chart-line"></i> แผงควบคุมระบบเช็คชื่อ</h1>
-                    <p id="main-subheading-text">ยินดีต้อนรับสู่ระบบเช็คชื่อนักเรียน โรงเรียนสีตบุตรบำรุง</p>
-                </div>
-                <div class="header-actions">
-                    <div class="date-badge">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        <span id="currentDate"></span>
-                    </div>
-                    <button class="btn btn-secondary btn-sm" id="btnHomeHeader" style="display: none;">
-                        <i class="fa-solid fa-house"></i> กลับหน้าแรก
-                    </button>
-                </div>
-            </section>
 
             <!-- Dashboard Stats Cards row (ซ่อนตามความต้องการของผู้ใช้) -->
             <section class="dashboard-stats" style="display: none;">
@@ -117,25 +101,6 @@
                     <div class="loading-wrapper">
                         <div class="spinner"></div>
                         <p style="font-weight: 500; color: var(--primary-navy);">กำลังโหลดข้อมูลจากฐานข้อมูลกลาง...</p>
-                    </div>
-                </div>
-                
-                <!-- Select Mode Section -->
-                <div id="mode-section" class="glass-panel">
-                    <div class="panel-header">
-                        <h2><i class="fa-solid fa-clipboard-user"></i> กรุณาเลือกโหมดการเช็คชื่อเข้าเรียน</h2>
-                    </div>
-                    <div class="mode-selection-container">
-                        <button id="btn-mode-homeroom" class="btn-glass-mode mode-homeroom">
-                            <div class="mode-icon-circle"><i class="fa-solid fa-users-rays"></i></div>
-                            <h3>เช็คชื่อโฮมรูม (ครูประจำชั้น)</h3>
-                            <p>เช็คชื่อนักเรียนช่วงเช้า (รองรับการตั้งค่าวันหยุดประจำห้อง)</p>
-                        </button>
-                        <button id="btn-mode-subject" class="btn-glass-mode mode-subject">
-                            <div class="mode-icon-circle"><i class="fa-solid fa-book-open"></i></div>
-                            <h3>เช็คชื่อรายวิชา (ครูผู้สอน)</h3>
-                            <p>บันทึกชื่อวิชา คาบเรียนที่สอน และพิมพ์รายงานประจำวัน/รายงานสะสมปีการศึกษา</p>
-                        </button>
                     </div>
                 </div>
 
@@ -210,10 +175,6 @@
                                 <i class="fa-solid fa-file-invoice"></i> พิมพ์รายงานสะสมทั้งปีการศึกษา
                             </button>
                         </div>
-                        
-                        <button id="backToModeBtn" class="btn btn-secondary" style="width: 100%;">
-                            ย้อนกลับหน้าแรก
-                        </button>
                     </div>
                 </div>
 

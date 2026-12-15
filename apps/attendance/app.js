@@ -146,9 +146,11 @@
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             const today = new Date();
-            currentDateSpan.textContent = today.toLocaleDateString('th-TH', { 
-                year: 'numeric', month: 'long', day: 'numeric' 
-            });
+            if (currentDateSpan) {
+                currentDateSpan.textContent = today.toLocaleDateString('th-TH', { 
+                    year: 'numeric', month: 'long', day: 'numeric' 
+                });
+            }
             
             // Initialize Flatpickr for Date Input
             flatpickr("#attendanceDate", {
@@ -179,7 +181,7 @@
             // Load Data from ฐานข้อมูลกลาง
             if (typeof google !== 'undefined' && google.script) {
                 loadingSection.style.display = 'block';
-                modeSection.style.display = 'none';
+                if (modeSection) modeSection.style.display = 'none';
                 
                 google.script.run
                     .withSuccessHandler(function(data) {
@@ -207,15 +209,13 @@
                             if (data.webAppUrl) window._webAppUrl = data.webAppUrl;
                             
                             loadingSection.style.display = 'none';
-                            modeSection.style.display = 'block';
-                            updateSidebarMenu('mode');
+                            if (modeSection) modeSection.style.display = 'none';
                             applyInitialAttendanceView();
                         } catch (e) {
                             console.error(e);
                             alert('เกิดข้อผิดพลาดขณะเตรียมข้อมูลเริ่มต้น: ' + e.message);
                             loadingSection.style.display = 'none';
-                            modeSection.style.display = 'block';
-                            updateSidebarMenu('mode');
+                            if (modeSection) modeSection.style.display = 'none';
                             applyInitialAttendanceView();
                         }
                     })
@@ -223,8 +223,7 @@
                         console.error(error);
                         alert('ไม่สามารถโหลดข้อมูลจากฐานข้อมูลได้: ' + error.message);
                         loadingSection.style.display = 'none';
-                        modeSection.style.display = 'block';
-                        updateSidebarMenu('mode');
+                        if (modeSection) modeSection.style.display = 'none';
                         applyInitialAttendanceView();
                     })
                     .getInitialData();
@@ -260,8 +259,9 @@
         }
 
         function applyInitialAttendanceView() {
-            const initialView = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
-            if (initialView) navigateAttendanceView(initialView);
+            const rawView = window.SitabutrSSO && typeof window.SitabutrSSO.getView === 'function' ? window.SitabutrSSO.getView() : '';
+            const initialView = (!rawView || rawView === 'mode') ? 'homeroom' : rawView;
+            navigateAttendanceView(initialView);
         }
 
         window.addEventListener('sitabutr:nav', function(e) {
@@ -290,11 +290,11 @@
             if (window._myHomeroomRooms && window._myHomeroomRooms.length > 0 && roomSelect && !roomSelect.value) {
                 roomSelect.value = window._myHomeroomRooms[0];
             }
-            modeSection.style.display = 'none';
+            if (modeSection) modeSection.style.display = 'none';
             attendanceSection.style.display = 'none';
             setupSection.style.display = 'block';
             const pp5c = document.getElementById('pp5Container'); if(pp5c) pp5c.style.display = 'none'; const sc = document.getElementById('studentCommentsContainer'); if(sc) sc.style.display = 'none';
-            btnHomeHeader.style.display = 'inline-block';
+            if (btnHomeHeader) btnHomeHeader.style.display = 'none';
             
             setupTitle.innerHTML = '<i class="fa-solid fa-users-rays"></i> ตั้งค่าการเช็คชื่อโฮมรูม';
             subjectFields.style.display = 'none';
@@ -307,11 +307,11 @@
         function selectSubjectMode() {
             currentMode = 'subject';
             currentStep = 'setup';
-            modeSection.style.display = 'none';
+            if (modeSection) modeSection.style.display = 'none';
             attendanceSection.style.display = 'none';
             setupSection.style.display = 'block';
             const pp5c = document.getElementById('pp5Container'); if(pp5c) pp5c.style.display = 'none'; const sc = document.getElementById('studentCommentsContainer'); if(sc) sc.style.display = 'none';
-            btnHomeHeader.style.display = 'inline-block';
+            if (btnHomeHeader) btnHomeHeader.style.display = 'none';
             
             setupTitle.innerHTML = '<i class="fa-solid fa-book-open"></i> ตั้งค่าการเช็คชื่อรายวิชา';
             subjectFields.style.display = 'flex';
@@ -361,28 +361,20 @@
 
 
 
-        btnModeHomeroom.addEventListener('click', selectHomeroomMode);
-        btnModeSubject.addEventListener('click', selectSubjectMode);
+        if (btnModeHomeroom) btnModeHomeroom.addEventListener('click', selectHomeroomMode);
+        if (btnModeSubject) btnModeSubject.addEventListener('click', selectSubjectMode);
 
         function goHome() {
-            currentMode = '';
-            currentStep = 'mode';
-            setupSection.style.display = 'none';
-            attendanceSection.style.display = 'none';
-            modeSection.style.display = 'block';
-            const pp5c = document.getElementById('pp5Container'); if(pp5c) pp5c.style.display = 'none'; const sc = document.getElementById('studentCommentsContainer'); if(sc) sc.style.display = 'none';
-            btnHomeHeader.style.display = 'none';
-            
             // ล้างค่าข้อมูลของคาบเรียนและเนื้อหาการสอน
             document.querySelectorAll('.period-chip').forEach(chip => chip.classList.remove('selected'));
             if (teachingContent) {
                 teachingContent.value = '';
             }
-            updateSidebarMenu('mode');
+            selectHomeroomMode();
         }
         
-        backToModeBtn.addEventListener('click', goHome);
-        btnHomeHeader.addEventListener('click', goHome);
+        if (backToModeBtn) backToModeBtn.addEventListener('click', goHome);
+        if (btnHomeHeader) btnHomeHeader.addEventListener('click', goHome);
 
         // Holiday Checkbox Logic
         isHolidayCheckbox.addEventListener('change', (e) => {
@@ -677,7 +669,7 @@
         navHomeroomLink.addEventListener('click', () => {
             if (currentMode === 'homeroom' && currentStudents.length > 0 && currentStep === 'attendance') {
                 setupSection.style.display = 'none';
-                modeSection.style.display = 'none';
+                if (modeSection) modeSection.style.display = 'none';
                 attendanceSection.style.display = 'block';
                 updateSidebarMenu('homeroom');
             } else {
@@ -687,7 +679,7 @@
         navSubjectLink.addEventListener('click', () => {
             if (currentMode === 'subject' && currentStudents.length > 0 && currentStep === 'attendance') {
                 setupSection.style.display = 'none';
-                modeSection.style.display = 'none';
+                if (modeSection) modeSection.style.display = 'none';
                 attendanceSection.style.display = 'block';
                 updateSidebarMenu('subject');
             } else {
