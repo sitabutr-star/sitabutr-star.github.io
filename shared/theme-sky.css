@@ -1344,3 +1344,22 @@ html .pp1-page-a4 select {
   box-shadow: none !important;
   font-family: var(--sita-font-official) !important;
 }
+
+@media print {
+  html body .table-container,
+  html body .table-responsive,
+  html body .sb-table-responsive,
+  html body .table-wrap {
+    contain: none !important;
+    overflow: visible !important;
+  }
+  html body table thead,
+  html body table thead tr,
+  html body table thead th,
+  html body table:not(.official-doc):not(.pp1-page-a4):not(.pp5-page-a4):not(.pp6-page-a4) thead th:not(.activity-th) {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #000000 !important;
+    border-bottom-color: #000000 !important;
+  }
+}
