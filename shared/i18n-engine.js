@@ -352,14 +352,353 @@
     "ชั้นเรียน/ตำแหน่ง": { en: "Class / Position", zh: "班级 / 职位" },
     "ช่องทางสแกน": { en: "Scan Channel", zh: "识别方式" },
     "สถานะการเข้างาน": { en: "Attendance Status", zh: "考勤状态" },
-    "ยังไม่มีข้อมูลการสแกนในรอบปัจจุบัน (แตะบัตรหรือสแกนหน้าเพื่อเริ่มต้น)": { en: "No scan records in this session yet (tap card or scan face to begin).", zh: "当前时段暂无刷脸记录（请刷卡或刷脸开始）" }
+    "ยังไม่มีข้อมูลการสแกนในรอบปัจจุบัน (แตะบัตรหรือสแกนหน้าเพื่อเริ่มต้น)": { en: "No scan records in this session yet (tap card or scan face to begin).", zh: "当前时段暂无刷脸记录（请刷卡或刷脸开始）" },
+    // Portal Sidebar, Sub-menus, RBAC, PWA & Central Sync
+    "กลับหน้าหลัก": { en: "Back to Home", zh: "返回首页" },
+    "กำลังโหลด...": { en: "Loading...", zh: "正在加载..." },
+    "กำลังโหลดข้อมูล...": { en: "Loading data...", zh: "正在加载数据..." },
+    "กำลังโหลดสถานะ...": { en: "Loading status...", zh: "正在加载状态..." },
+    "กำลังโหลดการตั้งค่า...": { en: "Loading settings...", zh: "正在加载设置..." },
+    "กำลังประมวลผล...": { en: "Processing...", zh: "正在处理..." },
+    "กำลังประมวลผลข้อมูล...": { en: "Processing data...", zh: "正在处理数据..." },
+    "ตรวจแผนการสอน": { en: "Review Lesson Plans", zh: "审核教学计划" },
+    "มอบหมายงานใหม่": { en: "Assign New Task", zh: "分配新任务" },
+    "จองนัดหมายการนิเทศ": { en: "Book Supervision", zh: "预约督导时间" },
+    "บันทึกผลการประเมิน": { en: "Record Evaluation", zh: "录入评估结果" },
+    "จัดการและติดตามงาน": { en: "Manage & Track Tasks", zh: "管理与跟踪任务" },
+    "ตรวจเช็คยอด / บัตร": { en: "Check Balance / Card", zh: "查询余额 / 校园卡" },
+    "ประวัติการบันทึกเวร": { en: "Duty Log History", zh: "值班记录历史" },
+    "พิมพ์รายงานห้องเรียน": { en: "Print Classroom Report", zh: "打印班级报表" },
+    "นำเข้า QR": { en: "Import QR", zh: "导入二维码" },
+    "ปิดทั้งหมด": { en: "Close All", zh: "全部关闭" },
+    "เปิดทั้งหมด": { en: "Open All", zh: "全部展开" },
+    "ล้างคำค้นหา": { en: "Clear Search", zh: "清除搜索" },
+    "คูหาลงคะแนน": { en: "Voting Booth", zh: "投票箱" },
+    "คูหาลงคะแนนเลือกตั้ง": { en: "Election Voting Booth", zh: "选举投票站" },
+    "+ เพิ่มเมนู": { en: "+ Add Menu", zh: "+ 添加菜单" },
+    "แชร์ (Share)": { en: "Share", zh: "分享" },
+    "รายงานร้านค้า": { en: "Shop Reports", zh: "商店报表" },
+    "ผู้จัดการระบบ": { en: "System Manager", zh: "系统经理" },
+    "ใบสมัครงานใหม่": { en: "New Job Applications", zh: "新应聘申请" },
+    "ฟอร์มสมัครเรียน": { en: "Admission Form", zh: "入学申请表" },
+    "รายงานการส่งงาน": { en: "Task Submission Report", zh: "任务提交报表" },
+    "แดชบอร์ดบุคลากร": { en: "Personnel Dashboard", zh: "人事仪表板" },
+    "ผู้จัดการระบบลา": { en: "Leave Manager", zh: "请假管理员" },
+    "แดชบอร์ดร้านค้า": { en: "Shop Dashboard", zh: "商店仪表板" },
+    "ชื่อเมนูที่แสดง": { en: "Display Menu Name", zh: "菜单显示名称" },
+    "จัดการผู้ประเมิน": { en: "Manage Evaluators", zh: "管理评估人员" },
+    "ระบบลางานออนไลน์": { en: "Online Leave System", zh: "在线请假系统" },
+    "ระบบขอลางานออนไลน์": { en: "Online Leave Request System", zh: "在线请假申请系统" },
+    "เติมเงินเข้าบัตร": { en: "Top Up Card", zh: "校园卡充值" },
+    "โอนเงิน / หักยอด": { en: "Transfer / Deduct", zh: "转账 / 扣款" },
+    "ค้นหาชื่อเมนู...": { en: "Search menu name...", zh: "搜索菜单名称..." },
+    "สิทธิ์เฉพาะบุคคล": { en: "Individual Permissions", zh: "个人专属权限" },
+    "แผงควบคุมการนิเทศ": { en: "Supervision Dashboard", zh: "教学督导面板" },
+    "แผงควบคุมหลักสูตร": { en: "Curriculum Dashboard", zh: "课程管理面板" },
+    "ระบบข้อมูลบุคลากร": { en: "Personnel Information", zh: "教职工档案系统" },
+    "ขายหน้าร้าน (POS)": { en: "Point of Sale (POS)", zh: "前台收银 (POS)" },
+    "อนุมัติ / รับรองผล": { en: "Approve / Certify", zh: "审批 / 认证结果" },
+    "รายงานสรุปการนิเทศ": { en: "Supervision Summary", zh: "督导总结报告" },
+    "ระบบทำบัตรประจำตัว": { en: "ID Card System", zh: "证件卡制作系统" },
+    "แดชบอร์ด & ผลคะแนน": { en: "Dashboard & Results", zh: "仪表板与投票结果" },
+    "รายงานเวรประจำเดือน": { en: "Monthly Duty Report", zh: "每月值班报表" },
+    "รายชื่อตามห้องเรียน": { en: "Roster by Classroom", zh: "按班级查看花名册" },
+    "แผงควบคุม & ประวัติ": { en: "Dashboard & History", zh: "控制面板与历史记录" },
+    "จัดการรายชื่อบุคลากร": { en: "Manage Staff Directory", zh: "管理教职工名录" },
+    "ไม่รวมหน่วยงานภายนอก": { en: "Excluding external agencies", zh: "不含外部机构" },
+    "ควบคุมรับสมัครภายนอก": { en: "External Recruitment Control", zh: "外部招聘控制" },
+    "ทะเบียนเมนูอัตโนมัติ": { en: "Auto Menu Registry", zh: "自动菜单注册表" },
+    "ระบบลงทะเบียนนักเรียน": { en: "Student Registration", zh: "学生注册系统" },
+    "ระบบบันทึกเวรประจำวัน": { en: "Daily Duty Log System", zh: "每日值班记录系统" },
+    "จัดการใบสมัคร & สถิติ": { en: "Applications & Stats", zh: "申请管理与统计" },
+    "จัดการร้านค้า & สต็อก": { en: "Shop & Inventory", zh: "商店与库存管理" },
+    "รายชื่อนักเรียนตามห้อง": { en: "Students by Classroom", zh: "各班级学生名单" },
+    "รหัสเมนู (เช่น sports)": { en: "Menu ID (e.g. sports)", zh: "菜单编号（例如 sports）" },
+    "ระบบเติมเงินบัตรประจำตัว": { en: "ID Card Top-up System", zh: "校园卡充值系统" },
+    "ผู้มีสิทธิ์อ่าน (Viewer)": { en: "Read-Only (Viewer)", zh: "只读权限 (Viewer)" },
+    "แสดงหรือซ่อนเบอร์โทรศัพท์": { en: "Show or hide phone number", zh: "显示或隐藏手机号码" },
+    "ระบบลางาน (อนุมัติ/จัดการ)": { en: "Leave Management (Approve)", zh: "请假管理（审批/处理）" },
+    "ระบบประชาสัมพันธ์ผู้ปกครอง": { en: "Parent Communications", zh: "家校宣传与通知" },
+    "ระบบร้านค้าสวัสดิการ (POS)": { en: "Welfare Store (POS)", zh: "校园福利商店 (POS)" },
+    "กดติดตั้งแอปลงเครื่องทันที": { en: "Install App Now", zh: "立即安装应用到设备" },
+    "จัดการผู้สมัคร & ผลคะแนน": { en: "Candidates & Results", zh: "候选人与投票结果" },
+    "ระบบเข้างาน (ตั้งค่า/รายงาน)": { en: "Staff Attendance (Settings/Reports)", zh: "考勤系统（设置/报表）" },
+    "ซิงค์ข้อมูลจากระบบเก่า (GAS)": { en: "Sync Legacy System (GAS)", zh: "同步旧系统数据 (GAS)" },
+    "ซิงค์จาก Google Sheets ทันที": { en: "Sync from Google Sheets Now", zh: "立即从 Google Sheets 同步" },
+    "ห้องพยาบาล • เวร • มอบหมายงาน": { en: "Infirmary • Duty • Tasks", zh: "校医室 • 值班 • 任务分配" },
+    "ผู้ดูแลระบบหลัก (System Admin)": { en: "System Administrator", zh: "系统总管理员 (System Admin)" },
+    "ระบบทำบัตรประจำตัวนักเรียนและครู": { en: "Student & Teacher ID Card System", zh: "师生证件卡制作系统" },
+    "บันทึกเวรประจำวัน (ประวัติ/รายงาน)": { en: "Daily Duty Log (History/Reports)", zh: "每日值班记录（历史/报表）" },
+    "กำหนดสิทธิ์เฉพาะบุคคล & ควบคุมระบบ": { en: "Individual Permissions & System Control", zh: "个人权限设置与系统控制" },
+    "เส้นทางไฟล์ (./apps/.../index.html)": { en: "File path (./apps/.../index.html)", zh: "文件路径 (./apps/.../index.html)" },
+    "อุปกรณ์นี้รองรับการติดตั้งอัตโนมัติ": { en: "This device supports auto-install", zh: "此设备支持自动安装" },
+    "วิธีติดตั้งแอป Sitabutr Portal (PWA)": { en: "How to Install Sitabutr Portal (PWA)", zh: "如何安装 Sitabutr Portal 应用 (PWA)" },
+    "แจ้งเตือนการสแกนเข้า-ออกงาน (PWA Push)": { en: "Check-in/out Push Alerts (PWA)", zh: "考勤打卡推送通知 (PWA Push)" },
+    "ค้นหาชื่อหรือรหัสบุคลากร (เช่น SB020)...": { en: "Search staff name or ID (e.g. SB020)...", zh: "搜索教职工姓名或编号（例如 SB020）..." },
+    "3. คอมพิวเตอร์ PC / Mac (Chrome / Edge):": { en: "3. PC / Mac (Chrome / Edge):", zh: "3. 电脑 PC / Mac (Chrome / Edge)：" },
+    "\"เพิ่มลงในหน้าจอหลัก\"": { en: "\"Add to Home Screen\"", zh: "“添加到主屏幕”" },
+    "\"ติดตั้งแอป\" (Install App)": { en: "\"Install App\"", zh: "“安装应用” (Install App)" },
+    "\"เพิ่มไปยังหน้าจอโฮม\" (Add to Home Screen)": { en: "\"Add to Home Screen\"", zh: "“添加到主屏幕”" },
+    "กดเมนู 3 จุดมุมขวาบน แล้วเลือก": { en: "Tap the 3-dot menu at top right, then select", zh: "点击右上角三点菜单，然后选择" },
+    "รูปสี่เหลี่ยมมีลูกศรชี้ขึ้นด้านล่าง แล้วเลือก": { en: "the Share icon (square with upward arrow), then select", zh: "底部分享图标（带向上箭头的方框），然后选择" },
+    "กดไอคอนรูปหน้าจอมีลูกศรที่ด้านขวาของช่อง URL แล้วกด": { en: "Click the Install icon on the right of the URL bar, then click", zh: "点击地址栏右侧的安装图标，然后点击" },
+    "ซิงค์ข้อมูลทางเดียวจากระบบเก่า (GAS → Supabase)": { en: "One-way Sync from Legacy GAS → Supabase", zh: "从旧系统单向同步 (GAS → Supabase)" },
+    "ซิงค์อัตโนมัติทุก 15 นาที (ขณะเปิดหน้าเว็บ Admin)": { en: "Auto-sync every 15 mins (while Admin is open)", zh: "每 15 分钟自动同步（管理员页面打开时）" },
+    "ระบบจะดึงรายการเมนูหลักและเมนูย่อยจากฐานข้อมูลโดยตรง หากมีการพัฒนาเมนูใหม่สามารถกดซิงค์จากไฟล์ทะเบียนกลางหรือเพิ่มรายการใหม่ด้านล่างได้ทันที": {
+      en: "Menus and sub-menus are loaded directly from the central database. New modules can be synced from the registry or added below.",
+      zh: "主菜单与子菜单直接从中央数据库加载。开发新模块后可从注册表同步或在下方添加。"
+    },
+    "ควบคุมการเปิด-ปิดและรหัสผ่านเข้าฟอร์มรับสมัครภายนอก (ป้องกันนักเรียนเข้ามากรอกเล่น)": {
+      en: "Control open/close status and access password for external recruitment forms.",
+      zh: "控制外部招聘报名表的开关状态与访问密码（防止无关人员误填）。"
+    },
+    "โหมดอ่านอย่างเดียว (Zero-Touch GAS): ไม่แก้ไขโค้ดหรือข้อมูลใน GAS เดิม ซิงค์ข้อมูลเฉพาะทางเดียวเข้าสู่ฐานข้อมูลใหม่": {
+      en: "Read-Only Mode (Zero-Touch GAS): Never modifies legacy GAS code or data; one-way sync into Supabase.",
+      zh: "只读模式 (Zero-Touch GAS)：不修改原 GAS 代码与数据，仅单向同步至新数据库。"
+    },
+    // My Timetable & Audit Log
+    "รีเฟรชสด": { en: "Live Refresh", zh: "实时刷新" },
+    "พิมพ์ตารางสอน (A4 แนวนอน)": { en: "Print Timetable (A4 Landscape)", zh: "打印课程表（A4 横向）" },
+    "กำลังระบุตัวตนครูผู้สอน...": { en: "Identifying teacher...", zh: "正在识别教师身份..." },
+    "สรุปรายวิชาและภาระงานสอนของฉัน": { en: "My Subjects & Teaching Load Summary", zh: "我的课程与教学工作量汇总" },
+    "กำลังดึงตารางสอนล่าสุดจากฐานข้อมูลกลาง...": { en: "Loading latest timetable from central database...", zh: "正在从中央数据库获取最新课表..." },
+    "ยังไม่มีรายวิชาในตารางสอนของท่านสำหรับภาคเรียนนี้": { en: "No subjects scheduled for you in this semester yet.", zh: "本学期暂未安排您的任课记录。" },
+    "คาบ / สัปดาห์": { en: "Periods / Week", zh: "节 / 周" },
+    "ปีการศึกษา -": { en: "Academic Year -", zh: "学年 -" },
+    "กำลังโหลดบันทึกกิจกรรมระบบ...": { en: "Loading system activity logs...", zh: "正在加载系统操作日志..." },
+    "ตั้งแต่วันที่ (ย้อนหลังไม่เกิน 90 วัน)": { en: "From Date (Max 90 days back)", zh: "起始日期（最多回溯 90 天）" },
+    "บันทึกกิจกรรมระบบส่วนกลาง (Activity Log 90 วัน) - โรงเรียนสีตบุตรบำรุง": {
+      en: "Central System Activity Log (90 Days) — Sitabutr Bamrung School",
+      zh: "中央系统操作日志（90天）— 诗达布班隆学校"
+    },
+    "รับสมัครนักเรียนใหม่": { en: "New Student Admission", zh: "新生入学报名" },
+    "สร้างบัตรประจำตัว": { en: "ID Card Generation", zh: "校园卡制作" },
+    "เช็คชื่อ / คะแนน / ปพ.5": { en: "Attendance / Scores / PP.5", zh: "考勤 / 成绩 / PP.5" },
+    "นิเทศการสอน": { en: "Teaching Supervision", zh: "教学督导" },
+    "ฝ่ายบุคลากร": { en: "HR & Personnel", zh: "人事部门" },
+    "ใบรายชื่อ": { en: "Student Roster", zh: "学生花名册" },
+    "ระบบลา": { en: "Leave System", zh: "请假系统" },
+    "ถึงวันที่": { en: "To Date", zh: "至日期" },
+    // Common UI Labels & Buttons across all 27 pages
+    "ปิดหน้าต่าง": { en: "Close Window", zh: "关闭窗口" },
+    "บันทึกข้อมูล": { en: "Save Data", zh: "保存数据" },
+    "บันทึกการแก้ไข": { en: "Save Changes", zh: "保存修改" },
+    "ล้างลายเซ็น": { en: "Clear Signature", zh: "清除签名" },
+    "ชื่อ-นามสกุล": { en: "Full Name", zh: "姓名" },
+    "ชื่อ-สกุล": { en: "Full Name", zh: "姓名" },
+    "รหัสนักเรียน": { en: "Student ID", zh: "学号" },
+    "รหัสวิชา": { en: "Subject Code", zh: "课程代码" },
+    "ชื่อวิชา": { en: "Subject Name", zh: "课程名称" },
+    "ครูผู้สอน": { en: "Teacher", zh: "任课教师" },
+    "ห้องเรียน": { en: "Classroom", zh: "班级" },
+    "ระดับชั้น": { en: "Grade Level", zh: "年级" },
+    "-- เลือกระดับชั้น --": { en: "-- Select Grade Level --", zh: "-- 请选择年级 --" },
+    "ปีการศึกษา": { en: "Academic Year", zh: "学年" },
+    "ภาคเรียน": { en: "Semester", zh: "学期" },
+    "ข้อความแจ้งเตือน": { en: "Notification", zh: "通知消息" },
+    "คำแนะนำเลื่อนชั้น": { en: "Promotion Advice", zh: "升学建议" },
+    "ระบบเลือกตั้งสภานักเรียน": { en: "Student Council Election", zh: "学生会选举系统" },
+    "ตำแหน่ง / ฝ่าย": { en: "Position / Department", zh: "职位 / 部门" },
+    "วว/ดด/ปปปป": { en: "DD/MM/YYYY", zh: "日/月/年" },
+    "ผู้อำนวยการ": { en: "School Director", zh: "校长" },
+    "รองผู้อำนวยการ": { en: "Deputy Director", zh: "副校长" },
+    "หัวหน้างานบุคคล": { en: "Head of HR", zh: "人事主任" },
+    "ผู้บริหาร": { en: "Executives", zh: "校领导" },
+    "ผู้ปกครอง": { en: "Parent / Guardian", zh: "家长" },
+    "กรอกคะแนน": { en: "Enter Scores", zh: "录入成绩" },
+    "ดูรายงาน": { en: "View Report", zh: "查看报表" },
+    "ผลการตรวจ": { en: "Inspection Result", zh: "检查结果" },
+    "เอกสารแนบ": { en: "Attachments", zh: "附件" },
+    "ความสำคัญ": { en: "Priority", zh: "优先级" },
+    "ด่วนที่สุด": { en: "Urgent", zh: "非常紧急" },
+    "ไม่อนุมัติ": { en: "Rejected", zh: "未批准" },
+    "ทุกห้องเรียน": { en: "All Classrooms", zh: "所有班级" },
+    "ทุกระดับชั้น": { en: "All Grade Levels", zh: "所有年级" },
+    "อายุ (ปี)": { en: "Age (Yrs)", zh: "年龄（岁）" },
+    "นามสกุล *": { en: "Last Name *", zh: "姓氏 *" },
+    "กลุ่มสาระ": { en: "Subject Group", zh: "学科组" },
+    "ชั้น/ห้อง": { en: "Grade / Room", zh: "年级 / 班级" },
+    "ติ๊กถูก": { en: "Checkmark", zh: "勾选" },
+    "ผู้รับผิดชอบ": { en: "Person in Charge", zh: "负责人" },
+    "ลบรูป": { en: "Remove Photo", zh: "删除照片" },
+    "ปิดเมนู": { en: "Close Menu", zh: "关闭菜单" },
+    "รหัสผ่าน (Password)": { en: "Password", zh: "密码" },
+    "ครู/บุคลากร": { en: "Teachers / Staff", zh: "教师 / 教职工" },
+    "คะแนนโหวต": { en: "Votes", zh: "得票数" },
+    "ลงคะแนน": { en: "Vote", zh: "投票" },
+    "ภาคเรียน / ปีการศึกษา": { en: "Semester / Academic Year", zh: "学期 / 学年" },
+    "ระดับชั้น / ห้องเรียน": { en: "Grade / Classroom", zh: "年级 / 班级" },
+    "ขอลากิจ": { en: "Personal Leave", zh: "事假" },
+    "ขอลาป่วย": { en: "Sick Leave", zh: "病假" },
+    "เลือกวัน...": { en: "Select date...", zh: "选择日期..." },
+    "ประเภทการลา": { en: "Leave Type", zh: "请假类型" },
+    "เพิ่มวันหยุด": { en: "Add Holiday", zh: "添加节假日" },
+    "อาคาร / ห้อง": { en: "Building / Room", zh: "教学楼 / 教室" },
+    "ชื่อสถานศึกษา": { en: "School Name", zh: "学校名称" },
+    "ภาคเรียนปัจจุบัน": { en: "Current Semester", zh: "当前学期" },
+    "หลักสูตรประจำห้อง": { en: "Classroom Curriculum", zh: "班级课程" },
+    "วันเปิดภาคเรียนที่ 1": { en: "Semester 1 Start Date", zh: "第 1 学期开学日期" },
+    "วันปิดภาคเรียนที่ 1": { en: "Semester 1 End Date", zh: "第 1 学期放假日期" },
+    "วันปิดภาคเรียนที่ 2": { en: "Semester 2 End Date", zh: "第 2 学期放假日期" },
+    "ระบุชื่อ-สกุล": { en: "Enter full name", zh: "请输入姓名" },
+    "เช่น นาย...": { en: "e.g. Mr./Ms....", zh: "例如 张..." },
+    "สถานะเอกสาร": { en: "Document Status", zh: "文档状态" },
+    "กลับหน้าแรก": { en: "Back to Home", zh: "返回首页" },
+    "รหัสบุคลากร": { en: "Staff ID", zh: "教职工编号" },
+    "รหัสพนักงาน": { en: "Employee ID", zh: "员工编号" },
+    "ผู้ดูแลระบบ": { en: "Administrator", zh: "管理员" },
+    "จัดการเอกสาร": { en: "Manage Documents", zh: "管理文档" },
+    "นักเรียนใหม่": { en: "New Students", zh: "新生" },
+    "นักเรียนเก่า": { en: "Returning Students", zh: "老生" },
+    "ล้างแบบฟอร์ม": { en: "Clear Form", zh: "清空表单" },
+    "ล้างการค้นหา": { en: "Clear Search", zh: "清除搜索" },
+    "กรุ๊ปเลือด": { en: "Blood Type", zh: "血型" },
+    "ชื่อจริง *": { en: "First Name *", zh: "名字 *" },
+    "คณิตศาสตร์": { en: "Mathematics", zh: "数学" },
+    "วิทยาศาสตร์": { en: "Science", zh: "科学" },
+    "สังคมศึกษา": { en: "Social Studies", zh: "社会学" },
+    "การงานอาชีพ": { en: "Career & Technology", zh: "职业与技术" },
+    "สุขศึกษาและพลศึกษา": { en: "Health & Physical Education", zh: "健康与体育" },
+    "ภาษาอังกฤษ": { en: "English", zh: "英语" },
+    "ภาษาจีน": { en: "Chinese", zh: "中文" },
+    "เปิดแท็บใหม่": { en: "Open in New Tab", zh: "在新标签页打开" },
+    "เอกสารครบถ้วน": { en: "Documents Complete", zh: "材料齐全" },
+    "แจ้งเตือนระบบ": { en: "System Alert", zh: "系统通知" },
+    "ภาษาต่างประเทศ": { en: "Foreign Languages", zh: "外语" },
+    "หมายเหตุสำคัญ:": { en: "Important Note:", zh: "重要说明：" },
+    "เลขบัตรประชาชน": { en: "National ID Number", zh: "身份证号码" },
+    "ระดับความสำคัญ": { en: "Priority Level", zh: "优先级别" },
+    "ย้อนกลับหน้าแรก": { en: "Back to Home", zh: "返回首页" },
+    "รายชื่อนักเรียน": { en: "Student Roster", zh: "学生名单" },
+    "ระบบบริหารจัดการ": { en: "Management System", zh: "管理系统" },
+    "ปีการศึกษาล่าสุด": { en: "Latest Academic Year", zh: "最新学年" },
+    "แบบฟอร์มผู้ปกครอง": { en: "Parent Form", zh: "家长表单" },
+    "ร้านอาหารโรงเรียน": { en: "School Canteen", zh: "学校食堂" },
+    "แสดง/ซ่อนรหัสผ่าน": { en: "Show/Hide Password", zh: "显示/隐藏密码" },
+    "คำแนะนำการใช้งาน:": { en: "Usage Guide:", zh: "使用说明：" },
+    "ยืนยันการทำรายการ": { en: "Confirm Transaction", zh: "确认操作" },
+    "กำลังเตรียมระบบ...": { en: "Preparing system...", zh: "正在准备系统..." },
+    "ผู้อำนวยการโรงเรียน": { en: "School Director", zh: "校长" },
+    "ค้นหาและพิมพ์รายงาน": { en: "Search & Print Reports", zh: "搜索与打印报表" },
+    "ชั้นเรียน / ตำแหน่ง": { en: "Class / Position", zh: "班级 / 职位" },
+    "อนุมัติให้รับเข้าเรียน": { en: "Approve Admission", zh: "批准入学" },
+    "คุณลักษณะอันพึงประสงค์": { en: "Desirable Characteristics", zh: "优良品德特征" },
+    "วิทยาศาสตร์และเทคโนโลยี": { en: "Science & Technology", zh: "科学与技术" },
+    "กำลังโหลดตัวอย่างเอกสาร...": { en: "Loading document preview...", zh: "正在加载文档预览..." },
+    "กรอกรหัสผ่านเพื่อเข้าใช้งาน": { en: "Enter password to access", zh: "请输入密码以访问" },
+    "ความคิดเห็นเกี่ยวกับนักเรียน": { en: "Comments on Student", zh: "学生评价意见" },
+    "กำลังโหลดข้อมูลจากฐานข้อมูลกลาง...": { en: "Loading data from central database...", zh: "正在从中央数据库加载数据..." },
+    "โรงเรียนสีตบุตรบำรุง • ฝ่ายกิจการนักเรียน": { en: "Sitabutr Bamrung School • Student Affairs", zh: "诗达布班隆学校 • 学生事务部" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
 
+  // Curated short UI token fallback (safe standalone/suffix-safe Thai UI terms)
+  var TOKEN_DICT = {
+    "ประถมศึกษาปีที่": { en: "Primary", zh: "小学" },
+    "มัธยมศึกษาปีที่": { en: "Secondary", zh: "中学" },
+    "กำลังโหลด": { en: "Loading", zh: "正在加载" },
+    "กำลังประมวลผล": { en: "Processing", zh: "正在处理" },
+    "ไม่พบข้อมูล": { en: "No data found", zh: "未找到数据" },
+    "กรุณาเลือก": { en: "Please select", zh: "请选择" },
+    "กรุณากรอก": { en: "Please enter", zh: "请输入" },
+    "ปีการศึกษา": { en: "Academic Year", zh: "学年" },
+    "ภาคเรียน": { en: "Semester", zh: "学期" },
+    "ระดับชั้น": { en: "Grade Level", zh: "年级" },
+    "ห้องเรียน": { en: "Classroom", zh: "班级" },
+    "การจัดการ": { en: "Management", zh: "管理" },
+    "แจ้งเตือน": { en: "Alert", zh: "通知" },
+    "หมายเหตุ": { en: "Note", zh: "备注" },
+    "ตำแหน่ง": { en: "Position", zh: "职位" },
+    "ทั้งหมด": { en: "All", zh: "全部" },
+    "ย้อนกลับ": { en: "Back", zh: "返回" },
+    "ก่อนหน้า": { en: "Previous", zh: "上一页" },
+    "ถัดไป": { en: "Next", zh: "下一页" },
+    "ยกเลิก": { en: "Cancel", zh: "取消" },
+    "ตกลง": { en: "OK", zh: "确定" },
+    "ยืนยัน": { en: "Confirm", zh: "确认" },
+    "สถานะ": { en: "Status", zh: "状态" },
+    "จัดการ": { en: "Manage", zh: "管理" },
+    "รายงาน": { en: "Report", zh: "报表" },
+    "คัดลอก": { en: "Copy", zh: "复制" },
+    "รีเซ็ต": { en: "Reset", zh: "重置" },
+    "ประเมิน": { en: "Evaluate", zh: "评估" },
+    "จังหวัด": { en: "Province", zh: "府/省" },
+    "ทุกห้อง": { en: "All Rooms", zh: "所有班级" },
+    "ชื่อเล่น": { en: "Nickname", zh: "昵称" },
+    "เชื้อชาติ": { en: "Ethnicity", zh: "民族" },
+    "สัญชาติ": { en: "Nationality", zh: "国籍" },
+    "ศาสนา": { en: "Religion", zh: "宗教" },
+    "คำนำหน้า": { en: "Title", zh: "称谓" },
+    "ภาษาไทย": { en: "Thai", zh: "泰语" },
+    "ผู้ใช้งาน": { en: "Users", zh: "用户" },
+    "คำแนะนำ": { en: "Guide", zh: "说明" },
+    "หมายเลข": { en: "Number", zh: "编号" },
+    "รูปภาพ": { en: "Photo", zh: "照片" },
+    "นางสาว": { en: "Ms.", zh: "女士" },
+    "รายวิชา": { en: "Subject", zh: "科目" },
+    "แดชบอร์ด": { en: "Dashboard", zh: "仪表板" },
+    "หน้าหลัก": { en: "Home", zh: "首页" },
+    "วัน-เวลา": { en: "Date & Time", zh: "日期时间" },
+    "วันที่": { en: "Date", zh: "日期" },
+    "เลขที่": { en: "No.", zh: "座号" },
+    "ลำดับ": { en: "No.", zh: "序号" },
+    "รหัส": { en: "ID", zh: "编号" },
+    "ปกติ": { en: "Normal", zh: "正常" },
+    "วิกฤต": { en: "Critical", zh: "紧急" },
+    "ประเภท": { en: "Type", zh: "类型" },
+    "อนุบาล": { en: "Kindergarten", zh: "幼儿园" },
+    "ประถม": { en: "Primary", zh: "小学" },
+    "มัธยม": { en: "Secondary", zh: "中学" },
+    "ลาออก": { en: "Resigned / Withdrawn", zh: "离职 / 退学" },
+    "หย่าร้าง": { en: "Divorced", zh: "离异" },
+    "หม้าย": { en: "Widowed", zh: "丧偶" },
+    "ศิลปะ": { en: "Arts", zh: "艺术" },
+    "เวลา": { en: "Time", zh: "时间" },
+    "เดือน": { en: "Month", zh: "月份" },
+    "เลือก": { en: "Select", zh: "选择" },
+    "กดปุ่ม": { en: "Click", zh: "点击" },
+    "วิชา": { en: "Subject", zh: "科目" },
+    "ห้อง": { en: "Room", zh: "教室" },
+    "เพศ": { en: "Gender", zh: "性别" },
+    "ชาย": { en: "Male", zh: "男" },
+    "หญิง": { en: "Female", zh: "女" },
+    "อื่นๆ": { en: "Other", zh: "其他" },
+    "นาย": { en: "Mr.", zh: "先生" },
+    "นาง": { en: "Mrs.", zh: "女士" },
+    "ชื่อ": { en: "Name", zh: "姓名" },
+    "หรือ": { en: "or", zh: "或" },
+    "และ": { en: "and", zh: "和" },
+    "เบอร์": { en: "No.", zh: "号" },
+    "กว้าง": { en: "Width", zh: "宽" },
+    "สูง": { en: "Height", zh: "高" },
+    "ไม่เกิน": { en: "Max", zh: "不超过" },
+    "ว่าง": { en: "Free", zh: "空闲" },
+    "พ.ศ.": { en: "B.E.", zh: "佛历" },
+    "วัน": { en: "Day", zh: "日" },
+    "คน": { en: "people", zh: "人" }
+  };
+  var TOKEN_KEYS = Object.keys(TOKEN_DICT).sort(function (a, b) { return b.length - a.length; });
+
   function translatePattern(str, lang) {
     var s = str;
     if (lang === "en") {
+      s = s.replace(/ประถมศึกษาปีที่\s*(\d+)/g, "Grade $1");
+      s = s.replace(/มัธยมศึกษาปีที่\s*(\d+)/g, function (_m, n) { return "Grade " + (Number(n) + 6); });
+      s = s.replace(/อนุบาล\s*(\d+)/g, "Kindergarten $1");
+      s = s.replace(/หน้า\s*(\d+)\s*\/\s*(\d+)/g, "Page $1 / $2");
+      s = s.replace(/คาบ\s*(\d+)/g, "Period $1");
+      s = s.replace(/พ\.ศ\.\s*(\d{4})/g, "B.E. $1");
+      s = s.replace(/(\d+)\s*หลัก/g, "$1 digits");
+      s = s.replace(/(\d+)\s*คาบ/g, "$1 periods");
+      s = s.replace(/(\d+)\s*วัน/g, "$1 days");
+      s = s.replace(/(\d+)\s*บาท/g, "$1 THB");
+      s = s.replace(/(\d+)\s*คะแนน/g, "$1 pts");
+      s = s.replace(/(\d+)\s*ไฟล์/g, "$1 files");
+      s = s.replace(/(\d+)\s*ครั้ง/g, "$1 times");
+      s = s.replace(/(\d+)\s*ชั่วโมง/g, "$1 hrs");
+      s = s.replace(/(\d+)\s*ชิ้น/g, "$1 pcs");
+      s = s.replace(/(\d+)\s*ร้าน/g, "$1 shops");
       s = s.replace(/\((\d+)\s*ห้อง\)/g, "($1 Rooms)");
       s = s.replace(/จำนวน\s*(\d+)\s*ห้องเรียน/g, "$1 Classrooms");
       s = s.replace(/(\d+)\s*ห้องเรียน/g, "$1 Classrooms");
@@ -376,7 +715,25 @@
       s = s.replace(/ส่งออก PDF\s*\(([^)]+)\)/g, "Export PDF ($1)");
       s = s.replace(/ส่งออก Excel\s*\(([^)]+)\)/g, "Export Excel ($1)");
       s = s.replace(/พยาบาล\s*(\d+)\s*•\s*เวร\s*(\d+)/g, "Infirmary $1 • Duty $2");
+      s = s.replace(/วันจันทร์|จันทร์/g, "Mon").replace(/วันอังคาร|อังคาร/g, "Tue").replace(/วันพุธ|พุธ/g, "Wed").replace(/วันพฤหัสบดี|พฤหัสบดี/g, "Thu").replace(/วันศุกร์|ศุกร์/g, "Fri").replace(/วันเสาร์|เสาร์/g, "Sat").replace(/วันอาทิตย์|อาทิตย์/g, "Sun");
+      s = s.replace(/มกราคม/g, "January").replace(/กุมภาพันธ์/g, "February").replace(/มีนาคม/g, "March").replace(/เมษายน/g, "April").replace(/พฤษภาคม/g, "May").replace(/มิถุนายน/g, "June").replace(/กรกฎาคม/g, "July").replace(/สิงหาคม/g, "August").replace(/กันยายน/g, "September").replace(/ตุลาคม/g, "October").replace(/พฤศจิกายน/g, "November").replace(/ธันวาคม/g, "December");
     } else if (lang === "zh") {
+      s = s.replace(/ประถมศึกษาปีที่\s*(\d+)/g, "小学 $1 年级");
+      s = s.replace(/มัธยมศึกษาปีที่\s*(\d+)/g, "中学 $1 年级");
+      s = s.replace(/อนุบาล\s*(\d+)/g, "幼儿园 $1 班");
+      s = s.replace(/หน้า\s*(\d+)\s*\/\s*(\d+)/g, "第 $1 / $2 页");
+      s = s.replace(/คาบ\s*(\d+)/g, "第 $1 节");
+      s = s.replace(/พ\.ศ\.\s*(\d{4})/g, "佛历 $1 年");
+      s = s.replace(/(\d+)\s*หลัก/g, "$1 位数字");
+      s = s.replace(/(\d+)\s*คาบ/g, "$1 节课");
+      s = s.replace(/(\d+)\s*วัน/g, "$1 天");
+      s = s.replace(/(\d+)\s*บาท/g, "$1 泰铢");
+      s = s.replace(/(\d+)\s*คะแนน/g, "$1 分");
+      s = s.replace(/(\d+)\s*ไฟล์/g, "$1 个文件");
+      s = s.replace(/(\d+)\s*ครั้ง/g, "$1 次");
+      s = s.replace(/(\d+)\s*ชั่วโมง/g, "$1 小时");
+      s = s.replace(/(\d+)\s*ชิ้น/g, "$1 件");
+      s = s.replace(/(\d+)\s*ร้าน/g, "$1 家店铺");
       s = s.replace(/\((\d+)\s*ห้อง\)/g, "($1 个班级)");
       s = s.replace(/จำนวน\s*(\d+)\s*ห้องเรียน/g, "共 $1 个班级");
       s = s.replace(/(\d+)\s*ห้องเรียน/g, "$1 个班级");
@@ -393,6 +750,8 @@
       s = s.replace(/ส่งออก PDF\s*\(([^)]+)\)/g, "导出 PDF ($1)");
       s = s.replace(/ส่งออก Excel\s*\(([^)]+)\)/g, "导出 Excel ($1)");
       s = s.replace(/พยาบาล\s*(\d+)\s*•\s*เวร\s*(\d+)/g, "校医室 $1 • 值班 $2");
+      s = s.replace(/วันจันทร์|จันทร์/g, "星期一").replace(/วันอังคาร|อังคาร/g, "星期二").replace(/วันพุธ|พุธ/g, "星期三").replace(/วันพฤหัสบดี|พฤหัสบดี/g, "星期四").replace(/วันศุกร์|ศุกร์/g, "星期五").replace(/วันเสาร์|เสาร์/g, "星期六").replace(/วันอาทิตย์|อาทิตย์/g, "星期日");
+      s = s.replace(/มกราคม/g, "一月").replace(/กุมภาพันธ์/g, "二月").replace(/มีนาคม/g, "三月").replace(/เมษายน/g, "四月").replace(/พฤษภาคม/g, "五月").replace(/มิถุนายน/g, "六月").replace(/กรกฎาคม/g, "七月").replace(/สิงหาคม/g, "八月").replace(/กันยายน/g, "九月").replace(/ตุลาคม/g, "十月").replace(/พฤศจิกายน/g, "十一月").replace(/ธันวาคม/g, "十二月");
     }
     return s;
   }
@@ -410,17 +769,26 @@
       var trail = str.match(/\s*$/)[0];
       return lead + DICT[norm][lang] + trail;
     }
-    var out = str;
+    var out = translatePattern(str, lang);
     for (var i = 0; i < PHRASE_KEYS.length; i++) {
       var k = PHRASE_KEYS[i];
-      if (k.length < 14) continue;
+      if (k.length < 8) continue;
       if (out.indexOf(k) !== -1 && DICT[k] && DICT[k][lang]) {
         out = out.split(k).join(DICT[k][lang]);
       }
     }
-    out = translatePattern(out, lang);
+    if (/[\u0E00-\u0E7F]/.test(out)) {
+      for (var j = 0; j < TOKEN_KEYS.length; j++) {
+        var tk = TOKEN_KEYS[j];
+        if (out.indexOf(tk) !== -1 && TOKEN_DICT[tk] && TOKEN_DICT[tk][lang]) {
+          out = out.split(tk).join(TOKEN_DICT[tk][lang]);
+        }
+      }
+    }
     return out;
   }
+
+  var lastTranslatedMap = typeof WeakMap !== "undefined" ? new WeakMap() : null;
 
   function translateElementAttributes(el, lang) {
     if (!el || el.nodeType !== 1) return;
@@ -455,11 +823,15 @@
           origTextMap.set(node, val);
         } else if (lang === "th") {
           node.nodeValue = origTextMap.get(node);
+          if (lastTranslatedMap) lastTranslatedMap.delete(node);
           continue;
+        } else if (lastTranslatedMap && val !== lastTranslatedMap.get(node) && /[\u0E00-\u0E7F]/.test(val)) {
+          origTextMap.set(node, val);
         }
         var base = origTextMap.get(node);
         var next = lang === "th" ? base : translateString(base, lang);
         if (node.nodeValue !== next) node.nodeValue = next;
+        if (lastTranslatedMap && lang !== "th") lastTranslatedMap.set(node, next);
       }
     }
     if (root.querySelectorAll) {
