@@ -827,7 +827,7 @@
   var memCache = { en: Object.create(null), zh: Object.create(null) };
   var pendingQueue = { en: new Set(), zh: new Set() };
   var inFlightSet = { en: new Set(), zh: new Set() };
-  var failedSet = { en: new Set(), zh: new Set() };
+  var isFlushing = { en: false, zh: false };
   var flushTimers = { en: null, zh: null };
   var isTranslatingDom = false;
   var activeObserver = null;
@@ -891,20 +891,6 @@
     return true;
   }
 
-  function clientTranslateGtx(text, lang) {
-    if (typeof fetch !== "function") return Promise.resolve(null);
-    var tl = lang === "zh" ? "zh-CN" : "en";
-    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=" + tl + "&dt=t&q=" + encodeURIComponent(text);
-    return fetch(url)
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
-        var out = data[0].map(function (seg) { return Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""; }).join("").trim();
-        return (out && out !== text) ? out : null;
-      })
-      .catch(function () { return null; });
-  }
-
   function applyResolvedTranslations(lang) {
     if (lang !== currentLang || typeof document === "undefined") return;
     if (origDocTitle) {
@@ -917,24 +903,21 @@
 
   function flushAutoTranslate(lang) {
     if (lang !== "en" && lang !== "zh") return;
-    if (typeof fetch !== "function") return;
+    if (typeof fetch !== "function" || isFlushing[lang]) return;
     var q = pendingQueue[lang];
     if (!q || q.size === 0) return;
 
     var batch = [];
     q.forEach(function (txt) {
-      if (batch.length < 40 && !memCache[lang][txt] && !inFlightSet[lang].has(txt) && !failedSet[lang].has(txt)) {
+      if (batch.length < 25 && !memCache[lang][txt] && !inFlightSet[lang].has(txt)) {
         batch.push(txt);
         inFlightSet[lang].add(txt);
       }
     });
     batch.forEach(function (txt) { q.delete(txt); });
-    if (q.size > 0) {
-      clearTimeout(flushTimers[lang]);
-      flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 180);
-    }
     if (batch.length === 0) return;
 
+    isFlushing[lang] = true;
     var apiUrl = getTranslateApiUrl();
     fetch(apiUrl, {
       method: "POST",
@@ -944,60 +927,30 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (res) {
         var map = (res && res.success && res.translations && typeof res.translations === "object") ? res.translations : {};
-        var missing = [];
         var gotAny = false;
         for (var i = 0; i < batch.length; i++) {
           var src = batch[i];
+          inFlightSet[lang].delete(src);
           if (typeof map[src] === "string" && map[src].trim()) {
             memCache[lang][src] = map[src].trim();
-            inFlightSet[lang].delete(src);
             gotAny = true;
-          } else {
-            missing.push(src);
           }
         }
         if (gotAny) {
           saveLocalCache(lang);
           applyResolvedTranslations(lang);
         }
-        if (missing.length === 0) return;
-
-        // Client GTX fallback for any items rate-limited on edge server, then persist to i18n_cache
-        var clientSaved = {};
-        var idx = 0;
-        function nextWorker() {
-          if (idx >= missing.length) return Promise.resolve();
-          var item = missing[idx++];
-          return clientTranslateGtx(item, lang).then(function (out) {
-            inFlightSet[lang].delete(item);
-            if (out) {
-              memCache[lang][item] = out;
-              clientSaved[item] = out;
-            } else {
-              failedSet[lang].add(item);
-            }
-            return nextWorker();
-          });
-        }
-        var workers = [];
-        for (var w = 0; w < Math.min(4, missing.length); w++) workers.push(nextWorker());
-        return Promise.all(workers).then(function () {
-          var savedKeys = Object.keys(clientSaved);
-          if (savedKeys.length > 0) {
-            saveLocalCache(lang);
-            applyResolvedTranslations(lang);
-            fetch(apiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "saveCache", lang: lang, translations: clientSaved })
-            }).catch(function () {});
-          }
-        });
       })
       .catch(function () {
         for (var i = 0; i < batch.length; i++) {
           inFlightSet[lang].delete(batch[i]);
-          failedSet[lang].add(batch[i]);
+        }
+      })
+      .finally(function () {
+        isFlushing[lang] = false;
+        if (pendingQueue[lang].size > 0) {
+          clearTimeout(flushTimers[lang]);
+          flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 80);
         }
       });
   }
@@ -1005,11 +958,13 @@
   function enqueueAutoTranslate(norm, lang) {
     if (lang !== "en" && lang !== "zh") return;
     if (typeof window === "undefined" || typeof fetch !== "function") return;
-    if (memCache[lang][norm] || inFlightSet[lang].has(norm) || failedSet[lang].has(norm)) return;
+    if (memCache[lang][norm] || inFlightSet[lang].has(norm)) return;
     if (!shouldAutoTranslate(norm)) return;
     pendingQueue[lang].add(norm);
-    clearTimeout(flushTimers[lang]);
-    flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 160);
+    if (!isFlushing[lang]) {
+      clearTimeout(flushTimers[lang]);
+      flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 140);
+    }
   }
 
   function translatePattern(str, lang) {

@@ -16,59 +16,68 @@ function respond(body: unknown, status = 200) {
   });
 }
 
-async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), timeoutMs);
   try {
-    return await fetch(url, {
-      method: "GET",
-      signal: ac.signal,
-      headers: {
-        "Accept": "application/json",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-      },
-    });
+    return await fetch(url, { ...init, signal: ac.signal });
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function translateSingle(text: string, targetLang: "en" | "zh"): Promise<string | null> {
-  const tl = targetLang === "zh" ? "zh-CN" : "en";
-
-  // 1. Primary: Google Translate GTX
+async function translateViaGemini(texts: string[], targetLang: "en" | "zh", apiKey: string): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const targetLabel = targetLang === "zh" ? "Simplified Chinese" : "English";
+  const prompt = `Translate each Thai school-portal UI string in the JSON array below into concise, natural ${targetLabel}. Keep numbers, IDs, and punctuation intact. Return ONLY a JSON array of translated strings in the exact same order.\n\n${JSON.stringify(texts)}`;
   try {
-    const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
-    const res = await fetchWithTimeout(gtxUrl, 5000);
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && Array.isArray(data[0])) {
-        const joined = data[0]
-          .map((seg: unknown) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
-          .join("")
-          .trim();
-        if (joined && joined !== text) return joined;
-      }
-    }
-  } catch {
-    // fall through to MyMemory
-  }
-
-  // 2. Fallback: MyMemory API
-  try {
-    const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=th|${tl}`;
-    const res = await fetchWithTimeout(mmUrl, 6000);
-    if (res.ok) {
-      const data = await res.json() as { responseData?: { translatedText?: string } };
-      const txt = String(data?.responseData?.translatedText || "").trim();
-      if (txt && txt !== text && !/MYMEMORY WARNING|INVALID/i.test(txt)) {
-        return txt;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetchWithTimeout(
+      url,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
+        }),
+      },
+      9000,
+    );
+    if (!res.ok) return result;
+    const data = await res.json() as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const parsed = JSON.parse(rawText);
+    if (Array.isArray(parsed) && parsed.length === texts.length) {
+      for (let i = 0; i < texts.length; i++) {
+        const out = typeof parsed[i] === "string" ? parsed[i].trim() : "";
+        if (out && out !== texts[i]) result.set(texts[i], out);
       }
     }
   } catch {
     // ignore
   }
+  return result;
+}
 
+async function translateMyMemory(text: string, targetLang: "en" | "zh"): Promise<string | null> {
+  const tl = targetLang === "zh" ? "zh-CN" : "en";
+  try {
+    const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=th|${tl}&de=twotopcake@gmail.com`;
+    const res = await fetchWithTimeout(
+      mmUrl,
+      { method: "GET", headers: { "Accept": "application/json" } },
+      5000,
+    );
+    if (!res.ok) return null;
+    const data = await res.json() as { responseData?: { translatedText?: string } };
+    const txt = String(data?.responseData?.translatedText || "").trim();
+    if (txt && txt !== text && !/MYMEMORY WARNING|INVALID/i.test(txt)) {
+      return txt;
+    }
+  } catch {
+    // ignore
+  }
   return null;
 }
 
@@ -85,7 +94,6 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    // Save client-resolved translations into central i18n_cache
     if (body.action === "saveCache") {
       const lang = body.lang === "zh" ? "zh" : body.lang === "en" ? "en" : null;
       const mapObj = body.translations && typeof body.translations === "object"
@@ -100,7 +108,7 @@ Deno.serve(async (req: Request) => {
         const dst = String(v || "").replace(/\s+/g, " ").trim();
         if (!src || !dst || src.length > 600 || dst.length > 600 || !THAI_RE.test(src) || src === dst) continue;
         rows.push({ source_text: src, target_lang: lang, translated_text: dst, updated_at: nowIso });
-        if (rows.length >= 50) break;
+        if (rows.length >= 100) break;
       }
       if (rows.length > 0) {
         await sb.from("i18n_cache").upsert(rows, { onConflict: "source_text,target_lang" });
@@ -165,15 +173,28 @@ Deno.serve(async (req: Request) => {
     }
 
     let translatedCount = 0;
-    const toUpsert: Array<{ source_text: string; target_lang: string; translated_text: string; updated_at: string }> = [];
-    const nowIso = new Date().toISOString();
+    if (missing.length > 0) {
+      const newlyTranslated = new Map<string, string>();
+      const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
+      if (geminiKey) {
+        const gMap = await translateViaGemini(missing, lang, geminiKey);
+        for (const [k, v] of gMap.entries()) newlyTranslated.set(k, v);
+      }
 
-    for (let i = 0; i < missing.length; i += 5) {
-      const chunk = missing.slice(i, i + 5);
-      const results = await Promise.all(chunk.map((txt) => translateSingle(txt, lang)));
-      for (let j = 0; j < chunk.length; j++) {
-        const src = chunk[j];
-        const out = results[j];
+      const stillMissing = missing.filter((m) => !newlyTranslated.has(m));
+      for (let i = 0; i < stillMissing.length; i += 5) {
+        const sub = stillMissing.slice(i, i + 5);
+        const mmOuts = await Promise.all(sub.map((s) => translateMyMemory(s, lang)));
+        for (let j = 0; j < sub.length; j++) {
+          const out = mmOuts[j];
+          if (out && out !== sub[j]) newlyTranslated.set(sub[j], out);
+        }
+      }
+
+      const toUpsert: Array<{ source_text: string; target_lang: string; translated_text: string; updated_at: string }> = [];
+      const nowIso = new Date().toISOString();
+      for (const src of missing) {
+        const out = newlyTranslated.get(src);
         if (out && out !== src) {
           translations[src] = out;
           translatedCount++;
@@ -185,10 +206,10 @@ Deno.serve(async (req: Request) => {
           });
         }
       }
-    }
 
-    if (toUpsert.length > 0) {
-      await sb.from("i18n_cache").upsert(toUpsert, { onConflict: "source_text,target_lang" });
+      if (toUpsert.length > 0) {
+        await sb.from("i18n_cache").upsert(toUpsert, { onConflict: "source_text,target_lang" });
+      }
     }
 
     return respond({
