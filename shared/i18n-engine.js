@@ -823,6 +823,195 @@
   };
   var TOKEN_KEYS = Object.keys(TOKEN_DICT).sort(function (a, b) { return b.length - a.length; });
 
+  var CACHE_PREFIX = "sitabutr_i18n_cache_v1_";
+  var memCache = { en: Object.create(null), zh: Object.create(null) };
+  var pendingQueue = { en: new Set(), zh: new Set() };
+  var inFlightSet = { en: new Set(), zh: new Set() };
+  var failedSet = { en: new Set(), zh: new Set() };
+  var flushTimers = { en: null, zh: null };
+  var isTranslatingDom = false;
+  var activeObserver = null;
+
+  function loadLocalCache(lang) {
+    if (lang !== "en" && lang !== "zh") return;
+    try {
+      var raw = localStorage.getItem(CACHE_PREFIX + lang);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        var keys = Object.keys(parsed);
+        for (var i = 0; i < keys.length; i++) {
+          if (typeof parsed[keys[i]] === "string") {
+            memCache[lang][keys[i]] = parsed[keys[i]];
+          }
+        }
+      }
+    } catch (_e) {}
+  }
+
+  function saveLocalCache(lang) {
+    if (lang !== "en" && lang !== "zh") return;
+    try {
+      var map = memCache[lang];
+      var keys = Object.keys(map);
+      if (keys.length > 1500) {
+        var trimmedObj = {};
+        for (var i = keys.length - 1500; i < keys.length; i++) {
+          trimmedObj[keys[i]] = map[keys[i]];
+        }
+        memCache[lang] = trimmedObj;
+        localStorage.setItem(CACHE_PREFIX + lang, JSON.stringify(trimmedObj));
+      } else {
+        localStorage.setItem(CACHE_PREFIX + lang, JSON.stringify(map));
+      }
+    } catch (_e) {}
+  }
+
+  loadLocalCache("en");
+  loadLocalCache("zh");
+
+  function getTranslateApiUrl() {
+    var base = (typeof window !== "undefined" && window.SitabutrAPI && window.SitabutrAPI.SUPABASE_URL)
+      ? window.SitabutrAPI.SUPABASE_URL
+      : "https://gpnbwowqvbwevxcooqte.supabase.co";
+    return base.replace(/\/+$/, "") + "/functions/v1/translate-api";
+  }
+
+  function shouldAutoTranslate(norm) {
+    if (!norm || norm.length < 2 || norm.length > 500) return false;
+    if (!/[\u0E00-\u0E7F]/.test(norm)) return false;
+    // Skip Thai person names unless they look like UI labels with punctuation/numbers
+    if (/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|ครู|ดร\.|ผอ\.)\s*[\u0E00-\u0E7F]+(?:\s+[\u0E00-\u0E7F]+)*$/.test(norm)) {
+      return false;
+    }
+    // Skip bare classroom codes (e.g., อ.1/1, ป.6/2, ม.1/1, เตรียมอนุบาล/1)
+    if (/^(เตรียมอนุบาล|อ\.|ป\.|ม\.)\s*\d+(?:\/\d+)?$/.test(norm)) {
+      return false;
+    }
+    return true;
+  }
+
+  function clientTranslateGtx(text, lang) {
+    if (typeof fetch !== "function") return Promise.resolve(null);
+    var tl = lang === "zh" ? "zh-CN" : "en";
+    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=" + tl + "&dt=t&q=" + encodeURIComponent(text);
+    return fetch(url)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
+        var out = data[0].map(function (seg) { return Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""; }).join("").trim();
+        return (out && out !== text) ? out : null;
+      })
+      .catch(function () { return null; });
+  }
+
+  function applyResolvedTranslations(lang) {
+    if (lang !== currentLang || typeof document === "undefined") return;
+    if (origDocTitle) {
+      document.title = translateString(origDocTitle, currentLang);
+    }
+    if (document.body) {
+      translateNodeTree(document.body, currentLang);
+    }
+  }
+
+  function flushAutoTranslate(lang) {
+    if (lang !== "en" && lang !== "zh") return;
+    if (typeof fetch !== "function") return;
+    var q = pendingQueue[lang];
+    if (!q || q.size === 0) return;
+
+    var batch = [];
+    q.forEach(function (txt) {
+      if (batch.length < 40 && !memCache[lang][txt] && !inFlightSet[lang].has(txt) && !failedSet[lang].has(txt)) {
+        batch.push(txt);
+        inFlightSet[lang].add(txt);
+      }
+    });
+    batch.forEach(function (txt) { q.delete(txt); });
+    if (q.size > 0) {
+      clearTimeout(flushTimers[lang]);
+      flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 180);
+    }
+    if (batch.length === 0) return;
+
+    var apiUrl = getTranslateApiUrl();
+    fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lang: lang, texts: batch })
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        var map = (res && res.success && res.translations && typeof res.translations === "object") ? res.translations : {};
+        var missing = [];
+        var gotAny = false;
+        for (var i = 0; i < batch.length; i++) {
+          var src = batch[i];
+          if (typeof map[src] === "string" && map[src].trim()) {
+            memCache[lang][src] = map[src].trim();
+            inFlightSet[lang].delete(src);
+            gotAny = true;
+          } else {
+            missing.push(src);
+          }
+        }
+        if (gotAny) {
+          saveLocalCache(lang);
+          applyResolvedTranslations(lang);
+        }
+        if (missing.length === 0) return;
+
+        // Client GTX fallback for any items rate-limited on edge server, then persist to i18n_cache
+        var clientSaved = {};
+        var idx = 0;
+        function nextWorker() {
+          if (idx >= missing.length) return Promise.resolve();
+          var item = missing[idx++];
+          return clientTranslateGtx(item, lang).then(function (out) {
+            inFlightSet[lang].delete(item);
+            if (out) {
+              memCache[lang][item] = out;
+              clientSaved[item] = out;
+            } else {
+              failedSet[lang].add(item);
+            }
+            return nextWorker();
+          });
+        }
+        var workers = [];
+        for (var w = 0; w < Math.min(4, missing.length); w++) workers.push(nextWorker());
+        return Promise.all(workers).then(function () {
+          var savedKeys = Object.keys(clientSaved);
+          if (savedKeys.length > 0) {
+            saveLocalCache(lang);
+            applyResolvedTranslations(lang);
+            fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "saveCache", lang: lang, translations: clientSaved })
+            }).catch(function () {});
+          }
+        });
+      })
+      .catch(function () {
+        for (var i = 0; i < batch.length; i++) {
+          inFlightSet[lang].delete(batch[i]);
+          failedSet[lang].add(batch[i]);
+        }
+      });
+  }
+
+  function enqueueAutoTranslate(norm, lang) {
+    if (lang !== "en" && lang !== "zh") return;
+    if (typeof window === "undefined" || typeof fetch !== "function") return;
+    if (memCache[lang][norm] || inFlightSet[lang].has(norm) || failedSet[lang].has(norm)) return;
+    if (!shouldAutoTranslate(norm)) return;
+    pendingQueue[lang].add(norm);
+    clearTimeout(flushTimers[lang]);
+    flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 160);
+  }
+
   function translatePattern(str, lang) {
     var s = str;
     if (lang === "en") {
@@ -906,31 +1095,26 @@
     var trimmed = str.trim();
     if (!trimmed) return str;
     var norm = trimmed.replace(/\s+/g, " ");
-    if (DICT[trimmed] && DICT[trimmed][lang]) {
-      return str.replace(trimmed, DICT[trimmed][lang]);
+    var lead = str.match(/^\s*/)[0];
+    var trail = str.match(/\s*$/)[0];
+
+    var exact = (DICT[trimmed] && DICT[trimmed][lang]) || (TOKEN_DICT[trimmed] && TOKEN_DICT[trimmed][lang]);
+    if (exact) return lead + exact + trail;
+
+    var exactNorm = (DICT[norm] && DICT[norm][lang]) || (TOKEN_DICT[norm] && TOKEN_DICT[norm][lang]);
+    if (exactNorm) return lead + exactNorm + trail;
+
+    if (memCache[lang] && memCache[lang][norm]) {
+      return lead + memCache[lang][norm] + trail;
     }
-    if (DICT[norm] && DICT[norm][lang]) {
-      var lead = str.match(/^\s*/)[0];
-      var trail = str.match(/\s*$/)[0];
-      return lead + DICT[norm][lang] + trail;
+
+    var pat = translatePattern(norm, lang);
+    if (!/[\u0E00-\u0E7F]/.test(pat)) {
+      return lead + pat + trail;
     }
-    var out = translatePattern(str, lang);
-    for (var i = 0; i < PHRASE_KEYS.length; i++) {
-      var k = PHRASE_KEYS[i];
-      if (k.length < 8) continue;
-      if (out.indexOf(k) !== -1 && DICT[k] && DICT[k][lang]) {
-        out = out.split(k).join(DICT[k][lang]);
-      }
-    }
-    if (/[\u0E00-\u0E7F]/.test(out)) {
-      for (var j = 0; j < TOKEN_KEYS.length; j++) {
-        var tk = TOKEN_KEYS[j];
-        if (out.indexOf(tk) !== -1 && TOKEN_DICT[tk] && TOKEN_DICT[tk][lang]) {
-          out = out.split(tk).join(TOKEN_DICT[tk][lang]);
-        }
-      }
-    }
-    return out;
+
+    enqueueAutoTranslate(norm, lang);
+    return str;
   }
 
   var lastTranslatedMap = typeof WeakMap !== "undefined" ? new WeakMap() : null;
@@ -953,38 +1137,46 @@
 
   function translateNodeTree(root, lang) {
     if (!root || typeof document === "undefined") return;
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    var node;
-    while ((node = walker.nextNode())) {
-      var p = node.parentElement;
-      if (!p) continue;
-      var tag = p.tagName;
-      if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") continue;
-      if (p.closest && p.closest("[data-i18n-skip], .official-doc, .pp1-page-a4, .pp5-page-a4, .pp6-page-a4, #pp5-academic-print-area, #pp6-print-area")) continue;
-      var val = node.nodeValue || "";
-      if (!val.trim()) continue;
-      if (origTextMap) {
-        if (!origTextMap.has(node)) {
-          origTextMap.set(node, val);
-        } else if (lang === "th") {
-          node.nodeValue = origTextMap.get(node);
-          if (lastTranslatedMap) lastTranslatedMap.delete(node);
-          continue;
-        } else if (lastTranslatedMap && val !== lastTranslatedMap.get(node) && /[\u0E00-\u0E7F]/.test(val)) {
-          origTextMap.set(node, val);
+    isTranslatingDom = true;
+    try {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      var node;
+      while ((node = walker.nextNode())) {
+        var p = node.parentElement;
+        if (!p) continue;
+        var tag = p.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") continue;
+        if (p.closest && p.closest("[data-i18n-skip], .official-doc, .pp1-page-a4, .pp5-page-a4, .pp6-page-a4, #pp5-academic-print-area, #pp6-print-area")) continue;
+        var val = node.nodeValue || "";
+        if (!val.trim()) continue;
+        if (origTextMap) {
+          if (!origTextMap.has(node)) {
+            origTextMap.set(node, val);
+          } else if (lang === "th") {
+            node.nodeValue = origTextMap.get(node);
+            if (lastTranslatedMap) lastTranslatedMap.delete(node);
+            continue;
+          } else if (lastTranslatedMap && val !== lastTranslatedMap.get(node) && /[\u0E00-\u0E7F]/.test(val)) {
+            origTextMap.set(node, val);
+          }
+          var base = origTextMap.get(node);
+          var next = lang === "th" ? base : translateString(base, lang);
+          if (node.nodeValue !== next) node.nodeValue = next;
+          if (lastTranslatedMap && lang !== "th") lastTranslatedMap.set(node, next);
         }
-        var base = origTextMap.get(node);
-        var next = lang === "th" ? base : translateString(base, lang);
-        if (node.nodeValue !== next) node.nodeValue = next;
-        if (lastTranslatedMap && lang !== "th") lastTranslatedMap.set(node, next);
       }
-    }
-    if (root.querySelectorAll) {
-      translateElementAttributes(root, lang);
-      var all = root.querySelectorAll("[placeholder],[title],[aria-label]");
-      for (var i = 0; i < all.length; i++) {
-        translateElementAttributes(all[i], lang);
+      if (root.querySelectorAll) {
+        translateElementAttributes(root, lang);
+        var all = root.querySelectorAll("[placeholder],[title],[aria-label]");
+        for (var i = 0; i < all.length; i++) {
+          translateElementAttributes(all[i], lang);
+        }
       }
+    } finally {
+      if (activeObserver && typeof activeObserver.takeRecords === "function") {
+        activeObserver.takeRecords();
+      }
+      isTranslatingDom = false;
     }
   }
 
@@ -1145,14 +1337,14 @@
   function startObserver() {
     if (!document.body || typeof MutationObserver === "undefined") return;
     var timer = null;
-    var obs = new MutationObserver(function () {
-      if (currentLang === "th") return;
+    activeObserver = new MutationObserver(function () {
+      if (currentLang === "th" || isTranslatingDom) return;
       clearTimeout(timer);
       timer = setTimeout(function () {
         translateNodeTree(document.body, currentLang);
       }, 60);
     });
-    obs.observe(document.body, { childList: true, subtree: true });
+    activeObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   if (typeof document !== "undefined") {
