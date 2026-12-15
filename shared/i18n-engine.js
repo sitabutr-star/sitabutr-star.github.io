@@ -814,6 +814,7 @@
     "ในระบบ": { en: "in System", zh: "系统内" },
     "เปิดใช้งาน": { en: "Enabled", zh: "已启用" },
     "ตรวจสอบ": { en: "Review", zh: "审核" },
+    "ลงชื่อ": { en: "Signed ", zh: "签名 " },
     "ประจำ": { en: "for", zh: "所属" },
     "ระบบ": { en: "System", zh: "系统" },
     "เมนู": { en: "Menus", zh: "菜单" },
@@ -846,6 +847,7 @@
       s = s.replace(/(\d+)\s*ห้องเรียน/g, "$1 Classrooms");
       s = s.replace(/(\d+)\s*ห้อง/g, "$1 Rooms");
       s = s.replace(/(\d+)\s*รายการ/g, "$1 items");
+      s = s.replace(/(\d+)\s*ราย(?!ชื่อ|งาน|ละเอียด|วิชา|การ)/g, "$1 cases");
       s = s.replace(/(\d+)\s*คน/g, "$1 people");
       s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 Curriculums");
       s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 Teaching Loads");
@@ -857,7 +859,7 @@
       s = s.replace(/ส่งออก PDF\s*\(([^)]+)\)/g, "Export PDF ($1)");
       s = s.replace(/ส่งออก Excel\s*\(([^)]+)\)/g, "Export Excel ($1)");
       s = s.replace(/พยาบาล\s*(\d+)\s*•\s*เวร\s*(\d+)/g, "Infirmary $1 • Duty $2");
-      s = s.replace(/วันจันทร์|จันทร์/g, "Mon").replace(/วันอังคาร|อังคาร/g, "Tue").replace(/วันพุธ|พุธ/g, "Wed").replace(/วันพฤหัสบดี|พฤหัสบดี/g, "Thu").replace(/วันศุกร์|ศุกร์/g, "Fri").replace(/วันเสาร์|เสาร์/g, "Sat").replace(/วันอาทิตย์|อาทิตย์/g, "Sun");
+      s = s.replace(/วันจันทร์|(?<=^|\s)จันทร์(?=$|\s)/g, "Mon").replace(/วันอังคาร|(?<=^|\s)อังคาร(?=$|\s)/g, "Tue").replace(/วันพุธ|(?<=^|\s)พุธ(?=$|\s)/g, "Wed").replace(/วันพฤหัสบดี|(?<=^|\s)พฤหัสบดี(?=$|\s)/g, "Thu").replace(/วันศุกร์|(?<=^|\s)ศุกร์(?=$|\s)/g, "Fri").replace(/วันเสาร์|(?<=^|\s)เสาร์(?=$|\s)/g, "Sat").replace(/วันอาทิตย์|(?<=^|\s)อาทิตย์(?=$|\s)/g, "Sun");
       s = s.replace(/มกราคม/g, "January").replace(/กุมภาพันธ์/g, "February").replace(/มีนาคม/g, "March").replace(/เมษายน/g, "April").replace(/พฤษภาคม/g, "May").replace(/มิถุนายน/g, "June").replace(/กรกฎาคม/g, "July").replace(/สิงหาคม/g, "August").replace(/กันยายน/g, "September").replace(/ตุลาคม/g, "October").replace(/พฤศจิกายน/g, "November").replace(/ธันวาคม/g, "December");
     } else if (lang === "zh") {
       s = s.replace(/ประถมศึกษาปีที่\s*(\d+)/g, "小学 $1 年级");
@@ -881,6 +883,7 @@
       s = s.replace(/(\d+)\s*ห้องเรียน/g, "$1 个班级");
       s = s.replace(/(\d+)\s*ห้อง/g, "$1 个班级");
       s = s.replace(/(\d+)\s*รายการ/g, "$1 条记录");
+      s = s.replace(/(\d+)\s*ราย(?!ชื่อ|งาน|ละเอียด|วิชา|การ)/g, "$1 例");
       s = s.replace(/(\d+)\s*คน/g, "$1 人");
       s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 套课程");
       s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 项教学任务");
@@ -892,7 +895,7 @@
       s = s.replace(/ส่งออก PDF\s*\(([^)]+)\)/g, "导出 PDF ($1)");
       s = s.replace(/ส่งออก Excel\s*\(([^)]+)\)/g, "导出 Excel ($1)");
       s = s.replace(/พยาบาล\s*(\d+)\s*•\s*เวร\s*(\d+)/g, "校医室 $1 • 值班 $2");
-      s = s.replace(/วันจันทร์|จันทร์/g, "星期一").replace(/วันอังคาร|อังคาร/g, "星期二").replace(/วันพุธ|พุธ/g, "星期三").replace(/วันพฤหัสบดี|พฤหัสบดี/g, "星期四").replace(/วันศุกร์|ศุกร์/g, "星期五").replace(/วันเสาร์|เสาร์/g, "星期六").replace(/วันอาทิตย์|อาทิตย์/g, "星期日");
+      s = s.replace(/วันจันทร์|(?<=^|\s)จันทร์(?=$|\s)/g, "星期一").replace(/วันอังคาร|(?<=^|\s)อังคาร(?=$|\s)/g, "星期二").replace(/วันพุธ|(?<=^|\s)พุธ(?=$|\s)/g, "星期三").replace(/วันพฤหัสบดี|(?<=^|\s)พฤหัสบดี(?=$|\s)/g, "星期四").replace(/วันศุกร์|(?<=^|\s)ศุกร์(?=$|\s)/g, "星期五").replace(/วันเสาร์|(?<=^|\s)เสาร์(?=$|\s)/g, "星期六").replace(/วันอาทิตย์|(?<=^|\s)อาทิตย์(?=$|\s)/g, "星期日");
       s = s.replace(/มกราคม/g, "一月").replace(/กุมภาพันธ์/g, "二月").replace(/มีนาคม/g, "三月").replace(/เมษายน/g, "四月").replace(/พฤษภาคม/g, "五月").replace(/มิถุนายน/g, "六月").replace(/กรกฎาคม/g, "七月").replace(/สิงหาคม/g, "八月").replace(/กันยายน/g, "九月").replace(/ตุลาคม/g, "十月").replace(/พฤศจิกายน/g, "十一月").replace(/ธันวาคม/g, "十二月");
     }
     return s;
