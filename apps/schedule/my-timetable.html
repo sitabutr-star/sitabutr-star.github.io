@@ -47,6 +47,10 @@
       padding: 4px 0;
       background: transparent;
     }
+    .mt-timetable-card .timetable-grid td.fixed-activity[rowspan],
+    .mt-timetable-card .kindergarten-grid td.kg-activity-cell[rowspan] {
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
     .mt-timetable-card .slot { cursor: default; }
     .mobile-scroll-hint {
       display: none;
@@ -151,7 +155,9 @@
       border-right-color: #334155 !important;
     }
     html[data-theme="dark"] .mt-timetable-card tbody tr:last-child .fixed-activity,
-    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid tbody tr:last-child .kg-activity-cell {
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid tbody tr:last-child .kg-activity-cell,
+    html[data-theme="dark"] .mt-timetable-card .timetable-grid td.fixed-activity[rowspan],
+    html[data-theme="dark"] .mt-timetable-card .kindergarten-grid td.kg-activity-cell[rowspan] {
       border-bottom-color: #334155 !important;
     }
     html[data-theme="dark"] .mt-timetable-card .slot {
@@ -212,8 +218,8 @@
         border-collapse: separate !important;
         border-spacing: 0 !important;
         background: transparent !important;
-        border-top: 1.2pt solid #000000 !important;
-        border-left: 1.2pt solid #000000 !important;
+        border-top: 1pt solid #000000 !important;
+        border-left: 1pt solid #000000 !important;
         border-right: none !important;
         border-bottom: none !important;
       }
@@ -238,13 +244,17 @@
         background-color: transparent !important;
         color: #000000 !important;
       }
-      .mt-timetable-card .activity-time-stacked .time-val,
       .mt-timetable-card .activity-time-stacked .time-sep {
-        color: #000000 !important;
-        font-size: 8.5pt !important;
+        display: none !important;
       }
-      .mt-timetable-card .fixed-activity,
-      .mt-timetable-card .kindergarten-grid .kg-activity-cell {
+      .mt-timetable-card .activity-time-stacked .time-val {
+        display: block !important;
+        color: #000000 !important;
+        font-size: 7.5pt !important;
+        line-height: 1.05 !important;
+      }
+      .mt-timetable-card .timetable-grid td.fixed-activity,
+      .mt-timetable-card .kindergarten-grid td.kg-activity-cell {
         border-top: none !important;
         border-bottom: none !important;
         border-left: none !important;
@@ -252,12 +262,14 @@
         background: transparent !important;
         color: #000000 !important;
       }
-      .mt-timetable-card tbody tr:first-child .fixed-activity,
-      .mt-timetable-card .kindergarten-grid tbody tr:first-child .kg-activity-cell {
+      .mt-timetable-card tbody tr:first-child td.fixed-activity,
+      .mt-timetable-card .kindergarten-grid tbody tr:first-child td.kg-activity-cell {
         border-top: none !important;
       }
-      .mt-timetable-card tbody tr:last-child .fixed-activity,
-      .mt-timetable-card .kindergarten-grid tbody tr:last-child .kg-activity-cell {
+      .mt-timetable-card tbody tr:last-child td.fixed-activity,
+      .mt-timetable-card .kindergarten-grid tbody tr:last-child td.kg-activity-cell,
+      .mt-timetable-card .timetable-grid td.fixed-activity[rowspan],
+      .mt-timetable-card .kindergarten-grid td.kg-activity-cell[rowspan] {
         border-bottom: 1pt solid #000000 !important;
       }
       .mt-timetable-card .slot {
@@ -706,15 +718,13 @@
 
           periodsConfig.forEach(function (p, pIndexInConfig) {
             if (!p.isTeaching) {
-              if (isKg) {
-                var kgContent = (dayIdx === middleDayIdx)
-                  ? '<span class="kg-activity-label">' + esc(p.periodName) + "</span>"
-                  : "&nbsp;";
-                html += '<td class="fixed-activity kg-activity-cell">' + kgContent + "</td>";
-                return;
+              if (dayIdx === 0) {
+                if (isKg) {
+                  html += '<td class="fixed-activity kg-activity-cell" rowspan="' + DAYS.length + '"><span class="kg-activity-label">' + esc(p.periodName) + "</span></td>";
+                } else {
+                  html += '<td class="fixed-activity" rowspan="' + DAYS.length + '">' + convertToVerticalText(p.periodName) + "</td>";
+                }
               }
-              var content = (dayIdx === middleDayIdx) ? convertToVerticalText(p.periodName) : "&nbsp;";
-              html += '<td class="fixed-activity">' + content + "</td>";
               return;
             }
             if (skipCount > 0) { skipCount--; return; }
