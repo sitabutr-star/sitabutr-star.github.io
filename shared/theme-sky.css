@@ -616,8 +616,9 @@ html[data-theme="dark"] body.embedded-in-portal header.sita-header .sita-nav {
   background: rgba(15, 23, 42, 0.75) !important;
   border-color: rgba(148, 163, 184, 0.25) !important;
 }
-html[data-theme="dark"] body.embedded-in-portal header.sita-header .sita-tab-btn {
-  color: #e2e8f0 !important;
+html[data-theme="dark"] body.embedded-in-portal header.sita-header .sita-tab-btn,
+html[data-theme="dark"] body.embedded-in-portal header.sita-header .sita-tab-btn span {
+  color: #f8fafc !important;
 }
 html[data-theme="dark"] body.embedded-in-portal header.sita-header .sita-tab-btn:not(.active) img {
   filter: brightness(0) invert(1) !important;
@@ -844,9 +845,12 @@ html[data-theme="dark"] .sita-wall-history {
   border-color: #334155 !important;
   color: #f1f5f9 !important;
 }
-html[data-theme="dark"] .sita-btn-outline {
+html[data-theme="dark"] .sita-btn-outline,
+html[data-theme="dark"] .sita-wall-publish .sita-btn:not(.sita-btn-primary):not(.sita-btn-danger),
+html[data-theme="dark"] .sita-wall-history .sita-btn:not(.sita-btn-primary):not(.sita-btn-danger),
+html[data-theme="dark"] .sita-presets-wrap .sita-btn {
   background: #0f172a !important;
-  border-color: #334155 !important;
+  border-color: #475569 !important;
   color: #f8fafc !important;
 }
 html[data-theme="dark"] .sita-wall-publish label,
