@@ -632,7 +632,7 @@
         }
 
         // Header Banner
-        var schoolName = (data && data.schoolName) || "โรงเรียนสีตบุตรบำรุง";
+        var schoolName = (payload && payload.schoolName) || "โรงเรียนสีตบุตรบำรุง";
         var headerBannerHtml = "";
         if (isKg) {
           var kgSubTitle = "Teacher: " + esc(teacherDisplayName) + " • Semester " + esc(acTerm) + " • Academic Year " + esc(acYear) + " • Kindergarten Level";

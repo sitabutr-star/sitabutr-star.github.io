@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sitabutr-star-v28';
+const CACHE_NAME = 'sitabutr-star-v29';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
