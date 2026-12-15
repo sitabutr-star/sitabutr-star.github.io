@@ -219,19 +219,6 @@
           </div>
           <div class="duty-stat-card">
             <div class="duty-stat-card__icon">
-              <!-- Check circle / Active status icon -->
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                <polyline points="22 4 12 14.01 9 11.01"/>
-              </svg>
-            </div>
-            <div class="duty-stat-card__info">
-              <span class="duty-stat-card__value">Active</span>
-              <span class="duty-stat-card__label">สถานะระบบ / เชื่อมต่อฐานข้อมูล</span>
-            </div>
-          </div>
-          <div class="duty-stat-card">
-            <div class="duty-stat-card__icon">
               <!-- Database icon -->
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <ellipse cx="12" cy="5" rx="9" ry="3"/>
@@ -965,7 +952,7 @@
               <p class="duty-card__subtitle">ข้อมูลบุคลากร 376 ท่าน ตรวจสอบการรักษารหัสพนักงาน (เช่น SBS09, SB019, FD002) และเบอร์โทรศัพท์ (เช่น 0877055090) แบบไม่ตัดศูนย์</p>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <span id="realtimeSyncBadge" style="font-size: 0.82rem; color: #059669; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 5px 12px; border-radius: 9999px;">
+              <span id="realtimeSyncBadge" style="display: none !important;" aria-hidden="true">
                 <svg width="10" height="10" viewBox="0 0 24 24" style="vertical-align: middle; margin-right: 4px;"><circle cx="12" cy="12" r="10" fill="#10B981"/></svg>ฐานข้อมูลเรียลไทม์
               </span>
               <button type="button" class="duty-btn duty-btn--secondary" id="btnSyncStaffLive" onclick="triggerManualStaffSync()" style="font-size: 0.85rem; padding: 7px 14px; border-radius: 8px;">

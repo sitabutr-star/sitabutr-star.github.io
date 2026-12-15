@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
   <meta http-equiv="Pragma" content="no-cache">
-  <title>ตารางสอนของฉัน (Realtime) — โรงเรียนสีตบุตรบำรุง</title>
+  <title>ตารางสอนของฉัน — โรงเรียนสีตบุตรบำรุง</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="../../shared/theme-sky.css">
   <link rel="stylesheet" href="./styles.css">
@@ -31,36 +31,6 @@
     }
     .mt-title { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink-primary, #0f172a); display: flex; align-items: center; gap: 8px; }
     .mt-meta { font-size: 0.9rem; color: var(--ink-muted, #475569); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .mt-live-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px;
-      background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
-      font-size: 0.8rem; font-weight: 700;
-    }
-    html[data-theme="dark"] .mt-live-pill { background: #064e3b; color: #a7f3d0; border-color: #059669; }
-    .mt-kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .mt-kpi {
-      background: var(--surface-card, #ffffff);
-      border: 1px solid var(--line-default, #cbd5e1);
-      border-radius: 12px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .mt-kpi-ico {
-      width: 40px; height: 40px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      background: #e0f2fe; color: #1d4ed8; font-size: 1.1rem; flex-shrink: 0;
-    }
-    html[data-theme="dark"] .mt-kpi-ico { background: #1e3a8a; color: #93c5fd; }
-    .mt-kpi-val { font-size: 1.25rem; font-weight: 700; color: var(--ink-primary, #0f172a); line-height: 1.2; }
-    .mt-kpi-lbl { font-size: 0.82rem; color: var(--ink-muted, #475569); }
     .mt-card {
       background: var(--surface-card, #ffffff);
       border: 1px solid var(--line-default, #cbd5e1);
@@ -287,7 +257,6 @@
       <div class="mt-meta">
         <span id="mtTeacherBadge"><i class="fa-solid fa-user-tie"></i> กำลังระบุตัวตนครูผู้สอน...</span>
         <span id="mtTermBadge"><i class="fa-solid fa-graduation-cap"></i> ปีการศึกษา -</span>
-        <span class="mt-live-pill" id="mtLiveStatus"><i class="fa-solid fa-circle-dot"></i> เชื่อมต่อ Realtime (ไม่แคชข้อมูลเก่า)</span>
       </div>
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -297,37 +266,6 @@
       <button type="button" class="sita-btn sita-btn-primary" onclick="window.print()">
         <i class="fa-solid fa-print"></i> พิมพ์ตารางสอน (A4 แนวนอน)
       </button>
-    </div>
-  </div>
-
-  <div class="mt-kpi-row no-print">
-    <div class="mt-kpi">
-      <div class="mt-kpi-ico"><i class="fa-solid fa-clock"></i></div>
-      <div>
-        <div class="mt-kpi-val" id="mtTotalPeriods">0</div>
-        <div class="mt-kpi-lbl">คาบสอนทั้งหมด / สัปดาห์</div>
-      </div>
-    </div>
-    <div class="mt-kpi">
-      <div class="mt-kpi-ico"><i class="fa-solid fa-book"></i></div>
-      <div>
-        <div class="mt-kpi-val" id="mtTotalSubjects">0</div>
-        <div class="mt-kpi-lbl">รายวิชาที่รับผิดชอบ</div>
-      </div>
-    </div>
-    <div class="mt-kpi">
-      <div class="mt-kpi-ico"><i class="fa-solid fa-door-open"></i></div>
-      <div>
-        <div class="mt-kpi-val" id="mtTotalRooms">0</div>
-        <div class="mt-kpi-lbl">ห้องเรียนที่สอน</div>
-      </div>
-    </div>
-    <div class="mt-kpi">
-      <div class="mt-kpi-ico"><i class="fa-solid fa-clock-rotate-left"></i></div>
-      <div>
-        <div class="mt-kpi-val" id="mtLastSync" style="font-size: 1rem;">--:--:--</div>
-        <div class="mt-kpi-lbl">อัปเดตสดล่าสุด (Zero-Cache)</div>
-      </div>
     </div>
   </div>
 
@@ -565,28 +503,18 @@
           '<i class="fa-solid fa-graduation-cap"></i> ปีการศึกษา ' + esc(acYear) +
           " ภาคเรียนที่ " + esc(acTerm);
 
-        document.getElementById("mtLastSync").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
-
-        // KPI & Summary calculations
+        // Summary calculations
         var teachSlots = slots.filter(function (s) { return !s.isActivity; });
-        var subSet = new Set();
-        var roomSet = new Set();
         var summaryMap = Object.create(null);
 
         teachSlots.forEach(function (s) {
           var code = String(s.subjectCode || s.subject_code || "").trim();
           var name = String(s.subject || s.subject_name || "").trim();
           var room = String(s.room || "").trim();
-          if (code || name) subSet.add(code + "|" + name);
-          if (room) roomSet.add(room);
           var key = code + "|" + name + "|" + room;
           if (!summaryMap[key]) summaryMap[key] = { code: code || "-", name: name || "-", room: room || "-", count: 0 };
           summaryMap[key].count++;
         });
-
-        document.getElementById("mtTotalPeriods").textContent = String(teachSlots.length);
-        document.getElementById("mtTotalSubjects").textContent = String(subSet.size);
-        document.getElementById("mtTotalRooms").textContent = String(roomSet.size);
 
         var sumBody = document.getElementById("mtSummaryBody");
         var sumRows = Object.keys(summaryMap).map(function (k) { return summaryMap[k]; });
