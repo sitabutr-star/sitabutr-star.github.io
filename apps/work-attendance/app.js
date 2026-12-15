@@ -1083,6 +1083,12 @@
       const titleElem = document.getElementById('pageTitleText');
       if (titleElem) titleElem.textContent = titles[tabId] || 'ระบบเข้างาน';
 
+      if (tabId !== 'scope-kiosk' && window._inlineKioskActive && typeof stopInlineKioskCamera === 'function') {
+        stopInlineKioskCamera(true);
+      } else if (tabId !== 'scope-face-registration' && faceRegStream && typeof stopAllAttendanceStreams === 'function') {
+        stopAllAttendanceStreams();
+      }
+
       if (tabId === 'scope-schedule-settings') {
         renderHolCalendar();
         renderPublicHolidaysList();
@@ -1228,6 +1234,28 @@
         btnSave.style.opacity = '1';
       }
       filterFaceStudentList();
+    }
+
+    const CAM_TAB_ID = 'cam_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+    const _camChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('sitabutr_cam_lock') : null;
+    if (_camChannel) {
+      _camChannel.onmessage = function(ev) {
+        if (ev && ev.data && ev.data.type === 'RELEASE_CAM' && ev.data.sender !== CAM_TAB_ID) {
+          if (typeof stopInlineKioskCamera === 'function' && window._inlineKioskActive) {
+            stopInlineKioskCamera(true);
+          } else {
+            stopAllAttendanceStreams();
+          }
+        }
+      };
+    }
+
+    async function releaseCamerasAndWait(waitMs) {
+      stopAllAttendanceStreams();
+      if (_camChannel) {
+        try { _camChannel.postMessage({ type: 'RELEASE_CAM', sender: CAM_TAB_ID }); } catch (_e) {}
+      }
+      await new Promise(r => setTimeout(r, waitMs || 320));
     }
 
     function stopAllAttendanceStreams() {
@@ -2962,7 +2990,7 @@
         return false;
       }
 
-      stopAllAttendanceStreams();
+      await releaseCamerasAndWait(320);
 
       if (!window._workAttCamUnloadBound) {
         window._workAttCamUnloadBound = true;
@@ -2983,6 +3011,15 @@
           break;
         } catch (err) {
           lastErr = err;
+        }
+      }
+
+      if (!stream && lastErr && (lastErr.name === 'NotReadableError' || lastErr.name === 'TrackStartError')) {
+        await releaseCamerasAndWait(450);
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } catch (retryErr) {
+          lastErr = retryErr;
         }
       }
 
@@ -3025,7 +3062,7 @@
       return true;
     }
 
-    function stopInlineKioskCamera() {
+    function stopInlineKioskCamera(silent) {
       stopInlineFaceEngine();
       stopAllAttendanceStreams();
       const video = document.getElementById('inlineKioskVideo');
@@ -3039,7 +3076,7 @@
         toggleBtn.style.color = '#0f172a';
         toggleBtn.innerHTML = '<i class="fa-solid fa-video"></i> <span>เปิดกล้องสแกนใบหน้า</span>';
       }
-      if (typeof showScheduleToast === 'function') {
+      if (!silent && typeof showScheduleToast === 'function') {
         showScheduleToast('ปิดกล้องแล้ว', 'หยุดการทำงานกล้องสแกนใบหน้าเรียบร้อย', true);
       }
     }
