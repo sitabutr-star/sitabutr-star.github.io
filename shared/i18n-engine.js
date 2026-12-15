@@ -781,7 +781,43 @@
     "จำนวนนักเรียนแยกตามห้องเรียน (21 ห้อง)": { en: "Students by Classroom (21 Rooms)", zh: "各班级学生人数（21个班）" },
     "ห้องเรียนที่เข้าห้องพยาบาลสูงสุด (Top 8)": { en: "Top 8 Classrooms Visiting Nurse Room", zh: "医务室就诊人数前 8 班级" },
     "กำหนดสิทธิ์เฉพาะบุคคล & ควบคุมระบบ": { en: "Individual Permissions & System Control", zh: "个人权限设置与系统控制" },
-    "จัดการผู้สมัคร & ผลคะแนน": { en: "Manage Applicants & Scores", zh: "管理考生与成绩" }
+    "จัดการผู้สมัคร & ผลคะแนน": { en: "Manage Applicants & Scores", zh: "管理考生与成绩" },
+    // Dynamic Master-Data Signatory Roles & Actions
+    "1. ผู้อำนวยการโรงเรียน": { en: "1. School Director", zh: "1. 校长" },
+    "2. รองผู้อำนวยการฝ่ายวิชาการ": { en: "2. Deputy Director of Academic Affairs", zh: "2. 教务副校长" },
+    "3. หัวหน้างานวิชาการ / นายทะเบียน": { en: "3. Head of Academic / Registrar", zh: "3. 教务主任 / 注册主任" },
+    "4. เจ้าหน้าที่วิชาการ / วัดผล": { en: "4. Academic / Assessment Officer", zh: "4. 教务与评估专员" },
+    "5. หัวหน้าฝ่ายบริหารงานบุคคลและงบประมาณ": { en: "5. Head of Personnel & Budget", zh: "5. 人事与预算部主任" },
+    "6. หัวหน้าฝ่ายบริการกิจการนักเรียน": { en: "6. Head of Student Affairs", zh: "6. 学生事务部主任" },
+    "7. หัวหน้าฝ่ายบริหารงานทั่วไปและสื่อสารองค์กร": { en: "7. Head of General Affairs & PR", zh: "7. 行政与公共关系部主任" },
+    "8. หัวหน้างานปฐมวัย": { en: "8. Head of Kindergarten", zh: "8. 幼教部主任" },
+    "9. เจ้าหน้าที่ / หัวหน้างานห้องพยาบาล": { en: "9. Nurse Room Officer / Head", zh: "9. 医务室负责人" },
+    "10. หัวหน้างานสวัสดิการ / การเงิน": { en: "10. Head of Welfare / Finance", zh: "10. 福利与财务主任" },
+    "ยังไม่เซ็น": { en: "Not signed", zh: "未签名" },
+    "เซ็นแล้ว": { en: "Signed", zh: "已签名" },
+    "ล้าง": { en: "Clear", zh: "清除" },
+    "เลือกจากรายชื่อหรือพิมพ์ชื่อ-สกุล...": { en: "Select from list or type full name...", zh: "从名单选择或输入姓名..." },
+    // Dynamic Tasks, PR, Election, Topup, ID-card, Supervision, Schedule Guide
+    "ดูรายชื่อคนส่ง / ยังไม่ส่ง": { en: "View Submitted / Pending List", zh: "查看已交 / 未交名单" },
+    "คัดลอกรายชื่อคนยังไม่ส่ง": { en: "Copy Pending List", zh: "复制未交名单" },
+    "พิมพ์รายงาน": { en: "Print Report", zh: "打印报表" },
+    "รายละเอียดงาน": { en: "Task Details", zh: "任务详情" },
+    "ส่งครบ 100%": { en: "100% Submitted", zh: "全部已交 100%" },
+    "กำหนดส่ง:": { en: "Due Date:", zh: "截止日期：" },
+    "มอบหมายโดย:": { en: "Assigned by:", zh: "分配人：" },
+    "รหัสงาน:": { en: "Task ID:", zh: "任务编号：" },
+    "ดำเนินการสำเร็จ": { en: "Success", zh: "操作成功" },
+    "ข้อมูลอัปเดตเรียบร้อยแล้ว": { en: "Data updated successfully", zh: "数据已更新" },
+    "ข้อมูลระบบ": { en: "System Info", zh: "系统信息" },
+    "ค้นหาตามรหัสงาน, ชื่องาน หรือผู้มอบหมาย...": { en: "Search by task ID, title, or assigner...", zh: "按任务编号、名称或分配人搜索..." },
+    "ยินดีต้อนรับ": { en: "Welcome", zh: "欢迎" },
+    "เข้าสู่ระบบประชาสัมพันธ์ โรงเรียนสีตบุตรบำรุง": { en: "Login to Public Relations — Sitabutr Bamrung School", zh: "登录诗达布班隆学校宣传系统" },
+    "เข้าสู่ระบบสมุดบันทึกพัฒนาการนักเรียนปฐมวัย โรงเรียนสีตบุตรบำรุง": { en: "Login to Kindergarten Development Log — Sitabutr Bamrung School", zh: "登录诗达布班隆学校幼儿发展记录系统" },
+    "กรองตามห้องเรียน (ชั้น/ห้อง)": { en: "Filter by Classroom (Grade/Room)", zh: "按班级筛选（年级/班）" },
+    "แตะบัตร หรือ พิมพ์รหัสนักเรียน": { en: "Tap card or type student ID", zh: "刷卡或输入学号" },
+    "ขั้นตอนการใช้งานระบบ": { en: "System Usage Steps", zh: "系统使用步骤" },
+    "เสร็จสิ้น": { en: "Completed", zh: "已完成" },
+    "ดึงรายวิชาจากหลักสูตรกลาง": { en: "Load Subjects from Central Curriculum", zh: "从中央课程加载科目" }
   };
 
   var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
@@ -880,7 +916,7 @@
   };
   var TOKEN_KEYS = Object.keys(TOKEN_DICT).sort(function (a, b) { return b.length - a.length; });
 
-  var CACHE_PREFIX = "sitabutr_i18n_cache_v3_";
+  var CACHE_PREFIX = "sitabutr_i18n_cache_v4_";
   var TRAD_TO_SIMP_ZH = {
     "體":"体","學":"学","國":"国","資":"资","訊":"讯","設":"设","計":"计","點":"点","擊":"击","請":"请",
     "選":"选","擇":"择","檔":"档","記":"记","錄":"录","報":"报","時":"时","醫":"医","課":"课","師":"师",
@@ -1021,7 +1057,7 @@
 
     var batch = [];
     q.forEach(function (txt) {
-      if (batch.length < 25 && !memCache[lang][txt] && !inFlightSet[lang].has(txt)) {
+      if (batch.length < 150 && !memCache[lang][txt] && !inFlightSet[lang].has(txt)) {
         batch.push(txt);
         inFlightSet[lang].add(txt);
       }
@@ -1063,7 +1099,7 @@
         isFlushing[lang] = false;
         if (pendingQueue[lang].size > 0) {
           clearTimeout(flushTimers[lang]);
-          flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 80);
+          flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 30);
         }
       });
   }
@@ -1076,7 +1112,7 @@
     pendingQueue[lang].add(norm);
     if (!isFlushing[lang]) {
       clearTimeout(flushTimers[lang]);
-      flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 140);
+      flushTimers[lang] = setTimeout(function () { flushAutoTranslate(lang); }, 60);
     }
   }
 
@@ -1106,6 +1142,11 @@
       s = s.replace(/(\d+)\s*รายการ/g, "$1 items");
       s = s.replace(/(\d+)\s*ราย(?!ชื่อ|งาน|ละเอียด|วิชา|การ)/g, "$1 cases");
       s = s.replace(/(\d+)\s*คน/g, "$1 people");
+      s = s.replace(/ทั้งหมด:\s*(\d+)\s*ท่าน/g, "Total: $1");
+      s = s.replace(/ส่งงานแล้ว:\s*(\d+)\s*ท่าน/g, "Submitted: $1");
+      s = s.replace(/ยังไม่ส่ง:\s*(\d+)\s*ท่าน/g, "Pending: $1");
+      s = s.replace(/--\s*แสดงทุกห้องเรียน\s*\((\d+)\s*คน\)\s*--/g, "-- Show All Classrooms ($1 Students) --");
+      s = s.replace(/(\d+)\s*ท่าน/g, "$1 staff");
       s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 Curriculums");
       s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 Teaching Loads");
       s = s.replace(/(\d+)\s*นาที/g, "$1 mins");
@@ -1142,6 +1183,11 @@
       s = s.replace(/(\d+)\s*รายการ/g, "$1 条记录");
       s = s.replace(/(\d+)\s*ราย(?!ชื่อ|งาน|ละเอียด|วิชา|การ)/g, "$1 例");
       s = s.replace(/(\d+)\s*คน/g, "$1 人");
+      s = s.replace(/ทั้งหมด:\s*(\d+)\s*ท่าน/g, "共：$1 人");
+      s = s.replace(/ส่งงานแล้ว:\s*(\d+)\s*ท่าน/g, "已提交：$1 人");
+      s = s.replace(/ยังไม่ส่ง:\s*(\d+)\s*ท่าน/g, "未提交：$1 人");
+      s = s.replace(/--\s*แสดงทุกห้องเรียน\s*\((\d+)\s*คน\)\s*--/g, "-- 显示全部班级（$1 人） --");
+      s = s.replace(/(\d+)\s*ท่าน/g, "$1 人");
       s = s.replace(/(\d+)\s*หลักสูตร/g, "$1 套课程");
       s = s.replace(/(\d+)\s*ภาระสอน/g, "$1 项教学任务");
       s = s.replace(/(\d+)\s*นาที/g, "$1 分钟");

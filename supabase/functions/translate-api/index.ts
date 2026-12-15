@@ -225,7 +225,7 @@ Deno.serve(async (req: Request) => {
       if (!clean || clean.length > 600 || !THAI_RE.test(clean) || seen.has(clean)) continue;
       seen.add(clean);
       uniqueTexts.push(clean);
-      if (uniqueTexts.length >= 50) break;
+      if (uniqueTexts.length >= 300) break;
     }
 
     if (uniqueTexts.length === 0) {
@@ -262,14 +262,15 @@ Deno.serve(async (req: Request) => {
 
     let translatedCount = 0;
     if (missing.length > 0) {
+      const mtTargets = missing.slice(0, 30);
       const newlyTranslated = new Map<string, string>();
       const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
       if (geminiKey) {
-        const gMap = await translateViaGemini(missing, lang, geminiKey);
+        const gMap = await translateViaGemini(mtTargets, lang, geminiKey);
         for (const [k, v] of gMap.entries()) newlyTranslated.set(k, v);
       }
 
-      const stillMissing = missing.filter((m) => !newlyTranslated.has(m));
+      const stillMissing = mtTargets.filter((m) => !newlyTranslated.has(m));
       for (let i = 0; i < stillMissing.length; i += 5) {
         const sub = stillMissing.slice(i, i + 5);
         const mmOuts = await Promise.all(sub.map((s) => translateMyMemory(s, lang)));
@@ -279,7 +280,7 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      const gtxMissing = missing.filter((m) => !newlyTranslated.has(m));
+      const gtxMissing = mtTargets.filter((m) => !newlyTranslated.has(m));
       if (gtxMissing.length > 0) {
         const gtxMap = await translateViaGtx(gtxMissing, lang);
         for (const [k, v] of gtxMap.entries()) newlyTranslated.set(k, v);
