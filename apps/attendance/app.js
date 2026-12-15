@@ -643,22 +643,25 @@
         }
 
         function updateSidebarMenu(activeStep) {
-            navModeLink.classList.remove('active');
-            navHomeroomLink.classList.remove('active');
-            navSubjectLink.classList.remove('active');
+            if (navModeLink) navModeLink.classList.remove('active');
+            if (navHomeroomLink) navHomeroomLink.classList.remove('active');
+            if (navSubjectLink) navSubjectLink.classList.remove('active');
+
+            const _mh = document.getElementById('main-heading-text');
+            const _ms = document.getElementById('main-subheading-text');
 
             if (activeStep === 'mode') {
-                navModeLink.classList.add('active');
-                document.getElementById('main-heading-text').innerHTML = '<i class="fa-solid fa-chart-line"></i> แผงควบคุมระบบเช็คชื่อ';
-                document.getElementById('main-subheading-text').textContent = 'ยินดีต้อนรับสู่ระบบเช็คชื่อนักเรียน โรงเรียนสีตบุตรบำรุง';
+                if (navModeLink) navModeLink.classList.add('active');
+                if (_mh) _mh.innerHTML = '<i class="fa-solid fa-chart-line"></i> แผงควบคุมระบบเช็คชื่อ';
+                if (_ms) _ms.textContent = 'ยินดีต้อนรับสู่ระบบเช็คชื่อนักเรียน โรงเรียนสีตบุตรบำรุง';
             } else if (activeStep === 'homeroom') {
-                navHomeroomLink.classList.add('active');
-                document.getElementById('main-heading-text').innerHTML = `<i class="fa-solid fa-users-rays"></i> เช็คชื่อโฮมรูม`;
-                document.getElementById('main-subheading-text').textContent = 'บันทึกเวลาเรียน หรือวันหยุดของห้องเรียน (โฮมรูม)';
+                if (navHomeroomLink) navHomeroomLink.classList.add('active');
+                if (_mh) _mh.innerHTML = '<i class="fa-solid fa-users-rays"></i> เช็คชื่อโฮมรูม';
+                if (_ms) _ms.textContent = 'บันทึกเวลาเรียน หรือวันหยุดของห้องเรียน (โฮมรูม)';
             } else if (activeStep === 'subject') {
-                navSubjectLink.classList.add('active');
-                document.getElementById('main-heading-text').innerHTML = `<i class="fa-solid fa-book-open"></i> เช็คชื่อรายวิชา`;
-                document.getElementById('main-subheading-text').textContent = 'บันทึกวิชา คาบเรียนที่สอน และรายละเอียดเนื้อหา';
+                if (navSubjectLink) navSubjectLink.classList.add('active');
+                if (_mh) _mh.innerHTML = '<i class="fa-solid fa-book-open"></i> เช็คชื่อรายวิชา';
+                if (_ms) _ms.textContent = 'บันทึกวิชา คาบเรียนที่สอน และรายละเอียดเนื้อหา';
             }
         }
 
