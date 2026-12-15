@@ -235,19 +235,28 @@ Deno.serve(async (req: Request) => {
     const translations: Record<string, string> = {};
     const missing: string[] = [];
 
-    const { data: cachedRows } = await sb
-      .from("i18n_cache")
-      .select("source_text, translated_text")
-      .eq("target_lang", lang)
-      .in("source_text", uniqueTexts);
-
+    // Chunk .in() queries to <=20 items each so PostgREST GET URL never exceeds URI length limits
     const cacheMap = new Map<string, string>();
-    for (const row of cachedRows || []) {
-      if (row && typeof row.source_text === "string" && typeof row.translated_text === "string") {
-        const val = lang === "zh" ? toSimplifiedChinese(row.translated_text) : row.translated_text;
-        cacheMap.set(row.source_text, val);
-      }
+    const chunkPromises: Promise<void>[] = [];
+    for (let i = 0; i < uniqueTexts.length; i += 20) {
+      const sub = uniqueTexts.slice(i, i + 20);
+      chunkPromises.push(
+        sb
+          .from("i18n_cache")
+          .select("source_text, translated_text")
+          .eq("target_lang", lang)
+          .in("source_text", sub)
+          .then(({ data: rows }) => {
+            for (const row of rows || []) {
+              if (row && typeof row.source_text === "string" && typeof row.translated_text === "string") {
+                const val = lang === "zh" ? toSimplifiedChinese(row.translated_text) : row.translated_text;
+                cacheMap.set(row.source_text, val);
+              }
+            }
+          }) as unknown as Promise<void>
+      );
     }
+    await Promise.all(chunkPromises);
 
     let cachedCount = 0;
     for (const txt of uniqueTexts) {

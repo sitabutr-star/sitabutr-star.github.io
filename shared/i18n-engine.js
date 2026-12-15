@@ -802,6 +802,13 @@
     "รายงานการส่งงานและไม่ส่งงาน (Submission Tracking)": { en: "Submission & Pending Tracking Report", zh: "任务提交与未提交跟踪报告" },
     "สรุปข้อมูลคนส่งงานและคนยังไม่ส่งงาน ตามรหัสงานและชื่องาน โรงเรียนสีตบุตรบำรุง": { en: "Summary of submitted & pending staff by task ID and title — Sitabutr Bamrung School", zh: "按任务编号与名称汇总已提交及未提交人员 — 诗达布班隆学校" },
     "กำลังโหลดรายงานการส่งงานตามรหัสงานและชื่องาน...": { en: "Loading submission tracking report...", zh: "正在加载任务提交跟踪报告..." },
+    "ทั้งหมด (": { en: "All (", zh: "全部 (" },
+    "ยังส่งไม่ครบ (": { en: "Incomplete (", zh: "未交齐 (" },
+    "ส่งครบแล้ว (": { en: "Completed (", zh: "已全部提交 (" },
+    "ทั้งหมด:": { en: "Total:", zh: "共：" },
+    "ส่งงานแล้ว:": { en: "Submitted:", zh: "已提交：" },
+    "ยังไม่ส่ง:": { en: "Pending:", zh: "未提交：" },
+    "รหัสงาน:": { en: "Task ID:", zh: "任务编号：" },
     // Dynamic Tasks, PR, Election, Topup, ID-card, Supervision, Schedule Guide
     "ดูรายชื่อคนส่ง / ยังไม่ส่ง": { en: "View Submitted / Pending List", zh: "查看已交 / 未交名单" },
     "คัดลอกรายชื่อคนยังไม่ส่ง": { en: "Copy Pending List", zh: "复制未交名单" },
@@ -921,7 +928,7 @@
   };
   var TOKEN_KEYS = Object.keys(TOKEN_DICT).sort(function (a, b) { return b.length - a.length; });
 
-  var CACHE_PREFIX = "sitabutr_i18n_cache_v5_";
+  var CACHE_PREFIX = "sitabutr_i18n_cache_v6_";
   var TRAD_TO_SIMP_ZH = {
     "體":"体","學":"学","國":"国","資":"资","訊":"讯","設":"设","計":"计","點":"点","擊":"击","請":"请",
     "選":"选","擇":"择","檔":"档","記":"记","錄":"录","報":"报","時":"时","醫":"医","課":"课","師":"师",
