@@ -1055,7 +1055,7 @@
     }
 
     loadRealtimeSheetLogs();
-    setInterval(loadRealtimeSheetLogs, 3000);
+    setInterval(function () { if (!document.hidden) loadRealtimeSheetLogs(); }, 15000);
 
     // TAB SWITCHER
     function switchTab(tabId, el) {

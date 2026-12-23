@@ -3104,11 +3104,11 @@
         if (gasAutoSyncTimer) { clearInterval(gasAutoSyncTimer); gasAutoSyncTimer = null; }
         if (enabled) {
           gasAutoSyncTimer = setInterval(function () {
-            if (currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin)) {
+            if (!document.hidden && currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin)) {
               callGasSyncApi({ action: "syncFromSheets", systems: ["schedule", "duty", "nurse"] }).catch(function () {});
             }
-          }, 15 * 60 * 1000);
-          showToast("เปิดระบบซิงค์อัตโนมัติทุก 15 นาทีแล้ว");
+          }, 60 * 60 * 1000);
+          showToast("เปิดระบบซิงค์อัตโนมัติทุก 60 นาทีแล้ว");
         } else {
           showToast("ปิดระบบซิงค์อัตโนมัติแล้ว");
         }
@@ -3118,10 +3118,10 @@
           var chkAuto = document.getElementById("chk-gas-autosync");
           if (chkAuto) chkAuto.checked = true;
           gasAutoSyncTimer = setInterval(function () {
-            if (currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin)) {
+            if (!document.hidden && currentUser && (currentUser.isAdmin || currentUser.isSystemAdmin)) {
               callGasSyncApi({ action: "syncFromSheets", systems: ["schedule", "duty", "nurse"] }).catch(function () {});
             }
-          }, 15 * 60 * 1000);
+          }, 60 * 60 * 1000);
         }
       } catch (_e) {}
 
@@ -3415,7 +3415,7 @@
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") refreshLivePermissions();
       });
-      setInterval(refreshLivePermissions, 15000);
+      setInterval(function () { if (!document.hidden) refreshLivePermissions(); }, 180000);
 
       if (window.SitabutrI18n) {
         window.SitabutrI18n.renderControls(document.getElementById("login-i18n-controls"));
@@ -3708,7 +3708,7 @@
           syncPushSubscription(false);
           refreshStaffNotifications(false);
           if (window._staffNotifPollTimer) clearInterval(window._staffNotifPollTimer);
-          window._staffNotifPollTimer = setInterval(function () { refreshStaffNotifications(true); }, 30000);
+          window._staffNotifPollTimer = setInterval(function () { if (!document.hidden) refreshStaffNotifications(true); }, 120000);
         };
       })();
 

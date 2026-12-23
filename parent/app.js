@@ -440,7 +440,7 @@
       syncParentPushSubscription(false);
       refreshParentNotifications(false);
       if (window._parentNotifPollTimer) clearInterval(window._parentNotifPollTimer);
-      window._parentNotifPollTimer = setInterval(function () { refreshParentNotifications(true); }, 30000);
+      window._parentNotifPollTimer = setInterval(function () { if (!document.hidden) refreshParentNotifications(true); }, 120000);
     };
   })();
 

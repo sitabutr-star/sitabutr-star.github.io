@@ -430,11 +430,20 @@ Deno.serve(async (req) => {
           liveName = "ผู้ดูแลระบบสารสนเทศ";
         }
         if (!isBuiltInAdmin) {
-          const { data: trow } = await sb
+          const uidUpper = String(sess.user_id).trim().toUpperCase();
+          let { data: trow } = await sb
             .from("teachers")
             .select("prefix, first_name, last_name, staff_type")
-            .ilike("teacher_id", String(sess.user_id))
+            .eq("teacher_id", uidUpper)
             .maybeSingle();
+          if (!trow) {
+            const fb = await sb
+              .from("teachers")
+              .select("prefix, first_name, last_name, staff_type")
+              .ilike("teacher_id", String(sess.user_id).trim())
+              .maybeSingle();
+            trow = fb.data;
+          }
           if (trow) {
             if (trow.staff_type) baseGroup = String(trow.staff_type);
             const full = `${trow.prefix || ""}${trow.first_name || ""} ${trow.last_name || ""}`.trim();
@@ -655,18 +664,18 @@ Deno.serve(async (req) => {
         const limit = Math.min(Math.max(Number(args[1] || 30), 1), 50);
         const parsed = await verifyPortalToken(token);
         if (!parsed) return respond({ success: false, notifications: [], unreadCount: 0 }, 401);
-        const uid = String(parsed.uid);
+        const uid = String(parsed.uid).trim().toUpperCase();
         const [{ data: rows, error }, { count }] = await Promise.all([
           sb
             .from("staff_notifications")
             .select("id, title, body, category, payload_json, is_read, created_at")
-            .or(`user_id.ilike.${uid},target_teacher_id.ilike.${uid}`)
+            .eq("user_id", uid)
             .order("created_at", { ascending: false })
             .limit(limit),
           sb
             .from("staff_notifications")
             .select("id", { count: "exact", head: true })
-            .or(`user_id.ilike.${uid},target_teacher_id.ilike.${uid}`)
+            .eq("user_id", uid)
             .eq("is_read", false),
         ]);
         if (error) throw error;
@@ -677,10 +686,11 @@ Deno.serve(async (req) => {
         const token = String(args[0] || req.headers.get("x-sitabutr-token") || "").trim();
         const parsed = await verifyPortalToken(token);
         if (!parsed) return respond({ success: false }, 401);
+        const uid = String(parsed.uid).trim().toUpperCase();
         await sb
           .from("staff_notifications")
           .update({ is_read: true })
-          .or(`user_id.ilike.${String(parsed.uid)},target_teacher_id.ilike.${String(parsed.uid)}`)
+          .eq("user_id", uid)
           .eq("is_read", false);
         return respond({ success: true });
       }

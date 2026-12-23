@@ -993,7 +993,7 @@ function initDashboard() {
     loadActivityLog();
     loadAdminAllExams();
     if (activityLogInterval) clearInterval(activityLogInterval);
-    activityLogInterval = setInterval(loadActivityLog, 30000);
+    activityLogInterval = setInterval(function () { if (!document.hidden) loadActivityLog(); }, 60000);
   } else if (currentUser.role === 'Teacher') {
     document.getElementById('view-teacher').classList.remove('hidden');
     loadTeacherDashboard();

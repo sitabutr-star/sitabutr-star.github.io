@@ -193,6 +193,7 @@ function startRealtimeBackgroundSync() {
     _realtimeSyncIntervalId = null;
   }
   _realtimeSyncIntervalId = setInterval(() => {
+    if (document.hidden) return;
     // ซิงค์ Dashboard & Low Stock Alert Real-Time ต่อเนื่องทุกหน้า
     fetchRealtimeDashboard();
 

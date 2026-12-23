@@ -17,8 +17,12 @@
   }
 
   function isReadAction(action) {
-    return /^(get|list|fetch|check|adminGet|teacherGet)/i.test(String(action || ""));
+    return /^(get|list|fetch|check|adminGet|teacherGet|apiGet|load|query|search|lookup|translate|verify|ping|heartbeat|testConnection)/i.test(String(action || ""));
   }
+
+  var _shortReadCache = Object.create(null);
+  var _SHORT_CACHE_TTL_MS = 20000;
+  var _CACHEABLE_MASTER_ACTIONS = /^(getVapidPublicKey|getRoomsList|getTeachersList|getSubjectsList)$/i;
 
   function makeFriendlyError(err) {
     if (err && err.name === "AbortError") {
@@ -108,6 +112,7 @@
       var fn = String(fnName || "");
       var act = String(action || "");
       if (!act || isReadAction(act)) return;
+      if (fn === "translate-api" || act === "sendTestPush") return;
       if (fn === "auth-api" && /^(logCentralActivity|login|logout|verifySession|registerPushSubscription|unregisterPushSubscription|markNotificationsRead)$/i.test(act)) {
         return;
       }
@@ -144,13 +149,27 @@
     var maxRetries = typeof opts.retries === "number" ? opts.retries : 3;
     var url = SUPABASE_URL + "/functions/v1/" + encodeURIComponent(fnName);
     var bodyStr = JSON.stringify({ action: String(action), args: Array.isArray(args) ? args : [] });
+    var actName = String(action || "");
+    var isCacheableRead = _CACHEABLE_MASTER_ACTIONS.test(actName);
+    var cacheKey = fnName + "::" + bodyStr;
 
-    // Zero-Cache: always hit DB directly (no in-RAM read dedupe/cache)
+    if (isCacheableRead && !opts.forceRefresh) {
+      var hit = _shortReadCache[cacheKey];
+      if (hit && Date.now() - hit.ts < _SHORT_CACHE_TTL_MS) {
+        return Promise.resolve(hit.val);
+      }
+    }
+
     var execPromise = (async function () {
       var lastErr = null;
       for (var attempt = 0; attempt <= maxRetries; attempt++) {
         try {
           var res = await fetchOnce(url, bodyStr, timeoutMs);
+          if (isCacheableRead) {
+            _shortReadCache[cacheKey] = { ts: Date.now(), val: res };
+          } else if (!isReadAction(actName)) {
+            _shortReadCache = Object.create(null);
+          }
           emitCentralAuditLog(fnName, action, args);
           return res;
         } catch (err) {
@@ -297,6 +316,15 @@
       }
     }, 0);
   } catch (_e) {}
+
+  global.SitabutrIO = {
+    createSmartInterval: function (fn, ms) {
+      return setInterval(function () {
+        if (typeof document !== "undefined" && document.hidden) return;
+        fn();
+      }, ms);
+    }
+  };
 
   global.SitabutrAPI = {
     SUPABASE_URL: SUPABASE_URL,

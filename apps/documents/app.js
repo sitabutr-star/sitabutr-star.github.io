@@ -3243,7 +3243,7 @@ ${inlineStyles}
 
             if (!isRealtimeUpdate) {
                 if (pp5RealtimeTimer) clearInterval(pp5RealtimeTimer);
-                pp5RealtimeTimer = setInterval(() => refreshPP5Realtime(true), 12000);
+                pp5RealtimeTimer = setInterval(() => { if (!document.hidden) refreshPP5Realtime(true); }, 45000);
             }
 
             const area = document.getElementById('pp5-academic-print-area');
