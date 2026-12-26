@@ -227,17 +227,17 @@ def check_i18n(page: Page, out_dir: Path, prefix: str) -> dict[str, Any]:
     for lang in ("en", "zh", "th"):
         clicked = page.evaluate(
             """(lang) => {
-              const btn = document.querySelector(`[data-lang="${lang}"], button[onclick*="'${lang}'"], button[onclick*='"${lang}"']`);
+              const btn = document.querySelector(`[data-sita-lang="${lang}"], [data-lang="${lang}"], button[onclick*="'${lang}'"], button[onclick*='"${lang}"']`);
               if (btn) { btn.click(); return true; }
-              if (window.SitabutrI18n && typeof window.SitabutrI18n.setLanguage === 'function') {
-                window.SitabutrI18n.setLanguage(lang);
+              if (window.SitabutrI18n && typeof window.SitabutrI18n.setLang === 'function') {
+                window.SitabutrI18n.setLang(lang, true);
                 return true;
               }
               return false;
             }""",
             lang,
         )
-        page.wait_for_timeout(900)
+        page.wait_for_timeout(1500 if lang in ("en", "zh") else 700)
         if not clicked:
             results[lang] = {"switched": False}
             continue

@@ -1295,7 +1295,7 @@
   function translateElementAttributes(el, lang) {
     if (!el || el.nodeType !== 1) return;
     if (el.closest && el.closest("[data-i18n-skip]")) return;
-    var attrs = ["placeholder", "title", "aria-label"];
+    var attrs = ["placeholder", "title", "aria-label", "data-tooltip", "data-title"];
     for (var i = 0; i < attrs.length; i++) {
       var attr = attrs[i];
       if (!el.hasAttribute(attr)) continue;
@@ -1305,6 +1305,16 @@
       }
       var orig = el.getAttribute(origAttr) || "";
       el.setAttribute(attr, lang === "th" ? orig : translateString(orig, lang));
+    }
+    if (el.tagName === "INPUT" && (el.type === "submit" || el.type === "button") && el.hasAttribute("value")) {
+      var origValAttr = "data-i18n-orig-value";
+      if (!el.hasAttribute(origValAttr)) {
+        el.setAttribute(origValAttr, el.getAttribute("value") || "");
+      }
+      var origVal = el.getAttribute(origValAttr) || "";
+      var nextVal = lang === "th" ? origVal : translateString(origVal, lang);
+      el.setAttribute("value", nextVal);
+      el.value = nextVal;
     }
   }
 
@@ -1340,7 +1350,7 @@
       }
       if (root.querySelectorAll) {
         translateElementAttributes(root, lang);
-        var all = root.querySelectorAll("[placeholder],[title],[aria-label]");
+        var all = root.querySelectorAll("[placeholder],[title],[aria-label],[data-tooltip],[data-title],input[type=submit][value],input[type=button][value]");
         for (var i = 0; i < all.length; i++) {
           translateElementAttributes(all[i], lang);
         }
@@ -1537,6 +1547,109 @@
       if (currentLang !== "th") setLang(currentLang, false);
       startObserver();
     }
+  }
+
+  function installDeepJsInterceptors() {
+    // 1. Native alert / confirm / prompt (invisible to MutationObserver)
+    ["alert", "confirm", "prompt"].forEach(function (fnName) {
+      try {
+        var origFn = global[fnName];
+        if (typeof origFn !== "function" || origFn.__sitaI18nWrapped) return;
+        var wrapped = function () {
+          var args = Array.prototype.slice.call(arguments);
+          if (currentLang !== "th") {
+            if (typeof args[0] === "string" && /[\u0E00-\u0E7F]/.test(args[0])) {
+              args[0] = translateString(args[0], currentLang);
+            }
+            if (fnName === "prompt" && typeof args[1] === "string" && /[\u0E00-\u0E7F]/.test(args[1])) {
+              args[1] = translateString(args[1], currentLang);
+            }
+          }
+          return origFn.apply(global, args);
+        };
+        wrapped.__sitaI18nWrapped = true;
+        global[fnName] = wrapped;
+      } catch (_e) {}
+    });
+
+    // 2. SweetAlert2 (Swal.fire)
+    try {
+      if (global.Swal && typeof global.Swal.fire === "function" && !global.Swal.fire.__sitaI18nWrapped) {
+        var origFire = global.Swal.fire.bind(global.Swal);
+        var wrappedFire = function () {
+          var args = Array.prototype.slice.call(arguments);
+          if (currentLang !== "th" && args.length > 0) {
+            if (args[0] && typeof args[0] === "object" && !Array.isArray(args[0])) {
+              var opts = Object.assign({}, args[0]);
+              var fields = ["title", "text", "footer", "confirmButtonText", "cancelButtonText", "denyButtonText", "inputPlaceholder"];
+              for (var i = 0; i < fields.length; i++) {
+                var k = fields[i];
+                if (typeof opts[k] === "string" && /[\u0E00-\u0E7F]/.test(opts[k])) {
+                  opts[k] = translateString(opts[k], currentLang);
+                }
+              }
+              args[0] = opts;
+            } else {
+              if (typeof args[0] === "string" && /[\u0E00-\u0E7F]/.test(args[0])) {
+                args[0] = translateString(args[0], currentLang);
+              }
+              if (typeof args[1] === "string" && /[\u0E00-\u0E7F]/.test(args[1])) {
+                args[1] = translateString(args[1], currentLang);
+              }
+            }
+          }
+          return origFire.apply(null, args);
+        };
+        wrappedFire.__sitaI18nWrapped = true;
+        global.Swal.fire = wrappedFire;
+      }
+    } catch (_e) {}
+
+    // 3. Chart.js global plugin for <canvas> labels & titles
+    try {
+      if (global.Chart && typeof global.Chart.register === "function" && !global.__sitaChartI18nRegistered) {
+        global.Chart.register({
+          id: "sitabutrI18n",
+          beforeUpdate: function (chart) {
+            if (!chart || !chart.data) return;
+            if (!chart.$sitaOrig) {
+              chart.$sitaOrig = {
+                labels: Array.isArray(chart.data.labels) ? chart.data.labels.slice() : null,
+                dsLabels: Array.isArray(chart.data.datasets) ? chart.data.datasets.map(function (d) { return d && d.label; }) : null,
+                title: (chart.options && chart.options.plugins && chart.options.plugins.title) ? chart.options.plugins.title.text : undefined
+              };
+            }
+            var orig = chart.$sitaOrig;
+            if (orig.labels && Array.isArray(chart.data.labels)) {
+              chart.data.labels = orig.labels.map(function (lbl) {
+                if (typeof lbl !== "string") return lbl;
+                return currentLang === "th" ? lbl : translateString(lbl, currentLang);
+              });
+            }
+            if (orig.dsLabels && Array.isArray(chart.data.datasets)) {
+              for (var d = 0; d < chart.data.datasets.length; d++) {
+                var baseLbl = orig.dsLabels[d];
+                if (typeof baseLbl === "string") {
+                  chart.data.datasets[d].label = currentLang === "th" ? baseLbl : translateString(baseLbl, currentLang);
+                }
+              }
+            }
+            if (typeof orig.title === "string" && chart.options && chart.options.plugins && chart.options.plugins.title) {
+              chart.options.plugins.title.text = currentLang === "th" ? orig.title : translateString(orig.title, currentLang);
+            }
+          }
+        });
+        global.__sitaChartI18nRegistered = true;
+      }
+    } catch (_e) {}
+  }
+
+  installDeepJsInterceptors();
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", installDeepJsInterceptors);
+    }
+    window.addEventListener("load", installDeepJsInterceptors);
   }
 
   global.SitabutrI18n = {
