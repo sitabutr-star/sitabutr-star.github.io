@@ -408,6 +408,31 @@ def audit_parent(page: Page, out_dir: Path, student_id: str, student_pass: str) 
     return report
 
 
+def audit_line_budget(repo_root: Path) -> dict[str, Any]:
+    idx_path = repo_root / "index.html"
+    idx_lines = len(idx_path.read_text(encoding="utf-8").splitlines()) if idx_path.exists() else -1
+    if idx_lines >= 4000:
+        status = "RED"
+    elif idx_lines >= 3500:
+        status = "YELLOW"
+    else:
+        status = "GREEN"
+    largest: list[dict[str, Any]] = []
+    for p in repo_root.rglob("*"):
+        if not p.is_file() or p.suffix.lower() not in (".html", ".js", ".css"):
+            continue
+        s = str(p)
+        if "node_modules" in s or "\\supabase\\" in s or "/supabase/" in s:
+            continue
+        try:
+            lc = len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
+            largest.append({"file": str(p.relative_to(repo_root)).replace("\\", "/"), "lines": lc})
+        except Exception:
+            continue
+    largest.sort(key=lambda x: x["lines"], reverse=True)
+    return {"indexHtmlLines": idx_lines, "indexStatus": status, "top5Largest": largest[:5]}
+
+
 def summarize(data: dict[str, Any]) -> tuple[list[str], int]:
     lines: list[str] = []
     blockers = 0
@@ -458,10 +483,14 @@ def main() -> int:
             browser.close()
 
     report_path = out_dir / "audit_report.json"
+    repo_root = Path(__file__).resolve().parent.parent
+    result["lineBudget"] = audit_line_budget(repo_root)
     report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines, blockers = summarize(result)
+    lb = result["lineBudget"]
     print(f"Browser Engine: {result['browserEngine']}")
+    print(f"[LINE_BUDGET] index.html={lb['indexHtmlLines']} ({lb['indexStatus']})")
     for ln in lines:
         print(ln)
     print(f"Report saved: {report_path}")

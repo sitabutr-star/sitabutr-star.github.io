@@ -1,7 +1,9 @@
-const CACHE_NAME = 'sitabutr-star-v49';
+const CACHE_NAME = 'sitabutr-star-v50';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
+  './portal/portal.css',
+  './portal/portal-app.js',
   './manifest.json',
   './shared/sb-client.js',
   './shared/e-sign.js',
