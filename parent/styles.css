@@ -121,7 +121,7 @@ html, body {
 
 .btn-primary-login {
   width: 100%; padding: 12px 18px; border: none; border-radius: 12px;
-  background: linear-gradient(135deg, #0284c7, #06b6d4); color: #ffffff;
+  background: linear-gradient(135deg, #0369a1, #0284c7); color: #ffffff;
   font-size: 0.95rem; font-weight: 700; font-family: inherit; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
@@ -181,7 +181,7 @@ html, body {
   font-size: 0.84rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; flex-shrink: 0;
   display: inline-flex; align-items: center; gap: 6px;
 }
-.tab-btn.active { background: #0284c7; border-color: #0284c7; color: #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25); }
+.tab-btn.active { background: #0369a1; border-color: #0369a1; color: #ffffff; box-shadow: 0 4px 12px rgba(3, 105, 161, 0.28); }
 
 .panel-card { background: #ffffff; border: 1px solid #bae6fd; border-radius: 18px; padding: 20px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.08); }
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -243,6 +243,16 @@ html[data-theme="dark"] .tab-btn:not(.active) {
 }
 html[data-theme="dark"] .input-shell input { color: #f8fafc !important; background: transparent !important; }
 html[data-theme="dark"] .eyebrow { color: #38bdf8 !important; }
+html[data-theme="dark"] .panel-card [style*="color:#475569"],
+html[data-theme="dark"] footer,
+html[data-theme="dark"] footer [style*="color:#475569"] { color: #cbd5e1 !important; }
+html[data-theme="dark"] .dev-highlight { color: #38bdf8 !important; }
+html[data-theme="dark"] #parent-push-os-guide {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+html[data-theme="dark"] #parent-push-os-guide summary { color: #38bdf8 !important; }
 
 /* Parent Notification Bell & Drawer */
 .parent-notif-bell {
@@ -316,7 +326,7 @@ html[data-theme="dark"] .eyebrow { color: #38bdf8 !important; }
   padding: 9px 14px;
   border-radius: 10px;
   border: none;
-  background: #0284c7;
+  background: #0369a1;
   color: #ffffff;
   font-family: inherit;
   font-size: 0.92rem;
