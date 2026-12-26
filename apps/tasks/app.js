@@ -4881,7 +4881,7 @@ function renderAssignerTasksTable(tasks) {
       '<td style="text-align: center; white-space: nowrap;">' +
         '<button type="button" class="btn btn-secondary btn-sm" title="ดูรายละเอียด" onclick=\x27openTaskDetails("' + safeId + '")\x27>' +
           '<i class="fa-solid fa-eye"></i>' +
-        '<!-- Download button uses fa-file-zipper / fa-google-drive -->' +
+        '</button> ' +
         '<button type="button" class="btn btn-secondary btn-sm" style="color: #2563EB;" title="โฟลเดอร์ผลงานบน Google Drive (เปิดดูงาน/ดาวน์โหลด ZIP รวม)" onclick=\x27downloadTaskSubmissionsZipById("' + safeId + '", this)\x27>' +
           '<i class="fa-brands fa-google-drive"></i>' +
         '</button> ' +
