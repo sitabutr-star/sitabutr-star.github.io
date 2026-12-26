@@ -43,8 +43,8 @@ VIEWPORTS = [
     ("mobile", 390, 844, True),
 ]
 
-# Common Traditional-only Chinese chars that should NOT appear in Simplified Chinese (zh-CN)
-TRADITIONAL_CHARS = "學校教師學生資料系統時間成績報告查詢開啟關閉設置確認取消編輯刪除下載上傳菜單通知歡迎登入登出"
+# Strictly Traditional-only Chinese chars (must NOT appear in Simplified Chinese zh-CN)
+TRADITIONAL_CHARS = "學師資報開啟關設確認編輯刪載傳單歡錄處書請餘額課號碼隱條款"
 
 CONTRAST_JS = r"""
 () => {
